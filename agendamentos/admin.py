@@ -42,7 +42,7 @@ def exportar_csv(modeladmin, request, queryset):
 class AgendamentoAdmin(admin.ModelAdmin):
     list_display = ('data', 'horario', 'turno_display', 'ambiente', 'professor', 'turma', 'aula', 'segmento')
     list_filter = ('ambiente', 'horario__turno', 'segmento', 'recorrencia', 'data')
-    search_fields = ('professor', 'turma', 'aula', 'usuario__username', 'usuario__first_name')
+    search_fields = ('professor', 'turma', 'aula', 'usuario__email', 'usuario__first_name', 'usuario__last_name')
     date_hierarchy = 'data'
     list_select_related = ('ambiente', 'horario', 'usuario')
     autocomplete_fields = ('usuario',)

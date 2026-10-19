@@ -36,8 +36,10 @@ class BaseTestCase(TestCase):
         cls.daqui_5 = cls.hoje + timedelta(days=5)
 
     @classmethod
-    def criar_usuario(cls, username, professor=False, **campos):
-        usuario = User.objects.create_user(username, f'{username}@example.com', SENHA, **campos)
+    def criar_usuario(cls, apelido, professor=False, **campos):
+        # Usuários comuns são identificados pelo e-mail (o login interno é o próprio e-mail)
+        email = f'{apelido}@example.com'
+        usuario = User.objects.create_user(email, email, SENHA, **campos)
         if professor:
             usuario.groups.add(cls.grupo_professores)
         return usuario

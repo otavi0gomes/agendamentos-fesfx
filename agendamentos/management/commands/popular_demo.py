@@ -3,7 +3,7 @@
     python manage.py popular_demo            cria os dados (3 semanas para trás e 3 para frente)
     python manage.py popular_demo --limpar   apaga tudo o que este comando criou
 
-Tudo fica ligado a usuários com prefixo "demo_", sem senha utilizável (ninguém
+Tudo fica ligado a usuários com e-mail começando por "demo_", sem senha utilizável (ninguém
 entra com eles). Apagar esses usuários apaga as reservas deles junto.
 """
 
@@ -82,8 +82,9 @@ class Command(BaseCommand):
 
         professores = []
         for username, nome, sobrenome in PROFESSORES:
-            usuario = User(username=username, first_name=nome, last_name=sobrenome,
-                           email=f'{username}@exemplo.invalid')
+            email = f'{username}@exemplo.invalid'
+            # Como todo usuário comum, o login interno é o próprio e-mail
+            usuario = User(username=email, first_name=nome, last_name=sobrenome, email=email)
             usuario.set_unusable_password()
             usuario.save()
             usuario.groups.add(grupo)

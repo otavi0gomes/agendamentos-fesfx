@@ -7,13 +7,14 @@
 <div class="cabecalho-pagina">
    <div>
       <h1>Meu perfil</h1>
-      <p>{{ user.username }}{% if pode_agendar %} · pode criar reservas{% else %} · aguardando liberação para agendar{% endif %}</p>
+      <p>{% firstof user.email user.username %}{% if pode_agendar %} · pode criar reservas{% else %} · aguardando liberação para agendar{% endif %}</p>
    </div>
 </div>
 
 <section class="cartao">
    <dl class="lista-dados">
-      <dt>Usuário</dt><dd>{{ user.username }}</dd>
+      {% if user.is_superuser %}<dt>Usuário</dt><dd>{{ user.username }}</dd>{% endif %}
+      <dt>E-mail de acesso</dt><dd>{{ user.email|default:"—" }}</dd>
       <dt>Cadastro</dt><dd>{{ user.date_joined|date:"d/m/Y \à\s H:i" }}</dd>
       <dt>Último acesso</dt><dd>{{ user.last_login|date:"d/m/Y \à\s H:i"|default:"—" }}</dd>
       <dt>Grupos</dt><dd>{% for grupo in user.groups.all %}{{ grupo.name }}{% if not forloop.last %}, {% endif %}{% empty %}nenhum{% endfor %}</dd>
@@ -24,11 +25,11 @@
    {% csrf_token %}
    <input type="hidden" name="acao" value="dados">
    <h2>Dados pessoais</h2>
-   <div class="formulario formulario-2col">
-      {% include 'agendamentos/partials/campo.html' with campo=form.first_name %}
-      {% include 'agendamentos/partials/campo.html' with campo=form.last_name %}
-      {% include 'agendamentos/partials/campo.html' with campo=form.email largo=True %}
+   <div class="formulario">
+      {% include 'agendamentos/partials/campo.html' with campo=form.nome %}
+      {% include 'agendamentos/partials/campo.html' with campo=form.email %}
    </div>
+   {% if not user.is_superuser %}<p class="campo-ajuda mt">O e-mail é o que você usa para entrar no sistema.</p>{% endif %}
    <div class="acoes mt">
       <button type="submit" class="botao botao-primario">Salvar dados</button>
    </div>

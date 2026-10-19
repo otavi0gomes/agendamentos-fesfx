@@ -11,7 +11,7 @@ Reserva de ambientes da escola (Laboratório de Informática, Sala Invertida, An
 - **Calendário** mensal, **histórico** e **relatórios** (por ambiente, turno, dia da semana e turma) com filtro de período.
 - **PDF** das reservas com logo e filtros; **CSV** pelo admin.
 - **Coordenação** vê e gerencia as reservas de todos.
-- Recuperação de senha por e-mail, troca de senha no perfil, bloqueio após tentativas de login erradas.
+- Cadastro só com nome e e-mail, login pelo e-mail (só o administrador tem nome de usuário), recuperação de senha por e-mail, troca de senha no perfil, bloqueio após tentativas de login erradas.
 - Tema claro/escuro e layout para celular.
 
 Permissões e acesso: [docs/AUTENTICACAO.md](docs/AUTENTICACAO.md). Histórico de versões: [CHANGELOG.md](CHANGELOG.md).
@@ -37,7 +37,7 @@ python manage.py runserver
 
 Acesse http://localhost:8000. A migração já cadastra os 3 ambientes e os 15 horários de aula. Para mudar ambientes e horários, use `/admin/`.
 
-Para criar uma conta de professor de teste (a senha é gerada e exibida):
+Para criar uma conta de professor de teste, que entra com o e-mail informado em `--email` (a senha é gerada e exibida):
 
 ```bash
 python manage.py criar_usuario_teste

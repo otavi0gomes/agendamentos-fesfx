@@ -2,13 +2,12 @@
 
 {% block titulo %}Criar conta{% endblock %}
 {% block cabecalho %}Criar conta{% endblock %}
-{% block subtitulo %}Depois do cadastro, a coordenação libera seu acesso para agendar{% endblock %}
+{% block subtitulo %}Você vai entrar com seu e-mail. Depois do cadastro, a coordenação libera seu acesso para agendar{% endblock %}
 
 {% block conteudo %}
 <form method="post" class="formulario" novalidate>
    {% csrf_token %}
-   {% include 'agendamentos/partials/campo.html' with campo=form.first_name %}
-   {% include 'agendamentos/partials/campo.html' with campo=form.username %}
+   {% include 'agendamentos/partials/campo.html' with campo=form.nome %}
    {% include 'agendamentos/partials/campo.html' with campo=form.email %}
    {% include 'agendamentos/partials/campo.html' with campo=form.password1 %}
    {% include 'agendamentos/partials/campo.html' with campo=form.password2 %}

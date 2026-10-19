@@ -10,6 +10,8 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import cm
 from reportlab.platypus import Image, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
+from ..usuarios import nome_exibicao
+
 AZUL = colors.HexColor('#0b5cad')
 AZUL_CLARO = colors.HexColor('#eaf2fb')
 
@@ -43,7 +45,7 @@ def gerar_pdf_agendamentos(agendamentos, usuario, descricao_filtro, incluir_prof
         elementos.append(logo)
     elementos.append(Paragraph('Relatório de Agendamentos', titulo))
     elementos.append(Paragraph(
-        f'<b>Usuário:</b> {escape(usuario.get_full_name() or usuario.username)} &nbsp;&nbsp; '
+        f'<b>Usuário:</b> {escape(nome_exibicao(usuario))} &nbsp;&nbsp; '
         f'<b>Filtro:</b> {escape(descricao_filtro)} &nbsp;&nbsp; '
         f'<b>Gerado em:</b> {timezone.localtime():%d/%m/%Y %H:%M}',
         estilos['Normal'],

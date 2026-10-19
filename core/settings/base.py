@@ -101,6 +101,9 @@ USE_TZ = True
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
+# Login pelo e-mail; nome de usuário só para o administrador
+AUTHENTICATION_BACKENDS = ['agendamentos.backends.EmailOuUsuarioBackend']
+
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'home'
 LOGOUT_REDIRECT_URL = 'login'
@@ -129,4 +132,4 @@ GRUPO_PROFESSORES = 'Professores'
 
 # Versão do sistema (ver CHANGELOG.md). Vai no endereço do CSS/JS para o
 # navegador baixar os arquivos novos a cada versão em vez de usar o cache.
-VERSAO = '2.6.0'
+VERSAO = '2.7.0'

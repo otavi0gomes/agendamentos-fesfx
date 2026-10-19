@@ -40,7 +40,7 @@
 
    <div class="campo campo-largo">
       <span class="campo-rotulo">Professor</span>
-      <input type="text" value="{% firstof professor user.get_full_name user.first_name user.username %}" readonly aria-label="Professor">
+      <input type="text" value="{% firstof professor user.get_full_name user.first_name user.email %}" readonly aria-label="Professor">
    </div>
 
    {% if form.recorrencia %}

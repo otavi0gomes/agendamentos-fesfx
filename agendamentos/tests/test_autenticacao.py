@@ -12,7 +12,7 @@ from .base import SENHA, BaseTestCase
 class RegistroTest(BaseTestCase):
     def registrar(self, **campos):
         dados = {
-            'username': 'novo', 'first_name': 'Novo', 'email': 'novo@example.com',
+            'nome': 'Novo Professor', 'email': 'Novo@Example.com',
             'password1': 'SenhaForte#2026', 'password2': 'SenhaForte#2026',
         }
         dados.update(campos)
@@ -21,9 +21,16 @@ class RegistroTest(BaseTestCase):
     def mensagens(self, resposta):
         return [str(m) for m in resposta.context['messages']]
 
-    def test_registro_cria_usuario_sem_permissao_de_agendar(self):
+    def test_cadastro_pede_so_nome_email_e_senha(self):
+        campos = list(self.client.get(reverse('registrar')).context['form'].fields)
+        self.assertEqual(campos, ['nome', 'email', 'password1', 'password2'])
+        self.assertNotContains(self.client.get(reverse('registrar')), 'Nome de usuário')
+
+    def test_registro_usa_email_como_login(self):
         self.assertRedirects(self.registrar(), reverse('login'))
-        novo = User.objects.get(username='novo')
+        novo = User.objects.get(email='novo@example.com')
+        self.assertEqual(novo.username, 'novo@example.com')
+        self.assertEqual((novo.first_name, novo.last_name), ('Novo', 'Professor'))
         self.assertFalse(novo.groups.exists())
         self.assertFalse(novo.is_staff)
 
@@ -38,38 +45,63 @@ class RegistroTest(BaseTestCase):
         self.assertEqual(self.mensagens(self.registrar(password2='')), ['O campo senha é obrigatório.'])
 
     def test_campo_obrigatorio_usa_nome_do_campo(self):
-        self.assertEqual(self.mensagens(self.registrar(first_name='')), ['O campo nome é obrigatório.'])
+        self.assertEqual(self.mensagens(self.registrar(nome='')), ['O campo nome é obrigatório.'])
 
     def test_email_repetido(self):
         resposta = self.registrar(email='PROF_A@example.com')
         self.assertTrue(any('já está cadastrado' in m for m in self.mensagens(resposta)))
+
+    def test_senha_parecida_com_o_nome_e_recusada(self):
+        resposta = self.registrar(nome='Robertinho Silva', password1='robertinho', password2='robertinho')
+        self.assertIn('password2', resposta.context['form'].errors)
 
 
 class LoginTest(BaseTestCase):
     def setUp(self):
         cache.clear()
 
-    def test_login_e_logout(self):
-        resposta = self.client.post(reverse('login'), {'username': 'prof_a', 'password': SENHA})
-        self.assertRedirects(resposta, reverse('home'))
+    def entrar_pelo_form(self, login, senha=SENHA, url=None):
+        return self.client.post(url or reverse('login'), {'username': login, 'password': senha})
+
+    def test_login_pelo_email_e_logout(self):
+        self.assertRedirects(self.entrar_pelo_form('prof_a@example.com'), reverse('home'))
         self.assertEqual(self.client.get(reverse('logout')).status_code, 405)
         self.assertRedirects(self.client.post(reverse('logout')), reverse('login'))
 
+    def test_email_sem_diferenciar_maiusculas(self):
+        self.assertRedirects(self.entrar_pelo_form('  PROF_A@Example.COM '), reverse('home'))
+
+    def test_usuario_comum_nao_entra_com_nome_de_usuario(self):
+        self.professor.username = 'prof_a'
+        self.professor.save()
+        resposta = self.entrar_pelo_form('prof_a')
+        self.assertEqual(resposta.status_code, 200)
+        self.assertNotIn('_auth_user_id', self.client.session)
+        self.assertTrue(any('E-mail ou senha inválidos' in str(m) for m in resposta.context['messages']))
+
+    def test_admin_entra_com_usuario_ou_email(self):
+        self.assertRedirects(self.entrar_pelo_form('admin'), reverse('home'))
+        self.client.post(reverse('logout'))
+        self.assertRedirects(self.entrar_pelo_form('admin@example.com'), reverse('home'))
+
     def test_login_respeita_next_interno(self):
-        resposta = self.client.post(reverse('login') + '?next=/historico/', {'username': 'prof_a', 'password': SENHA})
+        resposta = self.entrar_pelo_form('prof_a@example.com', url=reverse('login') + '?next=/historico/')
         self.assertRedirects(resposta, reverse('historico'))
 
     def test_login_ignora_next_externo(self):
-        resposta = self.client.post(
-            reverse('login') + '?next=https://exemplo-malicioso.com/', {'username': 'prof_a', 'password': SENHA},
+        resposta = self.entrar_pelo_form(
+            'prof_a@example.com', url=reverse('login') + '?next=https://exemplo-malicioso.com/',
         )
         self.assertRedirects(resposta, reverse('home'))
+
+    def test_tela_pede_email(self):
+        self.assertContains(self.client.get(reverse('login')), '>E-mail</label>')
 
     @override_settings(LOGIN_MAX_TENTATIVAS=3)
     def test_bloqueia_depois_de_varias_falhas(self):
         for _ in range(3):
-            self.client.post(reverse('login'), {'username': 'prof_a', 'password': 'errada'})
-        resposta = self.client.post(reverse('login'), {'username': 'prof_a', 'password': SENHA})
+            self.entrar_pelo_form('prof_a@example.com', 'errada')
+        resposta = self.entrar_pelo_form('prof_a@example.com')
         self.assertEqual(resposta.status_code, 200)
         self.assertTrue(any('Muitas tentativas' in str(m) for m in resposta.context['messages']))
         self.assertNotIn('_auth_user_id', self.client.session)
@@ -80,26 +112,47 @@ class RecuperarSenhaTest(BaseTestCase):
         resposta = self.client.post(reverse('senha_recuperar'), {'email': 'prof_a@example.com'})
         self.assertRedirects(resposta, reverse('senha_enviada'))
         self.assertEqual(len(mail.outbox), 1)
+        self.assertIn('prof_a@example.com', mail.outbox[0].body)
 
         link = re.search(r'http://testserver(/senha/nova/\S+)', mail.outbox[0].body).group(1)
         resposta = self.client.get(link, follow=True)
         nova = 'OutraSenha#2026'
         resposta = self.client.post(resposta.redirect_chain[-1][0], {'new_password1': nova, 'new_password2': nova})
         self.assertRedirects(resposta, reverse('senha_alterada'))
-        self.assertTrue(self.client.login(username='prof_a', password=nova))
+        self.assertTrue(self.client.login(username='prof_a@example.com', password=nova))
 
 
 class PerfilTest(BaseTestCase):
     def setUp(self):
         self.entrar(self.professor)
 
-    def test_atualiza_dados(self):
+    def test_perfil_tem_so_nome_e_email(self):
+        resposta = self.client.get(reverse('perfil'))
+        self.assertEqual(list(resposta.context['form'].fields), ['nome', 'email'])
+        self.assertNotContains(resposta, '<dt>Usuário</dt>')
+
+    def test_atualiza_nome_e_email_e_login_acompanha(self):
         resposta = self.client.post(reverse('perfil'), {
-            'acao': 'dados', 'first_name': 'Ana Maria', 'last_name': 'Souza', 'email': 'ana@example.com',
+            'acao': 'dados', 'nome': 'Ana Maria Souza', 'email': 'Ana.Nova@Example.com',
         })
         self.assertRedirects(resposta, reverse('perfil'))
         self.professor.refresh_from_db()
         self.assertEqual(self.professor.get_full_name(), 'Ana Maria Souza')
+        self.assertEqual(self.professor.email, 'ana.nova@example.com')
+        self.assertEqual(self.professor.username, 'ana.nova@example.com')
+        self.client.post(reverse('logout'))
+        self.assertTrue(self.client.login(username='ana.nova@example.com', password=SENHA))
+
+    def test_email_de_outra_conta_e_recusado(self):
+        resposta = self.client.post(reverse('perfil'), {'acao': 'dados', 'nome': 'Ana', 'email': 'prof_b@example.com'})
+        self.assertIn('email', resposta.context['form'].errors)
+
+    def test_admin_ve_e_mantem_o_usuario(self):
+        self.entrar(self.admin)
+        self.assertContains(self.client.get(reverse('perfil')), '<dt>Usuário</dt>')
+        self.client.post(reverse('perfil'), {'acao': 'dados', 'nome': 'Admin Geral', 'email': 'novo-admin@example.com'})
+        self.admin.refresh_from_db()
+        self.assertEqual(self.admin.username, 'admin')
 
     def test_troca_senha_mantem_sessao(self):
         nova = 'NovaSenha#2026'

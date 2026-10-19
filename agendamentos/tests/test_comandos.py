@@ -24,8 +24,10 @@ class PopularDemoTest(BaseTestCase):
         self.assertTrue(demo.futuros().exists())
         self.assertTrue(demo.filter(recorrencia='SEMANAL').exclude(serie=None).exists())
         self.assertTrue(all(d.weekday() < 5 for d in demo.values_list('data', flat=True)))
-        self.assertFalse(User.objects.get(username='demo_ana').has_usable_password())
-        self.assertTrue(User.objects.get(username='demo_ana').groups.filter(name='Professores').exists())
+        demo_ana = User.objects.get(email='demo_ana@exemplo.invalid')
+        self.assertEqual(demo_ana.username, demo_ana.email)
+        self.assertFalse(demo_ana.has_usable_password())
+        self.assertTrue(User.objects.get(email='demo_ana@exemplo.invalid').groups.filter(name='Professores').exists())
 
         self.assertIn('Rode com --limpar', self.rodar())
 

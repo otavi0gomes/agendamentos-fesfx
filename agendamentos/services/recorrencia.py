@@ -5,6 +5,7 @@ from datetime import timedelta
 from django.db import IntegrityError, transaction
 
 from ..models import Agendamento
+from ..usuarios import nome_exibicao
 
 
 @dataclass
@@ -67,7 +68,7 @@ def criar_agendamentos(dados, usuario, ignorar_conflitos=False):
     ocupados = {(data, horario.pk) for data, horario in conflitos}
     livres = [(d, h) for d in datas for h in horarios if (d, h.pk) not in ocupados]
     serie = uuid.uuid4() if len(datas) * len(horarios) > 1 else None
-    professor = usuario.get_full_name() or usuario.first_name or usuario.username
+    professor = nome_exibicao(usuario)
 
     novos = [
         Agendamento(

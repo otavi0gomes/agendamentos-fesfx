@@ -6,6 +6,17 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.7.0] - 2026-10-19
+
+**Exige `python manage.py migrate`**: a migração 0012 converte as contas existentes.
+
+### Alterado
+- **Fim do nome de usuário para usuários comuns.** O cadastro pede só **Nome, E-mail e Senha**, e o login é feito pelo **e-mail** (sem diferenciar maiúsculas). Internamente o nome de usuário passa a ser o próprio e-mail e nunca é pedido nem mostrado.
+- Só o **administrador** (superusuário) mantém o nome de usuário: pode entrar com ele ou com o e-mail. Uma pessoa comum que tente entrar com um nome de usuário é recusada.
+- O perfil tem só **Nome** e **E-mail**. Ao trocar o e-mail, o login passa a ser o e-mail novo.
+- O menu do usuário, o perfil e o e-mail de recuperação de senha mostram o e-mail em vez do nome de usuário.
+- O comando `criar_usuario_teste` recebe `--email` e `--nome` e cria um professor no grupo Professores. Antes criava com `is_staff`, o que hoje daria acesso de coordenação.
+
 ## [2.6.0] - 2026-10-19
 
 ### Alterado

@@ -9,6 +9,7 @@ from django.views.decorators.http import require_POST
 
 from ..forms import LoginForm, PerfilForm, RegistroForm
 from ..services import seguranca
+from ..usuarios import nome_exibicao
 from ..utils import exibir_erros_formulario
 
 
@@ -46,7 +47,7 @@ def fazer_login(request):
         elif form.is_valid():
             seguranca.limpar_falhas(request, username)
             login(request, form.get_user())
-            messages.success(request, f'Bem-vindo(a), {form.get_user().first_name or form.get_user().username}!')
+            messages.success(request, f'Bem-vindo(a), {form.get_user().first_name or nome_exibicao(form.get_user())}!')
             destino = request.GET.get('next', '')
             if url_has_allowed_host_and_scheme(destino, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
                 return redirect(destino)

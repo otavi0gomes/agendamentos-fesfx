@@ -4,20 +4,27 @@ from django.contrib.auth.models import User
 from django.utils import timezone
 
 from .models import Agendamento, Ambiente, Horario
+from .usuarios import normalizar_email, separar_nome, sincronizar_username
+
+
+def _email_em_uso(email, exceto=None):
+   """E-mail já usado por outra conta (como e-mail ou como nome de usuário interno)"""
+   outros = User.objects.all()
+   if exceto is not None:
+      outros = outros.exclude(pk=exceto.pk)
+   return outros.filter(email__iexact=email).exists() or outros.filter(username__iexact=email).exists()
 
 
 class RegistroForm(UserCreationForm):
-   """Formulário de registro de novo usuário"""
+   """Cadastro de usuário comum: só nome, e-mail e senha (o e-mail é o login)"""
+   nome = forms.CharField(
+      max_length=150,
+      label='Nome',
+      widget=forms.TextInput(attrs={'placeholder': 'Seu nome completo', 'autocomplete': 'name'}),
+   )
    email = forms.EmailField(
-      required=True,
       label='E-mail',
       widget=forms.EmailInput(attrs={'placeholder': 'seu@email.com', 'autocomplete': 'email'}),
-   )
-   first_name = forms.CharField(
-      max_length=30,
-      required=True,
-      label='Nome',
-      widget=forms.TextInput(attrs={'placeholder': 'Seu nome', 'autocomplete': 'given-name'}),
    )
 
    # Nome usado na mensagem do topo ("O campo senha é obrigatório."); as duas senhas
@@ -26,59 +33,87 @@ class RegistroForm(UserCreationForm):
 
    class Meta:
       model = User
-      fields = ('first_name', 'username', 'email', 'password1', 'password2')
-      widgets = {
-         'username': forms.TextInput(attrs={'placeholder': 'Nome de usuário', 'autocomplete': 'username'}),
-      }
+      fields = ('email',)
+
+   field_order = ('nome', 'email', 'password1', 'password2')
 
    def __init__(self, *args, **kwargs):
       super().__init__(*args, **kwargs)
+      self.order_fields(self.field_order)
       self.fields['password1'].widget.attrs.update({'placeholder': 'Senha', 'autocomplete': 'new-password'})
       self.fields['password2'].widget.attrs.update({'placeholder': 'Confirme a senha', 'autocomplete': 'new-password'})
-      for nome in ('password1', 'password2', 'username'):
+      for nome in ('password1', 'password2'):
          self.fields[nome].help_text = None
 
    def clean_email(self):
-      email = self.cleaned_data.get('email', '').strip().lower()
-      if User.objects.filter(email__iexact=email).exists():
+      email = normalizar_email(self.cleaned_data.get('email'))
+      if _email_em_uso(email):
          raise forms.ValidationError('Este e-mail já está cadastrado.')
       return email
 
+   def _post_clean(self):
+      # Preenche nome e login interno antes da validação da senha, que compara a
+      # senha com os dados da pessoa (ex.: não pode ser parecida com o nome)
+      self.instance.first_name, self.instance.last_name = separar_nome(self.cleaned_data.get('nome'))
+      super()._post_clean()
+      sincronizar_username(self.instance)
+
+   def save(self, commit=True):
+      usuario = super().save(commit=False)
+      sincronizar_username(usuario)
+      if commit:
+         usuario.save()
+      return usuario
+
 
 class LoginForm(AuthenticationForm):
-   """Formulário de login (valida usuário, senha e conta ativa)"""
+   """Login pelo e-mail; o administrador também pode entrar com o nome de usuário"""
 
    error_messages = {
-      'invalid_login': 'Usuário ou senha inválidos.',
+      'invalid_login': 'E-mail ou senha inválidos.',
       'inactive': 'Esta conta está desativada.',
    }
 
    def __init__(self, *args, **kwargs):
       super().__init__(*args, **kwargs)
-      self.fields['username'].label = 'Usuário'
-      self.fields['username'].widget.attrs.update({'placeholder': 'Nome de usuário'})
+      self.fields['username'].label = 'E-mail'
+      self.fields['username'].widget.attrs.update({
+         'placeholder': 'seu@email.com', 'autocomplete': 'username', 'inputmode': 'email',
+      })
       self.fields['password'].label = 'Senha'
       self.fields['password'].widget.attrs.update({'placeholder': 'Sua senha'})
 
 
 class PerfilForm(forms.ModelForm):
-   """Edição dos dados pessoais do usuário logado"""
+   """Dados pessoais do usuário logado: nome e e-mail"""
+   nome = forms.CharField(max_length=150, label='Nome', widget=forms.TextInput(attrs={'autocomplete': 'name'}))
 
    class Meta:
       model = User
-      fields = ('first_name', 'last_name', 'email')
-      labels = {'first_name': 'Nome', 'last_name': 'Sobrenome', 'email': 'E-mail'}
+      fields = ('email',)
+      labels = {'email': 'E-mail'}
+
+   field_order = ('nome', 'email')
 
    def __init__(self, *args, **kwargs):
       super().__init__(*args, **kwargs)
-      self.fields['first_name'].required = True
+      self.order_fields(self.field_order)
       self.fields['email'].required = True
+      self.fields['nome'].initial = self.instance.get_full_name()
 
    def clean_email(self):
-      email = self.cleaned_data.get('email', '').strip().lower()
-      if User.objects.exclude(pk=self.instance.pk).filter(email__iexact=email).exists():
+      email = normalizar_email(self.cleaned_data.get('email'))
+      if _email_em_uso(email, exceto=self.instance):
          raise forms.ValidationError('Este e-mail já está em uso.')
       return email
+
+   def save(self, commit=True):
+      usuario = super().save(commit=False)
+      usuario.first_name, usuario.last_name = separar_nome(self.cleaned_data['nome'])
+      sincronizar_username(usuario)
+      if commit:
+         usuario.save()
+      return usuario
 
 
 class HorarioChoiceField(forms.ModelChoiceField):

@@ -65,6 +65,9 @@ class AdminTest(BaseTestCase):
         from django.core.management import call_command
 
         saida = StringIO()
-        call_command('criar_usuario_teste', '--username', 'demo', stdout=saida)
+        call_command('criar_usuario_teste', '--email', 'Demo@Example.com', stdout=saida)
         self.assertIn('Senha gerada', saida.getvalue())
-        self.assertTrue(User.objects.filter(username='demo').exists())
+        demo = User.objects.get(email='demo@example.com')
+        self.assertEqual(demo.username, 'demo@example.com')
+        self.assertFalse(demo.is_staff)
+        self.assertTrue(demo.groups.filter(name='Professores').exists())
