@@ -3,6 +3,9 @@
 O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 `MAIOR.MENOR.CORREÇÃO`. Cada versão tem uma tag no git (`git tag` lista todas).
 
+A comparação completa com o projeto original, incluindo as correções feitas
+antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
+
 ## [2.0.1] - 2026-10-19
 
 Correções encontradas no teste do formulário pelo navegador.
@@ -49,7 +52,7 @@ existentes são convertidos automaticamente (faça backup antes).
 - Os cartões "Agendamentos" e "Próximos" da página inicial mostravam o mesmo número.
 - A paginação perdia os filtros ao trocar de página.
 - O e-mail do perfil aceitava qualquer texto, inclusive vazio.
-- O redirecionamento após o login aceitava endereços externos.
+- O login ignorava o `?next=` e sempre levava à página inicial; agora volta à página pedida (só endereços do próprio site).
 - O Chart.js era carregado sem versão fixa.
 
 ### Removido
