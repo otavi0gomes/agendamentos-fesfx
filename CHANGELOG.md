@@ -6,6 +6,21 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.8.0] - 2026-10-19
+
+**Exige `python manage.py migrate`** (tabela de códigos de verificação). Em produção, o **SMTP precisa estar configurado** no `.env`; sem ele, ninguém consegue receber o código e entrar.
+
+### Adicionado
+- **Verificação em duas etapas por e-mail (MFA) para todos os usuários.** Depois da senha correta, o sistema envia um código de 6 dígitos para o e-mail da conta; o acesso só é liberado com o código.
+  - O código vale por 10 minutos, é de uso único e aceita até 5 tentativas. O banco guarda só o hash, nunca o código.
+  - "Reenviar código" com espera de 60 segundos e limite de 6 códigos por hora. Pedir um código novo invalida o anterior.
+  - A etapa do código precisa ser concluída em até 30 minutos depois da senha. "Voltar para o login" cancela.
+  - Opção **"Confiar neste navegador por 30 dias"**: o navegador não pede o código nesse período. Vale só para aquela conta, e trocar a senha cancela a confiança.
+  - O login do `/admin/` agora passa pela mesma verificação.
+  - Contas sem e-mail não conseguem entrar e recebem um aviso para falar com a coordenação.
+  - Tudo é configurável no `.env` (`MFA_ATIVO`, `MFA_CODIGO_MINUTOS`, `MFA_MAX_TENTATIVAS`, `MFA_REENVIO_SEGUNDOS`, `MFA_MAX_CODIGOS_POR_HORA`, `MFA_CONFIAR_DIAS`). `MFA_ATIVO=false` desliga a verificação em caso de emergência.
+  - O admin mostra quando os códigos foram pedidos e usados (só consulta).
+
 ## [2.7.0] - 2026-10-19
 
 **Exige `python manage.py migrate`**: a migração 0012 converte as contas existentes.

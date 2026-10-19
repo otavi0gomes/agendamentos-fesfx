@@ -56,6 +56,30 @@ class Horario(models.Model):
         return f'{self.inicio:%H:%M}-{self.fim:%H:%M}'
 
 
+class CodigoVerificacao(models.Model):
+    """Código de 6 dígitos enviado por e-mail na segunda etapa do login (MFA).
+
+    Só o hash do código é guardado. Cada código vale por alguns minutos, pode
+    ser usado uma vez e aceita um número limitado de tentativas.
+    """
+
+    usuario = models.ForeignKey(User, on_delete=models.CASCADE, related_name='codigos_verificacao')
+    codigo_hash = models.CharField(max_length=64)
+    criado_em = models.DateTimeField(auto_now_add=True)
+    expira_em = models.DateTimeField()
+    tentativas = models.PositiveSmallIntegerField(default=0)
+    usado_em = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['-criado_em']
+        indexes = [models.Index(fields=['usuario', 'criado_em'], name='codigo_usuario_criado')]
+        verbose_name = 'código de verificação'
+        verbose_name_plural = 'códigos de verificação'
+
+    def __str__(self):
+        return f'Código de {self.usuario} ({self.criado_em:%d/%m/%Y %H:%M})'
+
+
 class AgendamentoQuerySet(models.QuerySet):
     def _agora(self, agora=None):
         return timezone.localtime(agora) if agora else timezone.localtime()

@@ -1,15 +1,15 @@
 # Alterações em relação ao projeto original
 
-Comparação entre o projeto como foi recebido (antes de qualquer alteração, em 19/10/2026) e a versão atual (**2.7.0**).
+Comparação entre o projeto como foi recebido (antes de qualquer alteração, em 19/10/2026) e a versão atual (**2.8.0**).
 
-O projeto original não estava sob controle de versão. A tag `v1.0.0` já inclui as primeiras correções (seção 1). Por isso, o `git diff v1.0.0 v2.7.0` mostra tudo, **exceto** essas correções.
+O projeto original não estava sob controle de versão. A tag `v1.0.0` já inclui as primeiras correções (seção 1). Por isso, o `git diff v1.0.0 v2.8.0` mostra tudo, **exceto** essas correções.
 
 ## Resumo
 
 | | Original | Atual |
 |---|---|---|
-| Versionamento | nenhum | git, com tags `v1.0.0`, `v2.0.0`, `v2.0.1`, `v2.1.0`, `v2.1.1`, `v2.2.0`, `v2.3.0`, `v2.4.0`, `v2.5.0`, `v2.6.0` e `v2.7.0` |
-| Testes automatizados | 20 | 110 |
+| Versionamento | nenhum | git, com tags `v1.0.0`, `v2.0.0`, `v2.0.1`, `v2.1.0`, `v2.1.1`, `v2.2.0`, `v2.3.0`, `v2.4.0`, `v2.5.0`, `v2.6.0`, `v2.7.0` e `v2.8.0` |
+| Testes automatizados | 20 | 132 |
 | Python (`.py`) | ~1.550 linhas | ~2.130 linhas |
 | Templates (`.html`) | ~2.800 linhas, 9 páginas independentes | ~780 linhas: 3 layouts base, 14 páginas e 7 partes reaproveitadas |
 | CSS | ~2.180 linhas (`style.css`, 54 KB) + CSS dentro de 6 templates + Bootstrap na página inicial | ~380 linhas (`app.css`) |
@@ -58,6 +58,7 @@ O projeto original não estava sob controle de versão. A tag `v1.0.0` já inclu
 | A senha real do banco e a SECRET_KEY antiga estavam escritas no `ANALISE_PROJETO.md` | Arquivo removido (a senha estava exposta: convém trocá-la) |
 | `criar_usuario_teste.py` com senha fixa `teste123456` | Comando `python manage.py criar_usuario_teste` com senha aleatória; `popular_demo` gera dados fictícios com usuários que não conseguem entrar |
 | Login sem limite de tentativas | Bloqueio por 15 minutos após 5 erros (configurável) |
+| Login só com senha | Verificação em duas etapas: código de 6 dígitos por e-mail, inclusive no `/admin/`, com opção de confiar no navegador por 30 dias |
 | Sem recuperação de senha | Recuperação por e-mail (`/senha/recuperar/`) e troca de senha no perfil |
 | Cadastro e login com nome de usuário | Cadastro só com nome e e-mail; login pelo e-mail. Só o administrador tem nome de usuário |
 | Qualquer `is_staff` podia agendar; contas novas não tinham caminho claro | Grupo **Professores** controla quem agenda; a tela avisa quem aguarda liberação |
@@ -66,7 +67,7 @@ O projeto original não estava sob controle de versão. A tag `v1.0.0` já inclu
 
 ## 3. Banco de dados
 
-Migrações novas: `0008` a `0012` (a `0012` faz o login interno de cada usuário comum ser o próprio e-mail). Foram testadas antes numa cópia do banco, inclusive o caminho de volta (rollback).
+Migrações novas: `0008` a `0013` (a `0012` faz o login interno de cada usuário comum ser o próprio e-mail; a `0013` cria a tabela dos códigos de verificação). Foram testadas antes numa cópia do banco, inclusive o caminho de volta (rollback).
 
 - **Novos modelos `Ambiente` e `Horario`.** A migração cria os 3 ambientes e os 15 horários que eram fixos no código. Ambientes e horários podem ser desativados sem apagar o histórico.
 - **`Agendamento.ambiente` e `Agendamento.horario`** passaram de texto (`'LAB_INFO'`, `'07:00-07:50'`) para referências a esses modelos. Os 4 agendamentos existentes foram convertidos.
@@ -132,5 +133,5 @@ Migrações novas: `0008` a `0012` (a `0012` faz o login interno de cada usuári
 
 ```bash
 git log --oneline --decorate
-git diff --stat v1.0.0 v2.7.0
+git diff --stat v1.0.0 v2.8.0
 ```

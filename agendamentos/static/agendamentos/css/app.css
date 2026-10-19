@@ -495,6 +495,7 @@ a.celula-editavel::after { content: 'Alterar ›'; display: block; margin-top: .
 .acesso-marca img { height: 56px; width: auto; }
 .acesso-marca h1 { margin: .75rem 0 .25rem; font-size: 1.45rem; }
 .acesso-marca p { color: var(--texto-suave); margin: 0; }
+.campo-codigo { font-size: 1.6rem; letter-spacing: .5em; text-align: center; font-variant-numeric: tabular-nums; padding-left: 1.1rem; }
 .acesso-links { text-align: center; margin-top: 1rem; font-size: .9rem; display: grid; gap: .35rem; }
 
 /* ---------- Dados do perfil ---------- */

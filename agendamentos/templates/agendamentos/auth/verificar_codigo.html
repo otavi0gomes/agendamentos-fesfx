@@ -1,0 +1,41 @@
+{% extends 'agendamentos/base_acesso.html' %}
+{% load static %}
+
+{% block titulo %}Código de acesso{% endblock %}
+{% block cabecalho %}Confirme que é você{% endblock %}
+{% block subtitulo %}Enviamos um código de 6 dígitos para <strong>{{ email_mascarado }}</strong>{% endblock %}
+
+{% block conteudo %}
+<form method="post" class="formulario" novalidate>
+   {% csrf_token %}
+   <div class="campo">
+      <label for="codigo">Código</label>
+      <input type="text" id="codigo" name="codigo" class="campo-codigo" inputmode="numeric" pattern="[0-9]*"
+             autocomplete="one-time-code" maxlength="7" placeholder="000000" autofocus required>
+      <span class="campo-ajuda">Vale por {{ minutos_validade }} minutos. Confira também a caixa de spam.</span>
+   </div>
+   <label class="caixa-selecao">
+      <input type="checkbox" name="confiar" value="1">
+      Confiar neste navegador por {{ dias_confiar }} dias
+   </label>
+   <button type="submit" class="botao botao-primario botao-largo">Entrar</button>
+</form>
+
+<form method="post" action="{% url 'reenviar_codigo' %}" class="mt" data-reenviar data-espera="{{ espera_reenvio }}">
+   {% csrf_token %}
+   <button type="submit" class="botao botao-largo" {% if espera_reenvio %}disabled{% endif %}>
+      Reenviar código{% if espera_reenvio %} (<span data-contagem>{{ espera_reenvio }}</span>s){% endif %}
+   </button>
+</form>
+{% endblock %}
+
+{% block links %}
+<form method="post" action="{% url 'cancelar_verificacao' %}">
+   {% csrf_token %}
+   <button type="submit" class="botao botao-texto">Voltar para o login</button>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'agendamentos/js/verificar_codigo.js' %}?v={{ versao }}"></script>
+{% endblock %}

@@ -18,6 +18,9 @@ urlpatterns = [
 
     path('registrar/', views.registrar, name='registrar'),
     path('login/', views.fazer_login, name='login'),
+    path('login/codigo/', views.verificar_codigo, name='verificar_codigo'),
+    path('login/codigo/reenviar/', views.reenviar_codigo, name='reenviar_codigo'),
+    path('login/codigo/cancelar/', views.cancelar_verificacao, name='cancelar_verificacao'),
     path('logout/', views.fazer_logout, name='logout'),
     path('perfil/', views.perfil_usuario, name='perfil'),
 

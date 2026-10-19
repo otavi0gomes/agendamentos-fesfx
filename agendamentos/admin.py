@@ -4,7 +4,7 @@ from django.contrib import admin
 from django.http import HttpResponse
 from django.utils import timezone
 
-from .models import Agendamento, Ambiente, Horario
+from .models import Agendamento, Ambiente, CodigoVerificacao, Horario
 
 
 @admin.register(Ambiente)
@@ -36,6 +36,21 @@ def exportar_csv(modeladmin, request, queryset):
             a.professor, a.turma, a.aula, a.get_segmento_display(), a.get_recorrencia_display(),
         ])
     return resposta
+
+
+@admin.register(CodigoVerificacao)
+class CodigoVerificacaoAdmin(admin.ModelAdmin):
+    """Só consulta: mostra quando códigos foram pedidos e usados (o código em si não é guardado)"""
+    list_display = ('usuario', 'criado_em', 'expira_em', 'tentativas', 'usado_em')
+    list_filter = ('criado_em',)
+    search_fields = ('usuario__email', 'usuario__first_name')
+    readonly_fields = ('usuario', 'codigo_hash', 'criado_em', 'expira_em', 'tentativas', 'usado_em')
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(Agendamento)

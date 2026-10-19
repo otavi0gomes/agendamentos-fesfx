@@ -56,12 +56,20 @@ class RegistroTest(BaseTestCase):
         self.assertIn('password2', resposta.context['form'].errors)
 
 
+def codigo_do_ultimo_email():
+    return re.search(r'\b(\d{6})\b', mail.outbox[-1].body).group(1)
+
+
 class LoginTest(BaseTestCase):
     def setUp(self):
         cache.clear()
 
     def entrar_pelo_form(self, login, senha=SENHA, url=None):
-        return self.client.post(url or reverse('login'), {'username': login, 'password': senha})
+        """Faz as duas etapas: senha e, se ela estiver certa, o código enviado por e-mail"""
+        resposta = self.client.post(url or reverse('login'), {'username': login, 'password': senha})
+        if resposta.status_code == 302 and resposta.url == reverse('verificar_codigo'):
+            resposta = self.client.post(reverse('verificar_codigo'), {'codigo': codigo_do_ultimo_email()})
+        return resposta
 
     def test_login_pelo_email_e_logout(self):
         self.assertRedirects(self.entrar_pelo_form('prof_a@example.com'), reverse('home'))

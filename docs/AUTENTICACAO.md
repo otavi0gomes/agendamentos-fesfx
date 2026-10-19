@@ -28,6 +28,30 @@ Na migração para a versão 2.0, quem já era professor pela regra antiga (`is_
 - Depois de **5 tentativas erradas** (`LOGIN_MAX_TENTATIVAS`), o login daquele usuário fica bloqueado por **15 minutos** (`LOGIN_BLOQUEIO_MINUTOS`), nesse navegador/IP.
 - O bloqueio fica no cache em memória do processo. Com vários processos em produção, troque `CACHES` por um cache compartilhado (Redis ou banco).
 
+## Verificação em duas etapas (código por e-mail)
+
+Vale para **todos os usuários**, inclusive o administrador e o login do `/admin/`.
+
+1. A pessoa entra com e-mail e senha.
+2. Com a senha certa, o sistema envia um **código de 6 dígitos** para o e-mail da conta e abre a tela "Confirme que é você". Até digitar o código, ela **não está logada**.
+3. Com o código certo, o acesso é liberado.
+
+| Regra | Padrão | Variável no `.env` |
+|---|---|---|
+| Validade do código | 10 minutos | `MFA_CODIGO_MINUTOS` |
+| Tentativas por código | 5 | `MFA_MAX_TENTATIVAS` |
+| Espera para reenviar | 60 segundos | `MFA_REENVIO_SEGUNDOS` |
+| Códigos por hora, por conta | 6 | `MFA_MAX_CODIGOS_POR_HORA` |
+| "Confiar neste navegador" | 30 dias | `MFA_CONFIAR_DIAS` |
+| Liga/desliga a verificação | ligada | `MFA_ATIVO` |
+
+- O código é de uso único, e pedir um novo invalida o anterior. O banco guarda só o hash do código.
+- **Navegador confiável:** marcando a opção na tela do código, aquele navegador não pede código para aquela conta pelo período configurado. Trocar a senha cancela a confiança em todos os navegadores.
+- **Desenvolvimento:** o e-mail com o código aparece no terminal do `runserver`.
+- **Produção:** configure o SMTP no `.env` antes de publicar. Sem envio de e-mail, ninguém entra.
+- **Emergência:** se o envio de e-mail parar, `MFA_ATIVO=false` no `.env` (e reiniciar o servidor) volta ao login só com senha. Ligue de novo assim que o e-mail voltar.
+- Contas sem e-mail não conseguem entrar. A coordenação precisa cadastrar o e-mail no admin.
+
 ## Recuperação de senha
 
 `/senha/recuperar/` envia um link por e-mail para criar uma nova senha.

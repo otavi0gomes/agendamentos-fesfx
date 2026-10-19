@@ -127,9 +127,17 @@ CACHES = {
     }
 }
 
+# Verificação em duas etapas (código enviado por e-mail no login)
+MFA_ATIVO = env_bool('MFA_ATIVO', True)
+MFA_CODIGO_MINUTOS = int(os.environ.get('MFA_CODIGO_MINUTOS', '10'))
+MFA_MAX_TENTATIVAS = int(os.environ.get('MFA_MAX_TENTATIVAS', '5'))
+MFA_REENVIO_SEGUNDOS = int(os.environ.get('MFA_REENVIO_SEGUNDOS', '60'))
+MFA_MAX_CODIGOS_POR_HORA = int(os.environ.get('MFA_MAX_CODIGOS_POR_HORA', '6'))
+MFA_CONFIAR_DIAS = int(os.environ.get('MFA_CONFIAR_DIAS', '30'))
+
 # Nome do grupo cujos membros podem criar agendamentos
 GRUPO_PROFESSORES = 'Professores'
 
 # Versão do sistema (ver CHANGELOG.md). Vai no endereço do CSS/JS para o
 # navegador baixar os arquivos novos a cada versão em vez de usar o cache.
-VERSAO = '2.7.0'
+VERSAO = '2.8.0'

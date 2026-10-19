@@ -1,14 +1,19 @@
+from datetime import datetime, timedelta
+
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordChangeForm
+from django.contrib.auth.models import User
 from django.shortcuts import redirect, render
+from django.urls import reverse
+from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from ..forms import LoginForm, PerfilForm, RegistroForm
-from ..services import seguranca
+from ..services import mfa, seguranca
 from ..usuarios import nome_exibicao
 from ..utils import exibir_erros_formulario
 
@@ -31,6 +36,21 @@ def registrar(request):
     return render(request, 'agendamentos/auth/registrar.html', {'form': form})
 
 
+SESSAO_MFA = 'mfa_pendente'
+
+
+def _destino_seguro(request, destino):
+    if url_has_allowed_host_and_scheme(destino, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        return destino
+    return reverse('home')
+
+
+def _concluir_login(request, usuario, destino):
+    login(request, usuario)
+    messages.success(request, f'Bem-vindo(a), {usuario.first_name or nome_exibicao(usuario)}!')
+    return redirect(_destino_seguro(request, destino))
+
+
 def fazer_login(request):
     if request.user.is_authenticated:
         return redirect('home')
@@ -46,17 +66,89 @@ def fazer_login(request):
             )
         elif form.is_valid():
             seguranca.limpar_falhas(request, username)
-            login(request, form.get_user())
-            messages.success(request, f'Bem-vindo(a), {form.get_user().first_name or nome_exibicao(form.get_user())}!')
+            usuario = form.get_user()
             destino = request.GET.get('next', '')
-            if url_has_allowed_host_and_scheme(destino, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
-                return redirect(destino)
-            return redirect('home')
+            if not settings.MFA_ATIVO or mfa.navegador_confiavel(request, usuario):
+                return _concluir_login(request, usuario, destino)
+            if not usuario.email:
+                messages.error(request, 'Sua conta não tem e-mail cadastrado para receber o código. Fale com a coordenação.')
+                return render(request, 'agendamentos/auth/login.html', {'form': form})
+
+            # Senha certa: falta o código enviado por e-mail. Até lá a pessoa não está logada.
+            try:
+                mfa.enviar_codigo(usuario, respeitar_espera=False)
+            except mfa.LimiteDeCodigos:
+                messages.error(request, 'Muitos códigos pedidos na última hora. Aguarde um pouco e tente de novo.')
+                return render(request, 'agendamentos/auth/login.html', {'form': form})
+            request.session[SESSAO_MFA] = {
+                'usuario': usuario.pk,
+                'destino': destino,
+                'inicio': timezone.now().isoformat(),
+            }
+            return redirect('verificar_codigo')
         else:
             seguranca.registrar_falha(request, username)
             exibir_erros_formulario(request, form)
 
     return render(request, 'agendamentos/auth/login.html', {'form': form})
+
+
+def _usuario_pendente(request):
+    """Usuário que acertou a senha e ainda não digitou o código (ou None)"""
+    pendente = request.session.get(SESSAO_MFA)
+    if not pendente:
+        return None
+    inicio = datetime.fromisoformat(pendente['inicio'])
+    # A etapa do código precisa ser concluída em até 30 minutos depois da senha
+    if timezone.now() - inicio > timedelta(minutes=30):
+        request.session.pop(SESSAO_MFA, None)
+        return None
+    return User.objects.filter(pk=pendente['usuario'], is_active=True).first()
+
+
+def verificar_codigo(request):
+    usuario = _usuario_pendente(request)
+    if usuario is None:
+        messages.warning(request, 'Entre com seu e-mail e senha para receber um código.')
+        return redirect('login')
+
+    if request.method == 'POST':
+        ok, erro = mfa.conferir_codigo(usuario, request.POST.get('codigo'))
+        if ok:
+            destino = request.session.pop(SESSAO_MFA, {}).get('destino', '')
+            resposta = _concluir_login(request, usuario, destino)
+            if request.POST.get('confiar') == '1':
+                mfa.marcar_navegador_confiavel(resposta, usuario)
+            return resposta
+        messages.error(request, erro)
+
+    return render(request, 'agendamentos/auth/verificar_codigo.html', {
+        'email_mascarado': mfa.mascarar_email(usuario.email),
+        'espera_reenvio': mfa.segundos_para_reenviar(usuario),
+        'minutos_validade': settings.MFA_CODIGO_MINUTOS,
+        'dias_confiar': settings.MFA_CONFIAR_DIAS,
+    })
+
+
+@require_POST
+def reenviar_codigo(request):
+    usuario = _usuario_pendente(request)
+    if usuario is None:
+        return redirect('login')
+    try:
+        mfa.enviar_codigo(usuario)
+        messages.success(request, f'Enviamos um novo código para {mfa.mascarar_email(usuario.email)}.')
+    except mfa.ReenvioMuitoCedo as espera:
+        messages.warning(request, f'Aguarde {espera.segundos} segundos para pedir outro código.')
+    except mfa.LimiteDeCodigos:
+        messages.error(request, 'Muitos códigos pedidos na última hora. Aguarde um pouco e tente de novo.')
+    return redirect('verificar_codigo')
+
+
+@require_POST
+def cancelar_verificacao(request):
+    request.session.pop(SESSAO_MFA, None)
+    return redirect('login')
 
 
 @require_POST
