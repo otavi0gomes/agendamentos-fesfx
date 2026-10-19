@@ -24,3 +24,6 @@ backups/
 .idea/
 .claude/settings.local.json
 .claude/
+
+# Pacotes gerados para enviar ao servidor
+publicar/
