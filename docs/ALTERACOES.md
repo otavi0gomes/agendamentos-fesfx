@@ -1,15 +1,15 @@
 # Alterações em relação ao projeto original
 
-Comparação entre o projeto como foi recebido (antes de qualquer alteração, em 19/10/2026) e a versão atual (**2.0.1**).
+Comparação entre o projeto como foi recebido (antes de qualquer alteração, em 19/10/2026) e a versão atual (**2.1.0**).
 
-O projeto original não estava sob controle de versão. A tag `v1.0.0` já inclui as primeiras correções (seção 1). Por isso, o `git diff v1.0.0 v2.0.1` mostra tudo, **exceto** essas correções.
+O projeto original não estava sob controle de versão. A tag `v1.0.0` já inclui as primeiras correções (seção 1). Por isso, o `git diff v1.0.0 v2.1.0` mostra tudo, **exceto** essas correções.
 
 ## Resumo
 
 | | Original | Atual |
 |---|---|---|
-| Versionamento | nenhum | git, com tags `v1.0.0`, `v2.0.0` e `v2.0.1` |
-| Testes automatizados | 20 | 77 |
+| Versionamento | nenhum | git, com tags `v1.0.0`, `v2.0.0`, `v2.0.1` e `v2.1.0` |
+| Testes automatizados | 20 | 78 |
 | Python (`.py`) | ~1.550 linhas | ~2.130 linhas |
 | Templates (`.html`) | ~2.800 linhas, 9 páginas independentes | ~780 linhas: 3 layouts base, 14 páginas e 7 partes reaproveitadas |
 | CSS | ~2.180 linhas (`style.css`, 54 KB) + CSS dentro de 6 templates + Bootstrap na página inicial | ~380 linhas (`app.css`) |
@@ -56,7 +56,7 @@ O projeto original não estava sob controle de versão. A tag `v1.0.0` já inclu
 | **XSS**: turma e aula entravam como HTML no calendário e no modal de edição; o calendário usava `{{ ...|safe }}` | Dados via `json_script` e `textContent`; nada digitado vira HTML |
 | Nome e e-mail do usuário entravam sem escape no PDF | Escapados |
 | A senha real do banco e a SECRET_KEY antiga estavam escritas no `ANALISE_PROJETO.md` | Arquivo removido (a senha estava exposta: convém trocá-la) |
-| `criar_usuario_teste.py` com senha fixa `teste123456` | Comando `python manage.py criar_usuario_teste` com senha aleatória |
+| `criar_usuario_teste.py` com senha fixa `teste123456` | Comando `python manage.py criar_usuario_teste` com senha aleatória; `popular_demo` gera dados fictícios com usuários que não conseguem entrar |
 | Login sem limite de tentativas | Bloqueio por 15 minutos após 5 erros (configurável) |
 | Sem recuperação de senha | Recuperação por e-mail (`/senha/recuperar/`) e troca de senha no perfil |
 | Qualquer `is_staff` podia agendar; contas novas não tinham caminho claro | Grupo **Professores** controla quem agenda; a tela avisa quem aguarda liberação |
@@ -130,5 +130,5 @@ Migrações novas: `0008` a `0011`. Foram testadas antes numa cópia do banco, i
 
 ```bash
 git log --oneline --decorate
-git diff --stat v1.0.0 v2.0.1
+git diff --stat v1.0.0 v2.1.0
 ```

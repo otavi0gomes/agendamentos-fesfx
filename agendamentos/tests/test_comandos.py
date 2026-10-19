@@ -1,0 +1,34 @@
+from io import StringIO
+
+from django.contrib.auth.models import User
+from django.core.management import call_command
+
+from ..models import Agendamento
+from .base import BaseTestCase
+
+
+class PopularDemoTest(BaseTestCase):
+    def rodar(self, *args):
+        saida = StringIO()
+        call_command('popular_demo', *args, stdout=saida)
+        return saida.getvalue()
+
+    def test_cria_e_limpa(self):
+        meu = self.criar_agendamento()
+        saida = self.rodar('--quantidade', '30', '--semente', '1')
+        self.assertIn('Criados 5 professores', saida)
+
+        demo = Agendamento.objects.filter(usuario__username__startswith='demo_')
+        self.assertGreaterEqual(demo.count(), 30)
+        self.assertTrue(demo.passados().exists())
+        self.assertTrue(demo.futuros().exists())
+        self.assertTrue(demo.filter(recorrencia='SEMANAL').exclude(serie=None).exists())
+        self.assertTrue(all(d.weekday() < 5 for d in demo.values_list('data', flat=True)))
+        self.assertFalse(User.objects.get(username='demo_ana').has_usable_password())
+        self.assertTrue(User.objects.get(username='demo_ana').groups.filter(name='Professores').exists())
+
+        self.assertIn('Rode com --limpar', self.rodar())
+
+        self.assertIn('Removidos 5 professores', self.rodar('--limpar'))
+        self.assertFalse(User.objects.filter(username__startswith='demo_').exists())
+        self.assertTrue(Agendamento.objects.filter(pk=meu.pk).exists())

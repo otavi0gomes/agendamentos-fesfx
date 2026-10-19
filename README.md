@@ -43,6 +43,18 @@ Para criar uma conta de professor de teste (a senha é gerada e exibida):
 python manage.py criar_usuario_teste
 ```
 
+Para ver o sistema com dados, gere professores e agendamentos fictícios: 5 professores com prefixo `demo_`, que não conseguem entrar, cerca de 80 reservas nas 3 semanas anteriores e nas 3 seguintes, e 2 séries semanais.
+
+```bash
+python manage.py popular_demo
+```
+
+Para remover só esses dados, mantendo o resto:
+
+```bash
+python manage.py popular_demo --limpar
+```
+
 ## Testes
 
 ```bash

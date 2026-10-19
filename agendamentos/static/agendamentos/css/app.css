@@ -171,7 +171,7 @@ p { margin: 0 0 .75rem; }
 .cartao-titulo h2 { margin: 0; }
 
 .grade { display: grid; gap: 1rem; }
-.grade-2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+.grade-2 { grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); }
 .grade-4 { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 
 .texto-suave { color: var(--texto-suave); }

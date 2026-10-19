@@ -6,6 +6,14 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.1.0] - 2026-10-19
+
+### Adicionado
+- Comando `python manage.py popular_demo`: cria 5 professores fictícios (`demo_*`, sem senha utilizável) e cerca de 80 agendamentos em dias úteis, nas 3 semanas anteriores e nas 3 seguintes, com 2 séries semanais. Com `--limpar`, remove só esses dados.
+
+### Alterado
+- Os gráficos dos relatórios ficam 2 por linha, em vez de 3 e 1 sozinho embaixo.
+
 ## [2.0.1] - 2026-10-19
 
 Correções encontradas no teste do formulário pelo navegador.
