@@ -1,0 +1,20 @@
+{% if pagina.paginator.num_pages > 1 %}
+<nav class="paginacao" aria-label="Paginação">
+   <span class="texto-suave">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }} · {{ pagina.paginator.count }} registro{{ pagina.paginator.count|pluralize }}</span>
+   <div class="paginacao-links">
+      {% if pagina.has_previous %}
+         <a class="botao botao-pequeno" href="{% querystring page=pagina.previous_page_number %}">‹ Anterior</a>
+      {% endif %}
+      {% for numero in pagina.paginator.page_range %}
+         {% if numero == pagina.number %}
+            <span class="botao botao-pequeno atual" aria-current="page">{{ numero }}</span>
+         {% elif numero > pagina.number|add:'-3' and numero < pagina.number|add:'3' %}
+            <a class="botao botao-pequeno" href="{% querystring page=numero %}">{{ numero }}</a>
+         {% endif %}
+      {% endfor %}
+      {% if pagina.has_next %}
+         <a class="botao botao-pequeno" href="{% querystring page=pagina.next_page_number %}">Próxima ›</a>
+      {% endif %}
+   </div>
+</nav>
+{% endif %}

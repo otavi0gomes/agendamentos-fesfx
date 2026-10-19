@@ -1,0 +1,9 @@
+{% extends 'agendamentos/base_acesso.html' %}
+
+{% block titulo %}Senha alterada{% endblock %}
+{% block cabecalho %}Senha alterada{% endblock %}
+
+{% block conteudo %}
+<p>Sua nova senha foi salva.</p>
+<a class="botao botao-primario botao-largo" href="{% url 'login' %}">Entrar</a>
+{% endblock %}

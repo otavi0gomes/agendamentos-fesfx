@@ -1,0 +1,10 @@
+{% autoescape off %}Olá{% if user.first_name %}, {{ user.first_name }}{% endif %}!
+
+Recebemos um pedido para criar uma nova senha no Sistema de Agendamentos CSFX
+para o usuário {{ user.get_username }}.
+
+Para escolher a nova senha, acesse:
+{{ protocol }}://{{ domain }}{% url 'senha_nova' uidb64=uid token=token %}
+
+Se você não fez esse pedido, ignore este e-mail. Sua senha continua a mesma.
+{% endautoescape %}

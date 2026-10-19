@@ -1,0 +1,33 @@
+{% extends 'agendamentos/base_app.html' %}
+
+{% block titulo %}Excluir reserva{% endblock %}
+{% block classe_pagina %}pagina-estreita{% endblock %}
+
+{% block conteudo %}
+<div class="cabecalho-pagina">
+   <h1>Excluir reserva</h1>
+</div>
+
+<form method="post" class="cartao">
+   {% csrf_token %}
+   <p>Tem certeza que deseja excluir esta reserva? Esta ação não pode ser desfeita.</p>
+   <dl class="lista-dados">
+      <dt>Data</dt><dd>{{ agendamento.data|date:"l, d/m/Y" }}</dd>
+      <dt>Horário</dt><dd>{{ agendamento.horario }} ({{ agendamento.get_turno_display }})</dd>
+      <dt>Ambiente</dt><dd>{{ agendamento.ambiente.nome }}</dd>
+      <dt>Professor</dt><dd>{{ agendamento.professor }}</dd>
+      <dt>Turma</dt><dd>{{ agendamento.turma }} · {{ agendamento.get_segmento_display }}</dd>
+      <dt>Aula</dt><dd>{{ agendamento.aula }}</dd>
+   </dl>
+   {% if total_serie > 1 %}
+   <label class="caixa-selecao mt">
+      <input type="checkbox" name="serie" value="1">
+      Excluir também as próximas reservas desta série ({{ total_serie }} no total)
+   </label>
+   {% endif %}
+   <div class="acoes mt">
+      <button type="submit" class="botao botao-perigo">Excluir</button>
+      <a class="botao" href="{% url 'home' %}">Cancelar</a>
+   </div>
+</form>
+{% endblock %}

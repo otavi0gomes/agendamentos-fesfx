@@ -1,0 +1,21 @@
+{% extends 'agendamentos/base_acesso.html' %}
+
+{% block titulo %}Criar conta{% endblock %}
+{% block cabecalho %}Criar conta{% endblock %}
+{% block subtitulo %}Depois do cadastro, a coordenação libera seu acesso para agendar{% endblock %}
+
+{% block conteudo %}
+<form method="post" class="formulario" novalidate>
+   {% csrf_token %}
+   {% include 'agendamentos/partials/campo.html' with campo=form.first_name %}
+   {% include 'agendamentos/partials/campo.html' with campo=form.username %}
+   {% include 'agendamentos/partials/campo.html' with campo=form.email %}
+   {% include 'agendamentos/partials/campo.html' with campo=form.password1 %}
+   {% include 'agendamentos/partials/campo.html' with campo=form.password2 %}
+   <button type="submit" class="botao botao-primario botao-largo">Criar conta</button>
+</form>
+{% endblock %}
+
+{% block links %}
+<span>Já tem conta? <a href="{% url 'login' %}">Entrar</a></span>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends 'agendamentos/base_acesso.html' %}
+
+{% block titulo %}Verifique seu e-mail{% endblock %}
+{% block cabecalho %}Verifique seu e-mail{% endblock %}
+
+{% block conteudo %}
+<p>Se existir uma conta com o e-mail informado, você vai receber em instantes um link para criar uma nova senha.</p>
+<p class="texto-suave">Não chegou? Confira a caixa de spam ou peça ajuda à coordenação.</p>
+{% endblock %}
+
+{% block links %}<a href="{% url 'login' %}">Voltar para o login</a>{% endblock %}

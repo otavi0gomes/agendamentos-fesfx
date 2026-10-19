@@ -1,0 +1,69 @@
+{% extends 'agendamentos/base_app.html' %}
+
+{% block titulo %}Disponibilidade{% endblock %}
+
+{% block conteudo %}
+<div class="cabecalho-pagina">
+   <div>
+      <h1>Disponibilidade</h1>
+      <p>Todos os ambientes em {{ data|date:"l, j \d\e F \d\e Y"|lower }}.{% if pode_agendar %} Clique em um horário livre para reservar.{% endif %}</p>
+   </div>
+   <form method="get" class="navegacao-data" aria-label="Escolher data">
+      <a class="botao" href="?data={{ anterior|date:'Y-m-d' }}" aria-label="Dia anterior">‹</a>
+      <label class="sr-only" for="data">Data</label>
+      <input type="date" id="data" name="data" value="{{ data|date:'Y-m-d' }}" onchange="this.form.submit()">
+      <a class="botao" href="?data={{ proximo|date:'Y-m-d' }}" aria-label="Próximo dia">›</a>
+      <a class="botao" href="{% url 'disponibilidade' %}">Hoje</a>
+      <noscript><button type="submit" class="botao">Ver</button></noscript>
+   </form>
+</div>
+
+<section class="cartao">
+   {% if ambientes and linhas %}
+   <div class="tabela-rolagem">
+      <table class="tabela disponibilidade">
+         <thead>
+            <tr>
+               <th scope="col">Horário</th>
+               {% for ambiente in ambientes %}<th scope="col">{{ ambiente.nome }}</th>{% endfor %}
+            </tr>
+         </thead>
+         <tbody>
+            {% for linha in linhas %}
+               {% ifchanged linha.horario.turno %}
+               <tr class="linha-turno"><th colspan="{{ ambientes|length|add:1 }}">{{ linha.horario.get_turno_display }}</th></tr>
+               {% endifchanged %}
+               <tr{% if linha.encerrado %} class="linha-encerrada"{% endif %}>
+                  <td>{{ linha.horario }}</td>
+                  {% for celula in linha.celulas %}
+                  <td>
+                     {% if celula.agendamento %}
+                        <div class="celula-ocupada">
+                           <strong>{{ celula.agendamento.turma }}</strong>
+                           {{ celula.agendamento.professor }}
+                        </div>
+                     {% elif linha.encerrado %}
+                        <div class="celula-livre"><span class="texto-suave">—</span></div>
+                     {% elif pode_agendar %}
+                        <div class="celula-livre">
+                           <a href="{% url 'home' %}?novo=1&data={{ data|date:'Y-m-d' }}&ambiente={{ celula.ambiente.pk }}&horario={{ linha.horario.pk }}"
+                              aria-label="Reservar {{ celula.ambiente.nome }}, {{ linha.horario }}">Livre</a>
+                        </div>
+                     {% else %}
+                        <div class="celula-livre"><span>Livre</span></div>
+                     {% endif %}
+                  </td>
+                  {% endfor %}
+               </tr>
+            {% endfor %}
+         </tbody>
+      </table>
+   </div>
+   {% else %}
+   <div class="vazio">
+      <h3>Nenhum ambiente ou horário ativo</h3>
+      <p>Cadastre ambientes e horários na administração.</p>
+   </div>
+   {% endif %}
+</section>
+{% endblock %}

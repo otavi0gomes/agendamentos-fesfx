@@ -1,0 +1,50 @@
+{% extends 'agendamentos/base_app.html' %}
+
+{% block titulo %}Meu perfil{% endblock %}
+{% block classe_pagina %}pagina-estreita{% endblock %}
+
+{% block conteudo %}
+<div class="cabecalho-pagina">
+   <div>
+      <h1>Meu perfil</h1>
+      <p>{{ user.username }}{% if pode_agendar %} · pode criar reservas{% else %} · aguardando liberação para agendar{% endif %}</p>
+   </div>
+</div>
+
+<section class="cartao">
+   <dl class="lista-dados">
+      <dt>Usuário</dt><dd>{{ user.username }}</dd>
+      <dt>Cadastro</dt><dd>{{ user.date_joined|date:"d/m/Y \à\s H:i" }}</dd>
+      <dt>Último acesso</dt><dd>{{ user.last_login|date:"d/m/Y \à\s H:i"|default:"—" }}</dd>
+      <dt>Grupos</dt><dd>{% for grupo in user.groups.all %}{{ grupo.name }}{% if not forloop.last %}, {% endif %}{% empty %}nenhum{% endfor %}</dd>
+   </dl>
+</section>
+
+<form method="post" class="cartao" novalidate>
+   {% csrf_token %}
+   <input type="hidden" name="acao" value="dados">
+   <h2>Dados pessoais</h2>
+   <div class="formulario formulario-2col">
+      {% include 'agendamentos/partials/campo.html' with campo=form.first_name %}
+      {% include 'agendamentos/partials/campo.html' with campo=form.last_name %}
+      {% include 'agendamentos/partials/campo.html' with campo=form.email largo=True %}
+   </div>
+   <div class="acoes mt">
+      <button type="submit" class="botao botao-primario">Salvar dados</button>
+   </div>
+</form>
+
+<form method="post" class="cartao" novalidate>
+   {% csrf_token %}
+   <input type="hidden" name="acao" value="senha">
+   <h2>Alterar senha</h2>
+   <div class="formulario">
+      {% include 'agendamentos/partials/campo.html' with campo=form_senha.old_password %}
+      {% include 'agendamentos/partials/campo.html' with campo=form_senha.new_password1 %}
+      {% include 'agendamentos/partials/campo.html' with campo=form_senha.new_password2 %}
+   </div>
+   <div class="acoes mt">
+      <button type="submit" class="botao botao-primario">Alterar senha</button>
+   </div>
+</form>
+{% endblock %}

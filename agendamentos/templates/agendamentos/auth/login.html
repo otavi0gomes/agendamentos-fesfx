@@ -1,0 +1,19 @@
+{% extends 'agendamentos/base_acesso.html' %}
+
+{% block titulo %}Entrar{% endblock %}
+{% block cabecalho %}Sistema de Agendamentos{% endblock %}
+{% block subtitulo %}Entre para reservar ambientes{% endblock %}
+
+{% block conteudo %}
+<form method="post" class="formulario" novalidate>
+   {% csrf_token %}
+   {% include 'agendamentos/partials/campo.html' with campo=form.username %}
+   {% include 'agendamentos/partials/campo.html' with campo=form.password %}
+   <button type="submit" class="botao botao-primario botao-largo">Entrar</button>
+</form>
+{% endblock %}
+
+{% block links %}
+<a href="{% url 'senha_recuperar' %}">Esqueci minha senha</a>
+<span>Não tem conta? <a href="{% url 'registrar' %}">Registre-se</a></span>
+{% endblock %}

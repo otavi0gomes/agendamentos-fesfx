@@ -1,0 +1,15 @@
+{% extends 'agendamentos/base_acesso.html' %}
+
+{% block titulo %}Recuperar senha{% endblock %}
+{% block cabecalho %}Recuperar senha{% endblock %}
+{% block subtitulo %}Enviaremos um link para criar uma nova senha{% endblock %}
+
+{% block conteudo %}
+<form method="post" class="formulario" novalidate>
+   {% csrf_token %}
+   {% include 'agendamentos/partials/campo.html' with campo=form.email %}
+   <button type="submit" class="botao botao-primario botao-largo">Enviar link</button>
+</form>
+{% endblock %}
+
+{% block links %}<a href="{% url 'login' %}">Voltar para o login</a>{% endblock %}

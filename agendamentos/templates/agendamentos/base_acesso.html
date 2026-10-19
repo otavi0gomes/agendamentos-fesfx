@@ -1,0 +1,19 @@
+{% extends 'agendamentos/base.html' %}
+{% load static %}
+
+{% block corpo %}
+<main class="acesso">
+   <div class="acesso-caixa">
+      <div class="acesso-marca">
+         <img src="{% static 'agendamentos/images/logo fsfx.png' %}" alt="CSFX">
+         <h1>{% block cabecalho %}{% endblock %}</h1>
+         <p>{% block subtitulo %}{% endblock %}</p>
+      </div>
+      <div class="cartao">
+         {% include 'agendamentos/partials/mensagens.html' %}
+         {% block conteudo %}{% endblock %}
+      </div>
+      <div class="acesso-links">{% block links %}{% endblock %}</div>
+   </div>
+</main>
+{% endblock %}

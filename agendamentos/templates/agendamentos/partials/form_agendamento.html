@@ -1,0 +1,45 @@
+{# Campos do agendamento. Usado no modal de criação e na página de edição. #}
+{{ form.horarios_por_turno|json_script:"horarios-dados" }}
+<div class="formulario formulario-2col">
+   {% if conflitos %}
+   <div class="bloco-conflitos">
+      <strong>Datas já ocupadas neste ambiente e horário:</strong>
+      {% for data in conflitos %}{{ data|date:"d/m (D)" }}{% if not forloop.last %}, {% endif %}{% endfor %}.
+      {% if form.quantidade %}
+      <label class="caixa-selecao mt">
+         <input type="checkbox" name="ignorar_conflitos" value="on">
+         Criar mesmo assim, pulando as datas ocupadas
+      </label>
+      {% endif %}
+   </div>
+   {% endif %}
+
+   {% for erro in form.non_field_errors %}
+   <div class="bloco-conflitos">{{ erro }}</div>
+   {% endfor %}
+
+   {% include 'agendamentos/partials/campo.html' with campo=form.data %}
+   {% include 'agendamentos/partials/campo.html' with campo=form.ambiente %}
+   {% include 'agendamentos/partials/campo.html' with campo=form.turno %}
+   {% include 'agendamentos/partials/campo.html' with campo=form.horario %}
+   {% include 'agendamentos/partials/campo.html' with campo=form.turma %}
+   {% include 'agendamentos/partials/campo.html' with campo=form.segmento %}
+   {% include 'agendamentos/partials/campo.html' with campo=form.aula largo=True %}
+
+   <div class="campo campo-largo">
+      <span class="campo-rotulo">Professor</span>
+      <input type="text" value="{% firstof professor user.get_full_name user.first_name user.username %}" readonly aria-label="Professor">
+   </div>
+
+   {% if form.recorrencia %}
+   <div class="bloco-recorrencia">
+      {% include 'agendamentos/partials/campo.html' with campo=form.recorrencia %}
+      <div data-repeticao>
+         {% include 'agendamentos/partials/campo.html' with campo=form.quantidade %}
+      </div>
+      <div class="campo campo-largo" data-pular-fim-de-semana>
+         <label class="caixa-selecao">{{ form.pular_fim_de_semana }} {{ form.pular_fim_de_semana.label }}</label>
+      </div>
+   </div>
+   {% endif %}
+</div>

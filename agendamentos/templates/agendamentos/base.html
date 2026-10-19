@@ -1,0 +1,32 @@
+{% load static %}<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>{% block titulo %}Agendamentos{% endblock %} · CSFX</title>
+   <script>
+      // Aplica o tema antes de desenhar a página, para não piscar
+      (function () {
+         var tema = null;
+         try { tema = localStorage.getItem('tema'); } catch (e) {}
+         // Valores salvos pela versão 1 do sistema
+         if (tema === 'dark') tema = 'escuro';
+         if (tema === 'light') tema = 'claro';
+         if (tema !== 'escuro' && tema !== 'claro') tema = null;
+         if (!tema) tema = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro';
+         document.documentElement.dataset.tema = tema;
+      })();
+   </script>
+   <link rel="preconnect" href="https://fonts.googleapis.com">
+   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+   <link rel="stylesheet" href="{% static 'agendamentos/css/app.css' %}?v={{ versao }}">
+   <link rel="icon" href="{% static 'agendamentos/images/logo fsfx.png' %}">
+   {% block head %}{% endblock %}
+</head>
+<body class="{% block classe_body %}{% endblock %}">
+   {% block corpo %}{% endblock %}
+   <script src="{% static 'agendamentos/js/base.js' %}?v={{ versao }}"></script>
+   {% block scripts %}{% endblock %}
+</body>
+</html>

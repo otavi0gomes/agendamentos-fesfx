@@ -1,0 +1,53 @@
+{% extends 'agendamentos/base_app.html' %}
+
+{% block titulo %}Histórico{% endblock %}
+
+{% block conteudo %}
+<div class="cabecalho-pagina">
+   <div>
+      <h1>Histórico</h1>
+      <p>Reservas que já aconteceram{% if ver_todos %}, de todos os professores{% endif %}.</p>
+   </div>
+   <div class="acoes">{% include 'agendamentos/partials/alternar_todos.html' %}</div>
+</div>
+
+<section class="cartao">
+   {% if agendamentos %}
+   <div class="tabela-rolagem">
+      <table class="tabela">
+         <thead>
+            <tr>
+               <th scope="col">Data</th>
+               <th scope="col">Horário</th>
+               <th scope="col">Turno</th>
+               <th scope="col">Ambiente</th>
+               {% if ver_todos %}<th scope="col">Professor</th>{% endif %}
+               <th scope="col">Turma</th>
+               <th scope="col">Aula</th>
+            </tr>
+         </thead>
+         <tbody>
+            {% for agendamento in agendamentos %}
+            <tr>
+               <td>{{ agendamento.data|date:"d/m/Y" }}</td>
+               <td>{{ agendamento.horario }}</td>
+               <td><span class="etiqueta etiqueta-{{ agendamento.horario.turno }}">{{ agendamento.get_turno_display }}</span></td>
+               <td>{{ agendamento.ambiente.nome }}</td>
+               {% if ver_todos %}<td>{{ agendamento.professor }}</td>{% endif %}
+               <td>{{ agendamento.turma }}</td>
+               <td>{{ agendamento.aula }}</td>
+            </tr>
+            {% endfor %}
+         </tbody>
+      </table>
+   </div>
+   {% include 'agendamentos/partials/paginacao.html' with pagina=agendamentos %}
+   {% else %}
+   <div class="vazio">
+      <div class="vazio-icone" aria-hidden="true">🗂️</div>
+      <h3>Nenhuma reserva no histórico</h3>
+      <p>As reservas aparecem aqui depois que o horário da aula termina.</p>
+   </div>
+   {% endif %}
+</section>
+{% endblock %}

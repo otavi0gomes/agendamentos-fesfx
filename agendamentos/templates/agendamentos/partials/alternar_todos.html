@@ -1,0 +1,8 @@
+{# Botão da coordenação para alternar entre "meus agendamentos" e "todos" #}
+{% if user.is_staff or user.is_superuser %}
+   {% if ver_todos %}
+      <a class="botao" href="{% querystring todos=None page=None %}">Ver só os meus</a>
+   {% else %}
+      <a class="botao" href="{% querystring todos='1' page=None %}">Ver de todos</a>
+   {% endif %}
+{% endif %}

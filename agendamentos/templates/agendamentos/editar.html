@@ -1,0 +1,29 @@
+{% extends 'agendamentos/base_app.html' %}
+{% load static %}
+
+{% block titulo %}Editar reserva{% endblock %}
+{% block classe_pagina %}pagina-estreita{% endblock %}
+
+{% block conteudo %}
+<div class="cabecalho-pagina">
+   <div>
+      <h1>Editar reserva</h1>
+      <p>{{ agendamento.data|date:"l, d/m/Y"|capfirst }} · {{ agendamento.horario }} · {{ agendamento.ambiente.nome }}</p>
+   </div>
+   <a class="botao" href="{% url 'home' %}">← Voltar</a>
+</div>
+
+<form method="post" class="cartao" data-form-agendamento data-horarios="horarios-dados"
+      data-url-ocupados="{% url 'api_horarios_ocupados' %}" data-ignorar="{{ agendamento.pk }}" novalidate>
+   {% csrf_token %}
+   {% include 'agendamentos/partials/form_agendamento.html' with professor=agendamento.professor %}
+   <div class="acoes mt">
+      <button type="submit" class="botao botao-primario">Salvar alterações</button>
+      <a class="botao" href="{% url 'home' %}">Cancelar</a>
+   </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'agendamentos/js/agendamento_form.js' %}?v={{ versao }}"></script>
+{% endblock %}

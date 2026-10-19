@@ -1,0 +1,18 @@
+{% extends 'agendamentos/base_acesso.html' %}
+
+{% block titulo %}Nova senha{% endblock %}
+{% block cabecalho %}Nova senha{% endblock %}
+
+{% block conteudo %}
+{% if validlink %}
+<form method="post" class="formulario" novalidate>
+   {% csrf_token %}
+   {% include 'agendamentos/partials/campo.html' with campo=form.new_password1 %}
+   {% include 'agendamentos/partials/campo.html' with campo=form.new_password2 %}
+   <button type="submit" class="botao botao-primario botao-largo">Salvar nova senha</button>
+</form>
+{% else %}
+<p>Este link é inválido ou já foi usado.</p>
+<a class="botao botao-primario botao-largo" href="{% url 'senha_recuperar' %}">Pedir um novo link</a>
+{% endif %}
+{% endblock %}

@@ -1,373 +1,87 @@
+{% extends 'agendamentos/base_app.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Relatórios e Estatísticas - CSFX</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'agendamentos/css/style.css' %}">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <style>
-        .relatorios-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px;
-        }
 
-        .relatorios-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin: 20px 0 40px 0;
-        }
+{% block titulo %}Relatórios{% endblock %}
 
-        .relatorios-header h1 {
-            color: #027ef2;
-            font-size: 2rem;
-            margin: 0;
-        }
+{% block conteudo %}
+<div class="cabecalho-pagina">
+   <div>
+      <h1>Relatórios</h1>
+      <p>Uso dos ambientes{% if ver_todos %} por todos os professores{% endif %}.</p>
+   </div>
+   <div class="acoes">
+      {% include 'agendamentos/partials/alternar_todos.html' %}
+      <a class="botao botao-primario" href="{% url 'exportar_pdf' %}{% if query_pdf %}?{{ query_pdf }}{% endif %}">Exportar PDF</a>
+   </div>
+</div>
 
-        .btn-voltar {
-            background: #f0f0f0;
-            color: #333;
-            padding: 10px 20px;
-            border: none;
-            border-radius: 6px;
-            text-decoration: none;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
+<section class="cartao">
+   <form method="get" class="filtros" aria-label="Filtrar relatório">
+      {% if ver_todos %}<input type="hidden" name="todos" value="1">{% endif %}
+      {% include 'agendamentos/partials/campo.html' with campo=form.data_inicio %}
+      {% include 'agendamentos/partials/campo.html' with campo=form.data_fim %}
+      {% include 'agendamentos/partials/campo.html' with campo=form.ambiente %}
+      <div></div>
+      <div class="acoes">
+         <button type="submit" class="botao botao-primario">Aplicar</button>
+         <a class="botao" href="{% url 'relatorios' %}{% if ver_todos %}?todos=1{% endif %}">Limpar</a>
+      </div>
+   </form>
+   {% for erro in form.non_field_errors %}<p class="campo-erro mt">{{ erro }}</p>{% endfor %}
+</section>
 
-        .btn-voltar:hover {
-            background: #e0e0e0;
-            transform: translateY(-2px);
-        }
+<section class="grade grade-4 mt" aria-label="Resumo">
+   <div class="cartao indicador"><span class="indicador-rotulo">Total</span><span class="indicador-valor">{{ total }}</span><span class="indicador-detalhe">reservas no filtro</span></div>
+   <div class="cartao indicador"><span class="indicador-rotulo">Futuras</span><span class="indicador-valor">{{ total_futuros }}</span><span class="indicador-detalhe">ainda vão acontecer</span></div>
+   <div class="cartao indicador"><span class="indicador-rotulo">Realizadas</span><span class="indicador-valor">{{ total_passados }}</span><span class="indicador-detalhe">já aconteceram</span></div>
+   <div class="cartao indicador"><span class="indicador-rotulo">Ambientes</span><span class="indicador-valor">{{ total_ambientes }}</span><span class="indicador-detalhe">diferentes utilizados</span></div>
+</section>
 
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 20px;
-            margin-bottom: 40px;
-        }
+{% if total %}
+<section class="grade grade-2 mt">
+   <div class="cartao">
+      <h2>Por ambiente</h2>
+      <div class="grafico"><canvas id="grafico-ambiente" aria-label="Reservas por ambiente" role="img"></canvas></div>
+   </div>
+   <div class="cartao">
+      <h2>Por turno</h2>
+      <div class="grafico"><canvas id="grafico-turno" aria-label="Reservas por turno" role="img"></canvas></div>
+   </div>
+   <div class="cartao">
+      <h2>Por dia da semana</h2>
+      <div class="grafico"><canvas id="grafico-dia" aria-label="Reservas por dia da semana" role="img"></canvas></div>
+   </div>
+   <div class="cartao">
+      <h2>Por turma</h2>
+      {% with maior=por_turma.0.total %}
+      <div class="barra-lista">
+         {% for item in por_turma|slice:":12" %}
+         <div class="barra-item">
+            <span>{{ item.turma }}</span>
+            <div class="barra-trilho"><div class="barra-preenchida" style="width: {% widthratio item.total maior 100 %}%"></div></div>
+            <span class="texto-suave">{{ item.total }}</span>
+         </div>
+         {% endfor %}
+      </div>
+      {% if por_turma|length > 12 %}<p class="texto-suave mt">Mostrando as 12 turmas com mais reservas.</p>{% endif %}
+      {% endwith %}
+   </div>
+</section>
+{{ graficos|json_script:"graficos-dados" }}
+{% else %}
+<section class="cartao mt">
+   <div class="vazio">
+      <div class="vazio-icone" aria-hidden="true">📊</div>
+      <h3>Sem reservas para este filtro</h3>
+      <p>Ajuste o período ou o ambiente.</p>
+   </div>
+</section>
+{% endif %}
+{% endblock %}
 
-        .stat-card {
-            background: white;
-            border-radius: 8px;
-            padding: 25px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-            text-align: center;
-            border-top: 4px solid #027ef2;
-        }
-
-        .stat-card h3 {
-            color: #666;
-            font-size: 0.95rem;
-            margin: 0 0 10px 0;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .stat-value {
-            font-size: 2.5rem;
-            font-weight: 700;
-            color: #027ef2;
-            margin: 0;
-        }
-
-        .stat-details {
-            font-size: 0.85rem;
-            color: #999;
-            margin-top: 10px;
-        }
-
-        .charts-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
-            gap: 30px;
-            margin-bottom: 40px;
-        }
-
-        .chart-wrapper {
-            background: white;
-            border-radius: 8px;
-            padding: 25px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-        }
-
-        .chart-wrapper h2 {
-            color: #333;
-            margin: 0 0 20px 0;
-            font-size: 1.2rem;
-        }
-
-        .chart-wrapper canvas {
-            max-height: 300px;
-        }
-
-        .turmas-lista {
-            background: white;
-            border-radius: 8px;
-            padding: 25px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-        }
-
-        .turmas-lista h2 {
-            color: #333;
-            margin: 0 0 20px 0;
-            font-size: 1.2rem;
-        }
-
-        .turma-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 12px 0;
-            border-bottom: 1px solid #eee;
-        }
-
-        .turma-item:last-child {
-            border-bottom: none;
-        }
-
-        .turma-nome {
-            font-weight: 600;
-            color: #333;
-        }
-
-        .turma-count {
-            background: #027ef2;
-            color: white;
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            font-weight: 600;
-        }
-
-        /* Dark theme */
-        body.dark-theme .stat-card {
-            background: #2a2a2a;
-            border-top-color: #42a5f5;
-        }
-
-        body.dark-theme .stat-value {
-            color: #42a5f5;
-        }
-
-        body.dark-theme .stat-card h3 {
-            color: #b0b0b0;
-        }
-
-        body.dark-theme .stat-details {
-            color: #808080;
-        }
-
-        body.dark-theme .chart-wrapper {
-            background: #2a2a2a;
-        }
-
-        body.dark-theme .chart-wrapper h2 {
-            color: #e0e0e0;
-        }
-
-        body.dark-theme .turmas-lista {
-            background: #2a2a2a;
-        }
-
-        body.dark-theme .turmas-lista h2 {
-            color: #e0e0e0;
-        }
-
-        body.dark-theme .turma-nome {
-            color: #e0e0e0;
-        }
-
-        body.dark-theme .turma-item {
-            border-bottom-color: #444;
-        }
-
-        body.dark-theme .btn-voltar {
-            background: #333;
-            color: #e0e0e0;
-        }
-
-        body.dark-theme .btn-voltar:hover {
-            background: #444;
-        }
-
-        body.dark-theme .relatorios-header h1 {
-            color: #42a5f5;
-        }
-
-        @media (max-width: 768px) {
-            .relatorios-header {
-                flex-direction: column;
-                gap: 15px;
-            }
-
-            .charts-container {
-                grid-template-columns: 1fr;
-            }
-
-            .stat-value {
-                font-size: 2rem;
-            }
-        }
-    </style>
-</head>
-<body>
-    <!-- Navbar -->
-    <div class="navbar">
-        <div class="logo">
-            <img src="{% static 'agendamentos/images/logo fsfx.png' %}" alt="CSFX">
-        </div>
-        <div class="user-info">
-            <div class="user-greeting">
-                Olá, <span class="user-name">{{ request.user.first_name }}</span>!
-            </div>
-            <div class="clock-container-navbar">
-                <span class="clock-navbar" id="relogio">
-                    <span id="horas">00</span>:<span id="minutos">00</span>:<span id="segundos">00</span>
-                </span>
-            </div>
-            <form method="post" action="{% url 'logout' %}" style="display:inline;">
-                {% csrf_token %}
-                <button type="submit" class="btn-logout">Sair</button>
-            </form>
-        </div>
-    </div>
-
-    <div class="body-content">
-        <div class="relatorios-container">
-            <div class="relatorios-header">
-                <h1>📊 Relatórios e Estatísticas</h1>
-                <a href="{% url 'home' %}" class="btn-voltar">← Voltar</a>
-            </div>
-
-            <!-- Cards de Estatísticas -->
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <h3>Total de Agendamentos</h3>
-                    <p class="stat-value">{{ total_agendamentos }}</p>
-                    <p class="stat-details">Todos os tempos</p>
-                </div>
-                <div class="stat-card">
-                    <h3>Agendamentos Futuros</h3>
-                    <p class="stat-value">{{ agendamentos_futuros }}</p>
-                    <p class="stat-details">Próximos eventos</p>
-                </div>
-                <div class="stat-card">
-                    <h3>Agendamentos Passados</h3>
-                    <p class="stat-value">{{ agendamentos_passados }}</p>
-                    <p class="stat-details">Histórico</p>
-                </div>
-                <div class="stat-card">
-                    <h3>Ambientes Usados</h3>
-                    <p class="stat-value">{{ ambientes_count }}</p>
-                    <p class="stat-details">Diferentes ambientes</p>
-                </div>
-            </div>
-
-            <!-- Gráficos -->
-            <div class="charts-container">
-                <!-- Gráfico por Turno -->
-                <div class="chart-wrapper">
-                    <h2>Agendamentos por Turno</h2>
-                    <canvas id="chartTurno"></canvas>
-                </div>
-
-                <!-- Gráfico por Ambiente -->
-                <div class="chart-wrapper">
-                    <h2>Agendamentos por Ambiente</h2>
-                    <canvas id="chartAmbiente"></canvas>
-                </div>
-            </div>
-
-            <!-- Lista de Turmas -->
-            <div class="turmas-lista">
-                <h2>Distribuição de Turmas</h2>
-                {% for turma, count in turmas_distribuicao %}
-                <div class="turma-item">
-                    <span class="turma-nome">{{ turma }}</span>
-                    <span class="turma-count">{{ count }} agendamento{{ count|pluralize }}</span>
-                </div>
-                {% empty %}
-                <p>Nenhuma turma registrada.</p>
-                {% endfor %}
-            </div>
-        </div>
-    </div>
-
-    <script>
-        // Relógio
-        function atualizarRelogio() {
-            const agora = new Date();
-            const horas = String(agora.getHours()).padStart(2, '0');
-            const minutos = String(agora.getMinutes()).padStart(2, '0');
-            const segundos = String(agora.getSeconds()).padStart(2, '0');
-            
-            document.getElementById('horas').textContent = horas;
-            document.getElementById('minutos').textContent = minutos;
-            document.getElementById('segundos').textContent = segundos;
-        }
-        
-        atualizarRelogio();
-        setInterval(atualizarRelogio, 1000);
-
-        // Gráfico de Turno
-        const ctxTurno = document.getElementById('chartTurno').getContext('2d');
-        new Chart(ctxTurno, {
-            type: 'doughnut',
-            data: {
-                labels: {{ turnos_labels|safe }},
-                datasets: [{
-                    data: {{ turnos_counts|safe }},
-                    backgroundColor: ['#027ef2', '#10b981', '#f59e0b'],
-                    borderColor: ['#0366cc', '#059669', '#d97706'],
-                    borderWidth: 2
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: true,
-                plugins: {
-                    legend: {
-                        position: 'bottom'
-                    }
-                }
-            }
-        });
-
-        // Gráfico de Ambiente
-        const ctxAmbiente = document.getElementById('chartAmbiente').getContext('2d');
-        new Chart(ctxAmbiente, {
-            type: 'bar',
-            data: {
-                labels: {{ ambientes_labels|safe }},
-                datasets: [{
-                    label: 'Agendamentos',
-                    data: {{ ambientes_counts|safe }},
-                    backgroundColor: '#027ef2',
-                    borderColor: '#0366cc',
-                    borderWidth: 1
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: true,
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        ticks: {
-                            stepSize: 1
-                        }
-                    }
-                }
-            }
-        });
-    </script>
-
-    <script src="{% static 'agendamentos/js/tema.js' %}"></script>
-</body>
-</html>
+{% block scripts %}
+{% if total %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="{% static 'agendamentos/js/relatorios.js' %}?v={{ versao }}"></script>
+{% endif %}
+{% endblock %}

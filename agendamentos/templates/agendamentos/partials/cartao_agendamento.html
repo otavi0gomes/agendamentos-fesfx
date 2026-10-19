@@ -1,0 +1,21 @@
+<article class="agendamento">
+   <div class="agendamento-topo">
+      <span class="agendamento-data">{{ agendamento.data|date:"D, d/m/Y" }}</span>
+      <span class="etiqueta etiqueta-{{ agendamento.horario.turno }}">{{ agendamento.get_turno_display }}</span>
+   </div>
+   <div class="agendamento-titulo">{{ agendamento.aula }}</div>
+   <dl class="agendamento-dados">
+      <dt>Horário</dt><dd>{{ agendamento.horario }}</dd>
+      <dt>Ambiente</dt><dd>{{ agendamento.ambiente.nome }}</dd>
+      <dt>Turma</dt><dd>{{ agendamento.turma }} · {{ agendamento.get_segmento_display }}</dd>
+      {% if ver_todos or agendamento.usuario_id != user.id %}<dt>Professor</dt><dd>{{ agendamento.professor }}</dd>{% endif %}
+      {% if agendamento.serie %}<dt>Série</dt><dd>{{ agendamento.get_recorrencia_display }}</dd>{% endif %}
+   </dl>
+   <div class="agendamento-acoes">
+      <a class="botao botao-pequeno" href="{% url 'editar_agendamento' agendamento.pk %}">Editar</a>
+      <button type="button" class="botao botao-pequeno" data-excluir
+              data-url="{% url 'deletar_agendamento' agendamento.pk %}"
+              data-descricao="{{ agendamento.data|date:'d/m/Y' }}, {{ agendamento.horario }} — {{ agendamento.ambiente.nome }}"
+              data-serie="{% if agendamento.serie %}1{% endif %}">Excluir</button>
+   </div>
+</article>
