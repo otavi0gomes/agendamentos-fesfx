@@ -1,0 +1,696 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Sistema de Agendamentos - CSFX</title>
+   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+   <link rel="stylesheet" href="{% static 'agendamentos/css/style.css' %}?v=20260220b">
+   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="home-page">
+   <header class="navbar">
+      <div class="navbar-left">
+         <div class="logo">
+            <img src="{% static 'agendamentos/images/logo fsfx.png' %}" alt="CSFX">
+         </div>
+         <div class="navbar-title">
+            <h2>Sistema de Agendamentos</h2>
+         </div>
+      </div>
+      <div class="user-info">
+         <div class="user-greeting">
+            Ola, <span class="user-name">{{ request.user.first_name|default:request.user.username }}</span>
+         </div>
+         <div class="clock-navbar" id="relogio">00:00</div>
+         <a href="{% url 'perfil' %}" class="btn-perfil" title="Meu Perfil">👤</a>
+         <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn-logout">Sair</button>
+         </form>
+      </div>
+   </header>
+
+   <main class="body-content">
+      <div class="main-container">
+         <!-- Dashboard com Estatísticas -->
+         <section class="dashboard-stats">
+            <div class="stat-card stat-card-1">
+               <div class="stat-icon" aria-hidden="true">
+                  <svg class="stat-icon-svg" viewBox="0 0 24 24" fill="none">
+                     <rect x="3.5" y="5.5" width="17" height="15" rx="2"></rect>
+                     <path d="M7.5 3.5V7.5M16.5 3.5V7.5M3.5 9.5H20.5"></path>
+                  </svg>
+               </div>
+               <div class="stat-info">
+                  <h4>Agendamentos</h4>
+                  <p class="stat-number">{{ agendamentos.paginator.count }}</p>
+               </div>
+            </div>
+            <div class="stat-card stat-card-2">
+               <div class="stat-icon" aria-hidden="true">
+                  <svg class="stat-icon-svg" viewBox="0 0 24 24" fill="none">
+                     <path d="M7 3.5H17M7 20.5H17"></path>
+                     <path d="M8 4.5C8 8 10 9.5 12 12C14 14.5 16 16 16 19.5"></path>
+                     <path d="M16 4.5C16 8 14 9.5 12 12C10 14.5 8 16 8 19.5"></path>
+                  </svg>
+               </div>
+               <div class="stat-info">
+                  <h4>Próximos</h4>
+                  <p class="stat-number">{{ agendamentos.paginator.count }}</p>
+               </div>
+            </div>
+            <div class="stat-card stat-card-3">
+               <div class="stat-icon" aria-hidden="true">
+                  <svg class="stat-icon-svg" viewBox="0 0 24 24" fill="none">
+                     <rect x="3.5" y="3.5" width="17" height="17" rx="2"></rect>
+                     <path d="M8 12.5L10.8 15.2L16.5 9.5"></path>
+                  </svg>
+               </div>
+               <div class="stat-info">
+                  <h4>Ações Rápidas</h4>
+                  <p class="stat-desc">Organize seus agendamentos</p>
+               </div>
+            </div>
+         </section>
+
+         <section class="info-card home-hero-card">
+            <div class="divider"></div>
+            <p class="hero-kicker">Painel Inteligente</p>
+            <h1>Agende com rapidez e controle total</h1>
+            <img class="brand-logo" src="{% static 'agendamentos/images/logo fsfx.png' %}" alt="FESFX">
+            <p class="description">
+               Bem-vindo ao portal de reservas.<br>
+               Selecione data, ambiente e turno para criar seu agendamento.
+            </p>
+            <div class="hero-pill-group">
+               <span class="hero-pill">Filtro rapido</span>
+               <span class="hero-pill">Historico completo</span>
+               <span class="hero-pill">Exportacao PDF</span>
+            </div>
+         </section>
+
+         {% if messages %}
+         <section class="alerts-container">
+            {% for message in messages %}
+            <div class="alert {% if message.tags == 'error' %}alert-danger{% elif message.tags == 'warning' %}alert-warning{% elif message.tags == 'success' %}alert-success{% else %}alert-info{% endif %}">
+               <div class="alert-header">
+                  <span class="alert-icon">{% if message.tags == 'error' %}⚠️{% elif message.tags == 'warning' %}⚠️{% elif message.tags == 'success' %}✅{% else %}ℹ️{% endif %}</span>
+                  <span class="alert-title">{{ message }}</span>
+                  <button class="alert-close" type="button" onclick="this.closest('.alert').style.display='none';">✕</button>
+               </div>
+            </div>
+            {% endfor %}
+         </section>
+         {% endif %}
+
+         <!-- Notificações de Alerta -->
+         {% if agendamentos_proximos %}
+         <section class="alerts-container">
+            <div class="alert alert-info">
+               <div class="alert-header">
+                  <span class="alert-icon">⏰</span>
+                  <span class="alert-title">Agendamentos Próximos (próximas 24h)</span>
+                  <button class="alert-close" onclick="this.parentElement.parentElement.style.display='none';">✕</button>
+               </div>
+               <div class="alert-content">
+                  {% for agendamento in agendamentos_proximos %}
+                  <div class="alert-item">
+                     <strong>{{ agendamento.data|date:"d/m/Y" }} às {{ agendamento.horario }}</strong>
+                     <span class="alert-detail">{{ agendamento.turma }} - {{ agendamento.aula }}</span>
+                  </div>
+                  {% endfor %}
+               </div>
+            </div>
+         </section>
+         {% endif %}
+
+         <section class="agendamentos-container">
+            <div class="agendamentos-header">
+               <h3>Seus Agendamentos</h3>
+               <div class="btn-group">
+                  <a href="{% url 'calendario' %}" class="btn-calendario" title="Calendário">📅 Calendário</a>
+                  <a href="{% url 'historico' %}" class="btn-historico">⏰ Histórico</a>
+                  <a href="{% url 'relatorios' %}" class="btn-relatorio" title="Ver Relatórios">📊 Relatórios</a>
+                  <a href="{% url 'exportar_pdf' %}" class="btn-exportar" title="Baixar PDF">📥 Exportar PDF</a>
+                  {% if agendamentos %}
+                     <button class="btn-criar" id="btnCriarAgendamento" type="button">+ Criar Novo</button>
+                  {% else %}
+                     <button class="btn-criar" id="btnCriarAgendamento2" type="button">+ Criar Novo</button>
+                  {% endif %}
+               </div>
+            </div>
+
+            <!-- Filtros de Busca -->
+            <div class="filtro-container">
+               <form method="get" action="{% url 'home' %}" class="filtro-form">
+                  <input type="hidden" name="filtrar" value="1">
+                  <div class="filtro-group">
+                     <input type="text" name="busca" placeholder="🔍 Buscar por turma ou aula..." value="{{ request.GET.busca|default:'' }}" class="filtro-input">
+                  </div>
+                  <div class="filtro-group">
+                     <input type="date" name="data_filtro" value="{{ request.GET.data_filtro|default:'' }}" class="filtro-input">
+                  </div>
+                  <div class="filtro-group">
+                     <select name="turno_filtro" class="filtro-input">
+                        <option value="">Todos os turnos</option>
+                        <option value="MATUTINO" {% if request.GET.turno_filtro == 'MATUTINO' %}selected{% endif %}>Matutino</option>
+                        <option value="VESPERTINO" {% if request.GET.turno_filtro == 'VESPERTINO' %}selected{% endif %}>Vespertino</option>
+                        <option value="NOTURNO" {% if request.GET.turno_filtro == 'NOTURNO' %}selected{% endif %}>Noturno</option>
+                     </select>
+                  </div>
+                  <div class="filtro-group">
+                     <select name="ambiente_filtro" class="filtro-input">
+                        <option value="">Todos os ambientes</option>
+                        <option value="LAB_INFO" {% if request.GET.ambiente_filtro == 'LAB_INFO' %}selected{% endif %}>Lab. Informática</option>
+                        <option value="SALA_INVER" {% if request.GET.ambiente_filtro == 'SALA_INVER' %}selected{% endif %}>Sala Invertida</option>
+                        <option value="ANFIT" {% if request.GET.ambiente_filtro == 'ANFIT' %}selected{% endif %}>Anfiteatro</option>
+                     </select>
+                  </div>
+                  <button type="submit" class="btn-filtrar">🔎 Filtrar</button>
+                  <a href="{% url 'home' %}" class="btn-limpar">✕ Limpar</a>
+               </form>
+            </div>
+
+            {% if agendamentos %}
+               <div class="agendamentos-list">
+                  {% for agendamento in agendamentos %}
+                  <article class="agendamento-card">
+                     <div class="agendamento-header">
+                        <span class="agendamento-data">{{ agendamento.data|date:"d/m/Y" }}</span>
+                        <span class="agendamento-badge">{{ agendamento.turno }}</span>
+                     </div>
+                     <div class="agendamento-body">
+                        <p><strong>Horario:</strong> <span>{{ agendamento.horario }}</span></p>
+                        <p><strong>Ambiente:</strong> <span>{{ agendamento.get_ambiente_display }}</span></p>
+                        <p><strong>Professor:</strong> <span>{{ agendamento.professor }}</span></p>
+                        <p><strong>Turma:</strong> <span>{{ agendamento.turma }}</span></p>
+                        <p><strong>Aula:</strong> <span>{{ agendamento.aula }}</span></p>
+                        <p><strong>Segmento:</strong> <span>{{ agendamento.segmento }}</span></p>
+                     </div>
+                     <div class="agendamento-actions">
+                        <button class="btn-action btn-edit btn-editar-modal" data-id="{{ agendamento.pk }}" type="button">Editar</button>
+                        <button class="btn-action btn-delete btn-deletar-modal" data-id="{{ agendamento.pk }}" data-data="{{ agendamento.data|date:'d/m/Y' }}" data-turno="{{ agendamento.turno }}" type="button">Deletar</button>
+                     </div>
+                  </article>
+                  {% endfor %}
+               </div>
+            {% else %}
+               <div class="empty-state">
+                  <div class="empty-icon">📭</div>
+                  <h3>Nenhum agendamento encontrado</h3>
+                  {% if filtros_ativos %}
+                  <p>Nenhum agendamento corresponde aos filtros aplicados. Ajuste os filtros ou clique em "Limpar".</p>
+                  {% else %}
+                  <p>Você não possui agendamentos ainda. Crie um novo agendamento clicando no botão "Criar Novo" acima.</p>
+                  {% endif %}
+                  <button class="btn-criar-empty" id="btnCriarAgendamentoEmpty" type="button">+ Criar Primeiro Agendamento</button>
+               </div>
+            {% endif %}
+         </section>
+      </div>
+   </main>
+
+   <div id="modalCriarAgendamento" class="modal" role="dialog" aria-modal="true" aria-labelledby="tituloModalCriar">
+      <div class="modal-content">
+         <div class="modal-header">
+            <h2 id="tituloModalCriar">Nova Reserva</h2>
+            <button class="modal-close" id="btnFecharModal" type="button" aria-label="Fechar">&times;</button>
+         </div>
+         <form method="post" class="modal-form modal-form-2col">
+            {% csrf_token %}
+            <div class="form-columns">
+               <div class="form-column">
+                  <div class="form-group">
+                     {{ form.data.label_tag }}
+                     {{ form.data }}
+                  </div>
+                  <div class="form-group">
+                     {{ form.turno.label_tag }}
+                     {{ form.turno }}
+                  </div>
+                  <div class="form-group">
+                     {{ form.professor.label_tag }}
+                     {{ form.professor }}
+                  </div>
+                  <div class="form-group">
+                     {{ form.aula.label_tag }}
+                     {{ form.aula }}
+                  </div>
+               </div>
+               <div class="form-column">
+                  <div class="form-group">
+                     {{ form.ambiente.label_tag }}
+                     {{ form.ambiente }}
+                  </div>
+                  <div class="form-group">
+                     {{ form.horario.label_tag }}
+                     {{ form.horario }}
+                  </div>
+                  <div class="form-group">
+                     {{ form.segmento.label_tag }}
+                     {{ form.segmento }}
+                  </div>
+                  <div class="form-group">
+                     {{ form.turma.label_tag }}
+                     {{ form.turma }}
+                  </div>
+                    <div class="form-group">
+                       {{ form.recorrencia.label_tag }}
+                       {{ form.recorrencia }}
+                    </div>
+                    {% if user.is_superuser %}
+                    <div class="form-group">
+                       {{ form.quantidade_dias.label_tag }}
+                       {{ form.quantidade_dias }}
+                    </div>
+                    {% endif %}
+               </div>
+            </div>
+            <div class="modal-actions">
+               <button type="submit" class="btn-modal-submit">Confirmar Agendamento</button>
+               <button type="button" class="btn-modal-cancel" id="btnCancelarModal">Cancelar</button>
+            </div>
+         </form>
+      </div>
+   </div>
+
+   <div id="modalEditarAgendamento" class="modal" role="dialog" aria-modal="true" aria-labelledby="tituloModalEditar">
+      <div class="modal-content">
+         <div class="modal-header">
+            <h2 id="tituloModalEditar">Editar Reserva</h2>
+            <button class="modal-close" id="btnFecharModalEditar" type="button" aria-label="Fechar">&times;</button>
+         </div>
+         <form id="formEditarAgendamento" class="modal-form modal-form-2col">
+            {% csrf_token %}
+            <div class="form-columns">
+               <div class="form-column">
+                  <div class="form-group">
+                     <label for="editData">Data</label>
+                     <input type="date" id="editData" name="data" required>
+                  </div>
+                  <div class="form-group">
+                     <label for="editTurno">Turno</label>
+                     <select id="editTurno" name="turno" required>
+                        <option value="">Selecione um turno</option>
+                        <option value="MATUTINO">Matutino</option>
+                        <option value="VESPERTINO">Vespertino</option>
+                        <option value="NOTURNO">Noturno</option>
+                     </select>
+                  </div>
+                  <div class="form-group">
+                     <label for="editProfessor">Professor</label>
+                     <input type="text" id="editProfessor" name="professor" required readonly>
+                  </div>
+                  <div class="form-group">
+                     <label for="editAula">Aula</label>
+                     <input type="text" id="editAula" name="aula" required>
+                  </div>
+               </div>
+               <div class="form-column">
+                  <div class="form-group">
+                     <label for="editAmbiente">Ambiente</label>
+                     <select id="editAmbiente" name="ambiente" required>
+                        <option value="">Selecione um ambiente</option>
+                        {% for value, label in form.ambiente.field.choices %}
+                           {% if value %}
+                              <option value="{{ value }}">{{ label }}</option>
+                           {% endif %}
+                        {% endfor %}
+                     </select>
+                  </div>
+                  <div class="form-group">
+                     <label for="editHorario">Horario</label>
+                     <select id="editHorario" name="horario" required>
+                        <option value="">Selecione um horario</option>
+                     </select>
+                  </div>
+                  <div class="form-group">
+                     <label for="editSegmento">Segmento</label>
+                     <select id="editSegmento" name="segmento" required>
+                        <option value="">Selecione um segmento</option>
+                        <option value="EF_I">EF I</option>
+                        <option value="EF_II">EF II</option>
+                        <option value="EM">EM</option>
+                     </select>
+                  </div>
+                  <div class="form-group">
+                     <label for="editTurma">Turma</label>
+                     <input type="text" id="editTurma" name="turma" required>
+                  </div>
+               </div>
+            </div>
+            <div class="modal-actions">
+               <button type="submit" class="btn-modal-submit">Atualizar Agendamento</button>
+               <button type="button" class="btn-modal-cancel" id="btnCancelarModalEditar">Cancelar</button>
+            </div>
+         </form>
+      </div>
+   </div>
+
+   <div id="modalDeletarAgendamento" class="modal" role="dialog" aria-modal="true" aria-labelledby="tituloModalDeletar">
+      <div class="modal-content">
+         <div class="modal-header">
+            <h2 id="tituloModalDeletar">Confirmar Delecao</h2>
+            <button class="modal-close" id="btnFecharModalDeletar" type="button" aria-label="Fechar">&times;</button>
+         </div>
+         <div class="modal-form">
+            <p class="delete-text">Tem certeza que deseja deletar este agendamento?</p>
+            <div id="modalDeletarInfo" class="delete-box">
+               <p><strong>Data:</strong> <span id="deletarData"></span></p>
+               <p><strong>Turno:</strong> <span id="deletarTurno"></span></p>
+            </div>
+            <p class="delete-warning">Esta acao nao pode ser desfeita.</p>
+            <div class="modal-actions">
+               <button type="button" class="btn-modal-submit btn-danger-modal" id="btnConfirmarDeletar">Deletar Agendamento</button>
+               <button type="button" class="btn-modal-cancel" id="btnCancelarDeletar">Cancelar</button>
+            </div>
+         </div>
+      </div>
+   </div>
+
+   <script>
+      function escaparHtml(valor) {
+         const div = document.createElement('div');
+         div.textContent = valor ?? '';
+         return div.innerHTML;
+      }
+
+      function atualizarRelogio() {
+         const agora = new Date();
+         const horas = String(agora.getHours()).padStart(2, '0');
+         const minutos = String(agora.getMinutes()).padStart(2, '0');
+         const relogio = document.getElementById('relogio');
+         if (relogio) relogio.textContent = `${horas}:${minutos}`;
+      }
+
+      atualizarRelogio();
+      setInterval(atualizarRelogio, 60000);
+
+      const modal = document.getElementById('modalCriarAgendamento');
+      const btnCriar = document.getElementById('btnCriarAgendamento');
+      const btnCriar2 = document.getElementById('btnCriarAgendamento2');
+      const btnCriarEmpty = document.getElementById('btnCriarAgendamentoEmpty');
+      const btnFechar = document.getElementById('btnFecharModal');
+      const btnCancelar = document.getElementById('btnCancelarModal');
+
+      function abrirModal() {
+         modal.style.display = 'flex';
+         document.body.style.overflow = 'hidden';
+      }
+
+      if (btnCriar) btnCriar.addEventListener('click', abrirModal);
+      if (btnCriar2) btnCriar2.addEventListener('click', abrirModal);
+      if (btnCriarEmpty) btnCriarEmpty.addEventListener('click', abrirModal);
+
+      function fecharModal() {
+         modal.style.display = 'none';
+         document.body.style.overflow = 'auto';
+      }
+
+      if (btnFechar) btnFechar.addEventListener('click', fecharModal);
+      if (btnCancelar) btnCancelar.addEventListener('click', fecharModal);
+
+      if (modal) {
+         modal.addEventListener('click', function(event) {
+            if (event.target === modal) fecharModal();
+         });
+      }
+
+      const modalDeletar = document.getElementById('modalDeletarAgendamento');
+      const btnsDeletar = document.querySelectorAll('.btn-deletar-modal');
+      const btnFecharDeletar = document.getElementById('btnFecharModalDeletar');
+      const btnCancelarDeletar = document.getElementById('btnCancelarDeletar');
+      const btnConfirmarDeletar = document.getElementById('btnConfirmarDeletar');
+      let agendamentoIdParaDeletar = null;
+
+      btnsDeletar.forEach(btn => {
+         btn.addEventListener('click', function() {
+            agendamentoIdParaDeletar = this.dataset.id;
+            document.getElementById('deletarData').textContent = this.dataset.data;
+            document.getElementById('deletarTurno').textContent = this.dataset.turno;
+            modalDeletar.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+         });
+      });
+
+      function fecharModalDeletar() {
+         modalDeletar.style.display = 'none';
+         document.body.style.overflow = 'auto';
+         agendamentoIdParaDeletar = null;
+      }
+
+      if (btnFecharDeletar) btnFecharDeletar.addEventListener('click', fecharModalDeletar);
+      if (btnCancelarDeletar) btnCancelarDeletar.addEventListener('click', fecharModalDeletar);
+
+      if (modalDeletar) {
+         modalDeletar.addEventListener('click', function(event) {
+            if (event.target === modalDeletar) fecharModalDeletar();
+         });
+      }
+
+      if (btnConfirmarDeletar) {
+         btnConfirmarDeletar.addEventListener('click', function() {
+            if (!agendamentoIdParaDeletar) return;
+
+            const csrftokenField = document.querySelector('[name=csrfmiddlewaretoken]');
+            const csrftoken = csrftokenField ? csrftokenField.value : '';
+
+            fetch(`/agendamento/${agendamentoIdParaDeletar}/deletar/`, {
+               method: 'POST',
+               headers: {
+                  'X-CSRFToken': csrftoken,
+                  'Content-Type': 'application/json'
+               }
+            })
+            .then(response => {
+               if (!response.ok) {
+                  alert('Erro ao deletar agendamento');
+                  return;
+               }
+
+               const cardButton = document.querySelector(`.btn-deletar-modal[data-id="${agendamentoIdParaDeletar}"]`);
+               const card = cardButton ? cardButton.closest('.agendamento-card') : null;
+               if (card) {
+                  card.style.animation = 'slideOut 0.4s ease-out forwards';
+                  setTimeout(() => {
+                     const containerList = card.parentElement;
+                     card.remove();
+                     if (containerList && containerList.children.length === 0) location.reload();
+                  }, 400);
+               }
+               fecharModalDeletar();
+            })
+            .catch(() => {
+               alert('Erro ao deletar agendamento');
+            });
+         });
+      }
+
+      const modalEditar = document.getElementById('modalEditarAgendamento');
+      const btnsEditar = document.querySelectorAll('.btn-editar-modal');
+      const btnFecharEditar = document.getElementById('btnFecharModalEditar');
+      const btnCancelarEditar = document.getElementById('btnCancelarModalEditar');
+      const formEditar = document.getElementById('formEditarAgendamento');
+      let agendamentoIdParaEditar = null;
+
+      btnsEditar.forEach(btn => {
+         btn.addEventListener('click', function() {
+            agendamentoIdParaEditar = this.dataset.id;
+
+            fetch(`/agendamento/${agendamentoIdParaEditar}/editar/`, {
+               method: 'GET',
+               headers: {
+                  'X-Requested-With': 'XMLHttpRequest',
+                  'Accept': 'application/json'
+               }
+            })
+            .then(response => response.json())
+            .then(data => {
+               if (data.status !== 'success') return;
+
+               document.getElementById('editData').value = data.data.data;
+               document.getElementById('editTurno').value = data.data.turno;
+               document.getElementById('editAmbiente').value = data.data.ambiente;
+               document.getElementById('editProfessor').value = data.data.professor;
+               document.getElementById('editTurma').value = data.data.turma;
+               document.getElementById('editAula').value = data.data.aula;
+               document.getElementById('editSegmento').value = data.data.segmento;
+
+               filtrarHorariosEdicao();
+               document.getElementById('editHorario').value = data.data.horario;
+
+               modalEditar.style.display = 'flex';
+               document.body.style.overflow = 'hidden';
+            })
+            .catch(() => {
+               alert('Erro ao carregar dados do agendamento');
+            });
+         });
+      });
+
+      function fecharModalEditar() {
+         modalEditar.style.display = 'none';
+         document.body.style.overflow = 'auto';
+         agendamentoIdParaEditar = null;
+         if (formEditar) formEditar.reset();
+      }
+
+      if (btnFecharEditar) btnFecharEditar.addEventListener('click', fecharModalEditar);
+      if (btnCancelarEditar) btnCancelarEditar.addEventListener('click', fecharModalEditar);
+
+      if (modalEditar) {
+         modalEditar.addEventListener('click', function(event) {
+            if (event.target === modalEditar) fecharModalEditar();
+         });
+      }
+
+      if (formEditar) {
+         formEditar.addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (!agendamentoIdParaEditar) return;
+
+            const csrftokenField = document.querySelector('[name=csrfmiddlewaretoken]');
+            const csrftoken = csrftokenField ? csrftokenField.value : '';
+            const formData = new FormData(formEditar);
+
+            fetch(`/agendamento/${agendamentoIdParaEditar}/editar/`, {
+               method: 'POST',
+               headers: {
+                  'X-Requested-With': 'XMLHttpRequest',
+                  'X-CSRFToken': csrftoken
+               },
+               body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+               if (data.status !== 'success') {
+                  alert('Erro ao atualizar agendamento');
+                  return;
+               }
+
+               const cardButton = document.querySelector(`.btn-editar-modal[data-id="${agendamentoIdParaEditar}"]`);
+               const card = cardButton ? cardButton.closest('.agendamento-card') : null;
+
+               if (card) {
+                  card.querySelector('.agendamento-data').textContent = data.data.data;
+                  card.querySelector('.agendamento-badge').textContent = data.data.turno;
+                  card.querySelector('.agendamento-body').innerHTML = `
+                     <p><strong>Horario:</strong> <span>${escaparHtml(data.data.horario)}</span></p>
+                     <p><strong>Ambiente:</strong> <span>${escaparHtml(data.data.ambiente)}</span></p>
+                     <p><strong>Professor:</strong> <span>${escaparHtml(data.data.professor)}</span></p>
+                     <p><strong>Turma:</strong> <span>${escaparHtml(data.data.turma)}</span></p>
+                     <p><strong>Aula:</strong> <span>${escaparHtml(data.data.aula)}</span></p>
+                     <p><strong>Segmento:</strong> <span>${escaparHtml(data.data.segmento)}</span></p>
+                  `;
+               }
+
+               fecharModalEditar();
+            })
+            .catch(() => {
+               alert('Erro ao atualizar agendamento');
+            });
+         });
+      }
+
+      function filtrarHorariosEdicao() {
+         const turnoEdicao = document.getElementById('editTurno');
+         const horarioEdicao = document.getElementById('editHorario');
+         const horarioOriginal = document.querySelector('#id_horario');
+         if (!turnoEdicao || !horarioEdicao || !horarioOriginal) return;
+
+         const mapaTurnos = {
+            'MATUTINO': 'Matutino',
+            'VESPERTINO': 'Vespertino',
+            'NOTURNO': 'Noturno'
+         };
+
+         const selecionado = turnoEdicao.value;
+         const labelAlvo = mapaTurnos[selecionado];
+         const groups = horarioOriginal.querySelectorAll('optgroup');
+
+         horarioEdicao.innerHTML = '';
+         groups.forEach(group => {
+            if (group.label !== labelAlvo) return;
+            group.querySelectorAll('option').forEach(option => {
+               const newOption = document.createElement('option');
+               newOption.value = option.value;
+               newOption.textContent = option.textContent;
+               horarioEdicao.appendChild(newOption);
+            });
+         });
+      }
+
+      const editTurno = document.getElementById('editTurno');
+      if (editTurno) editTurno.addEventListener('change', filtrarHorariosEdicao);
+
+      window.addEventListener('load', function() {
+         const filtroForm = document.querySelector('.filtro-form');
+         if (filtroForm) {
+            const params = new URLSearchParams(window.location.search);
+            const buscaInput = filtroForm.querySelector('input[name="busca"]');
+            const dataInput = filtroForm.querySelector('input[name="data_filtro"]');
+            const turnoInput = filtroForm.querySelector('select[name="turno_filtro"]');
+            const ambienteInput = filtroForm.querySelector('select[name="ambiente_filtro"]');
+            if (buscaInput) buscaInput.value = params.get('busca') || buscaInput.value || '';
+            if (dataInput) dataInput.value = params.get('data_filtro') || dataInput.value || '';
+            if (turnoInput) turnoInput.value = params.get('turno_filtro') || turnoInput.value || '';
+            if (ambienteInput) ambienteInput.value = params.get('ambiente_filtro') || ambienteInput.value || '';
+
+            filtroForm.addEventListener('submit', function(event) {
+               event.preventDefault();
+               const actionUrl = filtroForm.getAttribute('action') || window.location.pathname;
+               const busca = (buscaInput ? buscaInput.value : '').trim();
+               const dataFiltro = (dataInput ? dataInput.value : '').trim();
+               const turnoFiltro = (turnoInput ? turnoInput.value : '').trim();
+               const ambienteFiltro = (ambienteInput ? ambienteInput.value : '').trim();
+
+               const submitParams = new URLSearchParams();
+               submitParams.set('filtrar', '1');
+               if (busca) submitParams.set('busca', busca);
+               if (dataFiltro) submitParams.set('data_filtro', dataFiltro);
+               if (turnoFiltro) submitParams.set('turno_filtro', turnoFiltro);
+               if (ambienteFiltro) submitParams.set('ambiente_filtro', ambienteFiltro);
+
+               window.location.assign(`${actionUrl}?${submitParams.toString()}`);
+            });
+         }
+
+         const horarioField = document.querySelector('#id_horario');
+         const turnoField = document.querySelector('#id_turno');
+         if (!horarioField || !turnoField) return;
+
+         const emptyOption = horarioField.querySelector('option[value=""]');
+         if (emptyOption) emptyOption.remove();
+
+         const mapaTurnos = {
+            'MATUTINO': 'Matutino',
+            'VESPERTINO': 'Vespertino',
+            'NOTURNO': 'Noturno'
+         };
+
+         function filtrarHorarios() {
+            const labelAlvo = mapaTurnos[turnoField.value];
+            const groups = horarioField.querySelectorAll('optgroup');
+            let primeiroHorario = null;
+
+            groups.forEach(group => {
+               const mostrar = group.label === labelAlvo;
+               group.style.display = mostrar ? '' : 'none';
+               if (mostrar && !primeiroHorario) {
+                  const firstOption = group.querySelector('option');
+                  if (firstOption) primeiroHorario = firstOption.value;
+               }
+            });
+
+            if (primeiroHorario) horarioField.value = primeiroHorario;
+         }
+
+         turnoField.addEventListener('change', filtrarHorarios);
+         filtrarHorarios();
+      });
+   </script>
+   <script src="{% static 'agendamentos/js/tema.js' %}"></script>
+</body>
+</html>

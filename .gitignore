@@ -1,0 +1,23 @@
+# Segurança: não versionar variáveis de ambiente
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Django
+*.sqlite3
+/staticfiles/
+/media/
+
+# Logs e arquivos temporários
+*.log
+backups/
+
+# Editor / ferramentas locais
+.vscode/
+.idea/
+.claude/settings.local.json
+.claude/

@@ -1,0 +1,201 @@
+﻿<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Sistema de Agendamentos - CSFX</title>
+   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+   <link rel="stylesheet" href="/static/agendamentos/css/style.css">
+</head>
+<body class="temp-page">
+
+   <div class="main-container">
+      <div class="info-card">
+         <h1>Sistema de Agendamentos</h1>
+         <div class="divider"></div>
+         <p class="brand">CSFX</p>
+         <p class="description">
+            Bem-vindo ao portal de reservas. <br>
+            Selecione a data, o ambiente e o turno desejado.
+         </p>
+      </div>
+
+      <div class="form-container">
+         <h3>Nova Reserva</h3>
+         <form method="post">
+            <input type="hidden" name="csrfmiddlewaretoken" value="a1jtRJ7Rh5pwBOtNinjT47EMHewVGiQC7bRGIEuUIRgPssD4Rzw8obc5EgDUZChA">
+            <p>
+    <label for="id_data">Data:</label>
+    <input type="date" name="data" class="form-control" required id="id_data">
+    
+    
+  </p>
+
+  
+  <p>
+    <label for="id_ambiente">Ambiente:</label>
+    <select name="ambiente" class="form-control" id="id_ambiente">
+  <option value="LAB_INFO" selected>Laboratório de Informática</option>
+
+  <option value="SALA_INVER">Sala Invertida</option>
+
+  <option value="ANFIT">Anfiteatro</option>
+
+</select>
+    
+    
+  </p>
+
+  
+  <p>
+    <label for="id_turno">Turno:</label>
+    <select name="turno" class="form-control" id="id_turno">
+  <option value="MATUTINO" selected>Matutino</option>
+
+  <option value="VESPERTINO">Vespertino</option>
+
+  <option value="NOTURNO">Noturno</option>
+
+</select>
+    
+    
+  </p>
+
+  
+  <p>
+    <label for="id_horario">Horario:</label>
+    <select name="horario" class="form-control" required id="id_horario">
+  <option value="" selected>---------</option>
+
+  <optgroup label="Matutino">
+  <option value="07:00-07:50">07:00 às 07:50</option>
+
+  <option value="07:50-08:40">07:50 às 08:40</option>
+
+  <option value="08:40-09:30">08:40 às 09:30</option>
+
+  <option value="09:50-10:40">09:50 às 10:40</option>
+
+  <option value="10:40-11:30">10:40 às 11:30</option>
+
+  <option value="11:30-12:20">11:30 às 12:20</option>
+
+  </optgroup>
+  <optgroup label="Vespertino">
+  <option value="13:00-13:50">13:00 às 13:50</option>
+
+  <option value="13:50-14:40">13:50 às 14:40</option>
+
+  <option value="14:40-15:30">14:40 às 15:30</option>
+
+  <option value="15:50-16:40">15:50 às 16:40</option>
+
+  <option value="16:40-17:30">16:40 às 17:30</option>
+
+  <option value="17:30-18:20">17:30 às 18:20</option>
+
+  </optgroup>
+  <optgroup label="Noturno">
+  <option value="19:00-19:50">19:00 às 19:50</option>
+
+  <option value="19:50-20:40">19:50 às 20:40</option>
+
+  <option value="20:40-21:30">20:40 às 21:30</option>
+
+  </optgroup>
+</select>
+    
+    
+  </p>
+
+  
+  <p>
+    <label for="id_professor">Professor:</label>
+    <input type="text" name="professor" class="form-control" maxlength="100" required id="id_professor">
+    
+    
+  </p>
+
+  
+  <p>
+    <label for="id_turma">Turma:</label>
+    <input type="text" name="turma" class="form-control" maxlength="50" required id="id_turma">
+    
+    
+  </p>
+
+  
+  <p>
+    <label for="id_aula">Aula:</label>
+    <input type="text" name="aula" class="form-control" maxlength="100" required id="id_aula">
+    
+    
+  </p>
+
+  
+  <p>
+    <label for="id_segmento">Segmento:</label>
+    <input type="text" name="segmento" class="form-control" maxlength="50" required id="id_segmento">
+    
+    
+      
+    
+  </p>
+            <button type="submit">Confirmar Agendamento</button>
+         </form>
+      </div>
+   </div>
+
+   <script>
+      // Remover opção vazia (value="") do select de horário
+      window.addEventListener('load', function() {
+         const horarioField = document.querySelector('#id_horario');
+         const turnoField = document.querySelector('#id_turno');
+         
+         // Remover a opção vazia que Django adiciona automaticamente
+         const emptyOption = horarioField.querySelector('option[value=""]');
+         if (emptyOption) {
+            emptyOption.remove();
+         }
+         
+         // Mapa para relacionar valores de turno com labels de optgroup
+         const mapaTurnos = { 
+            'MATUTINO': 'Matutino', 
+            'VESPERTINO': 'Vespertino',  'NOTURNO': 'Noturno' 
+         };
+
+         // Função para filtrar horários por turno selecionado
+         function filtrarHorarios() {
+            const selecionado = turnoField.value;
+            const labelAlvo = mapaTurnos[selecionado];
+            const groups = horarioField.querySelectorAll('optgroup');
+            let primeiroHorario = null;
+            
+            groups.forEach(group => {
+               const deverMostrar = (group.label === labelAlvo);
+               group.style.display = deverMostrar ? '' : 'none';
+               
+               // Guardar o primeiro horário do grupo que está sendo mostrado
+               if (deverMostrar && !primeiroHorario) {
+                  const firstOption = group.querySelector('option');
+                  if (firstOption) {
+                     primeiroHorario = firstOption.value;
+                  }
+               }
+            });
+            
+            // Selecionar o primeiro horário do turno escolhido
+            if (primeiroHorario) {
+               horarioField.value = primeiroHorario;
+            }
+         }
+         
+         // Executar função ao mudar turno
+         turnoField.addEventListener('change', filtrarHorarios);
+         
+         // Executar na carga para filtrar corretamente
+         filtrarHorarios();
+      });
+   </script>
+</body>
+</html>

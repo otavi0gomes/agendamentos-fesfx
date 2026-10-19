@@ -1,0 +1,259 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Meu Perfil - CSFX</title>
+   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+   <link rel="stylesheet" href="{% static 'agendamentos/css/style.css' %}">
+   <style>
+      .perfil-container {
+         max-width: 600px;
+         margin: 0 auto;
+         padding: 20px;
+      }
+
+      .perfil-header {
+         display: flex;
+         justify-content: space-between;
+         align-items: center;
+         margin-bottom: 30px;
+         padding-bottom: 20px;
+         border-bottom: 2px solid #ddd;
+      }
+
+      .perfil-header h1 {
+         margin: 0;
+         color: #027ef2;
+         font-size: 2rem;
+      }
+
+      .btn-voltar {
+         background: #027ef2;
+         color: white;
+         padding: 10px 20px;
+         border: none;
+         border-radius: 8px;
+         text-decoration: none;
+         font-weight: 600;
+         transition: background 0.3s;
+         cursor: pointer;
+      }
+
+      .btn-voltar:hover {
+         background: #0366cc;
+      }
+
+      .perfil-form {
+         background: white;
+         padding: 30px;
+         border-radius: 10px;
+         box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .form-group {
+         margin-bottom: 20px;
+      }
+
+      .form-group label {
+         display: block;
+         font-weight: 600;
+         margin-bottom: 8px;
+         color: #333;
+      }
+
+      .form-group input {
+         width: 100%;
+         padding: 12px;
+         border: 1px solid #ddd;
+         border-radius: 8px;
+         font-family: 'Poppins', sans-serif;
+         font-size: 1rem;
+         transition: border-color 0.3s;
+         box-sizing: border-box;
+      }
+
+      .form-group input:focus {
+         outline: none;
+         border-color: #027ef2;
+         box-shadow: 0 0 8px rgba(2, 126, 242, 0.2);
+      }
+
+      .form-actions {
+         display: flex;
+         gap: 12px;
+         margin-top: 30px;
+      }
+
+      .btn-salvar {
+         background: linear-gradient(135deg, #027ef2 0%, #0366cc 100%);
+         color: white;
+         padding: 12px 30px;
+         border: none;
+         border-radius: 8px;
+         font-weight: 700;
+         cursor: pointer;
+         transition: all 0.3s;
+         flex: 1;
+      }
+
+      .btn-salvar:hover {
+         background: linear-gradient(135deg, #0366cc 0%, #027ef2 100%);
+         transform: translateY(-2px);
+         box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .btn-cancelar {
+         background: #f0f0f0;
+         color: #666;
+         padding: 12px 30px;
+         border: 1px solid #ddd;
+         border-radius: 8px;
+         font-weight: 600;
+         cursor: pointer;
+         transition: all 0.3s;
+         text-decoration: none;
+         display: inline-flex;
+         align-items: center;
+         justify-content: center;
+      }
+
+      .btn-cancelar:hover {
+         background: #e0e0e0;
+         border-color: #ccc;
+      }
+
+      .info-section {
+         background: #f9f9f9;
+         padding: 15px;
+         border-radius: 8px;
+         margin-bottom: 20px;
+         border-left: 4px solid #027ef2;
+      }
+
+      .info-section p {
+         margin: 8px 0;
+         color: #666;
+         font-size: 0.95rem;
+      }
+
+      .info-label {
+         font-weight: 600;
+         color: #333;
+      }
+
+      @media (max-width: 768px) {
+         .perfil-header {
+            flex-direction: column;
+            gap: 15px;
+            text-align: center;
+         }
+
+         .perfil-container {
+            padding: 15px;
+         }
+
+         .form-actions {
+            flex-direction: column;
+         }
+
+         .btn-cancelar {
+            width: 100%;
+         }
+      }
+   </style>
+</head>
+<body>
+   <!-- Navbar com informações do usuário -->
+   <div class="navbar">
+      <div class="logo">
+         <img src="{% static 'agendamentos/images/logo fsfx.png' %}" alt="CSFX">
+      </div>
+      <div class="user-info">
+         <div class="user-greeting">
+            Olá, <span class="user-name">{{ request.user.first_name }}</span>!
+         </div>
+         <!-- Relógio em tempo real -->
+         <div class="clock-container-navbar">
+            <span class="clock-navbar" id="relogio">
+               <span id="horas">00</span>:<span id="minutos">00</span>:<span id="segundos">00</span>
+            </span>
+         </div>
+         <form method="post" action="{% url 'logout' %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn-logout">Sair</button>
+         </form>
+      </div>
+   </div>
+
+   <div class="body-content">
+      <div class="perfil-container">
+         <div class="perfil-header">
+            <h1>👤 Meu Perfil</h1>
+            <a href="{% url 'home' %}" class="btn-voltar">← Voltar</a>
+         </div>
+
+         <!-- Informações do Usuário -->
+         <div class="info-section">
+            <p><span class="info-label">👤 Usuário:</span> {{ user.username }}</p>
+            <p><span class="info-label">📧 Email:</span> {{ user.email }}</p>
+            <p><span class="info-label">📅 Cadastrado em:</span> {{ user.date_joined|date:"d/m/Y às H:i" }}</p>
+            <p><span class="info-label">🔐 Último acesso:</span> {{ user.last_login|date:"d/m/Y às H:i" }}</p>
+         </div>
+
+         <!-- Formulário de Edição -->
+         <form method="post" class="perfil-form">
+            {% csrf_token %}
+
+            {% if messages %}
+               {% for message in messages %}
+               <div style="padding: 12px; border-radius: 8px; margin-bottom: 15px; background: {% if message.tags == 'error' %}#fee{% else %}#efe{% endif %}; color: {% if message.tags == 'error' %}#c33{% else %}#3c3{% endif %}; border-left: 4px solid {% if message.tags == 'error' %}#c33{% else %}#3c3{% endif %};">
+                  {{ message }}
+               </div>
+               {% endfor %}
+            {% endif %}
+
+            <div class="form-group">
+               <label for="first_name">Nome</label>
+               <input type="text" id="first_name" name="first_name" value="{{ user.first_name }}" required>
+            </div>
+
+            <div class="form-group">
+               <label for="last_name">Sobrenome</label>
+               <input type="text" id="last_name" name="last_name" value="{{ user.last_name }}">
+            </div>
+
+            <div class="form-group">
+               <label for="email">Email</label>
+               <input type="email" id="email" name="email" value="{{ user.email }}" required>
+            </div>
+
+            <div class="form-actions">
+               <button type="submit" class="btn-salvar">💾 Salvar Alterações</button>
+               <a href="{% url 'home' %}" class="btn-cancelar">✕ Cancelar</a>
+            </div>
+         </form>
+      </div>
+   </div>
+
+   <script>
+      // ⏰ Relógio em tempo real
+      function atualizarRelogio() {
+         const agora = new Date();
+         const horas = String(agora.getHours()).padStart(2, '0');
+         const minutos = String(agora.getMinutes()).padStart(2, '0');
+         const segundos = String(agora.getSeconds()).padStart(2, '0');
+         
+         document.getElementById('horas').textContent = horas;
+         document.getElementById('minutos').textContent = minutos;
+         document.getElementById('segundos').textContent = segundos;
+      }
+      
+      // Atualizar relógio imediatamente e depois a cada segundo
+      atualizarRelogio();
+      setInterval(atualizarRelogio, 1000);
+   </script>
+   <script src="{% static 'agendamentos/js/tema.js' %}"></script>
+</body>
+</html>
