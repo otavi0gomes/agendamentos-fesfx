@@ -11,7 +11,7 @@
    </div>
    <div class="acoes">
       {% include 'agendamentos/partials/alternar_todos.html' %}
-      <a class="botao" href="{% url 'exportar_pdf' %}{% if ver_todos %}?todos=1{% endif %}">Exportar PDF</a>
+      <a class="botao" href="{% url 'exportar_pdf' %}{% if pode_ver_todos %}?todos={{ ver_todos|yesno:'1,0' }}{% endif %}">Exportar PDF</a>
       {% if pode_agendar %}
          <button type="button" class="botao botao-primario" data-abrir-modal="modal-novo">+ Nova reserva</button>
       {% endif %}
@@ -62,7 +62,7 @@
 <section class="cartao mt">
    <form method="get" class="filtros" aria-label="Filtrar agendamentos">
       <input type="hidden" name="filtrar" value="1">
-      {% if ver_todos %}<input type="hidden" name="todos" value="1">{% endif %}
+      {% if pode_ver_todos %}<input type="hidden" name="todos" value="{{ ver_todos|yesno:'1,0' }}">{% endif %}
       <div class="campo">
          <label for="busca">Buscar</label>
          <input type="search" id="busca" name="busca" value="{{ filtros.busca }}" placeholder="Turma, aula, professor ou ambiente">
@@ -91,7 +91,7 @@
       </div>
       <div class="acoes">
          <button type="submit" class="botao botao-primario">Filtrar</button>
-         {% if filtros_ativos %}<a class="botao" href="{% url 'home' %}{% if ver_todos %}?todos=1{% endif %}">Limpar</a>{% endif %}
+         {% if filtros_ativos %}<a class="botao" href="{% url 'home' %}{% if pode_ver_todos %}?todos={{ ver_todos|yesno:'1,0' }}{% endif %}">Limpar</a>{% endif %}
       </div>
    </form>
 </section>

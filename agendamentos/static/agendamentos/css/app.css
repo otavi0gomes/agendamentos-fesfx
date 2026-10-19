@@ -202,6 +202,20 @@ p { margin: 0 0 .75rem; }
 .botao-perigo:hover { filter: brightness(.92); background: var(--cor-perigo); }
 
 .botao-texto { border-color: transparent; background: transparent; }
+
+/* Seletor de duas opções (Meus | Todos) */
+.seletor {
+   display: inline-flex; padding: 3px; gap: 2px;
+   border: 1px solid var(--borda); border-radius: var(--raio-pequeno);
+   background: var(--superficie-2);
+}
+.seletor-opcao {
+   padding: .4rem .9rem; border-radius: 6px;
+   font-size: .9rem; font-weight: 500; text-decoration: none;
+   color: var(--texto-suave);
+}
+.seletor-opcao:hover { color: var(--texto); }
+.seletor-opcao.ativo { background: var(--superficie); color: var(--cor-primaria); box-shadow: 0 1px 2px rgba(16, 38, 70, .12); }
 .botao-pequeno { padding: .35rem .7rem; font-size: .85rem; }
 .botao-icone { padding: .45rem .6rem; }
 .botao-largo { width: 100%; }

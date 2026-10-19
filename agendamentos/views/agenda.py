@@ -20,8 +20,17 @@ from ..utils import normalizar_texto, requisicao_ajax
 
 
 def _escopo(request):
-    """Agendamentos visíveis: os do próprio usuário, ou todos para a coordenação com ?todos=1"""
-    ver_todos = pode_ver_todos(request.user) and request.GET.get('todos') == '1'
+    """Agendamentos visíveis: os do próprio usuário ou, para a coordenação, os de todos.
+
+    ?todos=1 mostra todos e ?todos=0 só os próprios. Sem o parâmetro, o
+    superusuário começa vendo todos e a coordenação começa vendo os seus.
+    """
+    escolha = request.GET.get('todos')
+    if escolha in ('0', '1'):
+        ver_todos = escolha == '1'
+    else:
+        ver_todos = request.user.is_superuser
+    ver_todos = ver_todos and pode_ver_todos(request.user)
     queryset = Agendamento.objects.com_relacionados()
     if not ver_todos:
         queryset = queryset.filter(usuario=request.user)

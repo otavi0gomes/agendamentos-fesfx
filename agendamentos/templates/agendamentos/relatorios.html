@@ -17,14 +17,14 @@
 
 <section class="cartao">
    <form method="get" class="filtros" aria-label="Filtrar relatório">
-      {% if ver_todos %}<input type="hidden" name="todos" value="1">{% endif %}
+      {% if pode_ver_todos %}<input type="hidden" name="todos" value="{{ ver_todos|yesno:'1,0' }}">{% endif %}
       {% include 'agendamentos/partials/campo.html' with campo=form.data_inicio %}
       {% include 'agendamentos/partials/campo.html' with campo=form.data_fim %}
       {% include 'agendamentos/partials/campo.html' with campo=form.ambiente %}
       <div></div>
       <div class="acoes">
          <button type="submit" class="botao botao-primario">Aplicar</button>
-         <a class="botao" href="{% url 'relatorios' %}{% if ver_todos %}?todos=1{% endif %}">Limpar</a>
+         <a class="botao" href="{% url 'relatorios' %}{% if pode_ver_todos %}?todos={{ ver_todos|yesno:'1,0' }}{% endif %}">Limpar</a>
       </div>
    </form>
    {% for erro in form.non_field_errors %}<p class="campo-erro mt">{{ erro }}</p>{% endfor %}

@@ -59,16 +59,37 @@ class HomeTest(BaseTestCase):
         self.entrar(self.professor)
         self.assertEqual(self.listar(busca='noturno'), [self.noturno])
 
-    def test_coordenacao_ve_todos(self):
+    def test_coordenacao_comeca_em_meus_e_pode_ver_todos(self):
         self.entrar(self.coordenador)
-        self.assertContains(self.client.get(reverse('home')), '>Ver todos</a>')
-        self.assertContains(self.client.get(reverse('home'), {'todos': '1'}), '>Ver só os meus</a>')
-        self.assertEqual(set(self.listar(todos='1')), {self.futuro, self.noturno, self.de_outro})
+        resposta = self.client.get(reverse('home'))
+        self.assertFalse(resposta.context['ver_todos'])
+        self.assertContains(resposta, 'class="seletor"')
         self.assertEqual(self.listar(), [])
+        self.assertEqual(set(self.listar(todos='1')), {self.futuro, self.noturno, self.de_outro})
+
+    def test_superusuario_comeca_em_todos(self):
+        self.entrar(self.admin)
+        resposta = self.client.get(reverse('home'))
+        self.assertTrue(resposta.context['ver_todos'])
+        self.assertContains(resposta, 'Agenda da escola')
+        self.assertEqual(set(self.listar()), {self.futuro, self.noturno, self.de_outro})
+        # "Meus" continua disponível e é mantido ao filtrar e exportar
+        resposta = self.client.get(reverse('home'), {'todos': '0'})
+        self.assertFalse(resposta.context['ver_todos'])
+        self.assertEqual(list(resposta.context['agendamentos']), [])
+        self.assertContains(resposta, 'name="todos" value="0"')
+        self.assertContains(resposta, '/exportar-pdf/?todos=0')
+
+    def test_superusuario_relatorios_e_historico_comecam_em_todos(self):
+        self.entrar(self.admin)
+        self.assertEqual(self.client.get(reverse('relatorios')).context['total'], 4)
+        self.assertEqual(self.client.get(reverse('relatorios'), {'todos': '0'}).context['total'], 0)
+        self.assertTrue(self.client.get(reverse('historico')).context['ver_todos'])
 
     def test_professor_nao_usa_todos(self):
         self.entrar(self.professor)
         self.assertNotIn(self.de_outro, self.listar(todos='1'))
+        self.assertNotContains(self.client.get(reverse('home')), 'class="seletor"')
 
     def test_atalho_da_disponibilidade_preenche_formulario(self):
         self.entrar(self.professor)

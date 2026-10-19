@@ -6,6 +6,12 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.3.0] - 2026-10-19
+
+### Alterado
+- O botão que trocava entre "Ver todos" e "Ver só os meus" virou um seletor único **Meus | Todos**, que mostra qual opção está ativa. Aparece na Agenda, no Histórico, no Calendário e nos Relatórios.
+- O **superusuário** abre essas telas já em "Todos"; a coordenação continua abrindo em "Meus". A escolha é mantida ao filtrar, limpar, paginar e exportar o PDF.
+
 ## [2.2.0] - 2026-10-19
 
 ### Adicionado

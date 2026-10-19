@@ -1,15 +1,15 @@
 # Alterações em relação ao projeto original
 
-Comparação entre o projeto como foi recebido (antes de qualquer alteração, em 19/10/2026) e a versão atual (**2.2.0**).
+Comparação entre o projeto como foi recebido (antes de qualquer alteração, em 19/10/2026) e a versão atual (**2.3.0**).
 
-O projeto original não estava sob controle de versão. A tag `v1.0.0` já inclui as primeiras correções (seção 1). Por isso, o `git diff v1.0.0 v2.2.0` mostra tudo, **exceto** essas correções.
+O projeto original não estava sob controle de versão. A tag `v1.0.0` já inclui as primeiras correções (seção 1). Por isso, o `git diff v1.0.0 v2.3.0` mostra tudo, **exceto** essas correções.
 
 ## Resumo
 
 | | Original | Atual |
 |---|---|---|
-| Versionamento | nenhum | git, com tags `v1.0.0`, `v2.0.0`, `v2.0.1`, `v2.1.0`, `v2.1.1` e `v2.2.0` |
-| Testes automatizados | 20 | 82 |
+| Versionamento | nenhum | git, com tags `v1.0.0`, `v2.0.0`, `v2.0.1`, `v2.1.0`, `v2.1.1`, `v2.2.0` e `v2.3.0` |
+| Testes automatizados | 20 | 84 |
 | Python (`.py`) | ~1.550 linhas | ~2.130 linhas |
 | Templates (`.html`) | ~2.800 linhas, 9 páginas independentes | ~780 linhas: 3 layouts base, 14 páginas e 7 partes reaproveitadas |
 | CSS | ~2.180 linhas (`style.css`, 54 KB) + CSS dentro de 6 templates + Bootstrap na página inicial | ~380 linhas (`app.css`) |
@@ -82,7 +82,7 @@ Migrações novas: `0008` a `0011`. Foram testadas antes numa cópia do banco, i
 - **Recorrência semanal** e opção de **pular sábados e domingos** na diária.
 - **Conflitos em séries**: em vez de criar parte da série em silêncio, o sistema lista as datas ocupadas e pergunta se deve criar só as livres. A série é gravada de uma vez: ou tudo, ou nada.
 - **Excluir a série inteira** a partir de qualquer reserva dela.
-- **Coordenação** (`is_staff`): botão "Ver todos" na agenda, histórico, calendário e relatórios; pode editar e excluir qualquer reserva.
+- **Coordenação** (`is_staff`): seletor "Meus | Todos" na agenda, histórico, calendário e relatórios (o superusuário já abre em "Todos"); pode editar e excluir qualquer reserva.
 - **Relatórios** com nomes legíveis ("Laboratório de Informática" em vez de `LAB_INFO`), gráfico por dia da semana, barras por turma e **filtro de período e ambiente**.
 - **PDF** em paisagem, com logo, filtros, total e coluna de professor para a coordenação.
 - **Admin**: ambientes e horários editáveis; agendamentos com filtros, busca, navegação por data e **exportação para CSV**.
@@ -130,5 +130,5 @@ Migrações novas: `0008` a `0011`. Foram testadas antes numa cópia do banco, i
 
 ```bash
 git log --oneline --decorate
-git diff --stat v1.0.0 v2.2.0
+git diff --stat v1.0.0 v2.3.0
 ```

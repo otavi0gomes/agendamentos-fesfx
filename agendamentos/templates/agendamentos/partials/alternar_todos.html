@@ -1,8 +1,9 @@
-{# Botão da coordenação para alternar entre "meus agendamentos" e "todos" #}
-{% if user.is_staff or user.is_superuser %}
-   {% if ver_todos %}
-      <a class="botao" href="{% querystring todos=None page=None %}">Ver só os meus</a>
-   {% else %}
-      <a class="botao" href="{% querystring todos='1' page=None %}">Ver todos</a>
-   {% endif %}
+{# Seletor da coordenação entre "meus agendamentos" e "todos"; o superusuário começa em "Todos" #}
+{% if pode_ver_todos %}
+<div class="seletor" role="group" aria-label="Agendamentos exibidos">
+   <a class="seletor-opcao{% if not ver_todos %} ativo{% endif %}" href="{% querystring todos='0' page=None %}"
+      {% if not ver_todos %}aria-current="true"{% endif %}>Meus</a>
+   <a class="seletor-opcao{% if ver_todos %} ativo{% endif %}" href="{% querystring todos='1' page=None %}"
+      {% if ver_todos %}aria-current="true"{% endif %}>Todos</a>
+</div>
 {% endif %}
