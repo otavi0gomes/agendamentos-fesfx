@@ -250,6 +250,14 @@ input[readonly] { background: var(--superficie-2); color: var(--texto-suave); }
 .campo.com-erro input, .campo.com-erro select { border-color: var(--cor-perigo); }
 option:disabled { color: var(--texto-suave); }
 
+.horarios-extras { display: grid; gap: .4rem; }
+.horarios-extras:empty { display: none; }
+.horario-extra { display: flex; gap: .4rem; align-items: center; }
+.horario-extra select { flex: 1; }
+.botao-adicionar { align-self: flex-start; border-style: dashed; color: var(--cor-primaria); }
+.botao-remover { padding: .4rem .65rem; line-height: 1; color: var(--texto-suave); }
+.botao-remover:hover { color: var(--cor-perigo); border-color: var(--cor-perigo); }
+
 .caixa-selecao { display: flex; align-items: center; gap: .5rem; font-size: .92rem; }
 .caixa-selecao input { width: 1.05rem; height: 1.05rem; accent-color: var(--cor-primaria); }
 

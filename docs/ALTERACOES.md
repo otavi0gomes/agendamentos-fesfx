@@ -1,15 +1,15 @@
 # Alterações em relação ao projeto original
 
-Comparação entre o projeto como foi recebido (antes de qualquer alteração, em 19/10/2026) e a versão atual (**2.4.0**).
+Comparação entre o projeto como foi recebido (antes de qualquer alteração, em 19/10/2026) e a versão atual (**2.5.0**).
 
-O projeto original não estava sob controle de versão. A tag `v1.0.0` já inclui as primeiras correções (seção 1). Por isso, o `git diff v1.0.0 v2.4.0` mostra tudo, **exceto** essas correções.
+O projeto original não estava sob controle de versão. A tag `v1.0.0` já inclui as primeiras correções (seção 1). Por isso, o `git diff v1.0.0 v2.5.0` mostra tudo, **exceto** essas correções.
 
 ## Resumo
 
 | | Original | Atual |
 |---|---|---|
-| Versionamento | nenhum | git, com tags `v1.0.0`, `v2.0.0`, `v2.0.1`, `v2.1.0`, `v2.1.1`, `v2.2.0`, `v2.3.0` e `v2.4.0` |
-| Testes automatizados | 20 | 90 |
+| Versionamento | nenhum | git, com tags `v1.0.0`, `v2.0.0`, `v2.0.1`, `v2.1.0`, `v2.1.1`, `v2.2.0`, `v2.3.0`, `v2.4.0` e `v2.5.0` |
+| Testes automatizados | 20 | 98 |
 | Python (`.py`) | ~1.550 linhas | ~2.130 linhas |
 | Templates (`.html`) | ~2.800 linhas, 9 páginas independentes | ~780 linhas: 3 layouts base, 14 páginas e 7 partes reaproveitadas |
 | CSS | ~2.180 linhas (`style.css`, 54 KB) + CSS dentro de 6 templates + Bootstrap na página inicial | ~380 linhas (`app.css`) |
@@ -79,6 +79,7 @@ Migrações novas: `0008` a `0011`. Foram testadas antes numa cópia do banco, i
 
 - **Disponibilidade**: grade do dia com todos os ambientes × horários, mostrando o que está livre ou ocupado. A coordenação vê a turma e o professor de cada reserva; o professor vê os detalhes só das próprias, e as demais aparecem como "Reservado". Um clique num horário livre abre a reserva já preenchida; para o superusuário, um clique num horário ocupado abre a alteração daquela reserva.
 - **Horários ocupados no formulário**: ao escolher data e ambiente, os horários já reservados aparecem como "(reservado)" e ficam desabilitados.
+- **Vários horários de uma vez**: o botão "+ Adicionar horário" na nova reserva cria uma reserva para cada horário escolhido no mesmo dia e ambiente.
 - **Recorrência semanal** e opção de **pular sábados e domingos** na diária.
 - **Conflitos em séries**: em vez de criar parte da série em silêncio, o sistema lista as datas ocupadas e pergunta se deve criar só as livres. A série é gravada de uma vez: ou tudo, ou nada.
 - **Excluir a série inteira** a partir de qualquer reserva dela.
@@ -130,5 +131,5 @@ Migrações novas: `0008` a `0011`. Foram testadas antes numa cópia do banco, i
 
 ```bash
 git log --oneline --decorate
-git diff --stat v1.0.0 v2.4.0
+git diff --stat v1.0.0 v2.5.0
 ```

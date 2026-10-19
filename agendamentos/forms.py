@@ -89,6 +89,10 @@ class HorarioChoiceField(forms.ModelChoiceField):
 class AgendamentoForm(forms.ModelForm):
    turno = forms.ChoiceField(choices=Horario.TURNO_CHOICES, label='Turno')
    horario = HorarioChoiceField(queryset=Horario.objects.none(), label='Horário')
+   # Horários a mais no mesmo dia e ambiente (botão "+ Adicionar horário"; só na criação)
+   horarios_extras = forms.ModelMultipleChoiceField(
+      queryset=Horario.objects.none(), required=False, widget=forms.MultipleHiddenInput,
+   )
    recorrencia = forms.ChoiceField(
       choices=Agendamento.RECORRENCIA_CHOICES, required=False, initial=Agendamento.NENHUMA, label='Recorrência',
    )
@@ -128,13 +132,23 @@ class AgendamentoForm(forms.ModelForm):
       self.fields['ambiente'].empty_label = None
       self.fields['horario'].queryset = horarios.distinct().order_by('inicio')
       self.fields['horario'].empty_label = None
+      self.fields['horarios_extras'].queryset = self.fields['horario'].queryset
 
       self.fields['data'].widget.attrs['min'] = timezone.localdate().isoformat()
 
+      # Na edição cada reserva tem um único horário
+      if self.instance.pk:
+         del self.fields['horarios_extras']
       # Só administradores criam séries; na edição a recorrência não se aplica
       if self.instance.pk or not (usuario and usuario.is_superuser):
          for nome in ('recorrencia', 'quantidade', 'pular_fim_de_semana'):
             del self.fields[nome]
+
+   def extras_enviados(self):
+      """Horários adicionais já escolhidos, para o JavaScript recriar as linhas ao reabrir o formulário"""
+      if 'horarios_extras' not in self.fields or not self.is_bound:
+         return []
+      return [int(v) for v in self.data.getlist('horarios_extras') if str(v).isdigit()]
 
    def horarios_por_turno(self):
       """Usado pelo JavaScript para filtrar a lista de horários conforme o turno"""
@@ -162,9 +176,19 @@ class AgendamentoForm(forms.ModelForm):
       else:
          cleaned_data['quantidade'] = cleaned_data.get('quantidade') or 1
 
-      # Conflito de um agendamento único; nas séries o serviço lista todas as datas em conflito
+      # Horário principal + adicionais, sem repetição e em ordem
+      horarios = [horario] if horario else []
+      for extra in cleaned_data.get('horarios_extras') or []:
+         if turno and extra.turno != turno:
+            self.add_error('horario', 'Todos os horários precisam ser do turno escolhido.')
+            break
+         if extra not in horarios:
+            horarios.append(extra)
+      cleaned_data['horarios'] = sorted(horarios, key=lambda h: h.inicio)
+
+      # Conflito de um agendamento único; com vários horários ou datas o serviço lista todos os conflitos
       data, ambiente = cleaned_data.get('data'), cleaned_data.get('ambiente')
-      if data and ambiente and horario and cleaned_data['quantidade'] == 1:
+      if data and ambiente and horario and cleaned_data['quantidade'] == 1 and len(cleaned_data['horarios']) == 1:
          conflito = Agendamento.objects.filter(data=data, ambiente=ambiente, horario=horario)
          if self.instance.pk:
             conflito = conflito.exclude(pk=self.instance.pk)

@@ -3,12 +3,12 @@
 <div class="formulario formulario-2col">
    {% if conflitos %}
    <div class="bloco-conflitos">
-      <strong>Datas já ocupadas neste ambiente e horário:</strong>
-      {% for data in conflitos %}{{ data|date:"d/m (D)" }}{% if not forloop.last %}, {% endif %}{% endfor %}.
-      {% if form.quantidade %}
+      <strong>Já ocupados neste ambiente:</strong>
+      {% for data, horario in conflitos %}{{ data|date:"d/m (D)" }} às {{ horario.inicio|time:"H:i" }}{% if not forloop.last %}; {% endif %}{% endfor %}.
+      {% if pode_pular_conflitos %}
       <label class="caixa-selecao mt">
          <input type="checkbox" name="ignorar_conflitos" value="on">
-         Criar mesmo assim, pulando as datas ocupadas
+         Criar mesmo assim, pulando os horários ocupados
       </label>
       {% endif %}
    </div>
@@ -21,7 +21,19 @@
    {% include 'agendamentos/partials/campo.html' with campo=form.data %}
    {% include 'agendamentos/partials/campo.html' with campo=form.ambiente %}
    {% include 'agendamentos/partials/campo.html' with campo=form.turno %}
+   {% if form.horarios_extras %}
+   {# Horário principal + linhas extras criadas pelo botão "+ Adicionar horário" #}
+   {{ form.extras_enviados|json_script:"horarios-extras-iniciais" }}
+   <div class="campo{% if form.horario.errors %} com-erro{% endif %}">
+      <label for="{{ form.horario.id_for_label }}">{{ form.horario.label }}</label>
+      {{ form.horario }}
+      <div class="horarios-extras" data-horarios-extras></div>
+      <button type="button" class="botao botao-pequeno botao-adicionar" data-adicionar-horario>+ Adicionar horário</button>
+      {% for erro in form.horario.errors %}<span class="campo-erro">{{ erro }}</span>{% endfor %}
+   </div>
+   {% else %}
    {% include 'agendamentos/partials/campo.html' with campo=form.horario %}
+   {% endif %}
    {% include 'agendamentos/partials/campo.html' with campo=form.turma %}
    {% include 'agendamentos/partials/campo.html' with campo=form.segmento %}
    {% include 'agendamentos/partials/campo.html' with campo=form.aula largo=True %}

@@ -1,5 +1,6 @@
-// Formulário de agendamento: mostra só os horários do turno escolhido e
-// desabilita os que já estão reservados no ambiente e data selecionados.
+// Formulário de agendamento: mostra só os horários do turno escolhido,
+// desabilita os que já estão reservados no ambiente e data selecionados e,
+// na criação, permite adicionar mais horários no mesmo dia.
 (function () {
    'use strict';
 
@@ -17,23 +18,109 @@
       var ocupados = [];
       var pedidoAtual = 0;
 
+      var caixaExtras = form.querySelector('[data-horarios-extras]');
+      var botaoAdicionar = form.querySelector('[data-adicionar-horario]');
+
+      function selects() {
+         var extras = caixaExtras ? Array.prototype.slice.call(caixaExtras.querySelectorAll('select')) : [];
+         return [horario].concat(extras);
+      }
+
+      // Redesenha todas as listas de horário. Cada uma mantém sua escolha se ainda
+      // for válida; senão, pega o primeiro horário livre que nenhuma outra usa.
       function desenharHorarios() {
-         var selecionado = horario.value;
          var lista = horariosPorTurno[turno.value] || [];
-         horario.innerHTML = '';
-         lista.forEach(function (item) {
-            var opcao = document.createElement('option');
-            opcao.value = item.id;
-            var ocupado = ocupados.indexOf(item.id) !== -1;
-            opcao.textContent = item.rotulo + (ocupado ? ' (reservado)' : '');
-            opcao.disabled = ocupado;
-            horario.appendChild(opcao);
+         var todas = selects();
+         var desejados = todas.map(function (s) { return s.value; });
+         var usados = [];
+
+         todas.forEach(function (select, indice) {
+            select.innerHTML = '';
+            lista.forEach(function (item) {
+               var opcao = document.createElement('option');
+               opcao.value = item.id;
+               var ocupado = ocupados.indexOf(item.id) !== -1;
+               opcao.textContent = item.rotulo + (ocupado ? ' (reservado)' : '');
+               opcao.disabled = ocupado;
+               select.appendChild(opcao);
+            });
+            var livre = function (valor) {
+               var opcao = Array.prototype.find.call(select.options, function (o) { return o.value === valor; });
+               return opcao && !opcao.disabled && usados.indexOf(valor) === -1;
+            };
+            var escolhido = livre(desejados[indice]) ? desejados[indice] : null;
+            if (!escolhido) {
+               var primeira = Array.prototype.find.call(select.options, function (o) { return livre(o.value); });
+               escolhido = primeira ? primeira.value : '';
+            }
+            select.value = escolhido;
+            if (escolhido) usados.push(escolhido);
          });
-         var manter = Array.prototype.find.call(horario.options, function (o) {
-            return o.value === selecionado && !o.disabled;
+
+         // Linhas adicionais que ficaram sem horário (ex.: trocou para um turno com menos aulas) saem
+         var vazias = todas.slice(1).filter(function (select) { return !select.value; });
+         if (vazias.length) {
+            vazias.forEach(function (select) { select.parentNode.remove(); });
+            desenharHorarios();
+            return;
+         }
+
+         // Nas listas adicionais, mostra como indisponível o que já foi escolhido em outra linha
+         todas.forEach(function (select) {
+            Array.prototype.forEach.call(select.options, function (o) {
+               if (o.value !== select.value && usados.indexOf(o.value) !== -1) o.disabled = true;
+            });
          });
-         var primeiroLivre = Array.prototype.find.call(horario.options, function (o) { return !o.disabled; });
-         horario.value = manter ? selecionado : (primeiroLivre ? primeiroLivre.value : '');
+
+         if (botaoAdicionar) {
+            var restantes = lista.filter(function (item) {
+               return ocupados.indexOf(item.id) === -1 && usados.indexOf(String(item.id)) === -1;
+            });
+            botaoAdicionar.disabled = restantes.length === 0;
+            botaoAdicionar.title = restantes.length ? '' : 'Não há mais horários livres neste turno';
+         }
+      }
+
+      function adicionarLinha(valor) {
+         var linha = document.createElement('div');
+         linha.className = 'horario-extra';
+         var select = document.createElement('select');
+         select.name = 'horarios_extras';
+         select.setAttribute('aria-label', 'Horário adicional');
+         if (valor) select.appendChild(new Option('', valor, true, true));
+         select.addEventListener('change', desenharHorarios);
+         var remover = document.createElement('button');
+         remover.type = 'button';
+         remover.className = 'botao botao-pequeno botao-remover';
+         remover.textContent = '×';
+         remover.setAttribute('aria-label', 'Remover este horário');
+         remover.addEventListener('click', function () {
+            linha.remove();
+            desenharHorarios();
+            botaoAdicionar.focus();
+         });
+         linha.appendChild(select);
+         linha.appendChild(remover);
+         caixaExtras.appendChild(linha);
+         return select;
+      }
+
+      if (caixaExtras && botaoAdicionar) {
+         botaoAdicionar.addEventListener('click', function () {
+            var select = adicionarLinha();
+            desenharHorarios();
+            if (!select.value) {
+               select.parentNode.remove();
+               desenharHorarios();
+               return;
+            }
+            select.focus();
+         });
+         // Ao reabrir o formulário com erro, recria as linhas que já tinham sido adicionadas
+         var iniciais = document.getElementById('horarios-extras-iniciais');
+         if (iniciais) {
+            JSON.parse(iniciais.textContent).forEach(function (id) { adicionarLinha(String(id)); });
+         }
       }
 
       function buscarOcupados() {
@@ -55,6 +142,7 @@
       }
 
       turno.addEventListener('change', desenharHorarios);
+      horario.addEventListener('change', desenharHorarios);
       if (data) data.addEventListener('change', buscarOcupados);
       if (ambiente) ambiente.addEventListener('change', buscarOcupados);
 

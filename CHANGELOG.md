@@ -6,6 +6,16 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.5.0] - 2026-10-19
+
+### Adicionado
+- Botão **"+ Adicionar horário"** na nova reserva: é possível reservar vários horários do mesmo turno, no mesmo dia e ambiente, de uma vez. Cada linha pode ser removida com "×"; horários já escolhidos ou reservados ficam indisponíveis nas outras linhas, e o botão se desativa quando não sobra horário livre. Para o superusuário, os horários adicionais se combinam com a recorrência (ex.: 2 horários × 3 semanas = 6 reservas).
+- As reservas criadas juntas formam um grupo ("Vários horários" no cartão) e podem ser excluídas de uma vez.
+
+### Alterado
+- Os conflitos passam a ser listados com data e horário (ex.: "30/10 (Sex) às 08:40"). Sempre que a criação envolve mais de uma reserva, dá para criar só as livres.
+- O e-mail de aviso de várias reservas lista cada data e horário criado.
+
 ## [2.4.0] - 2026-10-19
 
 ### Alterado

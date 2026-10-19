@@ -92,10 +92,10 @@ def _aplicar_filtros(request, queryset):
 def _avisar_por_email(usuario, criados):
     if not usuario.email or len(criados) < 2:
         return
+    linhas = '\n'.join(f'- {a.data:%d/%m/%Y}, {a.horario}' for a in criados)
     send_mail(
-        'Agendamentos recorrentes criados',
-        f'{len(criados)} agendamentos foram criados para você, de '
-        f'{criados[0].data:%d/%m/%Y} a {criados[-1].data:%d/%m/%Y} ({criados[0].ambiente}, {criados[0].horario}).',
+        'Agendamentos criados',
+        f'{len(criados)} agendamentos foram criados para você em {criados[0].ambiente}:\n\n{linhas}\n',
         None,
         [usuario.email],
         fail_silently=True,
@@ -119,8 +119,9 @@ def _criar(request, form):
 
     resultado = criar_agendamentos(dados, request.user, ignorar_conflitos=dados.get('ignorar_conflitos'))
     if resultado.bloqueado_por_conflito:
-        # As datas em conflito são listadas dentro do modal, com a opção de pulá-las
+        # Os conflitos são listados dentro do modal; com várias reservas, dá para pular os ocupados
         form.conflitos = resultado.conflitos
+        form.pode_pular_conflitos = dados['quantidade'] > 1 or len(dados['horarios']) > 1
         return None
 
     if len(resultado.criados) == 1:
@@ -128,10 +129,10 @@ def _criar(request, form):
     elif resultado.criados:
         msg = f'{len(resultado.criados)} agendamentos criados.'
         if resultado.conflitos:
-            msg += f' {len(resultado.conflitos)} data(s) em conflito foram puladas.'
+            msg += f' {len(resultado.conflitos)} horário(s) já ocupado(s) foram pulados.'
         messages.success(request, msg)
     else:
-        messages.warning(request, 'Nenhuma data livre: nada foi criado.')
+        messages.warning(request, 'Nenhum horário livre: nada foi criado.')
     _avisar_por_email(request.user, resultado.criados)
     return redirect('home')
 
@@ -177,6 +178,7 @@ def home_agendamento(request):
         'form': form,
         'abrir_modal': abrir_modal,
         'conflitos': getattr(form, 'conflitos', []),
+        'pode_pular_conflitos': getattr(form, 'pode_pular_conflitos', False),
         'agendamentos': _paginar(request, agendamentos),
         'proximos': futuros.filter(data__lte=hoje + timedelta(days=1))[:5],
         'total_futuros': futuros.count(),

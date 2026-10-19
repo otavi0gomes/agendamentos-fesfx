@@ -45,7 +45,8 @@ class CriacaoSerieTest(BaseTestCase):
 
         resposta = self.client.post(reverse('home'), self.payload())
         self.assertEqual(resposta.status_code, 200)
-        self.assertEqual(resposta.context['conflitos'], [segunda_semana])
+        self.assertEqual(resposta.context['conflitos'], [(segunda_semana, self.manha_2)])
+        self.assertTrue(resposta.context['pode_pular_conflitos'])
         self.assertFalse(Agendamento.objects.filter(aula='Robótica').exists())
 
     def test_confirmar_cria_so_datas_livres(self):

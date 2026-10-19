@@ -37,30 +37,36 @@ def gerar_datas(inicio, recorrencia, quantidade, pular_fim_de_semana=False):
     return datas
 
 
-def datas_em_conflito(datas, ambiente, horario):
+def em_conflito(datas, ambiente, horarios):
+    """Pares (data, horário) já reservados nesse ambiente, em ordem"""
+    por_id = {h.pk: h for h in horarios}
+    ocupados = Agendamento.objects.filter(data__in=datas, ambiente=ambiente, horario__in=horarios)
     return sorted(
-        Agendamento.objects.filter(data__in=datas, ambiente=ambiente, horario=horario)
-        .values_list('data', flat=True)
+        ((data, por_id[horario_id]) for data, horario_id in ocupados.values_list('data', 'horario_id')),
+        key=lambda par: (par[0], par[1].inicio),
     )
 
 
 def criar_agendamentos(dados, usuario, ignorar_conflitos=False):
-    """Cria um agendamento ou uma série inteira.
+    """Cria uma reserva, várias no mesmo dia (vários horários) ou uma série inteira.
 
-    Se alguma data já estiver ocupada e ignorar_conflitos for False, nada é
-    criado e as datas em conflito são devolvidas para o usuário decidir. Com
-    ignorar_conflitos, cria só as datas livres. Tudo acontece numa transação:
-    ou a série inteira (sem os conflitos) é salva, ou nada é.
+    É criada uma reserva para cada combinação de data e horário. Se alguma já
+    estiver ocupada e ignorar_conflitos for False, nada é criado e os
+    conflitos são devolvidos para o usuário decidir. Com ignorar_conflitos,
+    cria só as livres. Tudo acontece numa transação: ou o grupo inteiro (sem
+    os conflitos) é salvo, ou nada é.
     """
     datas = gerar_datas(
         dados['data'], dados['recorrencia'], dados['quantidade'], dados.get('pular_fim_de_semana', False)
     )
-    conflitos = datas_em_conflito(datas, dados['ambiente'], dados['horario'])
+    horarios = dados.get('horarios') or [dados['horario']]
+    conflitos = em_conflito(datas, dados['ambiente'], horarios)
     if conflitos and not ignorar_conflitos:
         return ResultadoCriacao(conflitos=conflitos)
 
-    livres = [d for d in datas if d not in conflitos]
-    serie = uuid.uuid4() if len(datas) > 1 else None
+    ocupados = {(data, horario.pk) for data, horario in conflitos}
+    livres = [(d, h) for d in datas for h in horarios if (d, h.pk) not in ocupados]
+    serie = uuid.uuid4() if len(datas) * len(horarios) > 1 else None
     professor = usuario.get_full_name() or usuario.first_name or usuario.username
 
     novos = [
@@ -68,7 +74,7 @@ def criar_agendamentos(dados, usuario, ignorar_conflitos=False):
             usuario=usuario,
             data=data,
             ambiente=dados['ambiente'],
-            horario=dados['horario'],
+            horario=horario,
             professor=professor,
             turma=dados['turma'],
             aula=dados['aula'],
@@ -76,7 +82,7 @@ def criar_agendamentos(dados, usuario, ignorar_conflitos=False):
             recorrencia=dados['recorrencia'],
             serie=serie,
         )
-        for data in livres
+        for data, horario in livres
     ]
     try:
         with transaction.atomic():
@@ -84,6 +90,6 @@ def criar_agendamentos(dados, usuario, ignorar_conflitos=False):
                 agendamento.save()
     except IntegrityError:
         # Outra pessoa reservou o mesmo horário entre a checagem e a gravação
-        return ResultadoCriacao(conflitos=datas_em_conflito(datas, dados['ambiente'], dados['horario']))
+        return ResultadoCriacao(conflitos=em_conflito(datas, dados['ambiente'], horarios))
 
     return ResultadoCriacao(criados=novos, conflitos=conflitos)

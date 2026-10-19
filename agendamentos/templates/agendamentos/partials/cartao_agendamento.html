@@ -9,7 +9,7 @@
       <dt>Ambiente</dt><dd>{{ agendamento.ambiente.nome }}</dd>
       <dt>Turma</dt><dd>{{ agendamento.turma }} · {{ agendamento.get_segmento_display }}</dd>
       {% if ver_todos or agendamento.usuario_id != user.id %}<dt>Professor</dt><dd>{{ agendamento.professor }}</dd>{% endif %}
-      {% if agendamento.serie %}<dt>Série</dt><dd>{{ agendamento.get_recorrencia_display }}</dd>{% endif %}
+      {% if agendamento.serie %}<dt>Grupo</dt><dd>{% if agendamento.recorrencia == 'NENHUMA' %}Vários horários{% else %}{{ agendamento.get_recorrencia_display }}{% endif %}</dd>{% endif %}
    </dl>
    <div class="agendamento-acoes">
       <a class="botao botao-pequeno" href="{% url 'editar_agendamento' agendamento.pk %}">Editar</a>
