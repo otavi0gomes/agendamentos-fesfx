@@ -1,0 +1,307 @@
+from datetime import datetime, timedelta
+
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.core.mail import send_mail
+from django.core.paginator import Paginator
+from django.db.models import Q
+from django.http import HttpResponseForbidden, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from django.views.decorators.http import require_GET
+
+from ..forms import AgendamentoForm
+from ..models import Agendamento, Ambiente, Horario
+from ..permissoes import pode_agendar, pode_alterar, pode_criar_recorrencia, pode_ver_todos
+from ..services.recorrencia import criar_agendamentos
+from ..utils import exibir_erros_formulario, normalizar_texto, requisicao_ajax
+
+
+def _escopo(request):
+    """Agendamentos visíveis: os do próprio usuário, ou todos para a coordenação com ?todos=1"""
+    ver_todos = pode_ver_todos(request.user) and request.GET.get('todos') == '1'
+    queryset = Agendamento.objects.com_relacionados()
+    if not ver_todos:
+        queryset = queryset.filter(usuario=request.user)
+    return queryset, ver_todos
+
+
+def _paginar(request, queryset, por_pagina=10):
+    return Paginator(queryset, por_pagina).get_page(request.GET.get('page'))
+
+
+def _parse_data(valor):
+    try:
+        return datetime.strptime(valor, '%Y-%m-%d').date()
+    except (TypeError, ValueError):
+        return None
+
+
+def _aplicar_filtros(request, queryset):
+    filtros = {
+        'busca': request.GET.get('busca', '').strip(),
+        'data': request.GET.get('data_filtro', '').strip(),
+        'turno': request.GET.get('turno_filtro', '').strip(),
+        'ambiente': request.GET.get('ambiente_filtro', '').strip(),
+    }
+
+    if filtros['busca']:
+        termo = normalizar_texto(filtros['busca'])
+        ambientes = [a.pk for a in Ambiente.objects.all() if termo in normalizar_texto(a.nome)]
+        turnos = [valor for valor, rotulo in Horario.TURNO_CHOICES if termo in normalizar_texto(rotulo)]
+        queryset = queryset.filter(
+            Q(turma__icontains=filtros['busca'])
+            | Q(aula__icontains=filtros['busca'])
+            | Q(professor__icontains=filtros['busca'])
+            | Q(ambiente__in=ambientes)
+            | Q(horario__turno__in=turnos)
+        )
+
+    if filtros['data']:
+        data = _parse_data(filtros['data'])
+        if data:
+            queryset = queryset.filter(data=data)
+        else:
+            messages.warning(request, 'Data de filtro inválida.')
+            filtros['data'] = ''
+
+    if filtros['turno'] in dict(Horario.TURNO_CHOICES):
+        queryset = queryset.filter(horario__turno=filtros['turno'])
+    else:
+        filtros['turno'] = ''
+
+    if filtros['ambiente'] and Ambiente.objects.filter(codigo=filtros['ambiente']).exists():
+        queryset = queryset.filter(ambiente__codigo=filtros['ambiente'])
+    else:
+        filtros['ambiente'] = ''
+
+    return queryset, filtros
+
+
+def _avisar_por_email(usuario, criados):
+    if not usuario.email or len(criados) < 2:
+        return
+    send_mail(
+        'Agendamentos recorrentes criados',
+        f'{len(criados)} agendamentos foram criados para você, de '
+        f'{criados[0].data:%d/%m/%Y} a {criados[-1].data:%d/%m/%Y} ({criados[0].ambiente}, {criados[0].horario}).',
+        None,
+        [usuario.email],
+        fail_silently=True,
+    )
+
+
+def _criar(request, form):
+    """Processa o formulário de nova reserva. Devolve um redirect, ou None para reexibir o formulário."""
+    if not pode_agendar(request.user):
+        messages.error(request, 'Sua conta ainda não foi liberada para agendar. Fale com a coordenação.')
+        return redirect('home')
+
+    if not form.is_valid():
+        exibir_erros_formulario(request, form)
+        return None
+
+    dados = form.cleaned_data
+    if dados['recorrencia'] != Agendamento.NENHUMA and not pode_criar_recorrencia(request.user):
+        messages.error(request, 'Somente administradores podem criar agendamentos recorrentes.')
+        return redirect('home')
+
+    resultado = criar_agendamentos(dados, request.user, ignorar_conflitos=dados.get('ignorar_conflitos'))
+    if resultado.bloqueado_por_conflito:
+        form.conflitos = resultado.conflitos
+        datas = ', '.join(f'{d:%d/%m}' for d in resultado.conflitos)
+        if dados['quantidade'] > 1:
+            messages.warning(
+                request,
+                f'{len(resultado.conflitos)} data(s) já estão ocupadas: {datas}. '
+                'Confirme para criar só as datas livres, ou altere o horário/ambiente.',
+            )
+        else:
+            messages.error(request, f'Este horário já foi reservado em {datas}.')
+        return None
+
+    if len(resultado.criados) == 1:
+        messages.success(request, 'Agendamento criado com sucesso!')
+    elif resultado.criados:
+        msg = f'{len(resultado.criados)} agendamentos criados.'
+        if resultado.conflitos:
+            msg += f' {len(resultado.conflitos)} data(s) em conflito foram puladas.'
+        messages.success(request, msg)
+    else:
+        messages.warning(request, 'Nenhuma data livre: nada foi criado.')
+    _avisar_por_email(request.user, resultado.criados)
+    return redirect('home')
+
+
+@login_required
+def home_agendamento(request):
+    """Agenda: próximos agendamentos, filtros e criação de reserva"""
+    form = AgendamentoForm(request.POST or None, usuario=request.user)
+    abrir_modal = False
+
+    if request.method == 'POST':
+        resposta = _criar(request, form)
+        if resposta:
+            return resposta
+        abrir_modal = True
+    elif request.GET.get('novo') == '1':
+        # Atalho vindo da grade de disponibilidade, já com data/ambiente/horário escolhidos
+        inicial = {'data': _parse_data(request.GET.get('data')) or timezone.localdate()}
+        horario = Horario.objects.filter(pk=request.GET.get('horario') or 0).first()
+        if horario:
+            inicial.update(horario=horario, turno=horario.turno)
+        ambiente = Ambiente.objects.filter(pk=request.GET.get('ambiente') or 0).first()
+        if ambiente:
+            inicial['ambiente'] = ambiente
+        form = AgendamentoForm(initial=inicial, usuario=request.user)
+        abrir_modal = pode_agendar(request.user)
+
+    base, ver_todos = _escopo(request)
+    if request.GET.get('filtrar') == '1' and not any(
+        request.GET.get(c, '').strip() for c in ('busca', 'data_filtro', 'turno_filtro', 'ambiente_filtro')
+    ):
+        messages.warning(request, 'Preencha ao menos um campo para filtrar.')
+
+    agendamentos, filtros = _aplicar_filtros(request, base)
+    filtros_ativos = any(filtros.values())
+    # Sem filtro mostra só o que ainda vai acontecer; com filtro busca também no histórico
+    if not filtros_ativos:
+        agendamentos = agendamentos.futuros()
+
+    hoje = timezone.localdate()
+    futuros = base.futuros()
+    contexto = {
+        'form': form,
+        'abrir_modal': abrir_modal,
+        'conflitos': getattr(form, 'conflitos', []),
+        'agendamentos': _paginar(request, agendamentos),
+        'proximos': futuros.filter(data__lte=hoje + timedelta(days=1))[:5],
+        'total_futuros': futuros.count(),
+        'total_hoje': futuros.filter(data=hoje).count(),
+        'total_semana': futuros.filter(data__lte=hoje + timedelta(days=7)).count(),
+        'filtros': filtros,
+        'filtros_ativos': filtros_ativos,
+        'ver_todos': ver_todos,
+        'ambientes': Ambiente.objects.all(),
+        'turnos': Horario.TURNO_CHOICES,
+    }
+    return render(request, 'agendamentos/home.html', contexto)
+
+
+@login_required
+def editar_agendamento(request, pk):
+    agendamento = get_object_or_404(Agendamento.objects.com_relacionados(), pk=pk)
+    if not pode_alterar(request.user, agendamento):
+        return HttpResponseForbidden('Você não tem permissão para editar este agendamento.')
+    if agendamento.ja_passou:
+        messages.warning(request, 'Agendamentos que já aconteceram não podem ser editados.')
+        return redirect('historico')
+
+    form = AgendamentoForm(request.POST or None, instance=agendamento, usuario=request.user)
+    if request.method == 'POST':
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Agendamento atualizado.')
+            return redirect('home')
+        exibir_erros_formulario(request, form)
+
+    return render(request, 'agendamentos/editar.html', {'form': form, 'agendamento': agendamento})
+
+
+@login_required
+def deletar_agendamento(request, pk):
+    agendamento = get_object_or_404(Agendamento.objects.com_relacionados(), pk=pk)
+    if not pode_alterar(request.user, agendamento):
+        return HttpResponseForbidden('Você não tem permissão para excluir este agendamento.')
+
+    restantes_serie = Agendamento.objects.none()
+    if agendamento.serie:
+        restantes_serie = Agendamento.objects.filter(serie=agendamento.serie, data__gte=agendamento.data)
+
+    if request.method == 'POST':
+        if request.POST.get('serie') == '1' and agendamento.serie:
+            total, _ = restantes_serie.delete()
+            mensagem = f'{total} agendamento(s) da série excluídos.'
+        else:
+            agendamento.delete()
+            mensagem = 'Agendamento excluído.'
+        if requisicao_ajax(request):
+            return JsonResponse({'status': 'success', 'message': mensagem})
+        messages.success(request, mensagem)
+        return redirect('home')
+
+    return render(request, 'agendamentos/confirmar_exclusao.html', {
+        'agendamento': agendamento,
+        'total_serie': restantes_serie.count(),
+    })
+
+
+@login_required
+def historico_agendamentos(request):
+    base, ver_todos = _escopo(request)
+    agendamentos = base.passados().order_by('-data', '-horario__inicio')
+    return render(request, 'agendamentos/historico.html', {
+        'agendamentos': _paginar(request, agendamentos, 15),
+        'ver_todos': ver_todos,
+    })
+
+
+@login_required
+def calendario(request):
+    base, ver_todos = _escopo(request)
+    dias = {}
+    for agendamento in base:
+        dias.setdefault(agendamento.data.isoformat(), []).append({
+            'horario': str(agendamento.horario),
+            'turma': agendamento.turma,
+            'aula': agendamento.aula,
+            'turno': agendamento.get_turno_display(),
+            'ambiente': agendamento.ambiente.nome,
+            'professor': agendamento.professor,
+        })
+    return render(request, 'agendamentos/calendario.html', {'agendamentos_dados': dias, 'ver_todos': ver_todos})
+
+
+@login_required
+def disponibilidade(request):
+    """Grade do dia com todos os ambientes e horários, mostrando o que está livre ou ocupado"""
+    data = _parse_data(request.GET.get('data')) or timezone.localdate()
+    ambientes = list(Ambiente.objects.filter(ativo=True))
+    horarios = list(Horario.objects.filter(ativo=True))
+
+    ocupados = {
+        (a.ambiente_id, a.horario_id): a
+        for a in Agendamento.objects.filter(data=data).select_related('usuario')
+    }
+    agora = timezone.localtime()
+    linhas = []
+    for horario in horarios:
+        encerrado = data < agora.date() or (data == agora.date() and horario.fim <= agora.time())
+        linhas.append({
+            'horario': horario,
+            'encerrado': encerrado,
+            'celulas': [{'ambiente': amb, 'agendamento': ocupados.get((amb.pk, horario.pk))} for amb in ambientes],
+        })
+
+    return render(request, 'agendamentos/disponibilidade.html', {
+        'data': data,
+        'anterior': data - timedelta(days=1),
+        'proximo': data + timedelta(days=1),
+        'ambientes': ambientes,
+        'linhas': linhas,
+        'turnos': dict(Horario.TURNO_CHOICES),
+    })
+
+
+@login_required
+@require_GET
+def api_horarios_ocupados(request):
+    """IDs dos horários já reservados num ambiente e data (usado pelo formulário)"""
+    data = _parse_data(request.GET.get('data'))
+    if not data or not request.GET.get('ambiente', '').isdigit():
+        return JsonResponse({'ocupados': []})
+    ocupados = Agendamento.objects.filter(data=data, ambiente_id=request.GET['ambiente'])
+    ignorar = request.GET.get('ignorar', '')
+    if ignorar.isdigit():
+        ocupados = ocupados.exclude(pk=ignorar)
+    return JsonResponse({'ocupados': list(ocupados.values_list('horario_id', flat=True))})

@@ -1,135 +1,207 @@
 from django import forms
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.models import User
-from django.contrib.auth.forms import UserCreationForm
 from django.utils import timezone
-from .models import Agendamento
+
+from .models import Agendamento, Ambiente, Horario
 
 
 class RegistroForm(UserCreationForm):
    """Formulário de registro de novo usuário"""
    email = forms.EmailField(
       required=True,
-      widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'seu@email.com'})
+      label='E-mail',
+      widget=forms.EmailInput(attrs={'placeholder': 'seu@email.com', 'autocomplete': 'email'}),
    )
    first_name = forms.CharField(
       max_length=30,
       required=True,
       label='Nome',
-      widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Seu Nome'})
+      widget=forms.TextInput(attrs={'placeholder': 'Seu nome', 'autocomplete': 'given-name'}),
    )
-   
+
    # Nome usado na mensagem do topo ("O campo senha é obrigatório."); as duas senhas
    # vazias geram uma única mensagem
    nomes_mensagem = {'password1': 'senha', 'password2': 'senha'}
 
    class Meta:
       model = User
-      fields = ('username', 'first_name', 'email', 'password1', 'password2')
+      fields = ('first_name', 'username', 'email', 'password1', 'password2')
       widgets = {
-         'username': forms.TextInput(attrs={
-            'class': 'form-control',
-            'placeholder': 'Nome de usuário'
-         }),
+         'username': forms.TextInput(attrs={'placeholder': 'Nome de usuário', 'autocomplete': 'username'}),
       }
 
    def __init__(self, *args, **kwargs):
-      super(RegistroForm, self).__init__(*args, **kwargs)
-      # Aplicar CSS aos campos de senha
-      self.fields['password1'].widget.attrs.update({
-         'class': 'form-control',
-         'placeholder': 'Senha'
-      })
-      self.fields['password2'].widget.attrs.update({
-         'class': 'form-control',
-         'placeholder': 'Confirme a senha'
-      })
-      # Remover textos de ajuda verbose
-      self.fields['password1'].help_text = None
-      self.fields['password2'].help_text = None
-      self.fields['username'].help_text = None
+      super().__init__(*args, **kwargs)
+      self.fields['password1'].widget.attrs.update({'placeholder': 'Senha', 'autocomplete': 'new-password'})
+      self.fields['password2'].widget.attrs.update({'placeholder': 'Confirme a senha', 'autocomplete': 'new-password'})
+      for nome in ('password1', 'password2', 'username'):
+         self.fields[nome].help_text = None
 
    def clean_email(self):
-      """Validar se email já existe"""
-      email = self.cleaned_data.get('email')
-      if User.objects.filter(email=email).exists():
-         raise forms.ValidationError('Este email já está cadastrado.')
+      email = self.cleaned_data.get('email', '').strip().lower()
+      if User.objects.filter(email__iexact=email).exists():
+         raise forms.ValidationError('Este e-mail já está cadastrado.')
       return email
 
 
-class LoginForm(forms.Form):
-   """Formulário de login"""
-   username = forms.CharField(
-      max_length=150,
-      label='Usuário',
-      widget=forms.TextInput(attrs={
-         'class': 'form-control',
-         'placeholder': 'Nome de usuário'
-      })
-   )
-   password = forms.CharField(
-      label='Senha',
-      widget=forms.PasswordInput(attrs={
-         'class': 'form-control',
-         'placeholder': 'Sua senha'
-      })
-   )
+class LoginForm(AuthenticationForm):
+   """Formulário de login (valida usuário, senha e conta ativa)"""
+
+   error_messages = {
+      'invalid_login': 'Usuário ou senha inválidos.',
+      'inactive': 'Esta conta está desativada.',
+   }
+
+   def __init__(self, *args, **kwargs):
+      super().__init__(*args, **kwargs)
+      self.fields['username'].label = 'Usuário'
+      self.fields['username'].widget.attrs.update({'placeholder': 'Nome de usuário'})
+      self.fields['password'].label = 'Senha'
+      self.fields['password'].widget.attrs.update({'placeholder': 'Sua senha'})
+
+
+class PerfilForm(forms.ModelForm):
+   """Edição dos dados pessoais do usuário logado"""
+
+   class Meta:
+      model = User
+      fields = ('first_name', 'last_name', 'email')
+      labels = {'first_name': 'Nome', 'last_name': 'Sobrenome', 'email': 'E-mail'}
+
+   def __init__(self, *args, **kwargs):
+      super().__init__(*args, **kwargs)
+      self.fields['first_name'].required = True
+      self.fields['email'].required = True
+
+   def clean_email(self):
+      email = self.cleaned_data.get('email', '').strip().lower()
+      if User.objects.exclude(pk=self.instance.pk).filter(email__iexact=email).exists():
+         raise forms.ValidationError('Este e-mail já está em uso.')
+      return email
+
+
+class HorarioChoiceField(forms.ModelChoiceField):
+   def label_from_instance(self, horario):
+      return str(horario)
 
 
 class AgendamentoForm(forms.ModelForm):
+   turno = forms.ChoiceField(choices=Horario.TURNO_CHOICES, label='Turno')
+   horario = HorarioChoiceField(queryset=Horario.objects.none(), label='Horário')
+   recorrencia = forms.ChoiceField(
+      choices=Agendamento.RECORRENCIA_CHOICES, required=False, initial=Agendamento.NENHUMA, label='Recorrência',
+   )
+   quantidade = forms.IntegerField(
+      required=False, min_value=1, max_value=365, initial=1,
+      label='Quantidade de repetições',
+      help_text='Quantas vezes o agendamento se repete (contando a primeira).',
+   )
+   pular_fim_de_semana = forms.BooleanField(
+      required=False, initial=True, label='Pular sábados e domingos',
+   )
+   ignorar_conflitos = forms.BooleanField(
+      required=False, widget=forms.HiddenInput,
+   )
+
    class Meta:
       model = Agendamento
-      fields = ('data', 'ambiente', 'turno', 'horario', 'professor', 'segmento', 'turma', 'aula', 'recorrencia', 'quantidade_dias')
+      # recorrencia, quantidade e pular_fim_de_semana são tratados pelo serviço de criação
+      fields = ('data', 'ambiente', 'turno', 'horario', 'segmento', 'turma', 'aula')
       widgets = {
-         'data': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
-         'ambiente': forms.Select(attrs={'class': 'form-control'}),
-         'turno': forms.Select(attrs={'class': 'form-control'}),
-         'horario': forms.Select(attrs={'class': 'form-control'}),
-         'professor': forms.TextInput(attrs={'class': 'form-control', 'readonly': 'readonly'}),
-         'turma': forms.TextInput(attrs={'class': 'form-control'}),
-         'aula': forms.TextInput(attrs={'class': 'form-control'}),
-         'segmento': forms.Select(attrs={'class': 'form-control'}),
-         'recorrencia': forms.Select(attrs={'class': 'form-control'}),
-         'quantidade_dias': forms.NumberInput(attrs={'class': 'form-control', 'min': 1, 'max': 365}),
+         'data': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
       }
+      labels = {'ambiente': 'Ambiente', 'turma': 'Turma', 'aula': 'Aula', 'segmento': 'Segmento'}
 
    def __init__(self, *args, usuario=None, **kwargs):
-      super(AgendamentoForm, self).__init__(*args, **kwargs)
-      # Pré-preencher o campo professor com o nome do usuário logado
-      if usuario:
-         nome_professor = usuario.first_name or usuario.username
-         self.fields['professor'].initial = nome_professor
-         # Fazer o campo readonly adicionando atributo disabled
-         self.fields['professor'].widget.attrs['readonly'] = True
-      self.fields['recorrencia'].required = False
-      self.fields['recorrencia'].initial = 'NENHUMA'
-      self.fields['quantidade_dias'].required = False
+      super().__init__(*args, **kwargs)
+      self.usuario = usuario
+
+      ambientes = Ambiente.objects.filter(ativo=True)
+      horarios = Horario.objects.filter(ativo=True)
+      # Ao editar, mantém visível um ambiente/horário que tenha sido desativado depois
+      if self.instance.pk:
+         ambientes = Ambiente.objects.filter(pk=self.instance.ambiente_id) | ambientes
+         horarios = Horario.objects.filter(pk=self.instance.horario_id) | horarios
+         self.fields['turno'].initial = self.instance.horario.turno
+      self.fields['ambiente'].queryset = ambientes.distinct()
+      self.fields['ambiente'].empty_label = None
+      self.fields['horario'].queryset = horarios.distinct().order_by('inicio')
+      self.fields['horario'].empty_label = None
+
       self.fields['data'].widget.attrs['min'] = timezone.localdate().isoformat()
 
-   def clean_quantidade_dias(self):
-      quantidade = self.cleaned_data.get('quantidade_dias')
-      if quantidade is not None and not 1 <= quantidade <= 365:
-         raise forms.ValidationError('Informe entre 1 e 365 dias.')
-      return quantidade or 1
+      # Só administradores criam séries; na edição a recorrência não se aplica
+      if self.instance.pk or not (usuario and usuario.is_superuser):
+         for nome in ('recorrencia', 'quantidade', 'pular_fim_de_semana'):
+            del self.fields[nome]
+
+   def horarios_por_turno(self):
+      """Usado pelo JavaScript para filtrar a lista de horários conforme o turno"""
+      grupos = {}
+      for horario in self.fields['horario'].queryset:
+         grupos.setdefault(horario.turno, []).append({'id': horario.pk, 'rotulo': str(horario)})
+      return grupos
+
+   def clean_data(self):
+      data = self.cleaned_data.get('data')
+      mudou = not self.instance.pk or data != self.instance.data
+      if data and mudou and data < timezone.localdate():
+         raise forms.ValidationError('A data não pode estar no passado.')
+      return data
 
    def clean(self):
       cleaned_data = super().clean()
       turno = cleaned_data.get('turno')
       horario = cleaned_data.get('horario')
-      if not cleaned_data.get('recorrencia'):
-         cleaned_data['recorrencia'] = 'NENHUMA'
-      if not turno or not horario:
-         return cleaned_data
+      if turno and horario and horario.turno != turno:
+         self.add_error('horario', 'Horário incompatível com o turno selecionado.')
+      cleaned_data['recorrencia'] = cleaned_data.get('recorrencia') or Agendamento.NENHUMA
+      if cleaned_data['recorrencia'] == Agendamento.NENHUMA:
+         cleaned_data['quantidade'] = 1
+      else:
+         cleaned_data['quantidade'] = cleaned_data.get('quantidade') or 1
 
-      turno_para_grupo = {
-         'MATUTINO': 'Matutino',
-         'VESPERTINO': 'Vespertino',
-         'NOTURNO': 'Noturno',
-      }
-      horarios_por_grupo = {
-         grupo: {valor for valor, _ in opcoes}
-         for grupo, opcoes in Agendamento.HORARIO_CHOICES
-      }
-      grupo_esperado = turno_para_grupo.get(turno)
-      if grupo_esperado and horario not in horarios_por_grupo.get(grupo_esperado, set()):
-         self.add_error('horario', 'Horario incompatível com o turno selecionado.')
+      # Conflito de um agendamento único; nas séries o serviço lista todas as datas em conflito
+      data, ambiente = cleaned_data.get('data'), cleaned_data.get('ambiente')
+      if data and ambiente and horario and cleaned_data['quantidade'] == 1:
+         conflito = Agendamento.objects.filter(data=data, ambiente=ambiente, horario=horario)
+         if self.instance.pk:
+            conflito = conflito.exclude(pk=self.instance.pk)
+         if conflito.exists():
+            raise forms.ValidationError(
+               f'{ambiente} já está reservado em {data:%d/%m/%Y}, das {horario}. Escolha outro horário ou ambiente.'
+            )
       return cleaned_data
+
+   def validate_unique(self):
+      # Conflitos já são verificados em clean() com uma mensagem mais clara
+      pass
+
+
+class FiltroPeriodoForm(forms.Form):
+   """Filtro de período e ambiente usado em relatórios e na exportação em PDF"""
+   data_inicio = forms.DateField(required=False, label='De', widget=forms.DateInput(attrs={'type': 'date'}))
+   data_fim = forms.DateField(required=False, label='Até', widget=forms.DateInput(attrs={'type': 'date'}))
+   ambiente = forms.ModelChoiceField(
+      queryset=Ambiente.objects.all(), required=False, label='Ambiente', empty_label='Todos os ambientes',
+   )
+
+   def clean(self):
+      cleaned_data = super().clean()
+      inicio, fim = cleaned_data.get('data_inicio'), cleaned_data.get('data_fim')
+      if inicio and fim and inicio > fim:
+         raise forms.ValidationError('A data inicial deve ser anterior à final.')
+      return cleaned_data
+
+   def aplicar(self, queryset):
+      if not self.is_valid():
+         return queryset
+      dados = self.cleaned_data
+      if dados.get('data_inicio'):
+         queryset = queryset.filter(data__gte=dados['data_inicio'])
+      if dados.get('data_fim'):
+         queryset = queryset.filter(data__lte=dados['data_fim'])
+      if dados.get('ambiente'):
+         queryset = queryset.filter(ambiente=dados['ambiente'])
+      return queryset

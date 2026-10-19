@@ -1,18 +1,14 @@
 from django.contrib import admin
-from django.urls import path
-from agendamentos.views import home_agendamento, registrar, fazer_login, fazer_logout, editar_agendamento, deletar_agendamento, historico_agendamentos, perfil_usuario, exportar_pdf, relatorios, calendario
+from django.templatetags.static import static
+from django.urls import include, path
+from django.views.generic import RedirectView
+
+admin.site.site_header = 'Agendamentos CSFX'
+admin.site.site_title = 'Agendamentos CSFX'
+admin.site.index_title = 'Administração'
 
 urlpatterns = [
-   path('admin/', admin.site.urls),
-   path('', home_agendamento, name='home'),
-   path('registrar/', registrar, name='registrar'),
-   path('login/', fazer_login, name='login'),
-   path('logout/', fazer_logout, name='logout'),
-   path('perfil/', perfil_usuario, name='perfil'),
-   path('historico/', historico_agendamentos, name='historico'),
-   path('relatorios/', relatorios, name='relatorios'),
-   path('calendario/', calendario, name='calendario'),
-   path('exportar-pdf/', exportar_pdf, name='exportar_pdf'),
-   path('agendamento/<int:pk>/editar/', editar_agendamento, name='editar_agendamento'),
-   path('agendamento/<int:pk>/deletar/', deletar_agendamento, name='deletar_agendamento'),
+    path('admin/', admin.site.urls),
+    path('favicon.ico', RedirectView.as_view(url=static('agendamentos/images/logo fsfx.png'), permanent=True)),
+    path('', include('agendamentos.urls')),
 ]

@@ -1,11 +1,55 @@
+import csv
+
 from django.contrib import admin
-from .models import Agendamento
+from django.http import HttpResponse
+from django.utils import timezone
+
+from .models import Agendamento, Ambiente, Horario
+
+
+@admin.register(Ambiente)
+class AmbienteAdmin(admin.ModelAdmin):
+    list_display = ('nome', 'codigo', 'capacidade', 'ativo')
+    list_editable = ('ativo',)
+    search_fields = ('nome', 'codigo')
+    list_filter = ('ativo',)
+
+
+@admin.register(Horario)
+class HorarioAdmin(admin.ModelAdmin):
+    list_display = ('__str__', 'turno', 'inicio', 'fim', 'ativo')
+    list_editable = ('ativo',)
+    list_filter = ('turno', 'ativo')
+    ordering = ('inicio',)
+
+
+@admin.action(description='Exportar selecionados para CSV')
+def exportar_csv(modeladmin, request, queryset):
+    resposta = HttpResponse(content_type='text/csv; charset=utf-8')
+    resposta['Content-Disposition'] = f'attachment; filename="agendamentos-{timezone.localdate():%Y-%m-%d}.csv"'
+    resposta.write('﻿')  # BOM para o Excel reconhecer acentos
+    escritor = csv.writer(resposta, delimiter=';')
+    escritor.writerow(['Data', 'Horário', 'Turno', 'Ambiente', 'Professor', 'Turma', 'Aula', 'Segmento', 'Recorrência'])
+    for a in queryset.select_related('ambiente', 'horario'):
+        escritor.writerow([
+            a.data.strftime('%d/%m/%Y'), str(a.horario), a.get_turno_display(), a.ambiente.nome,
+            a.professor, a.turma, a.aula, a.get_segmento_display(), a.get_recorrencia_display(),
+        ])
+    return resposta
+
 
 @admin.register(Agendamento)
 class AgendamentoAdmin(admin.ModelAdmin):
-   list_display = ('data', 'ambiente', 'turno', 'horario', 'professor')
-   
-   class Media:
-      js = ('agendamentos/js/filtro_horarios.js',)
+    list_display = ('data', 'horario', 'turno_display', 'ambiente', 'professor', 'turma', 'aula', 'segmento')
+    list_filter = ('ambiente', 'horario__turno', 'segmento', 'recorrencia', 'data')
+    search_fields = ('professor', 'turma', 'aula', 'usuario__username', 'usuario__first_name')
+    date_hierarchy = 'data'
+    list_select_related = ('ambiente', 'horario', 'usuario')
+    autocomplete_fields = ('usuario',)
+    readonly_fields = ('serie', 'criado_em', 'atualizado_em')
+    actions = [exportar_csv]
+    list_per_page = 50
 
-# Register your models here.
+    @admin.display(description='Turno', ordering='horario__turno')
+    def turno_display(self, obj):
+        return obj.get_turno_display()
