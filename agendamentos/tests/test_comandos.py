@@ -1,5 +1,9 @@
 from io import StringIO
 
+from django.core import mail
+from django.core.management.base import CommandError
+from django.test import override_settings
+
 from django.contrib.auth.models import User
 from django.core.management import call_command
 
@@ -34,3 +38,17 @@ class PopularDemoTest(BaseTestCase):
         self.assertIn('Removidos 5 professores', self.rodar('--limpar'))
         self.assertFalse(User.objects.filter(username__startswith='demo_').exists())
         self.assertTrue(Agendamento.objects.filter(pk=meu.pk).exists())
+
+
+class TestarEmailTest(BaseTestCase):
+    def test_envia_email_de_teste(self):
+        saida = StringIO()
+        call_command('testar_email', 'destino@example.com', stdout=saida)
+        self.assertIn('E-mail enviado', saida.getvalue())
+        self.assertEqual(mail.outbox[0].to, ['destino@example.com'])
+
+    @override_settings(EMAIL_BACKEND='django.core.mail.backends.smtp.EmailBackend',
+                       EMAIL_HOST='127.0.0.1', EMAIL_PORT=1, EMAIL_TIMEOUT=1)
+    def test_falha_de_envio_e_explicada(self):
+        with self.assertRaisesMessage(CommandError, 'Falha ao enviar'):
+            call_command('testar_email', 'destino@example.com', stdout=StringIO())

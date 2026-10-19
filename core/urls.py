@@ -4,11 +4,15 @@ from django.contrib import admin
 from django.shortcuts import redirect
 from django.templatetags.static import static
 from django.urls import include, path, reverse
-from django.views.generic import RedirectView
 
 admin.site.site_header = 'Agendamentos CSFX'
 admin.site.site_title = 'Agendamentos CSFX'
 admin.site.index_title = 'Administração'
+
+
+def favicon(request):
+    # Calculado a cada pedido: em produção o nome do arquivo vem do manifesto do collectstatic
+    return redirect(static('agendamentos/images/logo fsfx.png'), permanent=True)
 
 
 def login_do_admin(request):
@@ -20,6 +24,6 @@ def login_do_admin(request):
 urlpatterns = [
     path('admin/login/', login_do_admin),
     path('admin/', admin.site.urls),
-    path('favicon.ico', RedirectView.as_view(url=static('agendamentos/images/logo fsfx.png'), permanent=True)),
+    path('favicon.ico', favicon),
     path('', include('agendamentos.urls')),
 ]

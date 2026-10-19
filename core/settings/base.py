@@ -81,8 +81,14 @@ DATABASES = {
         'PASSWORD': os.environ.get('DB_PASSWORD', ''),
         'HOST': os.environ.get('DB_HOST', 'localhost'),
         'PORT': os.environ.get('DB_PORT', '3306'),
+        # Reaproveita a conexão por até 4 min (o MySQL do PythonAnywhere fecha as ociosas em 5 min)
+        'CONN_MAX_AGE': int(os.environ.get('DB_CONN_MAX_AGE', '240')),
+        'CONN_HEALTH_CHECKS': True,
     }
 }
+if 'mysql' in DATABASES['default']['ENGINE']:
+    # Acentos e emojis em qualquer servidor MySQL, mesmo que o banco tenha sido criado com latin1
+    DATABASES['default']['OPTIONS'] = {'charset': 'utf8mb4'}
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
@@ -109,13 +115,35 @@ LOGIN_REDIRECT_URL = 'home'
 LOGOUT_REDIRECT_URL = 'login'
 
 # E-mail (recuperação de senha e avisos). Em dev as mensagens vão para o console.
-EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND', 'django.core.mail.backends.smtp.EmailBackend')
+#
+# EMAIL_PROVEDOR escolhe como os e-mails saem:
+#   smtp     servidor SMTP (padrão; ex.: Gmail com "senha de app", e-mail da escola)
+#   brevo    API do Brevo (plano gratuito; útil onde o SMTP é bloqueado)
+#   mailgun  API do Mailgun (exige domínio próprio)
+#   console  imprime no terminal (desenvolvimento)
+EMAIL_PROVEDOR = os.environ.get('EMAIL_PROVEDOR', 'smtp').strip().lower()
+_BACKENDS_EMAIL = {
+    'smtp': 'django.core.mail.backends.smtp.EmailBackend',
+    'brevo': 'anymail.backends.brevo.EmailBackend',
+    'mailgun': 'anymail.backends.mailgun.EmailBackend',
+    'console': 'django.core.mail.backends.console.EmailBackend',
+}
+EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND') or _BACKENDS_EMAIL.get(EMAIL_PROVEDOR, _BACKENDS_EMAIL['smtp'])
 EMAIL_HOST = os.environ.get('EMAIL_HOST', 'localhost')
 EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
 EMAIL_USE_TLS = env_bool('EMAIL_USE_TLS', True)
+# Sem isso, um servidor de e-mail fora do ar deixaria o login travado esperando
+EMAIL_TIMEOUT = int(os.environ.get('EMAIL_TIMEOUT', '15'))
+ANYMAIL = {
+    'BREVO_API_KEY': os.environ.get('BREVO_API_KEY', ''),
+    'MAILGUN_API_KEY': os.environ.get('MAILGUN_API_KEY', ''),
+    'MAILGUN_SENDER_DOMAIN': os.environ.get('MAILGUN_SENDER_DOMAIN', ''),
+}
+# Remetente: precisa ser um endereço aceito pelo provedor (no Gmail, a própria conta)
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'no-reply@csfx.com')
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
 
 # Proteção contra força bruta no login
 LOGIN_MAX_TENTATIVAS = int(os.environ.get('LOGIN_MAX_TENTATIVAS', '5'))
@@ -140,4 +168,4 @@ GRUPO_PROFESSORES = 'Professores'
 
 # Versão do sistema (ver CHANGELOG.md). Vai no endereço do CSS/JS para o
 # navegador baixar os arquivos novos a cada versão em vez de usar o cache.
-VERSAO = '2.8.0'
+VERSAO = '2.9.0'

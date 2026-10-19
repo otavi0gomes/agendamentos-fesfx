@@ -72,7 +72,11 @@ Os testes usam SQLite em memória e não tocam no MySQL.
 | `core.settings.prod` | Produção (padrão do `wsgi.py`/`asgi.py`). Exige `DJANGO_SECRET_KEY`; HTTPS, cookies seguros e HSTS. |
 | `core.settings.test` | Testes automatizados. |
 
-Em produção, rode também `python manage.py collectstatic` e sirva a pasta `staticfiles/` pelo servidor web.
+Em produção, rode também `python manage.py collectstatic` e `python manage.py createcachetable`. Os arquivos estáticos são servidos pelo WhiteNoise.
+
+## Publicar na web
+
+Passo a passo para o PythonAnywhere (gratuito): [docs/PUBLICAR_PYTHONANYWHERE.md](docs/PUBLICAR_PYTHONANYWHERE.md). Antes de publicar, confira o envio de e-mail com `python manage.py testar_email seu@email.com`: sem e-mail, ninguém recebe o código de acesso.
 
 ## Estrutura
 

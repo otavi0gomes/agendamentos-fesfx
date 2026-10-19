@@ -6,6 +6,21 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.9.0] - 2026-10-19
+
+Preparação para publicar na web (PythonAnywhere gratuito). Guia em `docs/PUBLICAR_PYTHONANYWHERE.md`.
+
+### Adicionado
+- `EMAIL_PROVEDOR` no `.env` escolhe como os e-mails saem: `smtp` (padrão, ex.: Gmail com senha de app), `brevo` ou `mailgun` (por API, via django-anymail) ou `console`.
+- Comando `python manage.py testar_email destino@...` para conferir o envio antes de depender dele para entrar.
+- Em produção: WhiteNoise para servir CSS/JS/logo com cache longo, cache no banco (limite de login válido para todos os processos), `CSRF_TRUSTED_ORIGINS` a partir de `ALLOWED_HOSTS` e erros no log do servidor.
+
+### Alterado
+- Produção confia no cabeçalho HTTPS do proxy (`X-Forwarded-Proto`) e deixa o redirecionamento para HTTPS a cargo do provedor ("Force HTTPS").
+- Conexões com o MySQL são reaproveitadas por até 4 minutos e conferidas antes do uso. O MySQL usa `utf8mb4` em qualquer servidor.
+- O `manage.py` lê o `.env` antes de escolher as configurações, então `DJANGO_SETTINGS_MODULE=core.settings.prod` no `.env` vale também para os comandos.
+- Se o provedor de e-mail falhar no login, aparece um aviso claro em vez de erro 500, e a falha vai para o log.
+
 ## [2.8.0] - 2026-10-19
 
 **Exige `python manage.py migrate`** (tabela de códigos de verificação). Em produção, o **SMTP precisa estar configurado** no `.env`; sem ele, ninguém consegue receber o código e entrar.

@@ -194,6 +194,16 @@ class MfaTest(BaseTestCase):
         self.assertTrue(self.logado())
         self.assertEqual(len(mail.outbox), 0)
 
+    @override_settings(EMAIL_BACKEND='django.core.mail.backends.smtp.EmailBackend',
+                       EMAIL_HOST='127.0.0.1', EMAIL_PORT=1, EMAIL_TIMEOUT=1)
+    def test_falha_no_envio_mostra_aviso_em_vez_de_erro(self):
+        with self.assertLogs('agendamentos.services.mfa', level='ERROR'):
+            resposta = self.senha()
+        self.assertEqual(resposta.status_code, 200)
+        self.assertFalse(self.logado())
+        self.assertContains(resposta, 'Não conseguimos enviar o código')
+        self.assertFalse(CodigoVerificacao.objects.exists())
+
     def test_conta_sem_email_nao_entra(self):
         self.admin.email = ''
         self.admin.save()

@@ -5,6 +5,7 @@ só entra ao digitá-lo. Opcionalmente o navegador fica "confiável" por alguns
 dias e não pede o código de novo; trocar a senha cancela essa confiança.
 """
 
+import logging
 import math
 import secrets
 from datetime import timedelta
@@ -16,6 +17,8 @@ from django.utils import timezone
 from django.utils.crypto import constant_time_compare, salted_hmac
 
 from ..models import CodigoVerificacao
+
+logger = logging.getLogger(__name__)
 
 COOKIE_CONFIAVEL = 'navegador_confiavel'
 _SALT_COOKIE = 'agendamentos.mfa.navegador'
@@ -29,6 +32,10 @@ class ReenvioMuitoCedo(Exception):
 
 class LimiteDeCodigos(Exception):
     pass
+
+
+class FalhaNoEnvio(Exception):
+    """O provedor de e-mail não aceitou a mensagem (fora do ar, senha errada...)"""
 
 
 def _hash(usuario, codigo):
@@ -69,20 +76,25 @@ def enviar_codigo(usuario, respeitar_espera=True):
     CodigoVerificacao.objects.filter(usuario=usuario, criado_em__lt=agora - timedelta(days=1)).delete()
 
     codigo = f'{secrets.randbelow(1_000_000):06d}'
-    CodigoVerificacao.objects.create(
+    registro = CodigoVerificacao.objects.create(
         usuario=usuario,
         codigo_hash=_hash(usuario, codigo),
         expira_em=agora + timedelta(minutes=settings.MFA_CODIGO_MINUTOS),
     )
-    send_mail(
-        f'{codigo} é o seu código de acesso',
-        f'Olá{", " + usuario.first_name if usuario.first_name else ""}!\n\n'
-        f'Seu código para entrar no Sistema de Agendamentos CSFX é:\n\n    {codigo}\n\n'
-        f'Ele vale por {settings.MFA_CODIGO_MINUTOS} minutos e só pode ser usado uma vez.\n\n'
-        'Se não foi você que tentou entrar, troque sua senha: alguém pode conhecê-la.\n',
-        None,
-        [usuario.email],
-    )
+    try:
+        send_mail(
+            f'{codigo} é o seu código de acesso',
+            f'Olá{", " + usuario.first_name if usuario.first_name else ""}!\n\n'
+            f'Seu código para entrar no Sistema de Agendamentos CSFX é:\n\n    {codigo}\n\n'
+            f'Ele vale por {settings.MFA_CODIGO_MINUTOS} minutos e só pode ser usado uma vez.\n\n'
+            'Se não foi você que tentou entrar, troque sua senha: alguém pode conhecê-la.\n',
+            None,
+            [usuario.email],
+        )
+    except Exception as erro:  # noqa: BLE001 - qualquer falha do provedor vira uma mensagem para o usuário
+        registro.delete()
+        logger.exception('Falha ao enviar código de acesso para o usuário %s', usuario.pk)
+        raise FalhaNoEnvio() from erro
     return codigo
 
 

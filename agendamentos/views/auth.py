@@ -37,6 +37,10 @@ def registrar(request):
 
 
 SESSAO_MFA = 'mfa_pendente'
+MSG_FALHA_EMAIL = (
+    'Não conseguimos enviar o código de acesso agora. Tente de novo em alguns minutos; '
+    'se continuar, avise a coordenação.'
+)
 
 
 def _destino_seguro(request, destino):
@@ -79,6 +83,9 @@ def fazer_login(request):
                 mfa.enviar_codigo(usuario, respeitar_espera=False)
             except mfa.LimiteDeCodigos:
                 messages.error(request, 'Muitos códigos pedidos na última hora. Aguarde um pouco e tente de novo.')
+                return render(request, 'agendamentos/auth/login.html', {'form': form})
+            except mfa.FalhaNoEnvio:
+                messages.error(request, MSG_FALHA_EMAIL)
                 return render(request, 'agendamentos/auth/login.html', {'form': form})
             request.session[SESSAO_MFA] = {
                 'usuario': usuario.pk,
@@ -142,6 +149,8 @@ def reenviar_codigo(request):
         messages.warning(request, f'Aguarde {espera.segundos} segundos para pedir outro código.')
     except mfa.LimiteDeCodigos:
         messages.error(request, 'Muitos códigos pedidos na última hora. Aguarde um pouco e tente de novo.')
+    except mfa.FalhaNoEnvio:
+        messages.error(request, MSG_FALHA_EMAIL)
     return redirect('verificar_codigo')
 
 

@@ -6,6 +6,12 @@ import sys
 def main():
     """Run administrative tasks."""
     # Desenvolvimento por padrão; em produção defina DJANGO_SETTINGS_MODULE=core.settings.prod
+    # (no ambiente ou no .env, que é lido antes para valer também nos comandos do console)
+    try:
+        from dotenv import load_dotenv
+        load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), '.env'))
+    except ImportError:
+        pass
     os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'core.settings.dev')
     try:
         from django.core.management import execute_from_command_line
