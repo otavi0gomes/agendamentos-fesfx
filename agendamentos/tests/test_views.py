@@ -61,6 +61,8 @@ class HomeTest(BaseTestCase):
 
     def test_coordenacao_ve_todos(self):
         self.entrar(self.coordenador)
+        self.assertContains(self.client.get(reverse('home')), '>Ver todos</a>')
+        self.assertContains(self.client.get(reverse('home'), {'todos': '1'}), '>Ver só os meus</a>')
         self.assertEqual(set(self.listar(todos='1')), {self.futuro, self.noturno, self.de_outro})
         self.assertEqual(self.listar(), [])
 

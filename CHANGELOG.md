@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.1.1] - 2026-10-19
+
+### Alterado
+- O botão da coordenação "Ver de todos" passou a se chamar "Ver todos".
+
 ## [2.1.0] - 2026-10-19
 
 ### Adicionado

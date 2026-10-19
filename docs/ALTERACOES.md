@@ -82,7 +82,7 @@ Migrações novas: `0008` a `0011`. Foram testadas antes numa cópia do banco, i
 - **Recorrência semanal** e opção de **pular sábados e domingos** na diária.
 - **Conflitos em séries**: em vez de criar parte da série em silêncio, o sistema lista as datas ocupadas e pergunta se deve criar só as livres. A série é gravada de uma vez: ou tudo, ou nada.
 - **Excluir a série inteira** a partir de qualquer reserva dela.
-- **Coordenação** (`is_staff`): botão "Ver de todos" na agenda, histórico, calendário e relatórios; pode editar e excluir qualquer reserva.
+- **Coordenação** (`is_staff`): botão "Ver todos" na agenda, histórico, calendário e relatórios; pode editar e excluir qualquer reserva.
 - **Relatórios** com nomes legíveis ("Laboratório de Informática" em vez de `LAB_INFO`), gráfico por dia da semana, barras por turma e **filtro de período e ambiente**.
 - **PDF** em paisagem, com logo, filtros, total e coluna de professor para a coordenação.
 - **Admin**: ambientes e horários editáveis; agendamentos com filtros, busca, navegação por data e **exportação para CSV**.

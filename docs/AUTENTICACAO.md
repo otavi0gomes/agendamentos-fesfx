@@ -6,7 +6,7 @@
 |---|---|---|
 | **Usuário registrado** | Cria a conta em `/registrar/` | Entrar, ver a disponibilidade dos ambientes, editar o próprio perfil |
 | **Professor** | Coordenação adiciona a conta ao grupo **Professores** no admin | Tudo acima + criar, editar e excluir as próprias reservas |
-| **Coordenação** (`is_staff`) | Marcada como "Membro da equipe" no admin | Ver as reservas de todos ("Ver de todos"), editar/excluir qualquer reserva, acessar o admin |
+| **Coordenação** (`is_staff`) | Marcada como "Membro da equipe" no admin | Ver as reservas de todos ("Ver todos"), editar/excluir qualquer reserva, acessar o admin |
 | **Administrador** (`is_superuser`) | `python manage.py createsuperuser` | Tudo + criar reservas recorrentes (diárias ou semanais) |
 
 Uma conta nova **não agenda** até ser liberada. A tela inicial explica isso para o usuário.
