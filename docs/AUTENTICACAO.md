@@ -6,14 +6,14 @@
 |---|---|---|
 | **Usuário registrado** | Cria a conta em `/registrar/` | Entrar, ver a disponibilidade dos ambientes, editar o próprio perfil |
 | **Professor** | Coordenação adiciona a conta ao grupo **Professores** no admin | Tudo acima + criar, editar e excluir as próprias reservas. Vê **só as próprias** reservas; na Disponibilidade, as de outras pessoas aparecem apenas como "Reservado" |
-| **Coordenação** (`is_staff`) | Marcada como "Membro da equipe" no admin | Ver as reservas de todos pelo seletor "Meus \| Todos" (abre em "Meus"), editar/excluir qualquer reserva, acessar o admin |
+| **Coordenação** (`is_staff`) | Marcada como "Membro da equipe" no admin | Ver as reservas de todos pelo seletor "Meus \| Todos" (abre em "Meus"), editar/excluir qualquer reserva, acessar o admin (em **Administração**, no menu do usuário, no canto superior direito) |
 | **Administrador** (`is_superuser`) | `python manage.py createsuperuser` | Tudo + abrir as telas já em "Todos", criar reservas recorrentes (diárias ou semanais) e alterar uma reserva clicando nela na grade de Disponibilidade |
 
 Uma conta nova **não agenda** até ser liberada. A tela inicial explica isso para o usuário.
 
 ### Liberar um professor
 
-1. Entre em `/admin/` com uma conta da coordenação.
+1. Entre com uma conta da coordenação e abra **Administração** no menu do usuário (ou acesse `/admin/`).
 2. **Usuários** → escolha a pessoa.
 3. Em **Grupos**, adicione **Professores** e salve.
 

@@ -45,6 +45,52 @@
       });
    }
 
+   // ----- Menu do usuário (perfil, administração, sair) -----
+   var menuUsuario = document.querySelector('[data-menu-usuario]');
+   if (menuUsuario) {
+      var botaoUsuario = menuUsuario.querySelector('button[aria-haspopup]');
+      var listaUsuario = menuUsuario.querySelector('.menu-usuario-lista');
+      var itensUsuario = function () { return listaUsuario.querySelectorAll('a, button'); };
+
+      var abrirMenuUsuario = function (focarPrimeiro) {
+         listaUsuario.hidden = false;
+         botaoUsuario.setAttribute('aria-expanded', 'true');
+         if (focarPrimeiro) itensUsuario()[0].focus();
+      };
+      var fecharMenuUsuario = function (devolverFoco) {
+         if (listaUsuario.hidden) return;
+         listaUsuario.hidden = true;
+         botaoUsuario.setAttribute('aria-expanded', 'false');
+         if (devolverFoco) botaoUsuario.focus();
+      };
+
+      botaoUsuario.addEventListener('click', function () {
+         if (listaUsuario.hidden) abrirMenuUsuario(false); else fecharMenuUsuario(false);
+      });
+      document.addEventListener('click', function (evento) {
+         if (!menuUsuario.contains(evento.target)) fecharMenuUsuario(false);
+      });
+      // Esc fecha o menu mesmo com o foco fora dele (ex.: aberto com o mouse)
+      document.addEventListener('keydown', function (evento) {
+         if (evento.key === 'Escape' && !listaUsuario.hidden) fecharMenuUsuario(menuUsuario.contains(document.activeElement));
+      });
+      menuUsuario.addEventListener('keydown', function (evento) {
+         var itens = Array.prototype.slice.call(itensUsuario());
+         var atual = itens.indexOf(document.activeElement);
+         if (evento.key === 'Escape') { evento.stopPropagation(); fecharMenuUsuario(true); }
+         else if (evento.key === 'ArrowDown') {
+            evento.preventDefault();
+            if (listaUsuario.hidden) abrirMenuUsuario(true); else itens[(atual + 1) % itens.length].focus();
+         } else if (evento.key === 'ArrowUp' && !listaUsuario.hidden) {
+            evento.preventDefault();
+            itens[(atual - 1 + itens.length) % itens.length].focus();
+         }
+      });
+      menuUsuario.addEventListener('focusout', function (evento) {
+         if (evento.relatedTarget && !menuUsuario.contains(evento.relatedTarget)) fecharMenuUsuario(false);
+      });
+   }
+
    // ----- Fechar mensagens -----
    document.addEventListener('click', function (evento) {
       var botao = evento.target.closest('.mensagem-fechar');

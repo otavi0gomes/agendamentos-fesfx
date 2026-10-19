@@ -1,15 +1,15 @@
 # Alterações em relação ao projeto original
 
-Comparação entre o projeto como foi recebido (antes de qualquer alteração, em 19/10/2026) e a versão atual (**2.5.0**).
+Comparação entre o projeto como foi recebido (antes de qualquer alteração, em 19/10/2026) e a versão atual (**2.6.0**).
 
-O projeto original não estava sob controle de versão. A tag `v1.0.0` já inclui as primeiras correções (seção 1). Por isso, o `git diff v1.0.0 v2.5.0` mostra tudo, **exceto** essas correções.
+O projeto original não estava sob controle de versão. A tag `v1.0.0` já inclui as primeiras correções (seção 1). Por isso, o `git diff v1.0.0 v2.6.0` mostra tudo, **exceto** essas correções.
 
 ## Resumo
 
 | | Original | Atual |
 |---|---|---|
-| Versionamento | nenhum | git, com tags `v1.0.0`, `v2.0.0`, `v2.0.1`, `v2.1.0`, `v2.1.1`, `v2.2.0`, `v2.3.0`, `v2.4.0` e `v2.5.0` |
-| Testes automatizados | 20 | 98 |
+| Versionamento | nenhum | git, com tags `v1.0.0`, `v2.0.0`, `v2.0.1`, `v2.1.0`, `v2.1.1`, `v2.2.0`, `v2.3.0`, `v2.4.0`, `v2.5.0` e `v2.6.0` |
+| Testes automatizados | 20 | 101 |
 | Python (`.py`) | ~1.550 linhas | ~2.130 linhas |
 | Templates (`.html`) | ~2.800 linhas, 9 páginas independentes | ~780 linhas: 3 layouts base, 14 páginas e 7 partes reaproveitadas |
 | CSS | ~2.180 linhas (`style.css`, 54 KB) + CSS dentro de 6 templates + Bootstrap na página inicial | ~380 linhas (`app.css`) |
@@ -92,7 +92,7 @@ Migrações novas: `0008` a `0011`. Foram testadas antes numa cópia do banco, i
 
 ## 5. Telas
 
-- **Um layout para todas as páginas**: menu único com indicação da página atual, mensagens padronizadas, relógio, tema e perfil. No original cada página tinha seu próprio topo, e algumas nem tinham link de volta.
+- **Um layout para todas as páginas**: menu único com indicação da página atual, mensagens padronizadas, relógio, tema e um **menu do usuário** (nome e papel, Meu perfil, Administração e Sair). No original cada página tinha seu próprio topo, e algumas nem tinham link de volta.
 - **Tema escuro** que segue a preferência do sistema e fica salvo. A escolha feita na versão antiga é mantida.
 - **Celular**: menu recolhível, cartões em duas colunas, tabelas com rolagem própria, sem rolagem horizontal da página.
 - **Edição em página própria**, com o mesmo formulário da criação. O modal de edição antigo montava os campos à mão, separado do formulário real.
@@ -131,5 +131,5 @@ Migrações novas: `0008` a `0011`. Foram testadas antes numa cópia do banco, i
 
 ```bash
 git log --oneline --decorate
-git diff --stat v1.0.0 v2.5.0
+git diff --stat v1.0.0 v2.6.0
 ```

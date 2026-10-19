@@ -20,6 +20,34 @@ class AcessoTest(BaseTestCase):
             self.assertEqual(self.client.get(reverse(nome)).status_code, 200, nome)
 
 
+class MenuUsuarioTest(BaseTestCase):
+    def partes(self, usuario):
+        self.entrar(usuario)
+        html = self.client.get(reverse('home')).content.decode()
+        menu_principal = html.split('id="menu-principal"')[1].split('</nav>')[0]
+        menu_usuario = html.split('id="menu-usuario-lista"')[1].split('</form>')[0]
+        return menu_principal, menu_usuario
+
+    def test_administracao_fica_no_menu_do_usuario(self):
+        for usuario in (self.coordenador, self.admin):
+            principal, do_usuario = self.partes(usuario)
+            self.assertNotIn('Administração', principal)
+            self.assertIn(reverse('admin:index'), do_usuario)
+            self.assertIn(reverse('perfil'), do_usuario)
+            self.assertIn(reverse('logout'), do_usuario)
+
+    def test_professor_nao_ve_administracao(self):
+        principal, do_usuario = self.partes(self.professor)
+        self.assertNotIn(reverse('admin:index'), principal + do_usuario)
+        self.assertIn('Professor', do_usuario)
+        self.assertIn(reverse('perfil'), do_usuario)
+
+    def test_papel_exibido_no_menu(self):
+        self.assertIn('Administrador', self.partes(self.admin)[1])
+        self.assertIn('Coordenação', self.partes(self.coordenador)[1])
+        self.assertIn('Aguardando liberação', self.partes(self.sem_permissao)[1])
+
+
 class HomeTest(BaseTestCase):
     @classmethod
     def setUpTestData(cls):

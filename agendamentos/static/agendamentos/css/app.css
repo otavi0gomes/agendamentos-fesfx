@@ -122,13 +122,43 @@ p { margin: 0 0 .75rem; }
 .menu a.ativo { background: var(--cor-primaria-suave); color: var(--cor-primaria); }
 
 .usuario { display: flex; align-items: center; gap: .5rem; margin-left: auto; }
-.usuario-nome { font-size: .9rem; color: var(--texto-suave); white-space: nowrap; }
+.usuario-nome { font-size: .9rem; white-space: nowrap; max-width: 14ch; overflow: hidden; text-overflow: ellipsis; }
+
+/* Menu do usuário (perfil, administração, sair) */
+.menu-usuario { position: relative; }
+.menu-usuario-botao { gap: .4rem; padding: .4rem .6rem; color: var(--texto-suave); }
+.menu-usuario-botao:hover, .menu-usuario-botao[aria-expanded="true"], .menu-usuario-botao.ativo { color: var(--texto); background: var(--superficie-2); }
+.icone-seta { width: .85rem; height: .85rem; transition: transform .15s; }
+.menu-usuario-botao[aria-expanded="true"] .icone-seta { transform: rotate(180deg); }
+.menu-usuario-lista {
+   position: absolute; right: 0; top: calc(100% + .4rem); z-index: 60;
+   min-width: 220px; padding: .35rem;
+   background: var(--superficie); border: 1px solid var(--borda);
+   border-radius: var(--raio); box-shadow: 0 12px 30px rgba(16, 38, 70, .16);
+   display: flex; flex-direction: column;
+}
+.menu-usuario-cabecalho { padding: .5rem .65rem .6rem; border-bottom: 1px solid var(--borda); margin-bottom: .3rem; display: grid; gap: .1rem; }
+.menu-usuario-cabecalho strong { font-size: .92rem; }
+.menu-usuario-cabecalho span { font-size: .78rem; color: var(--texto-suave); }
+.menu-usuario-lista a, .menu-usuario-lista button {
+   display: block; width: 100%; text-align: left;
+   padding: .5rem .65rem; border-radius: var(--raio-pequeno);
+   font: inherit; font-size: .92rem; color: var(--texto); text-decoration: none;
+   background: none; border: 0; cursor: pointer;
+}
+.menu-usuario-lista a:hover, .menu-usuario-lista button:hover { background: var(--superficie-2); }
+.menu-usuario-lista a.ativo { color: var(--cor-primaria); background: var(--cor-primaria-suave); }
+.menu-usuario-lista form { margin-top: .3rem; padding-top: .3rem; border-top: 1px solid var(--borda); }
+.menu-usuario-lista button { color: var(--cor-perigo); }
 .relogio { font-variant-numeric: tabular-nums; font-weight: 600; font-size: .9rem; color: var(--texto-suave); }
 
 .topo .botao-menu { display: none; }
 
 @media (max-width: 1400px) {
-   .marca span, .usuario-nome { display: none; }
+   .marca span { display: none; }
+}
+@media (max-width: 1180px) {
+   .usuario-nome { display: none; }
 }
 @media (max-width: 1250px) {
    .relogio { display: none; }

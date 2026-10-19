@@ -6,6 +6,13 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.6.0] - 2026-10-19
+
+### Alterado
+- **Menu do usuário** no topo: o ícone de perfil virou um menu com o nome e o papel da pessoa (Administrador, Coordenação, Professor ou Aguardando liberação), e com as opções **Meu perfil**, **Administração** (só coordenação e superusuário) e **Sair**.
+- O link "Administração" saiu do menu principal, e o botão "Sair" agora fica dentro do menu do usuário.
+- O menu fecha ao clicar fora ou com Esc, e pode ser usado pelo teclado (setas para cima e para baixo).
+
 ## [2.5.0] - 2026-10-19
 
 ### Adicionado
