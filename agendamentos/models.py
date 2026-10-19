@@ -1,97 +1,148 @@
-from django.db import models
+from datetime import datetime
+
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
+from django.db import models
+from django.db.models import Q
+from django.utils import timezone
+
+
+class Ambiente(models.Model):
+    """Espaço que pode ser reservado (laboratório, sala, anfiteatro...)"""
+
+    codigo = models.SlugField(max_length=20, unique=True, help_text='Identificador curto, ex.: LAB_INFO')
+    nome = models.CharField(max_length=100)
+    capacidade = models.PositiveIntegerField(null=True, blank=True)
+    descricao = models.TextField(blank=True)
+    ativo = models.BooleanField(default=True, help_text='Ambientes inativos não aparecem para novas reservas')
+
+    class Meta:
+        ordering = ['nome']
+
+    def __str__(self):
+        return self.nome
+
+
+class Horario(models.Model):
+    """Faixa de aula dentro de um turno (ex.: 07:00 às 07:50)"""
+
+    MATUTINO = 'MATUTINO'
+    VESPERTINO = 'VESPERTINO'
+    NOTURNO = 'NOTURNO'
+    TURNO_CHOICES = [
+        (MATUTINO, 'Matutino'),
+        (VESPERTINO, 'Vespertino'),
+        (NOTURNO, 'Noturno'),
+    ]
+
+    turno = models.CharField(max_length=10, choices=TURNO_CHOICES)
+    inicio = models.TimeField()
+    fim = models.TimeField()
+    ativo = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ['inicio']
+        constraints = [
+            models.UniqueConstraint(fields=['inicio', 'fim'], name='horario_unico'),
+            models.CheckConstraint(condition=Q(fim__gt=models.F('inicio')), name='horario_fim_apos_inicio'),
+        ]
+
+    def __str__(self):
+        return f'{self.inicio:%H:%M} às {self.fim:%H:%M}'
+
+    @property
+    def codigo(self):
+        """Formato antigo usado no sistema (07:00-07:50)"""
+        return f'{self.inicio:%H:%M}-{self.fim:%H:%M}'
+
+
+class AgendamentoQuerySet(models.QuerySet):
+    def _agora(self, agora=None):
+        return timezone.localtime(agora) if agora else timezone.localtime()
+
+    def passados(self, agora=None):
+        """Agendamentos cuja aula já terminou"""
+        agora = self._agora(agora)
+        return self.filter(Q(data__lt=agora.date()) | Q(data=agora.date(), horario__fim__lte=agora.time()))
+
+    def futuros(self, agora=None):
+        """Agendamentos que ainda vão acontecer ou estão em andamento"""
+        agora = self._agora(agora)
+        return self.filter(Q(data__gt=agora.date()) | Q(data=agora.date(), horario__fim__gt=agora.time()))
+
+    def com_relacionados(self):
+        return self.select_related('ambiente', 'horario', 'usuario')
 
 
 class Agendamento(models.Model):
-    TURNO_CHOICES = [
-        ('MATUTINO', 'Matutino'),
-        ('VESPERTINO', 'Vespertino'),
-        ('NOTURNO', 'Noturno'),
-    ]
-
-    AMBIENTE_CHOICES = [
-        ('LAB_INFO', 'Laboratório de Informática'),
-        ('SALA_INVER', 'Sala Invertida'),
-        ('ANFIT', 'Anfiteatro'),
-    ]
-
     SEGMENTO_CHOICES = [
         ('EF_I', 'EF I'),
         ('EF_II', 'EF II'),
         ('EM', 'EM'),
     ]
 
-    # Subdivisão de horários por categorias
-    HORARIO_CHOICES = [
-        ('Matutino', (
-            ('07:00-07:50', '07:00 às 07:50'),
-            ('07:50-08:40', '07:50 às 08:40'),
-            ('08:40-09:30', '08:40 às 09:30'),
-            ('09:50-10:40', '09:50 às 10:40'),
-            ('10:40-11:30', '10:40 às 11:30'),
-            ('11:30-12:20', '11:30 às 12:20'),
-        )),
-        ('Vespertino', (
-            ('13:00-13:50', '13:00 às 13:50'),
-            ('13:50-14:40', '13:50 às 14:40'),
-            ('14:40-15:30', '14:40 às 15:30'),
-            ('15:50-16:40', '15:50 às 16:40'),
-            ('16:40-17:30', '16:40 às 17:30'),
-            ('17:30-18:20', '17:30 às 18:20'),
-        )),
-        ('Noturno', (
-            ('19:00-19:50', '19:00 às 19:50'),
-            ('19:50-20:40', '19:50 às 20:40'),
-            ('20:40-21:30', '20:40 às 21:30'),
-        )),
-    ]
-
+    NENHUMA = 'NENHUMA'
+    DIARIA = 'DIARIA'
+    SEMANAL = 'SEMANAL'
     RECORRENCIA_CHOICES = [
-        ('NENHUMA', 'Não recorrente'),
-        ('DIARIA', 'Diário'),
+        (NENHUMA, 'Não recorrente'),
+        (DIARIA, 'Diária'),
+        (SEMANAL, 'Semanal'),
     ]
 
     usuario = models.ForeignKey(User, on_delete=models.CASCADE, related_name='agendamentos', null=True, blank=True)
     data = models.DateField()
-    ambiente = models.CharField(
-        max_length=100, 
-        choices=AMBIENTE_CHOICES, 
-        default='LAB_INFO'
-    )
-    quantidade_dias = models.PositiveIntegerField(
-        default=1,
-        verbose_name='Quantidade de dias (recorrente)',
-        help_text='Número de dias para repetição diária (apenas admin)'
-    )
-    turno = models.CharField(max_length=10, choices=TURNO_CHOICES, default='MATUTINO')
-    horario = models.CharField(
-        max_length=20, 
-        choices=HORARIO_CHOICES
-    )
+    ambiente = models.ForeignKey(Ambiente, on_delete=models.PROTECT, related_name='agendamentos')
+    horario = models.ForeignKey(Horario, on_delete=models.PROTECT, related_name='agendamentos')
     professor = models.CharField(max_length=100)
     turma = models.CharField(max_length=50)
     aula = models.CharField(max_length=100)
-    segmento = models.CharField(
-        max_length=10, 
-        choices=SEGMENTO_CHOICES,
-        default='EF_I'
-    )
+    segmento = models.CharField(max_length=10, choices=SEGMENTO_CHOICES, default='EF_I')
     recorrencia = models.CharField(
-        max_length=10,
-        choices=RECORRENCIA_CHOICES,
-        default='NENHUMA',
-        verbose_name='Recorrência'
+        max_length=10, choices=RECORRENCIA_CHOICES, default=NENHUMA, verbose_name='Recorrência'
     )
+    serie = models.UUIDField(
+        null=True, blank=True, db_index=True,
+        help_text='Agendamentos criados juntos por recorrência compartilham o mesmo valor',
+    )
+    criado_em = models.DateTimeField(auto_now_add=True, null=True)
+    atualizado_em = models.DateTimeField(auto_now=True, null=True)
+
+    objects = AgendamentoQuerySet.as_manager()
 
     class Meta:
-        unique_together = ('data', 'turno', 'horario', 'ambiente')
+        ordering = ['data', 'horario__inicio']
+        constraints = [
+            models.UniqueConstraint(fields=['data', 'ambiente', 'horario'], name='agendamento_unico_por_horario'),
+        ]
+        indexes = [
+            models.Index(fields=['usuario', 'data'], name='agendamento_usuario_data'),
+            models.Index(fields=['data', 'ambiente'], name='agendamento_data_ambiente'),
+        ]
+
+    def __str__(self):
+        return f'{self.data:%d/%m/%Y} - {self.ambiente} - {self.horario}'
+
+    @property
+    def turno(self):
+        return self.horario.turno
+
+    def get_turno_display(self):
+        return self.horario.get_turno_display()
+
+    @property
+    def inicio(self):
+        return timezone.make_aware(datetime.combine(self.data, self.horario.inicio))
+
+    @property
+    def fim(self):
+        return timezone.make_aware(datetime.combine(self.data, self.horario.fim))
+
+    @property
+    def ja_passou(self):
+        return self.fim <= timezone.now()
 
     def clean(self):
         super().clean()
-        from django.utils import timezone
-        if self.data and self.data < timezone.localdate():
-            from django.core.exceptions import ValidationError
-            raise ValidationError('Data não pode ser no passado')
-
-    def __str__(self):
-        return f"{self.data} - {self.ambiente} - {self.turno} ({self.horario})"
+        if self.data and self.data < timezone.localdate() and not self.pk:
+            raise ValidationError({'data': 'A data não pode estar no passado.'})
