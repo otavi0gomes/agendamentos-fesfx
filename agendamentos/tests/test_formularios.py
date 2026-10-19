@@ -1,0 +1,78 @@
+from datetime import timedelta
+
+from ..forms import AgendamentoForm, FiltroPeriodoForm, PerfilForm
+from .base import BaseTestCase
+
+
+class AgendamentoFormTest(BaseTestCase):
+    def test_formulario_valido(self):
+        form = AgendamentoForm(data=self.dados_formulario(), usuario=self.professor)
+        self.assertTrue(form.is_valid(), form.errors)
+
+    def test_horario_obrigatorio(self):
+        dados = self.dados_formulario()
+        del dados['horario']
+        form = AgendamentoForm(data=dados, usuario=self.professor)
+        self.assertFalse(form.is_valid())
+        self.assertIn('horario', form.errors)
+
+    def test_horario_precisa_ser_do_turno(self):
+        form = AgendamentoForm(data=self.dados_formulario(turno='NOTURNO'), usuario=self.professor)
+        self.assertFalse(form.is_valid())
+        self.assertIn('horario', form.errors)
+
+    def test_data_no_passado(self):
+        ontem = (self.hoje - timedelta(days=1)).isoformat()
+        form = AgendamentoForm(data=self.dados_formulario(data=ontem), usuario=self.professor)
+        self.assertFalse(form.is_valid())
+        self.assertIn('data', form.errors)
+
+    def test_data_invalida_nao_quebra(self):
+        form = AgendamentoForm(data=self.dados_formulario(data='invalida'), usuario=self.professor)
+        self.assertFalse(form.is_valid())
+        self.assertIn('data', form.errors)
+
+    def test_conflito_tem_mensagem_clara(self):
+        self.criar_agendamento(horario=self.manha_2, usuario=self.outro_professor)
+        form = AgendamentoForm(data=self.dados_formulario(), usuario=self.professor)
+        self.assertFalse(form.is_valid())
+        self.assertIn('já está reservado', form.non_field_errors()[0])
+
+    def test_editar_sem_mudar_nao_acusa_conflito_consigo_mesmo(self):
+        agendamento = self.criar_agendamento(horario=self.manha_2)
+        form = AgendamentoForm(data=self.dados_formulario(), instance=agendamento, usuario=self.professor)
+        self.assertTrue(form.is_valid(), form.errors)
+
+    def test_recorrencia_so_aparece_para_admin(self):
+        self.assertNotIn('recorrencia', AgendamentoForm(usuario=self.professor).fields)
+        self.assertIn('recorrencia', AgendamentoForm(usuario=self.admin).fields)
+
+    def test_quantidade_fora_do_limite(self):
+        dados = self.dados_formulario(recorrencia='DIARIA', quantidade='400')
+        form = AgendamentoForm(data=dados, usuario=self.admin)
+        self.assertFalse(form.is_valid())
+        self.assertIn('quantidade', form.errors)
+
+    def test_ambiente_inativo_nao_aparece(self):
+        self.sala.ativo = False
+        self.sala.save()
+        self.assertNotIn(self.sala, AgendamentoForm(usuario=self.professor).fields['ambiente'].queryset)
+
+
+class PerfilFormTest(BaseTestCase):
+    def test_email_repetido(self):
+        form = PerfilForm(
+            data={'first_name': 'Ana', 'last_name': '', 'email': 'PROF_B@example.com'}, instance=self.professor,
+        )
+        self.assertFalse(form.is_valid())
+        self.assertIn('email', form.errors)
+
+    def test_email_invalido(self):
+        form = PerfilForm(data={'first_name': 'Ana', 'email': 'nao-e-email'}, instance=self.professor)
+        self.assertFalse(form.is_valid())
+
+
+class FiltroPeriodoFormTest(BaseTestCase):
+    def test_inicio_depois_do_fim(self):
+        form = FiltroPeriodoForm(data={'data_inicio': '2026-05-10', 'data_fim': '2026-05-01'})
+        self.assertFalse(form.is_valid())
