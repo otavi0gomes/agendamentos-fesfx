@@ -12,6 +12,9 @@ venv/
 /staticfiles/
 /media/
 
+# Credenciais geradas localmente (nunca versionar)
+CREDENCIAIS_LOCAIS.txt
+
 # Logs e arquivos temporários
 *.log
 backups/
