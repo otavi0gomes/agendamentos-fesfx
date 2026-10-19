@@ -19,7 +19,7 @@ Permissões e acesso: [docs/AUTENTICACAO.md](docs/AUTENTICACAO.md). Histórico d
 
 ## Instalação
 
-Requisitos: Python 3.13+ e MySQL 8.
+Requisitos: Python 3.12+ e MySQL 8 (ou SQLite, usado na publicação gratuita: `DB_ENGINE=django.db.backends.sqlite3`).
 
 ```bash
 python -m venv .venv

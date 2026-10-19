@@ -5,16 +5,38 @@ Onde aparecer **`SEUUSUARIO`**, use o nome de usuário escolhido no PythonAnywhe
 
 > **Antes de começar, saiba:**
 > - O endereço é `SEUUSUARIO.pythonanywhere.com`. Domínio próprio só no plano pago.
-> - A conta gratuita tem recursos limitados e, desde 2026, suporte só pelo fórum.
+> - A conta gratuita **não tem MySQL** (desde 2026). O sistema usa **SQLite**: um banco que é um único arquivo (`db.sqlite3`) na pasta do projeto. Para o uso de uma escola ele é suficiente, e o backup é copiar esse arquivo.
+> - Também não dá para usar um banco externo: o plano gratuito bloqueia conexões de banco para fora do PythonAnywhere.
+> - A conta gratuita tem recursos limitados (512 MB de disco, CPU diária limitada) e, desde 2026, suporte só pelo fórum.
 > - O PythonAnywhere desativa aplicações de contas gratuitas que ficam muito tempo sem confirmação. Na aba **Web** há um botão para estender o prazo; confira o prazo exibido lá e anote no calendário.
 > - O sistema **precisa enviar e-mail** para entrar (código de acesso). Isso é configurado no passo 2.
 
 ---
 
-## 1. Enviar o código para o GitHub (no computador da escola)
+## 1. Levar o código para o PythonAnywhere
 
-1. Crie uma conta em https://github.com (se ainda não tiver) e um repositório **privado**, por exemplo `agendamentos`, **sem** README.
-2. Na pasta do projeto, rode (troque `SEU-GITHUB`):
+Escolha **um** dos caminhos.
+
+### Opção A: arquivo .zip (mais rápido)
+
+No computador da escola, gere o pacote a partir da versão desejada (troque a versão pela tag atual, veja `git tag`):
+
+```bash
+git archive --format=zip --prefix=agendamentos/ -o publicar/agendamentos.zip v2.9.1
+```
+
+No PythonAnywhere: aba **Files → Upload a file** e envie o `.zip`. Depois, num console **Bash** (Dashboard → `$ Bash`):
+
+```bash
+unzip ~/agendamentos.zip -d ~
+```
+
+O `.env`, os backups e o arquivo de credenciais **não** entram no pacote.
+
+### Opção B: GitHub (mais fácil de atualizar depois)
+
+1. Crie um repositório **privado** no GitHub, por exemplo `agendamentos`, **sem** README.
+2. Na pasta do projeto, no computador da escola (troque `SEU-GITHUB`):
 
 ```bash
 git remote add origin https://github.com/SEU-GITHUB/agendamentos.git
@@ -24,7 +46,13 @@ git remote add origin https://github.com/SEU-GITHUB/agendamentos.git
 git push -u origin main --tags
 ```
 
-O Git abre o navegador para você entrar no GitHub na primeira vez. O `.env`, os backups e o arquivo de credenciais **não** vão (estão no `.gitignore`).
+3. No console Bash do PythonAnywhere:
+
+```bash
+git clone https://github.com/SEU-GITHUB/agendamentos.git ~/agendamentos
+```
+
+Como o repositório é privado, use seu usuário do GitHub e, como senha, um **token** (GitHub → Settings → Developer settings → Personal access tokens, com permissão de leitura).
 
 ## 2. Preparar o envio de e-mail
 
@@ -38,14 +66,14 @@ O PythonAnywhere gratuito **bloqueia SMTP**, com uma exceção oficial para o **
 
 O Gmail pessoal tem limite diário de envio (algumas centenas de mensagens). Para uma escola isso costuma bastar, já que cada login gera no máximo um e-mail e o "confiar neste navegador" reduz bastante o volume.
 
-> O PythonAnywhere avisa que a exceção do Gmail usa endereços fixos e **pode falhar**. Se o teste do passo 6 der erro, use a alternativa abaixo.
+> O PythonAnywhere avisa que a exceção do Gmail usa endereços fixos e **pode falhar**. Se o teste do passo 5 der erro, use a alternativa abaixo.
 
 ### Alternativa: Brevo (API, plano gratuito)
 
 1. Crie uma conta em https://www.brevo.com, cadastre e **verifique o remetente** (o e-mail que vai aparecer como "De").
 2. Gere uma **chave de API** (SMTP & API → API Keys).
 3. No `.env`, use `EMAIL_PROVEDOR=brevo` e `BREVO_API_KEY=...` (veja o passo 4).
-4. Teste se o PythonAnywhere gratuito libera o Brevo, num console Bash (passo 3):
+4. Teste se o PythonAnywhere gratuito libera o Brevo, num console Bash:
 
 ```bash
 curl -s -o /dev/null -w "%{http_code}\n" https://api.brevo.com/v3/account
@@ -53,16 +81,9 @@ curl -s -o /dev/null -w "%{http_code}\n" https://api.brevo.com/v3/account
 
 `401` significa que o acesso está liberado (só falta a chave). Se aparecer `403` ou um erro de proxy, o site não está na lista do plano gratuito: peça a inclusão no fórum do PythonAnywhere ou use o Gmail.
 
-## 3. Criar a conta e o ambiente no PythonAnywhere
+## 3. Ambiente Python
 
-1. Crie a conta gratuita (**Beginner**) em https://www.pythonanywhere.com. O nome de usuário vira o endereço do site.
-2. Abra **Consoles → Bash** e rode, um por vez (troque `SEU-GITHUB`):
-
-```bash
-git clone https://github.com/SEU-GITHUB/agendamentos.git ~/agendamentos
-```
-
-Como o repositório é privado, o Git pede usuário e senha: use seu usuário do GitHub e, como senha, um **token** criado em GitHub → Settings → Developer settings → Personal access tokens (com permissão de leitura do repositório).
+No console Bash:
 
 ```bash
 mkvirtualenv --python=python3.13 agendamentos
@@ -74,34 +95,29 @@ O projeto precisa de Python **3.12 ou mais novo**. Se `python3.13` não existir,
 cd ~/agendamentos && pip install -r requirements.txt
 ```
 
-## 4. Banco de dados e `.env`
+A instalação leva alguns minutos. O pacote `mysqlclient` só é usado com MySQL; se ele der erro de compilação, instale o resto sem ele:
 
-1. Na aba **Databases**, defina uma senha para o MySQL e crie um banco chamado `agenda`. O nome completo fica `SEUUSUARIO$agenda`.
-2. Ainda na aba Databases, abra o console do banco e rode (acentos e emojis):
-
-```sql
-ALTER DATABASE `SEUUSUARIO$agenda` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```bash
+grep -v mysqlclient requirements.txt > /tmp/req.txt && pip install -r /tmp/req.txt
 ```
 
-3. Gere uma chave secreta no console Bash e copie o resultado:
+## 4. Chave secreta e `.env`
+
+1. Gere uma chave secreta no console Bash e copie o resultado:
 
 ```bash
 python -c "from django.core.management.utils import get_random_secret_key as g; print(g())"
 ```
 
-4. Na aba **Files**, abra a pasta `agendamentos` e crie o arquivo **`.env`** com o conteúdo abaixo, trocando os valores:
+2. Na aba **Files**, abra a pasta `agendamentos`, crie o arquivo **`.env`** (campo "New file") com o conteúdo abaixo e troque os valores:
 
 ```ini
 DJANGO_SETTINGS_MODULE=core.settings.prod
 DJANGO_SECRET_KEY=cole-aqui-a-chave-gerada
 ALLOWED_HOSTS=SEUUSUARIO.pythonanywhere.com
 
-DB_ENGINE=django.db.backends.mysql
-DB_NAME=SEUUSUARIO$agenda
-DB_USER=SEUUSUARIO
-DB_PASSWORD=senha-do-mysql-definida-na-aba-Databases
-DB_HOST=SEUUSUARIO.mysql.pythonanywhere-services.com
-DB_PORT=3306
+DB_ENGINE=django.db.backends.sqlite3
+DB_NAME=/home/SEUUSUARIO/agendamentos/db.sqlite3
 
 # E-mail pelo Gmail (passo 2)
 EMAIL_PROVEDOR=smtp
@@ -118,11 +134,11 @@ DEFAULT_FROM_EMAIL=agendamentos.suaescola@gmail.com
 # DEFAULT_FROM_EMAIL=remetente-verificado-no-brevo@...
 ```
 
-Se a conta for da região europeia, o endereço é `SEUUSUARIO.eu.pythonanywhere.com` e o banco fica em `SEUUSUARIO.mysql.eu.pythonanywhere-services.com`.
+Se a conta for da região europeia, o endereço é `SEUUSUARIO.eu.pythonanywhere.com`.
 
-## 5. Preparar o banco e os arquivos
+## 5. Preparar o banco, os arquivos e testar o e-mail
 
-No console Bash:
+No console Bash (os comandos já usam as configurações de produção, porque o `.env` define `DJANGO_SETTINGS_MODULE`):
 
 ```bash
 cd ~/agendamentos && workon agendamentos
@@ -144,17 +160,15 @@ python manage.py collectstatic --noinput
 python manage.py createsuperuser
 ```
 
-Os comandos já usam as configurações de produção, porque o `.env` define `DJANGO_SETTINGS_MODULE`. O `migrate` já cadastra os 3 ambientes, os 15 horários e o grupo Professores. Use um **e-mail real** no superusuário: é para lá que vai o código de acesso.
+O `migrate` cria o arquivo `db.sqlite3` e já cadastra os 3 ambientes, os 15 horários e o grupo Professores. Use um **e-mail real** no superusuário: é para lá que vai o código de acesso.
 
-## 6. Testar o envio de e-mail
+Teste o envio de e-mail e só continue quando a mensagem chegar (confira o spam):
 
 ```bash
 python manage.py testar_email seu-email@exemplo.com
 ```
 
-Só continue quando a mensagem chegar (confira o spam). Sem e-mail funcionando, ninguém consegue entrar.
-
-## 7. Criar a aplicação web
+## 6. Criar a aplicação web
 
 1. Aba **Web → Add a new web app → Next → Manual configuration** (não use o "Django" automático) e escolha a **mesma versão de Python** do passo 3.
 2. Na página da aplicação:
@@ -187,25 +201,28 @@ Se aparecer uma página de erro, veja o **Error log** na aba Web.
 
 ### Atualizar o sistema com uma versão nova
 
-No computador da escola, depois de mudanças: `git push`. No console Bash do PythonAnywhere:
+1. Leve o código novo: pelo GitHub (`git push` no computador da escola e `git pull` no Bash do PythonAnywhere) ou por um novo `.zip`. Com `.zip`, descompacte **por cima** da pasta (`unzip -o`): o `.env` e o `db.sqlite3` não estão no pacote e continuam lá.
+2. No Bash:
 
 ```bash
-cd ~/agendamentos && workon agendamentos && git pull
+cd ~/agendamentos && workon agendamentos
 ```
 
 ```bash
 pip install -r requirements.txt && python manage.py migrate && python manage.py collectstatic --noinput
 ```
 
-E clique em **Reload** na aba Web. As mudanças de cada versão estão no `CHANGELOG.md`.
+3. Clique em **Reload** na aba Web. As mudanças de cada versão estão no `CHANGELOG.md`.
 
 ### Backup do banco
 
+Com o SQLite, o banco inteiro é o arquivo `db.sqlite3`. Para uma cópia segura mesmo com o site no ar:
+
 ```bash
-mysqldump -u SEUUSUARIO -h SEUUSUARIO.mysql.pythonanywhere-services.com --no-tablespaces --set-gtid-purged=OFF 'SEUUSUARIO$agenda' > ~/backup-$(date +%F).sql
+cd ~/agendamentos && workon agendamentos && python -c "import sqlite3,datetime; o=sqlite3.connect('db.sqlite3'); d=sqlite3.connect('backup-'+datetime.date.today().isoformat()+'.sqlite3'); o.backup(d); d.close(); o.close()"
 ```
 
-Baixe o arquivo pela aba **Files** e guarde fora do PythonAnywhere.
+Baixe o arquivo `backup-AAAA-MM-DD.sqlite3` pela aba **Files** e guarde fora do PythonAnywhere. Faça isso com frequência (por exemplo, toda semana).
 
 ### Se o e-mail parar de funcionar
 
@@ -218,3 +235,7 @@ Ninguém consegue entrar enquanto o e-mail estiver fora. Para liberar o acesso t
 - **W005 (HSTS em subdomínios):** o domínio `pythonanywhere.com` não é da escola.
 - **W008 (redirecionamento HTTPS):** quem força o HTTPS é a opção "Force HTTPS" da aba Web.
 - **W021 (HSTS preload):** opcional.
+
+### Se o sistema crescer
+
+Se um dia o SQLite ficar lento (muitas pessoas gravando ao mesmo tempo) ou a escola quiser domínio próprio, um plano pago do PythonAnywhere libera o MySQL. O sistema já funciona com MySQL: basta trocar as variáveis `DB_*` do `.env`, rodar `migrate` e copiar os dados (`dumpdata`/`loaddata`).

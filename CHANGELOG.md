@@ -6,6 +6,15 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.9.1] - 2026-10-19
+
+### Corrigido
+- O guia de publicação contava com o MySQL, mas o PythonAnywhere **não oferece MySQL em contas gratuitas** (desde 2026). A publicação gratuita passa a usar **SQLite** (`DB_ENGINE=django.db.backends.sqlite3`).
+
+### Alterado
+- SQLite pronto para produção: caminho relativo vale a partir da pasta do projeto, e as gravações esperam a vez (até 20 s) em vez de falhar com "database is locked". Os testes usam as mesmas opções.
+- Guia `docs/PUBLICAR_PYTHONANYWHERE.md` reescrito: envio do código por `.zip` ou GitHub, `.env` com SQLite, backup do banco com cópia segura e como migrar para MySQL num plano pago.
+
 ## [2.9.0] - 2026-10-19
 
 Preparação para publicar na web (PythonAnywhere gratuito). Guia em `docs/PUBLICAR_PYTHONANYWHERE.md`.

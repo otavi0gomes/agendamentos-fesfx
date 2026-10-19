@@ -89,6 +89,18 @@ DATABASES = {
 if 'mysql' in DATABASES['default']['ENGINE']:
     # Acentos e emojis em qualquer servidor MySQL, mesmo que o banco tenha sido criado com latin1
     DATABASES['default']['OPTIONS'] = {'charset': 'utf8mb4'}
+elif 'sqlite' in DATABASES['default']['ENGINE']:
+    # SQLite: um arquivo só (usado no PythonAnywhere gratuito, que não oferece MySQL).
+    # Caminho relativo vale a partir da pasta do projeto.
+    nome = Path(os.environ.get('DB_NAME', 'db.sqlite3'))
+    DATABASES['default']['NAME'] = nome if nome.is_absolute() else BASE_DIR / nome
+    DATABASES['default'].pop('CONN_MAX_AGE')
+    DATABASES['default']['OPTIONS'] = {
+        # Quem grava pega a vez logo no início da transação e os outros esperam até
+        # 20 s, em vez de falhar com "database is locked" quando duas pessoas salvam juntas
+        'transaction_mode': 'IMMEDIATE',
+        'timeout': 20,
+    }
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
@@ -168,4 +180,4 @@ GRUPO_PROFESSORES = 'Professores'
 
 # Versão do sistema (ver CHANGELOG.md). Vai no endereço do CSS/JS para o
 # navegador baixar os arquivos novos a cada versão em vez de usar o cache.
-VERSAO = '2.9.0'
+VERSAO = '2.9.1'
