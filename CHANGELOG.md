@@ -3,6 +3,17 @@
 O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 `MAIOR.MENOR.CORREÇÃO`. Cada versão tem uma tag no git (`git tag` lista todas).
 
+## [2.0.1] - 2026-10-19
+
+Correções encontradas no teste do formulário pelo navegador.
+
+### Corrigido
+- O menu do topo transbordava (rolagem horizontal) em telas entre 900 e 1300 px, e o botão ☰ aparecia também em telas largas.
+- "Pular sábados e domingos" aparecia mesmo sem recorrência, porque o atributo `hidden` perdia para o CSS.
+- Conflito ao editar mostrava uma segunda mensagem técnica ("Agendamento com este Data, Ambiente e Horario já existe").
+- Os erros do formulário apareciam duas vezes (no topo e junto dos campos).
+- A página de edição mostrava no subtítulo a data ainda não salva quando havia erro.
+
 ## [2.0.0] - 2026-10-19
 
 Reestruturação completa. **Exige `python manage.py migrate`**: os agendamentos

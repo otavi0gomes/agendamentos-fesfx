@@ -14,7 +14,7 @@ from ..forms import AgendamentoForm
 from ..models import Agendamento, Ambiente, Horario
 from ..permissoes import pode_agendar, pode_alterar, pode_criar_recorrencia, pode_ver_todos
 from ..services.recorrencia import criar_agendamentos
-from ..utils import exibir_erros_formulario, normalizar_texto, requisicao_ajax
+from ..utils import normalizar_texto, requisicao_ajax
 
 
 def _escopo(request):
@@ -98,7 +98,7 @@ def _criar(request, form):
         return redirect('home')
 
     if not form.is_valid():
-        exibir_erros_formulario(request, form)
+        # Os erros aparecem dentro do modal, junto dos campos
         return None
 
     dados = form.cleaned_data
@@ -108,16 +108,8 @@ def _criar(request, form):
 
     resultado = criar_agendamentos(dados, request.user, ignorar_conflitos=dados.get('ignorar_conflitos'))
     if resultado.bloqueado_por_conflito:
+        # As datas em conflito são listadas dentro do modal, com a opção de pulá-las
         form.conflitos = resultado.conflitos
-        datas = ', '.join(f'{d:%d/%m}' for d in resultado.conflitos)
-        if dados['quantidade'] > 1:
-            messages.warning(
-                request,
-                f'{len(resultado.conflitos)} data(s) já estão ocupadas: {datas}. '
-                'Confirme para criar só as datas livres, ou altere o horário/ambiente.',
-            )
-        else:
-            messages.error(request, f'Este horário já foi reservado em {datas}.')
         return None
 
     if len(resultado.criados) == 1:
@@ -197,15 +189,23 @@ def editar_agendamento(request, pk):
         messages.warning(request, 'Agendamentos que já aconteceram não podem ser editados.')
         return redirect('historico')
 
+    # Resumo guardado antes da validação, que altera a instância com os dados enviados
+    resumo = {
+        'data': agendamento.data,
+        'horario': str(agendamento.horario),
+        'ambiente': agendamento.ambiente.nome,
+        'professor': agendamento.professor,
+    }
     form = AgendamentoForm(request.POST or None, instance=agendamento, usuario=request.user)
     if request.method == 'POST':
         if form.is_valid():
             form.save()
             messages.success(request, 'Agendamento atualizado.')
             return redirect('home')
-        exibir_erros_formulario(request, form)
+        # Os erros aparecem junto dos campos; aqui só um aviso geral no topo
+        messages.error(request, 'Não foi possível salvar. Confira os campos destacados.')
 
-    return render(request, 'agendamentos/editar.html', {'form': form, 'agendamento': agendamento})
+    return render(request, 'agendamentos/editar.html', {'form': form, 'agendamento': agendamento, 'resumo': resumo})
 
 
 @login_required

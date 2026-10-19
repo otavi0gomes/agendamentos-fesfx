@@ -8,7 +8,7 @@
 <div class="cabecalho-pagina">
    <div>
       <h1>Editar reserva</h1>
-      <p>{{ agendamento.data|date:"l, d/m/Y"|capfirst }} · {{ agendamento.horario }} · {{ agendamento.ambiente.nome }}</p>
+      <p>{{ resumo.data|date:"l, d/m/Y"|capfirst }} · {{ resumo.horario }} · {{ resumo.ambiente }}</p>
    </div>
    <a class="botao" href="{% url 'home' %}">← Voltar</a>
 </div>
@@ -16,7 +16,7 @@
 <form method="post" class="cartao" data-form-agendamento data-horarios="horarios-dados"
       data-url-ocupados="{% url 'api_horarios_ocupados' %}" data-ignorar="{{ agendamento.pk }}" novalidate>
    {% csrf_token %}
-   {% include 'agendamentos/partials/form_agendamento.html' with professor=agendamento.professor %}
+   {% include 'agendamentos/partials/form_agendamento.html' with professor=resumo.professor %}
    <div class="acoes mt">
       <button type="submit" class="botao botao-primario">Salvar alterações</button>
       <a class="botao" href="{% url 'home' %}">Cancelar</a>

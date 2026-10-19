@@ -56,6 +56,9 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
+/* O atributo hidden sempre vence o display das classes */
+[hidden] { display: none !important; }
+
 html { -webkit-text-size-adjust: 100%; }
 
 body {
@@ -122,20 +125,26 @@ p { margin: 0 0 .75rem; }
 .usuario-nome { font-size: .9rem; color: var(--texto-suave); white-space: nowrap; }
 .relogio { font-variant-numeric: tabular-nums; font-weight: 600; font-size: .9rem; color: var(--texto-suave); }
 
-.botao-menu { display: none; }
+.topo .botao-menu { display: none; }
 
-@media (max-width: 900px) {
+@media (max-width: 1400px) {
+   .marca span, .usuario-nome { display: none; }
+}
+@media (max-width: 1250px) {
+   .relogio { display: none; }
+}
+
+@media (max-width: 1100px) {
    .topo-conteudo { flex-wrap: wrap; gap: .5rem; }
    .usuario { order: 1; margin-left: auto; gap: .25rem; }
-   .botao-menu { display: inline-flex; order: 2; }
+   .topo .botao-menu { display: inline-flex; order: 2; }
    .menu {
       display: none; order: 10; flex-basis: 100%;
       flex-direction: column; padding-bottom: .5rem;
    }
    .menu.aberto { display: flex; }
-   .usuario-nome, .relogio { display: none; }
 }
-@media (max-width: 420px) { .marca span { display: none; } }
+@media (min-width: 421px) and (max-width: 1100px) { .marca span { display: inline; } }
 
 /* ---------- Estrutura ---------- */
 

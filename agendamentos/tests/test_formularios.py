@@ -38,6 +38,14 @@ class AgendamentoFormTest(BaseTestCase):
         self.assertFalse(form.is_valid())
         self.assertIn('já está reservado', form.non_field_errors()[0])
 
+    def test_conflito_na_edicao_gera_uma_unica_mensagem(self):
+        self.criar_agendamento(horario=self.manha_2, usuario=self.outro_professor)
+        meu = self.criar_agendamento(horario=self.manha_1)
+        form = AgendamentoForm(data=self.dados_formulario(), instance=meu, usuario=self.professor)
+        self.assertFalse(form.is_valid())
+        self.assertEqual(len(form.non_field_errors()), 1)
+        self.assertIn('já está reservado', form.non_field_errors()[0])
+
     def test_editar_sem_mudar_nao_acusa_conflito_consigo_mesmo(self):
         agendamento = self.criar_agendamento(horario=self.manha_2)
         form = AgendamentoForm(data=self.dados_formulario(), instance=agendamento, usuario=self.professor)

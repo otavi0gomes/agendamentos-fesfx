@@ -115,6 +115,19 @@ class EditarExcluirTest(BaseTestCase):
         self.agendamento.refresh_from_db()
         self.assertEqual(self.agendamento.aula, 'Aula Nova')
 
+    def test_editar_com_conflito_mantem_resumo_original(self):
+        self.criar_agendamento(data=self.amanha, usuario=self.outro_professor)
+        self.entrar(self.professor)
+        resposta = self.client.post(
+            reverse('editar_agendamento', args=[self.agendamento.pk]),
+            self.dados_formulario(data=self.amanha.isoformat(), horario=self.manha_1.pk),
+        )
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(resposta.context['resumo']['data'], self.daqui_5)
+        self.assertNotContains(resposta, 'já existe')
+        self.agendamento.refresh_from_db()
+        self.assertEqual(self.agendamento.data, self.daqui_5)
+
     def test_editar_invalido_mostra_erros(self):
         self.entrar(self.professor)
         resposta = self.client.post(

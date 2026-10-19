@@ -174,8 +174,12 @@ class AgendamentoForm(forms.ModelForm):
             )
       return cleaned_data
 
+   # Conflitos de data/ambiente/horário já são verificados em clean() com uma
+   # mensagem clara; a validação automática da constraint repetiria o erro
    def validate_unique(self):
-      # Conflitos já são verificados em clean() com uma mensagem mais clara
+      pass
+
+   def validate_constraints(self):
       pass
 
 
