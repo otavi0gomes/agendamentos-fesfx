@@ -38,10 +38,20 @@
                   {% for celula in linha.celulas %}
                   <td>
                      {% if celula.agendamento %}
+                        {% if user.is_superuser and not linha.encerrado %}
+                        <a class="celula-ocupada celula-editavel"
+                           href="{% url 'editar_agendamento' celula.agendamento.pk %}?voltar={{ request.get_full_path|urlencode }}"
+                           title="Alterar esta reserva"
+                           aria-label="Alterar reserva de {{ celula.agendamento.turma }}, {{ celula.ambiente.nome }}, {{ linha.horario }}">
+                           <strong>{{ celula.agendamento.turma }}</strong>
+                           {{ celula.agendamento.professor }}
+                        </a>
+                        {% else %}
                         <div class="celula-ocupada">
                            <strong>{{ celula.agendamento.turma }}</strong>
                            {{ celula.agendamento.professor }}
                         </div>
+                        {% endif %}
                      {% elif linha.encerrado %}
                         <div class="celula-livre"><span class="texto-suave">—</span></div>
                      {% elif pode_agendar %}

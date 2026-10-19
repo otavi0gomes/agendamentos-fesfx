@@ -197,6 +197,47 @@ class DisponibilidadeTest(BaseTestCase):
         self.assertContains(resposta, 'Bruno')
         self.assertContains(resposta, 'novo=1')
 
+    def test_superusuario_altera_reserva_pela_grade(self):
+        agendamento = self.criar_agendamento(usuario=self.outro_professor, professor='Bruno', turma='9Z')
+        url_editar = reverse('editar_agendamento', args=[agendamento.pk])
+        url_grade = reverse('disponibilidade') + f'?data={self.daqui_5.isoformat()}'
+
+        self.entrar(self.admin)
+        resposta = self.client.get(url_grade)
+        self.assertContains(resposta, f'href="{url_editar}?voltar=')
+        self.assertContains(resposta, 'celula-editavel')
+
+        dados = self.dados_formulario(horario=self.manha_1.pk, aula='Alterada pela grade')
+        resposta = self.client.post(f'{url_editar}?voltar={url_grade}', dados)
+        self.assertRedirects(resposta, url_grade)
+        agendamento.refresh_from_db()
+        self.assertEqual(agendamento.aula, 'Alterada pela grade')
+
+    def test_voltar_externo_e_ignorado(self):
+        agendamento = self.criar_agendamento()
+        self.entrar(self.admin)
+        resposta = self.client.post(
+            reverse('editar_agendamento', args=[agendamento.pk]) + '?voltar=https://exemplo-malicioso.com/',
+            self.dados_formulario(horario=self.manha_1.pk),
+        )
+        self.assertRedirects(resposta, reverse('home'))
+
+    def test_professor_e_coordenacao_nao_veem_link_de_alterar_na_grade(self):
+        agendamento = self.criar_agendamento(usuario=self.outro_professor, turma='9Z')
+        url_editar = reverse('editar_agendamento', args=[agendamento.pk])
+        for usuario in (self.professor, self.outro_professor, self.coordenador):
+            self.entrar(usuario)
+            resposta = self.client.get(reverse('disponibilidade'), {'data': self.daqui_5.isoformat()})
+            self.assertContains(resposta, '9Z')
+            self.assertNotContains(resposta, url_editar)
+
+    def test_reserva_encerrada_nao_tem_link_de_alterar(self):
+        passado = self.criar_agendamento(data=self.hoje - timedelta(days=1), turma='ANTIGA')
+        self.entrar(self.admin)
+        resposta = self.client.get(reverse('disponibilidade'), {'data': passado.data.isoformat()})
+        self.assertContains(resposta, 'ANTIGA')
+        self.assertNotContains(resposta, reverse('editar_agendamento', args=[passado.pk]))
+
     def test_sem_permissao_nao_ve_link_de_reserva(self):
         self.entrar(self.sem_permissao)
         resposta = self.client.get(reverse('disponibilidade'), {'data': self.daqui_5.isoformat()})

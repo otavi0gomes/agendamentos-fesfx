@@ -7,7 +7,9 @@ from django.core.paginator import Paginator
 from django.db.models import Q
 from django.http import HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET
 
 from ..forms import AgendamentoForm
@@ -196,16 +198,23 @@ def editar_agendamento(request, pk):
         'ambiente': agendamento.ambiente.nome,
         'professor': agendamento.professor,
     }
+    # De onde a pessoa veio (ex.: a grade de disponibilidade), para voltar depois de salvar
+    voltar = request.GET.get('voltar', '')
+    if not url_has_allowed_host_and_scheme(voltar, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        voltar = reverse('home')
+
     form = AgendamentoForm(request.POST or None, instance=agendamento, usuario=request.user)
     if request.method == 'POST':
         if form.is_valid():
             form.save()
             messages.success(request, 'Agendamento atualizado.')
-            return redirect('home')
+            return redirect(voltar)
         # Os erros aparecem junto dos campos; aqui só um aviso geral no topo
         messages.error(request, 'Não foi possível salvar. Confira os campos destacados.')
 
-    return render(request, 'agendamentos/editar.html', {'form': form, 'agendamento': agendamento, 'resumo': resumo})
+    return render(request, 'agendamentos/editar.html', {
+        'form': form, 'agendamento': agendamento, 'resumo': resumo, 'voltar': voltar,
+    })
 
 
 @login_required

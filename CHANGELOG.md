@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.2.0] - 2026-10-19
+
+### Adicionado
+- Na Disponibilidade, o **superusuário** pode clicar num horário ocupado para alterar aquela reserva. Depois de salvar ou cancelar, volta para a grade do mesmo dia. Horários já encerrados não têm o link, e os demais perfis continuam vendo a célula só como informação.
+
 ## [2.1.1] - 2026-10-19
 
 ### Alterado
