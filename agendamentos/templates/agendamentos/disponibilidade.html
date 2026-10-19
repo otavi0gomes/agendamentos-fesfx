@@ -6,7 +6,7 @@
 <div class="cabecalho-pagina">
    <div>
       <h1>Disponibilidade</h1>
-      <p>Todos os ambientes em {{ data|date:"l, j \d\e F \d\e Y"|lower }}.{% if pode_agendar %} Clique em um horário livre para reservar.{% endif %}</p>
+      <p>Todos os ambientes em {{ data|date:"l, j \d\e F \d\e Y"|lower }}.{% if pode_agendar %} Clique em um horário livre para reservar.{% endif %}{% if not pode_ver_todos %} Reservas de outros professores aparecem só como "Reservado".{% endif %}</p>
    </div>
    <form method="get" class="navegacao-data" aria-label="Escolher data">
       <a class="botao" href="?data={{ anterior|date:'Y-m-d' }}" aria-label="Dia anterior">‹</a>
@@ -46,11 +46,14 @@
                            <strong>{{ celula.agendamento.turma }}</strong>
                            {{ celula.agendamento.professor }}
                         </a>
-                        {% else %}
-                        <div class="celula-ocupada">
+                        {% elif pode_ver_todos or celula.agendamento.usuario_id == user.id %}
+                        <div class="celula-ocupada{% if celula.agendamento.usuario_id == user.id %} celula-minha{% endif %}">
                            <strong>{{ celula.agendamento.turma }}</strong>
-                           {{ celula.agendamento.professor }}
+                           {% if celula.agendamento.usuario_id == user.id %}Sua reserva{% else %}{{ celula.agendamento.professor }}{% endif %}
                         </div>
+                        {% else %}
+                        {# Reserva de outra pessoa: o professor só fica sabendo que o horário está ocupado #}
+                        <div class="celula-ocupada celula-reservada">Reservado</div>
                         {% endif %}
                      {% elif linha.encerrado %}
                         <div class="celula-livre"><span class="texto-suave">—</span></div>

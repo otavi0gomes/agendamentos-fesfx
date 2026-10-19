@@ -6,6 +6,12 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.4.0] - 2026-10-19
+
+### Alterado
+- O professor (usuário padrão) vê apenas as próprias reservas em todo o sistema. Na Disponibilidade, os horários reservados por outras pessoas aparecem só como "Reservado", sem turma nem nome; os dele aparecem como "Sua reserva". A coordenação e o superusuário continuam vendo os detalhes.
+- Agenda, Histórico, Calendário, Relatórios e PDF já mostravam ao professor só as reservas dele. Agora há testes que garantem isso, inclusive com `?todos=1` no endereço.
+
 ## [2.3.0] - 2026-10-19
 
 ### Alterado

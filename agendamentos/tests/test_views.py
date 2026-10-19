@@ -212,11 +212,17 @@ class HistoricoCalendarioTest(BaseTestCase):
 class DisponibilidadeTest(BaseTestCase):
     def test_grade_mostra_ocupado_e_livre(self):
         self.criar_agendamento(usuario=self.outro_professor, professor='Bruno', turma='9Z')
+        # Para o professor, a reserva alheia aparece só como "Reservado"
         self.entrar(self.professor)
+        resposta = self.client.get(reverse('disponibilidade'), {'data': self.daqui_5.isoformat()})
+        self.assertContains(resposta, 'Reservado')
+        self.assertNotContains(resposta, '9Z')
+        self.assertContains(resposta, 'novo=1')
+        # A coordenação vê a turma e o professor
+        self.entrar(self.coordenador)
         resposta = self.client.get(reverse('disponibilidade'), {'data': self.daqui_5.isoformat()})
         self.assertContains(resposta, '9Z')
         self.assertContains(resposta, 'Bruno')
-        self.assertContains(resposta, 'novo=1')
 
     def test_superusuario_altera_reserva_pela_grade(self):
         agendamento = self.criar_agendamento(usuario=self.outro_professor, professor='Bruno', turma='9Z')
@@ -249,7 +255,7 @@ class DisponibilidadeTest(BaseTestCase):
         for usuario in (self.professor, self.outro_professor, self.coordenador):
             self.entrar(usuario)
             resposta = self.client.get(reverse('disponibilidade'), {'data': self.daqui_5.isoformat()})
-            self.assertContains(resposta, '9Z')
+            self.assertContains(resposta, 'Reservado' if usuario == self.professor else '9Z')
             self.assertNotContains(resposta, url_editar)
 
     def test_reserva_encerrada_nao_tem_link_de_alterar(self):
