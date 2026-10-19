@@ -1,0 +1,17 @@
+from .base import *  # noqa: F401,F403
+
+DEBUG = False
+SECRET_KEY = 'chave-apenas-para-testes'
+ALLOWED_HOSTS = ['testserver', 'localhost', '127.0.0.1']
+
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': ':memory:',
+    }
+}
+
+# Hash rápido para os testes não perderem tempo com PBKDF2
+PASSWORD_HASHERS = ['django.contrib.auth.hashers.MD5PasswordHasher']
+
+EMAIL_BACKEND = 'django.core.mail.backends.locmem.EmailBackend'
