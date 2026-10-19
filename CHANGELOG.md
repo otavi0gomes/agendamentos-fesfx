@@ -3,16 +3,48 @@
 O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 `MAIOR.MENOR.CORREÇÃO`. Cada versão tem uma tag no git (`git tag` lista todas).
 
-## [Não lançado]
+## [2.0.0] - 2026-10-19
+
+Reestruturação completa. **Exige `python manage.py migrate`**: os agendamentos
+existentes são convertidos automaticamente (faça backup antes).
+
+### Adicionado
+- Ambientes e horários cadastrados no banco e editáveis pelo admin, com opção de desativar.
+- Página **Disponibilidade**: grade do dia com todos os ambientes; um clique num horário livre abre a reserva preenchida.
+- O formulário marca os horários já reservados no ambiente e na data escolhidos.
+- Recorrência **semanal**, além da diária, com opção de pular fins de semana.
+- Antes de criar uma série, o sistema lista as datas em conflito e pergunta se deve criar só as livres. A série é gravada numa transação e pode ser excluída inteira.
+- Grupo **Professores**: só membros (e administradores) criam reservas. Contas novas aguardam liberação.
+- A coordenação (`is_staff`) vê, edita e exclui as reservas de todos ("Ver de todos").
+- Recuperação de senha por e-mail e troca de senha no perfil.
+- Bloqueio temporário do login após várias tentativas erradas.
+- Relatórios com nomes legíveis, gráfico por dia da semana, lista por turma e filtro de período e ambiente.
+- PDF em paisagem, com logo, filtros e coluna de professor para a coordenação.
+- Admin com filtros, busca, navegação por data e exportação para CSV.
+- Tema escuro que segue o sistema, layout para celular e menu único em todas as páginas.
+- 75 testes automatizados, README e documentação de acesso.
+
+### Alterado
+- Configurações separadas em `core.settings.dev`, `prod` e `test`. Os testes agora usam `--settings=core.settings.test`.
+- Views divididas por assunto em `agendamentos/views/`; regras de recorrência, PDF e login em `agendamentos/services/`.
+- Todas as páginas herdam de um template base; CSS (`app.css`) e scripts saíram dos templates.
+- A unicidade da reserva passou a ser data + ambiente + horário (o turno vem do horário). Índices por usuário/data e data/ambiente.
+- "Passado" e "futuro" consideram o horário de término da aula.
+- Edição de reserva numa página própria, com o mesmo formulário da criação.
+- O arquivo `style.css` antigo (54 KB) e o Bootstrap deixaram de ser usados.
+
+### Corrigido
+- O histórico mostrava "Nenhum agendamento passado" mesmo quando havia agendamentos.
+- Os cartões "Agendamentos" e "Próximos" da página inicial mostravam o mesmo número.
+- A paginação perdia os filtros ao trocar de página.
+- O e-mail do perfil aceitava qualquer texto, inclusive vazio.
+- O redirecionamento após o login aceitava endereços externos.
+- O Chart.js era carregado sem versão fixa.
 
 ### Removido
 - `temp.html`, `output.log` e o `ANALISE_PROJETO.md` desatualizado.
 - `criar_usuario_teste.py` com senha fixa, substituído pelo comando
   `python manage.py criar_usuario_teste` (gera senha aleatória).
-
-### Alterado
-- `requirements.txt` com versões fixas.
-- Documentação movida para `docs/`.
 
 ## [1.0.0] - 2026-10-19
 

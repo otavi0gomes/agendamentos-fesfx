@@ -1,0 +1,99 @@
+# Sistema de Agendamentos CSFX
+
+Reserva de ambientes da escola (Laboratório de Informática, Sala Invertida, Anfiteatro e outros que forem cadastrados) por data, turno e horário de aula.
+
+## Funcionalidades
+
+- **Agenda**: próximas reservas, busca (turma, aula, professor, ambiente ou turno, com ou sem acento), filtros e criação de reserva.
+- **Disponibilidade**: grade do dia com todos os ambientes e horários. Um clique num horário livre já abre a reserva preenchida.
+- **Formulário inteligente**: mostra só os horários do turno escolhido e marca como "(reservado)" os que já estão ocupados.
+- **Recorrência** (administradores): diária, com opção de pular fins de semana, ou semanal. Se alguma data estiver ocupada, o sistema lista os conflitos e pergunta se deve criar só as livres. A série inteira é salva de uma vez e pode ser excluída junta.
+- **Calendário** mensal, **histórico** e **relatórios** (por ambiente, turno, dia da semana e turma) com filtro de período.
+- **PDF** das reservas com logo e filtros; **CSV** pelo admin.
+- **Coordenação** vê e gerencia as reservas de todos.
+- Recuperação de senha por e-mail, troca de senha no perfil, bloqueio após tentativas de login erradas.
+- Tema claro/escuro e layout para celular.
+
+Permissões e acesso: [docs/AUTENTICACAO.md](docs/AUTENTICACAO.md). Histórico de versões: [CHANGELOG.md](CHANGELOG.md).
+
+## Instalação
+
+Requisitos: Python 3.13+ e MySQL 8.
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+copy .env.example .env
+```
+
+Edite o `.env` com os dados do banco e crie as tabelas:
+
+```bash
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+```
+
+Acesse http://localhost:8000. A migração já cadastra os 3 ambientes e os 15 horários de aula. Para mudar ambientes e horários, use `/admin/`.
+
+Para criar uma conta de professor de teste (a senha é gerada e exibida):
+
+```bash
+python manage.py criar_usuario_teste
+```
+
+## Testes
+
+```bash
+python manage.py test agendamentos --settings=core.settings.test
+```
+
+Os testes usam SQLite em memória e não tocam no MySQL.
+
+## Configurações
+
+| Módulo | Uso |
+|---|---|
+| `core.settings.dev` | Desenvolvimento (padrão do `manage.py`). `DEBUG` ligado, e-mails no terminal. |
+| `core.settings.prod` | Produção (padrão do `wsgi.py`/`asgi.py`). Exige `DJANGO_SECRET_KEY`; HTTPS, cookies seguros e HSTS. |
+| `core.settings.test` | Testes automatizados. |
+
+Em produção, rode também `python manage.py collectstatic` e sirva a pasta `staticfiles/` pelo servidor web.
+
+## Estrutura
+
+```
+core/settings/         configurações por ambiente
+agendamentos/
+  models.py            Ambiente, Horario, Agendamento
+  forms.py             formulários (agendamento, registro, perfil, filtros)
+  permissoes.py        quem pode agendar, ver tudo e alterar
+  services/            recorrência, PDF e proteção do login
+  views/               agenda, autenticação e relatórios
+  templates/agendamentos/
+    base*.html         layouts com menu e mensagens
+    partials/          pedaços reaproveitados
+  static/agendamentos/ app.css e scripts por página
+  tests/               testes automatizados
+```
+
+## Versionamento
+
+O projeto usa git com tags de versão semântica (`git tag` lista as versões). Cada mudança relevante é registrada no [CHANGELOG.md](CHANGELOG.md), e o número da versão fica em `VERSAO`, em `core/settings/base.py`.
+
+Para lançar uma nova versão:
+
+1. Atualize `VERSAO` e o `CHANGELOG.md`.
+2. Faça o commit.
+3. Crie a tag: `git tag -a vX.Y.Z -m "descrição"`.
+
+## Backup do banco
+
+Antes de migrações que alteram dados:
+
+```bash
+python manage.py dumpdata --natural-foreign --indent 2 -o backups/backup.json
+```
+
+A pasta `backups/` não vai para o git.
