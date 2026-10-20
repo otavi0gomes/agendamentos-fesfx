@@ -1,0 +1,10 @@
+{% extends 'agendamentos/base_erro.html' %}
+
+{% block titulo %}Formulário expirado{% endblock %}
+{% block codigo %}Erro 403{% endblock %}
+{% block cabecalho %}O formulário expirou{% endblock %}
+
+{% block mensagem %}
+<p>Por segurança, formulários abertos há muito tempo, ou em outra aba depois de sair da conta, não são aceitos.</p>
+<p><strong>Volte, recarregue a página e envie de novo.</strong></p>
+{% endblock %}

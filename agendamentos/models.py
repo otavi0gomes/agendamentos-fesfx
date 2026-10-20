@@ -56,14 +56,49 @@ class Horario(models.Model):
         return f'{self.inicio:%H:%M}-{self.fim:%H:%M}'
 
 
+class PerfilUsuario(models.Model):
+    """Dados extras da conta que o User do Django não tem"""
+
+    usuario = models.OneToOneField(User, on_delete=models.CASCADE, related_name='perfil')
+    email_confirmado = models.BooleanField(
+        default=True,
+        help_text='Contas criadas pelo cadastro só entram depois de confirmar o e-mail com um código',
+    )
+
+    class Meta:
+        verbose_name = 'perfil de usuário'
+        verbose_name_plural = 'perfis de usuário'
+
+    def __str__(self):
+        return f'Perfil de {self.usuario}'
+
+    @classmethod
+    def de(cls, usuario):
+        """Perfil do usuário; contas antigas, sem perfil, contam como e-mail já confirmado"""
+        perfil, _ = cls.objects.get_or_create(usuario=usuario)
+        return perfil
+
+
 class CodigoVerificacao(models.Model):
-    """Código de 6 dígitos enviado por e-mail na segunda etapa do login (MFA).
+    """Código de 6 dígitos enviado por e-mail: segunda etapa do login (MFA),
+    confirmação do e-mail no cadastro ou confirmação de um e-mail novo no perfil.
 
     Só o hash do código é guardado. Cada código vale por alguns minutos, pode
     ser usado uma vez e aceita um número limitado de tentativas.
     """
 
+    LOGIN = 'login'
+    CADASTRO = 'cadastro'
+    TROCA_EMAIL = 'email'
+    FINALIDADES = [
+        (LOGIN, 'Login'),
+        (CADASTRO, 'Confirmação do cadastro'),
+        (TROCA_EMAIL, 'Troca de e-mail'),
+    ]
+
     usuario = models.ForeignKey(User, on_delete=models.CASCADE, related_name='codigos_verificacao')
+    finalidade = models.CharField(max_length=10, choices=FINALIDADES, default=LOGIN)
+    destino = models.EmailField(blank=True, help_text='Para onde o código foi enviado (na troca, o e-mail novo)')
     codigo_hash = models.CharField(max_length=64)
     criado_em = models.DateTimeField(auto_now_add=True)
     expira_em = models.DateTimeField()
@@ -114,7 +149,8 @@ class Agendamento(models.Model):
         (SEMANAL, 'Semanal'),
     ]
 
-    usuario = models.ForeignKey(User, on_delete=models.CASCADE, related_name='agendamentos', null=True, blank=True)
+    # Excluir a conta não apaga o histórico: a reserva fica sem dono, mas mantém o nome em "professor"
+    usuario = models.ForeignKey(User, on_delete=models.SET_NULL, related_name='agendamentos', null=True, blank=True)
     data = models.DateField()
     ambiente = models.ForeignKey(Ambiente, on_delete=models.PROTECT, related_name='agendamentos')
     horario = models.ForeignKey(Horario, on_delete=models.PROTECT, related_name='agendamentos')

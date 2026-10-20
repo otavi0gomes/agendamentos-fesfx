@@ -1,0 +1,83 @@
+{% extends 'agendamentos/base_app.html' %}
+
+{% block titulo %}{% if usuario_editado %}Editar usuário{% else %}Novo usuário{% endif %}{% endblock %}
+{% block classe_pagina %}pagina-estreita{% endblock %}
+
+{% block conteudo %}
+<div class="cabecalho-pagina">
+   <div>
+      <h1>{% if usuario_editado %}{% firstof usuario_editado.get_full_name usuario_editado.email %}{% else %}Novo usuário{% endif %}</h1>
+      {% if usuario_editado %}
+      <p>
+         <span class="situacao situacao-{{ situacao }}">{{ rotulo_situacao }}</span>
+         · cadastro em {{ usuario_editado.date_joined|date:"d/m/Y" }}
+         · último acesso {{ usuario_editado.last_login|date:"d/m/Y H:i"|default:"nunca" }}
+         · {{ total_reservas }} reserva{{ total_reservas|pluralize }} ({{ reservas_futuras }} futura{{ reservas_futuras|pluralize }})
+      </p>
+      {% else %}
+      <p>A pessoa recebe por e-mail um link para definir a própria senha.</p>
+      {% endif %}
+   </div>
+   <a class="botao" href="{% url 'lista_usuarios' %}">← Voltar</a>
+</div>
+
+<form method="post" class="cartao" novalidate>
+   {% csrf_token %}
+   <div class="formulario">
+      {% include 'agendamentos/partials/campo.html' with campo=form.nome %}
+      {% include 'agendamentos/partials/campo.html' with campo=form.email %}
+
+      <fieldset class="campo{% if form.papel.errors %} com-erro{% endif %}">
+         <legend class="campo-rotulo">Papel</legend>
+         <div class="opcoes-papel">
+            {% for opcao in form.papel %}
+            <label class="opcao-papel">
+               {{ opcao.tag }}
+               <span>
+                  <strong>{{ opcao.choice_label }}</strong>
+                  <span class="campo-ajuda">{% for chave, texto in ajuda_papeis.items %}{% if chave == opcao.data.value %}{{ texto }}{% endif %}{% endfor %}</span>
+               </span>
+            </label>
+            {% endfor %}
+         </div>
+         {% for erro in form.papel.errors %}<span class="campo-erro">{{ erro }}</span>{% endfor %}
+      </fieldset>
+
+      {% if form.outros_grupos %}
+      <fieldset class="campo">
+         <legend class="campo-rotulo">{{ form.outros_grupos.label }}</legend>
+         <div class="lista-caixas">
+            {% for opcao in form.outros_grupos %}<label class="caixa-selecao">{{ opcao.tag }} {{ opcao.choice_label }}</label>{% endfor %}
+         </div>
+      </fieldset>
+      {% endif %}
+   </div>
+   <div class="acoes mt">
+      <button type="submit" class="botao botao-primario">{% if usuario_editado %}Salvar{% else %}Criar e enviar link de senha{% endif %}</button>
+      <a class="botao" href="{% url 'lista_usuarios' %}">Cancelar</a>
+   </div>
+</form>
+
+{% if usuario_editado %}
+<section class="cartao">
+   <h2>Acesso</h2>
+   <div class="acoes">
+      <form method="post" action="{% url 'enviar_link_senha' usuario_editado.pk %}">
+         {% csrf_token %}
+         <button type="submit" class="botao">Enviar link para definir senha</button>
+      </form>
+      {% if usuario_editado.is_active %}
+         {% if usuario_editado.pk != user.pk %}
+         <a class="botao botao-perigo" href="{% url 'desativar_usuario' usuario_editado.pk %}">Desativar conta</a>
+         {% endif %}
+      {% else %}
+      <form method="post" action="{% url 'reativar_usuario' usuario_editado.pk %}">
+         {% csrf_token %}
+         <button type="submit" class="botao botao-primario">{% if situacao == 'nao_confirmado' %}Ativar sem confirmação de e-mail{% else %}Reativar conta{% endif %}</button>
+      </form>
+      {% endif %}
+   </div>
+   <p class="campo-ajuda mt">Contas não são excluídas: desativar impede o acesso e mantém o histórico de reservas e os relatórios.</p>
+</section>
+{% endif %}
+{% endblock %}

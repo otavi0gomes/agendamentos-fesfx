@@ -1,0 +1,44 @@
+{% extends 'agendamentos/base_app.html' %}
+
+{% block titulo %}Grupos{% endblock %}
+
+{% block conteudo %}
+<div class="cabecalho-pagina">
+   <div>
+      <h1>Usuários e grupos</h1>
+      <p>Grupos reúnem contas, por exemplo por segmento ou setor, e podem dar permissões extras no painel de administração.</p>
+      {% include 'agendamentos/usuarios/_abas.html' with aba='grupos' %}
+   </div>
+   <a class="botao botao-primario" href="{% url 'novo_grupo' %}">+ Novo grupo</a>
+</div>
+
+<section class="cartao">
+   {% if grupos %}
+   <div class="tabela-rolagem">
+      <table class="tabela">
+         <thead>
+            <tr><th scope="col">Grupo</th><th scope="col">Membros</th><th scope="col">Permissões</th><th scope="col"><span class="sr-only">Ações</span></th></tr>
+         </thead>
+         <tbody>
+            {% for g in grupos %}
+            <tr>
+               <td>
+                  <a href="{% url 'editar_grupo' g.pk %}">{{ g.name }}</a>
+                  {% if g.name == grupo_sistema %}<span class="etiqueta etiqueta-neutra">do sistema: quem pode agendar</span>{% endif %}
+               </td>
+               <td>{{ g.total_membros }}</td>
+               <td>{{ g.total_permissoes }}</td>
+               <td class="celula-acoes">
+                  <a class="botao botao-pequeno" href="{% url 'editar_grupo' g.pk %}">Editar</a>
+                  {% if g.name != grupo_sistema %}<a class="botao botao-pequeno" href="{% url 'excluir_grupo' g.pk %}">Excluir</a>{% endif %}
+               </td>
+            </tr>
+            {% endfor %}
+         </tbody>
+      </table>
+   </div>
+   {% else %}
+   <div class="vazio"><h3>Nenhum grupo</h3></div>
+   {% endif %}
+</section>
+{% endblock %}

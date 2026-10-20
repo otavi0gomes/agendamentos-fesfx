@@ -28,13 +28,18 @@ class MenuUsuarioTest(BaseTestCase):
         menu_usuario = html.split('id="menu-usuario-lista"')[1].split('</form>')[0]
         return menu_principal, menu_usuario
 
-    def test_administracao_fica_no_menu_do_usuario(self):
-        for usuario in (self.coordenador, self.admin):
-            principal, do_usuario = self.partes(usuario)
-            self.assertNotIn('Administração', principal)
-            self.assertIn(reverse('admin:index'), do_usuario)
-            self.assertIn(reverse('perfil'), do_usuario)
-            self.assertIn(reverse('logout'), do_usuario)
+    def test_administracao_fica_no_menu_do_usuario_do_admin(self):
+        principal, do_usuario = self.partes(self.admin)
+        self.assertNotIn('Administração', principal)
+        for nome in ('admin:index', 'lista_usuarios', 'baixar_backup', 'perfil', 'logout'):
+            self.assertIn(reverse(nome), do_usuario)
+
+    def test_coordenacao_nao_ve_administracao(self):
+        # No admin a coordenação não tem permissão para nada; quem gerencia contas é o administrador
+        principal, do_usuario = self.partes(self.coordenador)
+        for nome in ('admin:index', 'lista_usuarios', 'baixar_backup'):
+            self.assertNotIn(reverse(nome), principal + do_usuario)
+        self.assertIn(reverse('perfil'), do_usuario)
 
     def test_professor_nao_ve_administracao(self):
         principal, do_usuario = self.partes(self.professor)

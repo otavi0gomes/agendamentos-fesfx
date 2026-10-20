@@ -5,7 +5,8 @@ from django.contrib.auth.decorators import login_required
 from django.core.mail import send_mail
 from django.core.paginator import Paginator
 from django.db.models import Q
-from django.http import HttpResponseForbidden, JsonResponse
+from django.core.exceptions import PermissionDenied
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -197,7 +198,7 @@ def home_agendamento(request):
 def editar_agendamento(request, pk):
     agendamento = get_object_or_404(Agendamento.objects.com_relacionados(), pk=pk)
     if not pode_alterar(request.user, agendamento):
-        return HttpResponseForbidden('Você não tem permissão para editar este agendamento.')
+        raise PermissionDenied('Você não tem permissão para editar esta reserva.')
     if agendamento.ja_passou:
         messages.warning(request, 'Agendamentos que já aconteceram não podem ser editados.')
         return redirect('historico')
@@ -232,7 +233,7 @@ def editar_agendamento(request, pk):
 def deletar_agendamento(request, pk):
     agendamento = get_object_or_404(Agendamento.objects.com_relacionados(), pk=pk)
     if not pode_alterar(request.user, agendamento):
-        return HttpResponseForbidden('Você não tem permissão para excluir este agendamento.')
+        raise PermissionDenied('Você não tem permissão para excluir esta reserva.')
 
     restantes_serie = Agendamento.objects.none()
     if agendamento.serie:

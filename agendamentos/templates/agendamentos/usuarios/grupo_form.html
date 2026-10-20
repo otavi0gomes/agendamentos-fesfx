@@ -1,0 +1,52 @@
+{% extends 'agendamentos/base_app.html' %}
+{% load static %}
+
+{% block titulo %}{% if grupo %}Editar grupo{% else %}Novo grupo{% endif %}{% endblock %}
+{% block classe_pagina %}pagina-estreita{% endblock %}
+
+{% block conteudo %}
+<div class="cabecalho-pagina">
+   <div>
+      <h1>{% if grupo %}{{ grupo.name }}{% else %}Novo grupo{% endif %}</h1>
+      {% if grupo and grupo.name == grupo_sistema %}
+      <p>Os membros deste grupo podem criar reservas. Prefira mudar o <strong>papel</strong> da pessoa na tela de usuários.</p>
+      {% endif %}
+   </div>
+   <a class="botao" href="{% url 'lista_grupos' %}">← Voltar</a>
+</div>
+
+<form method="post" class="cartao" novalidate>
+   {% csrf_token %}
+   <div class="formulario">
+      {% include 'agendamentos/partials/campo.html' with campo=form.name %}
+
+      <fieldset class="campo">
+         <legend class="campo-rotulo">{{ form.membros.label }}</legend>
+         {% if form.membros.field.queryset %}
+         <input type="search" class="filtro-caixas" placeholder="Filtrar nomes" aria-label="Filtrar membros" data-filtrar-caixas="membros">
+         <div class="lista-caixas lista-caixas-rolagem" id="membros">
+            {% for opcao in form.membros %}<label class="caixa-selecao">{{ opcao.tag }} {{ opcao.choice_label }}</label>{% endfor %}
+         </div>
+         {% else %}
+         <p class="texto-suave">Nenhuma conta ativa.</p>
+         {% endif %}
+      </fieldset>
+
+      <fieldset class="campo">
+         <legend class="campo-rotulo">{{ form.permissoes.label }}</legend>
+         <span class="campo-ajuda">{{ form.permissoes.help_text }}</span>
+         <div class="lista-caixas lista-caixas-rolagem">
+            {% for opcao in form.permissoes %}<label class="caixa-selecao">{{ opcao.tag }} {{ opcao.choice_label }}</label>{% endfor %}
+         </div>
+      </fieldset>
+   </div>
+   <div class="acoes mt">
+      <button type="submit" class="botao botao-primario">Salvar grupo</button>
+      <a class="botao" href="{% url 'lista_grupos' %}">Cancelar</a>
+   </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'agendamentos/js/usuarios.js' %}?v={{ versao }}"></script>
+{% endblock %}

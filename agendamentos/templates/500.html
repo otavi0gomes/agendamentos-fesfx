@@ -1,0 +1,10 @@
+{% extends 'agendamentos/base_erro.html' %}
+
+{% block titulo %}Erro no sistema{% endblock %}
+{% block codigo %}Erro 500{% endblock %}
+{% block cabecalho %}Algo deu errado do nosso lado{% endblock %}
+
+{% block mensagem %}
+<p>O erro foi registrado. Tente de novo em alguns instantes.</p>
+<p class="texto-suave">Se continuar acontecendo, avise a coordenação dizendo o que você estava fazendo e o horário.</p>
+{% endblock %}

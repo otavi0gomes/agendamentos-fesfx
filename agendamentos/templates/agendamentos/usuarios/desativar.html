@@ -1,0 +1,33 @@
+{% extends 'agendamentos/base_app.html' %}
+
+{% block titulo %}Desativar conta{% endblock %}
+{% block classe_pagina %}pagina-estreita{% endblock %}
+
+{% block conteudo %}
+<div class="cabecalho-pagina">
+   <h1>Desativar conta</h1>
+   <a class="botao" href="{% url 'editar_usuario' usuario_editado.pk %}">← Voltar</a>
+</div>
+
+<form method="post" class="cartao">
+   {% csrf_token %}
+   <p><strong>{% firstof usuario_editado.get_full_name usuario_editado.email %}</strong> ({{ usuario_editado.email }}) não poderá mais entrar no sistema. O histórico de reservas e os relatórios continuam iguais. A conta pode ser reativada depois.</p>
+
+   {% if total_futuras %}
+   <p>Esta pessoa tem <strong>{{ total_futuras }} reserva{{ total_futuras|pluralize }} futura{{ total_futuras|pluralize }}</strong>:</p>
+   <ul class="lista-simples">
+      {% for a in futuras %}<li>{{ a.data|date:"d/m/Y" }}, {{ a.horario }} — {{ a.ambiente.nome }} ({{ a.turma }})</li>{% endfor %}
+      {% if total_futuras > 20 %}<li class="texto-suave">e mais {{ total_futuras|add:"-20" }}…</li>{% endif %}
+   </ul>
+   <label class="caixa-selecao mt">
+      <input type="checkbox" name="liberar" value="1">
+      Excluir essas reservas futuras e liberar os horários
+   </label>
+   {% endif %}
+
+   <div class="acoes mt">
+      <button type="submit" class="botao botao-perigo">Desativar conta</button>
+      <a class="botao" href="{% url 'editar_usuario' usuario_editado.pk %}">Cancelar</a>
+   </div>
+</form>
+{% endblock %}

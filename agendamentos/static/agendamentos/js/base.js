@@ -91,6 +91,16 @@
       });
    }
 
+   // ----- "Voltar" das páginas de erro: volta no histórico quando houver de onde voltar -----
+   document.querySelectorAll('[data-voltar]').forEach(function (link) {
+      link.addEventListener('click', function (evento) {
+         if (window.history.length > 1) {
+            evento.preventDefault();
+            window.history.back();
+         }
+      });
+   });
+
    // ----- Fechar mensagens -----
    document.addEventListener('click', function (evento) {
       var botao = evento.target.closest('.mensagem-fechar');

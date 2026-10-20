@@ -1,0 +1,10 @@
+{% extends 'agendamentos/base_erro.html' %}
+
+{% block titulo %}Sem permissão{% endblock %}
+{% block codigo %}Erro 403{% endblock %}
+{% block cabecalho %}Você não tem permissão para isso{% endblock %}
+
+{% block mensagem %}
+<p>{% if exception %}{{ exception }}{% else %}Esta página ou ação não está liberada para a sua conta.{% endif %}</p>
+<p class="texto-suave">Se você acha que deveria ter acesso, fale com a coordenação.</p>
+{% endblock %}

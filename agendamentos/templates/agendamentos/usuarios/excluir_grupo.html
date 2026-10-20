@@ -1,0 +1,20 @@
+{% extends 'agendamentos/base_app.html' %}
+
+{% block titulo %}Excluir grupo{% endblock %}
+{% block classe_pagina %}pagina-estreita{% endblock %}
+
+{% block conteudo %}
+<div class="cabecalho-pagina">
+   <h1>Excluir grupo</h1>
+   <a class="botao" href="{% url 'lista_grupos' %}">← Voltar</a>
+</div>
+
+<form method="post" class="cartao">
+   {% csrf_token %}
+   <p>Excluir o grupo <strong>{{ grupo.name }}</strong>? Os {{ total_membros }} membro{{ total_membros|pluralize }} continuam com as suas contas; só deixam de pertencer a este grupo.</p>
+   <div class="acoes mt">
+      <button type="submit" class="botao botao-perigo">Excluir grupo</button>
+      <a class="botao" href="{% url 'lista_grupos' %}">Cancelar</a>
+   </div>
+</form>
+{% endblock %}

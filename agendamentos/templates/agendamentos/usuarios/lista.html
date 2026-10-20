@@ -1,0 +1,106 @@
+{% extends 'agendamentos/base_app.html' %}
+
+{% block titulo %}Usuários{% endblock %}
+
+{% block conteudo %}
+<div class="cabecalho-pagina">
+   <div>
+      <h1>Usuários e grupos</h1>
+      <p>Crie contas, defina o papel de cada pessoa e libere quem está aguardando.</p>
+      {% include 'agendamentos/usuarios/_abas.html' with aba='usuarios' %}
+   </div>
+   <div class="acoes">
+      <a class="botao" href="{% url 'baixar_backup' %}">Baixar backup</a>
+      <a class="botao botao-primario" href="{% url 'novo_usuario' %}">+ Novo usuário</a>
+   </div>
+</div>
+
+{% if total_pendentes and filtro != 'pendentes' %}
+<div class="mensagens">
+   <div class="mensagem mensagem-info">
+      <span class="mensagem-texto">
+         {{ total_pendentes }} conta{{ total_pendentes|pluralize }} aguardando liberação.
+         <a href="?filtro=pendentes">Ver</a>
+      </span>
+   </div>
+</div>
+{% endif %}
+
+<section class="cartao">
+   <form method="get" class="filtros filtros-usuarios" aria-label="Filtrar usuários">
+      <div class="campo">
+         <label for="busca">Buscar</label>
+         <input type="search" id="busca" name="busca" value="{{ busca }}" placeholder="Nome ou e-mail">
+      </div>
+      <div class="campo">
+         <label for="filtro">Mostrar</label>
+         <select id="filtro" name="filtro">
+            {% for valor, rotulo in filtros %}
+            <option value="{{ valor }}"{% if filtro == valor %} selected{% endif %}>{{ rotulo }}</option>
+            {% endfor %}
+         </select>
+      </div>
+      <div class="acoes">
+         <button type="submit" class="botao botao-primario">Filtrar</button>
+         {% if busca or filtro %}<a class="botao" href="{% url 'lista_usuarios' %}">Limpar</a>{% endif %}
+      </div>
+   </form>
+</section>
+
+<section class="cartao mt">
+   {% if linhas %}
+   <div class="tabela-rolagem">
+      <table class="tabela">
+         <thead>
+            <tr>
+               <th scope="col">Nome</th>
+               <th scope="col">E-mail</th>
+               <th scope="col">Papel</th>
+               <th scope="col">Situação</th>
+               <th scope="col">Reservas futuras</th>
+               <th scope="col">Último acesso</th>
+               <th scope="col"><span class="sr-only">Ações</span></th>
+            </tr>
+         </thead>
+         <tbody>
+            {% for linha in linhas %}
+            {% with u=linha.usuario %}
+            <tr>
+               <td>
+                  <a href="{% url 'editar_usuario' u.pk %}">{% firstof u.get_full_name u.email %}</a>
+                  {% if u.pk == user.pk %}<span class="etiqueta etiqueta-neutra">você</span>{% endif %}
+               </td>
+               <td>{{ u.email|default:"—" }}</td>
+               <td>
+                  <span class="etiqueta etiqueta-papel-{{ linha.papel }}">{{ linha.rotulo_papel }}</span>
+                  {% for g in linha.outros_grupos %}<span class="etiqueta etiqueta-neutra">{{ g }}</span>{% endfor %}
+               </td>
+               <td><span class="situacao situacao-{{ linha.situacao }}">{{ linha.rotulo_situacao }}</span></td>
+               <td>{{ u.reservas_futuras }}</td>
+               <td>{{ u.last_login|date:"d/m/Y H:i"|default:"nunca" }}</td>
+               <td class="celula-acoes">
+                  {% if linha.papel == 'pendente' %}
+                  <form method="post" action="{% url 'liberar_usuario' u.pk %}">
+                     {% csrf_token %}
+                     <input type="hidden" name="voltar" value="{{ request.get_full_path }}">
+                     <button type="submit" class="botao botao-pequeno botao-primario">Liberar como professor</button>
+                  </form>
+                  {% endif %}
+                  <a class="botao botao-pequeno" href="{% url 'editar_usuario' u.pk %}">Editar</a>
+               </td>
+            </tr>
+            {% endwith %}
+            {% endfor %}
+         </tbody>
+      </table>
+   </div>
+   {% include 'agendamentos/partials/paginacao.html' with pagina=pagina %}
+   {% else %}
+   <div class="vazio">
+      <div class="vazio-icone" aria-hidden="true">👥</div>
+      <h3>Nenhum usuário encontrado</h3>
+      {% if busca or filtro %}<p>Ajuste a busca ou clique em "Limpar".</p>{% endif %}
+   </div>
+   {% endif %}
+</section>
+{% endblock %}

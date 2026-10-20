@@ -2,6 +2,7 @@ from django.contrib.auth import views as auth_views
 from django.urls import path, reverse_lazy
 
 from . import views
+from .views import usuarios
 
 senha = 'agendamentos/auth/'
 
@@ -15,6 +16,20 @@ urlpatterns = [
     path('agendamento/<int:pk>/editar/', views.editar_agendamento, name='editar_agendamento'),
     path('agendamento/<int:pk>/deletar/', views.deletar_agendamento, name='deletar_agendamento'),
     path('api/horarios-ocupados/', views.api_horarios_ocupados, name='api_horarios_ocupados'),
+
+    # Usuários, grupos e backup (só superusuário)
+    path('usuarios/', usuarios.lista_usuarios, name='lista_usuarios'),
+    path('usuarios/novo/', usuarios.novo_usuario, name='novo_usuario'),
+    path('usuarios/<int:pk>/', usuarios.editar_usuario, name='editar_usuario'),
+    path('usuarios/<int:pk>/liberar/', usuarios.liberar_usuario, name='liberar_usuario'),
+    path('usuarios/<int:pk>/desativar/', usuarios.desativar_usuario, name='desativar_usuario'),
+    path('usuarios/<int:pk>/reativar/', usuarios.reativar_usuario, name='reativar_usuario'),
+    path('usuarios/<int:pk>/link-senha/', usuarios.enviar_link_senha, name='enviar_link_senha'),
+    path('usuarios/grupos/', usuarios.lista_grupos, name='lista_grupos'),
+    path('usuarios/grupos/novo/', usuarios.editar_grupo, name='novo_grupo'),
+    path('usuarios/grupos/<int:pk>/', usuarios.editar_grupo, name='editar_grupo'),
+    path('usuarios/grupos/<int:pk>/excluir/', usuarios.excluir_grupo, name='excluir_grupo'),
+    path('backup/', usuarios.baixar_backup, name='baixar_backup'),
 
     path('registrar/', views.registrar, name='registrar'),
     path('login/', views.fazer_login, name='login'),

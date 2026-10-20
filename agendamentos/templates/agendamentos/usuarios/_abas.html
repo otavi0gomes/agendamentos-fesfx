@@ -1,0 +1,4 @@
+<nav class="seletor mt" aria-label="Usuários e grupos">
+   <a class="seletor-opcao{% if aba == 'usuarios' %} ativo{% endif %}" href="{% url 'lista_usuarios' %}"{% if aba == 'usuarios' %} aria-current="page"{% endif %}>Usuários</a>
+   <a class="seletor-opcao{% if aba == 'grupos' %} ativo{% endif %}" href="{% url 'lista_grupos' %}"{% if aba == 'grupos' %} aria-current="page"{% endif %}>Grupos</a>
+</nav>

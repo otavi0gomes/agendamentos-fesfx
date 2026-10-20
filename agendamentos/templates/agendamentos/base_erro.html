@@ -1,0 +1,22 @@
+{% extends 'agendamentos/base.html' %}
+{% load static %}
+{# Páginas de erro: não dependem do banco nem do usuário logado (servem até para o erro 500) #}
+
+{% block corpo %}
+<main class="acesso">
+   <div class="acesso-caixa">
+      <div class="acesso-marca">
+         <img src="{% static 'agendamentos/images/logo fsfx.png' %}" alt="CSFX">
+         <p class="codigo-erro">{% block codigo %}{% endblock %}</p>
+         <h1>{% block cabecalho %}{% endblock %}</h1>
+      </div>
+      <div class="cartao">
+         {% block mensagem %}{% endblock %}
+         <div class="acoes mt">
+            <a class="botao botao-primario" href="/">Ir para a agenda</a>
+            <a class="botao" href="/" data-voltar>Voltar</a>
+         </div>
+      </div>
+   </div>
+</main>
+{% endblock %}
