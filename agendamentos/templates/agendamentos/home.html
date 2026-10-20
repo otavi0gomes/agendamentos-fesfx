@@ -1,12 +1,12 @@
 {% extends 'agendamentos/base_app.html' %}
 {% load static %}
 
-{% block titulo %}Agenda{% endblock %}
+{% block titulo %}Reservas{% endblock %}
 
 {% block conteudo %}
 <div class="cabecalho-pagina">
    <div>
-      <h1>{% if ver_todos %}Agenda da escola{% else %}Minha agenda{% endif %}</h1>
+      <h1>{% if ver_todos %}Reservas da escola{% else %}Minhas reservas{% endif %}</h1>
       <p>Reserve laboratórios, salas e o anfiteatro por turno e horário.</p>
    </div>
    <div class="acoes">
@@ -28,7 +28,7 @@
    <div class="mensagem mensagem-info">
       <span class="mensagem-texto">
          Sua conta ainda não pode criar reservas. Peça à coordenação para incluí-la no grupo <strong>Professores</strong>.
-         Enquanto isso, você pode consultar a <a href="{% url 'disponibilidade' %}">disponibilidade</a> dos ambientes.
+         Enquanto isso, você pode consultar a <a href="{% url 'disponibilidade' %}">agenda</a> dos ambientes.
       </span>
    </div>
 </div>

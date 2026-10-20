@@ -104,7 +104,7 @@ class HomeTest(BaseTestCase):
         self.entrar(self.admin)
         resposta = self.client.get(reverse('home'))
         self.assertTrue(resposta.context['ver_todos'])
-        self.assertContains(resposta, 'Agenda da escola')
+        self.assertContains(resposta, 'Reservas da escola')
         self.assertEqual(set(self.listar()), {self.futuro, self.noturno, self.de_outro})
         # "Meus" continua disponível e é mantido ao filtrar e exportar
         resposta = self.client.get(reverse('home'), {'todos': '0'})
@@ -482,3 +482,16 @@ class ConsultasDoFormularioTest(BaseTestCase):
             )
             self.assertLessEqual(tabelas['agendamentos_turma'], 1, url)
             self.assertLessEqual(tabelas['agendamentos_horario'], 2, url)  # a grade da disponibilidade usa a sua
+
+
+class NomesDasPaginasTest(BaseTestCase):
+    def test_reservas_e_agenda_no_menu_e_nos_titulos(self):
+        self.entrar(self.professor)
+        reservas = self.client.get(reverse('home'))
+        self.assertContains(reservas, '<title>Reservas · CSFX</title>', html=False)
+        self.assertContains(reservas, '<h1>Minhas reservas</h1>')
+        self.assertContains(reservas, '>Reservas</a>')
+        self.assertContains(reservas, '>Agenda</a>')
+        self.assertNotContains(reservas, '>Disponibilidade</a>')
+        agenda = self.client.get(reverse('disponibilidade'))
+        self.assertContains(agenda, '<h1>Agenda</h1>')

@@ -37,7 +37,7 @@ def avisar_criacao(dono, agendamentos, autor):
         f'Olá{", " + dono.first_name if dono.first_name else ""}!\n\n'
         f'{nome_exibicao(autor)} fez {"esta reserva" if len(agendamentos) == 1 else "estas reservas"} '
         f'em seu nome no Sistema de Agendamentos CSFX:\n\n{lista}\n\n'
-        'Ela aparece na sua agenda, e você pode editar ou excluir como qualquer reserva sua.\n',
+        'Ela aparece em Minhas reservas, e você pode editar ou excluir como qualquer reserva sua.\n',
     )
 
 
@@ -51,7 +51,7 @@ def avisar_transferencia(antigo, agendamento, autor):
         f'Olá{", " + antigo.first_name if antigo.first_name else ""}!\n\n'
         f'{nome_exibicao(autor)} passou esta reserva para {agendamento.professor}:\n\n'
         f'- {descrever(agendamento)}\n\n'
-        'Ela não aparece mais na sua agenda. Se tiver dúvidas, fale com a coordenação.\n',
+        'Ela não aparece mais nas suas reservas. Se tiver dúvidas, fale com a coordenação.\n',
     )
 
 
@@ -67,7 +67,7 @@ def avisar_restauracao(agendamentos, autor):
             dono,
             'Reserva restaurada',
             f'Olá{", " + dono.first_name if dono.first_name else ""}!\n\n'
-            f'{nome_exibicao(autor)} desfez a exclusão e a reserva voltou para a sua agenda:\n\n{lista}\n',
+            f'{nome_exibicao(autor)} desfez a exclusão e a reserva voltou para as suas reservas:\n\n{lista}\n',
         )
 
 

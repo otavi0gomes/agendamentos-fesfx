@@ -1,12 +1,12 @@
 {% extends 'agendamentos/base_app.html' %}
 {% load static %}
 
-{% block titulo %}Disponibilidade{% endblock %}
+{% block titulo %}Agenda{% endblock %}
 
 {% block conteudo %}
 <div class="cabecalho-pagina">
    <div>
-      <h1>Disponibilidade</h1>
+      <h1>Agenda</h1>
       <p>{% if ambiente_escolhido %}{{ ambiente_escolhido.nome }}{% else %}Todos os ambientes{% endif %} em {{ data|date:"l, j \d\e F \d\e Y"|lower }}.{% if pode_agendar and not fechado %} Clique em um horário livre para reservar.{% endif %}{% if not pode_ver_todos %} Reservas de outros professores aparecem só como "Reservado".{% endif %}</p>
    </div>
    <form method="get" class="navegacao-data" aria-label="Escolher data e ambiente"{% if ambiente_preferido %} data-ambiente-preferido="{{ ambiente_preferido }}"{% endif %}>

@@ -176,7 +176,7 @@ def _criar(request, form, destino='home'):
 
 @login_required
 def home_agendamento(request):
-    """Agenda: próximos agendamentos, filtros e criação de reserva"""
+    """Página "Reservas" (endereço /): próximos agendamentos, filtros e criação de reserva"""
     # A nova reserva já começa hoje (ou no próximo dia aberto, se hoje for domingo)
     form = AgendamentoForm(request.POST or None, usuario=request.user,
                            initial={'data': proximo_dia_aberto(timezone.localdate())})
@@ -474,7 +474,7 @@ def _dias_do_mes(base, mes):
 
 @login_required
 def disponibilidade(request):
-    """Grade do dia com todos os ambientes e horários, mostrando o que está livre ou ocupado"""
+    """Página "Agenda" (endereço /disponibilidade/): grade do dia com todos os ambientes e horários"""
     data = _parse_data(request.GET.get('data')) or timezone.localdate()
 
     # A janela de nova reserva abre aqui mesmo ao clicar em "Livre"; depois de salvar, volta para esta grade
