@@ -4,21 +4,21 @@ Reserva de ambientes da escola (Laboratório de Informática, Sala Invertida, An
 
 ## Funcionalidades
 
-- **Agenda**: próximas reservas, busca (turma, aula, professor, ambiente ou turno, com ou sem acento), filtros e criação de reserva.
-- **Disponibilidade**: grade do dia com todos os ambientes e horários. Um clique num horário livre abre ali mesmo a janela de reserva já preenchida; o professor clica na própria reserva para alterá-la, e o superusuário, em qualquer uma. Professores veem só as próprias reservas; as dos outros aparecem como "Reservado".
+- **Reservas** (endereço `/`): próximas reservas, busca (turma, aula, professor, ambiente, turno ou segmento, com ou sem acento), filtros, criação de reserva, **Repetir** uma reserva na semana seguinte e **Desfazer** uma exclusão.
+- **Agenda** (endereço `/disponibilidade/`): grade do dia com todos os ambientes e horários. Um clique num horário livre abre ali mesmo a janela de reserva já preenchida, e "Selecionar vários horários" reserva vários de uma vez; o professor clica na própria reserva para alterá-la, e o superusuário, em qualquer uma. Professores veem só as próprias reservas; as dos outros aparecem como "Reservado".
 - **Formulário inteligente**: lista os horários e as turmas sem precisar escolher turno nem segmento (eles aparecem ao lado do rótulo conforme a escolha), e marca como "(reservado)" os que já estão ocupados. O botão "+ Adicionar horário" reserva vários horários do mesmo dia de uma vez.
 - **Recorrência** (administradores): diária, com opção de pular fins de semana, ou semanal. Se alguma data estiver ocupada, o sistema lista os conflitos e pergunta se deve criar só as livres. A série inteira é salva de uma vez e pode ser excluída junta.
 - **Calendário** mensal, **histórico** e **relatórios** (por ambiente, turno, dia da semana e turma) com filtro de período.
 - **PDF** das reservas com logo e filtros; **CSV** pelo admin.
 - **Coordenação** vê e gerencia as reservas de todos; o dono recebe um e-mail quando a coordenação altera ou exclui a reserva dele.
 - **Turmas e segmentos** (administrador): turmas por ano letivo e segmento, cadastro de várias de uma vez, cópia para o ano seguinte e cor de cada segmento.
-- **Dias sem aula** (administrador): feriados, recessos e férias fecham a Disponibilidade, o Calendário e as reservas. Domingo é fechado sempre.
+- **Dias sem aula** (administrador): feriados, recessos e férias fecham a Agenda, o Calendário e as reservas. Domingo é fechado sempre.
 - **Usuários e grupos** (administrador): liberar quem se cadastrou, criar contas, mudar papéis, desativar sem perder o histórico, gerenciar grupos e **baixar backup**.
 - **Verificação em duas etapas**: código de 6 dígitos enviado por e-mail a cada login, com opção de confiar no navegador por 30 dias.
 - Cadastro só com nome e e-mail, confirmado por código; login pelo e-mail (só o administrador tem nome de usuário), recuperação de senha por e-mail, troca de senha no perfil, bloqueio após tentativas de login erradas.
 - Tema claro/escuro e layout para celular. Sessão termina ao fechar o navegador; CSP em todas as páginas.
 
-Permissões e acesso: [docs/AUTENTICACAO.md](docs/AUTENTICACAO.md). Histórico de versões: [CHANGELOG.md](CHANGELOG.md).
+Permissões e acesso: [docs/AUTENTICACAO.md](docs/AUTENTICACAO.md). Teste com professores: [docs/TESTE_USABILIDADE.md](docs/TESTE_USABILIDADE.md). Histórico de versões: [CHANGELOG.md](CHANGELOG.md).
 
 ## Instalação
 

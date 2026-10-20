@@ -6,6 +6,27 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.21.0] - 2026-10-20
+
+Rodada de usabilidade. Não tem migração nova.
+
+### Alterado
+- **Nomes das páginas**: a antiga "Agenda" agora se chama **Reservas** (as suas reservas e as da escola), e a antiga "Disponibilidade" agora se chama **Agenda** (a grade do dia). Os endereços continuam os mesmos (`/` e `/disponibilidade/`).
+- A nova reserva já começa no **ambiente e na turma da última reserva** da pessoa.
+- **Excluir sem janela de confirmação**: a reserva sai na hora e a mensagem traz **Desfazer** por 10 minutos. Na série, a janela continua para escolher o que excluir. Depois de excluir, a pessoa volta para a página onde estava.
+- **No celular**, a Agenda (grade) abre no ambiente que a pessoa mais usa, e os filtros de Reservas começam recolhidos.
+
+### Adicionado
+- **↻ Repetir última** (em Reservas) e **Repetir** em cada reserva própria: abre a mesma reserva (ambiente, turma, aula e horários do dia) na próxima semana em que a escola abre.
+- Na Agenda, **Selecionar vários horários**: marque horários livres de um mesmo ambiente e reserve todos de uma vez.
+- **Sugestões clicáveis** quando a reserva dá erro: ambientes livres no mesmo horário e próximos horários livres.
+- Acessibilidade: contorno de foco sólido (o anterior tinha contraste de 1,6:1) e o atalho **Pular para o conteúdo** para quem usa o teclado. O contraste de todas as etiquetas e textos foi medido: todos acima de 4,5:1.
+- `docs/TESTE_USABILIDADE.md`: roteiro para testar o sistema com professores (tarefas, o que observar e perguntas).
+
+### Corrigido
+- Ao reabrir a janela de reserva (Cancelar ou clique na grade), a turma voltava para "Escolha a turma" em vez da que veio preenchida.
+- Com o filtro de segmento, o botão Filtrar de Reservas e dos Relatórios caía para uma segunda linha.
+
 ## [2.20.0] - 2026-10-20
 
 Rodada de melhorias a partir de uma revisão. **Exige `python manage.py migrate`** (migrações 0018 e 0019). Para quem ainda está na 2.10 ou antes, o passo a passo com backup está em `docs/PUBLICAR_PYTHONANYWHERE.md` ("Atualizar da 2.10 para a 2.20").
