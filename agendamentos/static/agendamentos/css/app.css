@@ -459,6 +459,8 @@ a.celula-editavel {
 a.celula-editavel:hover { border-color: var(--cor-primaria); box-shadow: 0 0 0 3px var(--foco); }
 a.celula-editavel::after { content: 'Alterar ›'; display: block; margin-top: .15rem; font-size: .75rem; color: var(--cor-primaria); font-weight: 500; }
 .linha-encerrada td { opacity: .55; }
+.mensagem-acao { margin-left: auto; }
+.mensagem-acao + .mensagem-fechar { margin-left: .25rem; }
 /* Sugestões junto do erro da reserva */
 .bloco-sugestoes { display: grid; gap: .4rem; padding: .6rem .75rem; border-radius: var(--raio-pequeno); background: var(--cor-info-suave); }
 .bloco-sugestoes div { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }

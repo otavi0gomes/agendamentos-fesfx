@@ -1,8 +1,16 @@
 {% if messages %}
 <div class="mensagens" role="status" aria-live="polite">
    {% for message in messages %}
-   <div class="mensagem mensagem-{{ message.tags|default:'info' }}">
+   <div class="mensagem mensagem-{{ message.level_tag|default:'info' }}">
       <span class="mensagem-texto">{{ message }}</span>
+      {% if 'desfazer' in message.extra_tags %}
+      {# A exclusão pode ser desfeita por alguns minutos #}
+      <form method="post" action="{% url 'desfazer_exclusao' %}" class="mensagem-acao">
+         {% csrf_token %}
+         <input type="hidden" name="voltar" value="{{ request.get_full_path }}">
+         <button type="submit" class="botao botao-pequeno">Desfazer</button>
+      </form>
+      {% endif %}
       <button type="button" class="mensagem-fechar" aria-label="Fechar mensagem">&times;</button>
    </div>
    {% endfor %}

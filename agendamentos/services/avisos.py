@@ -55,6 +55,22 @@ def avisar_transferencia(antigo, agendamento, autor):
     )
 
 
+def avisar_restauracao(agendamentos, autor):
+    """Quem excluiu a reserva de outra pessoa clicou em "Desfazer": avisa o dono que ela voltou"""
+    por_dono = defaultdict(list)
+    for agendamento in agendamentos:
+        if agendamento.usuario_id and agendamento.usuario_id != autor.pk:
+            por_dono[agendamento.usuario].append(descrever(agendamento))
+    for dono, linhas in por_dono.items():
+        lista = '\n'.join(f'- {linha}' for linha in linhas)
+        _enviar(
+            dono,
+            'Reserva restaurada',
+            f'Olá{", " + dono.first_name if dono.first_name else ""}!\n\n'
+            f'{nome_exibicao(autor)} desfez a exclusão e a reserva voltou para a sua agenda:\n\n{lista}\n',
+        )
+
+
 def avisar_alteracao(dono, antes, depois, autor):
     """antes: texto da reserva antes da edição; depois: a reserva já salva"""
     if dono is None or dono.pk == autor.pk:

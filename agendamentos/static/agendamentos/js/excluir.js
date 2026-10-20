@@ -1,5 +1,6 @@
-// Abre a confirmação de exclusão com os dados da reserva clicada.
-// O envio é um POST normal; sem JavaScript, o link cai na página de confirmação.
+// Exclusão de reserva. Reserva simples sai na hora (a mensagem traz "Desfazer");
+// reserva de uma série abre a janela para escolher se leva as outras junto.
+// Sem JavaScript, o botão cai na página de confirmação.
 (function () {
    'use strict';
    var modal = document.getElementById('modal-excluir');
@@ -10,10 +11,15 @@
       var botao = evento.target.closest('[data-excluir]');
       if (!botao) return;
       form.action = botao.dataset.url;
-      modal.querySelector('[data-excluir-descricao]').textContent = botao.dataset.descricao;
       var serie = modal.querySelector('[data-excluir-serie]');
-      serie.hidden = !botao.dataset.serie;
       serie.querySelector('input').checked = false;
+      if (!botao.dataset.serie) {
+         serie.hidden = true;
+         form.submit();
+         return;
+      }
+      modal.querySelector('[data-excluir-descricao]').textContent = botao.dataset.descricao;
+      serie.hidden = false;
       window.Agenda.abrirModal(modal);
    });
 })();

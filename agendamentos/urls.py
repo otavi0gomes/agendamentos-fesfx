@@ -15,6 +15,7 @@ urlpatterns = [
     path('exportar-pdf/', views.exportar_pdf, name='exportar_pdf'),
     path('agendamento/<int:pk>/editar/', views.editar_agendamento, name='editar_agendamento'),
     path('agendamento/<int:pk>/deletar/', views.deletar_agendamento, name='deletar_agendamento'),
+    path('agendamento/desfazer/', views.desfazer_exclusao, name='desfazer_exclusao'),
     path('api/horarios-ocupados/', views.api_horarios_ocupados, name='api_horarios_ocupados'),
     path('api/calendario/', views.api_calendario, name='api_calendario'),
 

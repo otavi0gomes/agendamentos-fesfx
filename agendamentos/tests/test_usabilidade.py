@@ -102,3 +102,72 @@ class SugestoesNoErroTest(BaseTestCase):
             self.assertFalse(form.is_valid())
         self.assertEqual([r for _, r in form.sugestoes['horarios']], ['13:00', '13:50', '14:40'])
         self.assertEqual(form.sugestoes['ambientes'], [])
+
+
+class DesfazerExclusaoTest(BaseTestCase):
+    def excluir(self, reserva, **extra):
+        return self.client.post(reverse('deletar_agendamento', args=[reserva.pk]), extra, follow=True)
+
+    def test_excluir_mostra_desfazer_e_desfazer_restaura(self):
+        reserva = self.criar_agendamento(aula='Volta logo')
+        self.entrar(self.professor)
+        resposta = self.excluir(reserva)
+        self.assertContains(resposta, 'Agendamento excluído.')
+        self.assertContains(resposta, reverse('desfazer_exclusao'))
+        self.assertFalse(Agendamento.objects.filter(aula='Volta logo').exists())
+        resposta = self.client.post(reverse('desfazer_exclusao'), follow=True)
+        self.assertContains(resposta, 'Reserva restaurada.')
+        volta = Agendamento.objects.get(aula='Volta logo')
+        self.assertEqual((volta.data, volta.horario, volta.usuario), (reserva.data, reserva.horario, self.professor))
+
+    def test_desfazer_serie_restaura_todas(self):
+        serie = uuid.uuid4()
+        a = self.criar_agendamento(serie=serie, aula='Série')
+        self.criar_agendamento(serie=serie, data=self.daqui_5 + timedelta(days=7), aula='Série')
+        self.entrar(self.professor)
+        self.excluir(a, serie='1')
+        self.assertFalse(Agendamento.objects.filter(aula='Série').exists())
+        self.client.post(reverse('desfazer_exclusao'))
+        self.assertEqual(Agendamento.objects.filter(aula='Série', serie=serie).count(), 2)
+
+    def test_horario_ocupado_nesse_meio_tempo_nao_volta(self):
+        reserva = self.criar_agendamento()
+        self.entrar(self.professor)
+        self.excluir(reserva)
+        self.criar_agendamento(usuario=self.outro_professor, aula='Pegou o horário')
+        resposta = self.client.post(reverse('desfazer_exclusao'), follow=True)
+        self.assertContains(resposta, 'Não foi possível desfazer')
+        self.assertEqual(Agendamento.objects.get().aula, 'Pegou o horário')
+
+    def test_prazo_vencido_ou_desfazer_duas_vezes(self):
+        from unittest import mock
+        from django.utils import timezone
+        reserva = self.criar_agendamento()
+        self.entrar(self.professor)
+        self.excluir(reserva)
+        depois = timezone.now() + timedelta(minutes=11)
+        with mock.patch('agendamentos.views.agenda.timezone.now', return_value=depois):
+            resposta = self.client.post(reverse('desfazer_exclusao'), follow=True)
+        self.assertContains(resposta, 'o prazo de alguns minutos acabou')
+        self.assertFalse(Agendamento.objects.exists())
+        resposta = self.client.post(reverse('desfazer_exclusao'), follow=True)  # nada guardado
+        self.assertContains(resposta, 'Não dá mais para desfazer')
+
+    def test_coordenacao_desfaz_e_o_dono_e_avisado(self):
+        from django.core import mail
+        reserva = self.criar_agendamento()
+        self.entrar(self.coordenador)
+        self.excluir(reserva)
+        self.client.post(reverse('desfazer_exclusao'))
+        self.assertEqual(mail.outbox[-1].subject, 'Reserva restaurada')
+        self.assertEqual(mail.outbox[-1].to, ['prof_a@example.com'])
+
+    def test_volta_para_a_pagina_de_onde_veio(self):
+        reserva = self.criar_agendamento()
+        self.entrar(self.professor)
+        resposta = self.client.post(reverse('deletar_agendamento', args=[reserva.pk]),
+                                    {'voltar': reverse('historico')})
+        self.assertRedirects(resposta, reverse('historico'))
+        resposta = self.client.post(reverse('deletar_agendamento', args=[self.criar_agendamento(horario=self.manha_2).pk]),
+                                    {'voltar': 'https://exemplo-malicioso.com/'})
+        self.assertRedirects(resposta, reverse('home'))

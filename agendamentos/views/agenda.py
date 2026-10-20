@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
+from django.db import IntegrityError
 from django.db.models import Count, Q
 from django.core.exceptions import PermissionDenied
 from django.http import JsonResponse
@@ -10,7 +11,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_GET, require_POST
 
 from ..dias import dias_fechados_js, dias_sem_aula, horario_passou, motivo_fechado, proximo_dia_aberto
 from ..forms import AgendamentoForm
@@ -245,6 +246,71 @@ def home_agendamento(request):
     return render(request, 'agendamentos/home.html', contexto)
 
 
+# ----- Desfazer exclusão -----
+
+SESSAO_DESFAZER = 'desfazer_exclusao'
+MINUTOS_PARA_DESFAZER = 10
+_CAMPOS_RESERVA = ('data', 'ambiente_id', 'horario_id', 'turma_id', 'aula', 'professor', 'usuario_id', 'recorrencia')
+
+
+def _guardar_para_desfazer(request, agendamentos):
+    """Guarda na sessão o que foi excluído, para o botão "Desfazer" recriar por alguns minutos"""
+    itens = []
+    for a in agendamentos:
+        item = {campo: getattr(a, campo) for campo in _CAMPOS_RESERVA}
+        item['data'] = a.data.isoformat()
+        item['serie'] = str(a.serie) if a.serie else None
+        itens.append(item)
+    request.session[SESSAO_DESFAZER] = {
+        'expira': (timezone.now() + timedelta(minutes=MINUTOS_PARA_DESFAZER)).isoformat(),
+        'itens': itens,
+    }
+
+
+def _voltar_seguro(request, padrao):
+    voltar = request.POST.get('voltar') or request.META.get('HTTP_REFERER', '')
+    if voltar and url_has_allowed_host_and_scheme(voltar, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        return voltar
+    return reverse(padrao)
+
+
+@login_required
+@require_POST
+def desfazer_exclusao(request):
+    guardado = request.session.pop(SESSAO_DESFAZER, None)
+    if not guardado or timezone.now() > datetime.fromisoformat(guardado['expira']):
+        messages.warning(request, 'Não dá mais para desfazer: o prazo de alguns minutos acabou.')
+        return redirect(_voltar_seguro(request, 'home'))
+
+    agora = timezone.localtime()
+    restaurados, perdidos = [], 0
+    for item in guardado['itens']:
+        dados = dict(item, data=datetime.strptime(item['data'], '%Y-%m-%d').date())
+        ocupado = Agendamento.objects.filter(
+            data=dados['data'], ambiente_id=dados['ambiente_id'], horario_id=dados['horario_id'],
+        ).exists()
+        horario = Horario.objects.filter(pk=dados['horario_id']).first()
+        passou = horario is None or dados['data'] < agora.date() or (
+            dados['data'] == agora.date() and horario_passou(horario, agora.time()))
+        if ocupado or passou:
+            perdidos += 1
+            continue
+        try:
+            restaurados.append(Agendamento.objects.create(**dados))
+        except IntegrityError:
+            perdidos += 1  # alguém reservou o mesmo horário agora há pouco
+
+    if restaurados:
+        texto = 'Reserva restaurada.' if len(restaurados) == 1 else f'{len(restaurados)} reservas restauradas.'
+        if perdidos:
+            texto += f' {perdidos} não puderam voltar: o horário foi ocupado por outra pessoa ou já passou.'
+        messages.success(request, texto)
+        avisos.avisar_restauracao(restaurados, request.user)
+    else:
+        messages.warning(request, 'Não foi possível desfazer: o horário foi ocupado por outra pessoa ou já passou.')
+    return redirect(_voltar_seguro(request, 'home'))
+
+
 @login_required
 def editar_agendamento(request, pk):
     agendamento = get_object_or_404(Agendamento.objects.com_relacionados(), pk=pk)
@@ -311,17 +377,18 @@ def deletar_agendamento(request, pk):
     if request.method == 'POST':
         if request.POST.get('serie') == '1' and agendamento.serie:
             excluidos = list(restantes_serie.distinct())
-            Agendamento.objects.filter(pk__in=[a.pk for a in excluidos]).delete()
             mensagem = f'{len(excluidos)} agendamento(s) da série excluídos.'
         else:
             excluidos = [agendamento]
-            agendamento.delete()
             mensagem = 'Agendamento excluído.'
+        _guardar_para_desfazer(request, excluidos)
+        Agendamento.objects.filter(pk__in=[a.pk for a in excluidos]).delete()
         avisos.avisar_exclusao(excluidos, request.user)
         if requisicao_ajax(request):
             return JsonResponse({'status': 'success', 'message': mensagem})
-        messages.success(request, mensagem)
-        return redirect('home')
+        # A mensagem traz o botão "Desfazer" (ver partials/mensagens.html)
+        messages.success(request, mensagem, extra_tags='desfazer')
+        return redirect(_voltar_seguro(request, 'home'))
 
     return render(request, 'agendamentos/confirmar_exclusao.html', {
         'agendamento': agendamento,
