@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.10.0] - 2026-10-20
+
+### Adicionado
+- Em desenvolvimento, cada e-mail (inclusive o código de acesso) aparece no terminal do servidor e também fica salvo em `emails_dev/`, um arquivo por mensagem. Assim o código pode ser lido mesmo sem ver o terminal. A pasta está no `.gitignore`. Produção não muda.
+
 ## [2.9.1] - 2026-10-19
 
 ### Corrigido

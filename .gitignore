@@ -25,5 +25,8 @@ backups/
 .claude/settings.local.json
 .claude/
 
+# E-mails de desenvolvimento (contêm códigos de acesso)
+emails_dev/
+
 # Pacotes gerados para enviar ao servidor
 publicar/
