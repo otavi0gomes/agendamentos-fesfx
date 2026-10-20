@@ -2,7 +2,7 @@ from django.contrib.auth import views as auth_views
 from django.urls import path, reverse_lazy
 
 from . import views
-from .views import usuarios
+from .views import turmas, usuarios
 
 senha = 'agendamentos/auth/'
 
@@ -30,6 +30,15 @@ urlpatterns = [
     path('usuarios/grupos/novo/', usuarios.editar_grupo, name='novo_grupo'),
     path('usuarios/grupos/<int:pk>/', usuarios.editar_grupo, name='editar_grupo'),
     path('usuarios/grupos/<int:pk>/excluir/', usuarios.excluir_grupo, name='excluir_grupo'),
+    path('turmas/', turmas.lista_turmas, name='lista_turmas'),
+    path('turmas/nova/', turmas.editar_turma, name='nova_turma'),
+    path('turmas/<int:pk>/', turmas.editar_turma, name='editar_turma'),
+    path('turmas/<int:pk>/situacao/', turmas.alternar_turma, name='alternar_turma'),
+    path('turmas/<int:pk>/excluir/', turmas.excluir_turma, name='excluir_turma'),
+    path('turmas/segmentos/', turmas.lista_segmentos, name='lista_segmentos'),
+    path('turmas/segmentos/novo/', turmas.editar_segmento, name='novo_segmento'),
+    path('turmas/segmentos/<int:pk>/', turmas.editar_segmento, name='editar_segmento'),
+    path('turmas/segmentos/<int:pk>/excluir/', turmas.excluir_segmento, name='excluir_segmento'),
     path('backup/', usuarios.baixar_backup, name='baixar_backup'),
 
     path('registrar/', views.registrar, name='registrar'),

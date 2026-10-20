@@ -1,0 +1,31 @@
+{% extends 'agendamentos/base_app.html' %}
+
+{% block titulo %}{% if segmento %}Editar segmento{% else %}Novo segmento{% endif %}{% endblock %}
+{% block classe_pagina %}pagina-estreita{% endblock %}
+
+{% block conteudo %}
+<div class="cabecalho-pagina">
+   <div>
+      <h1>{% if segmento %}{{ segmento.nome }}{% else %}Novo segmento{% endif %}</h1>
+      {% if segmento %}<p>Mudar o nome vale para todas as turmas e reservas deste segmento.</p>{% endif %}
+   </div>
+   <a class="botao" href="{% url 'lista_segmentos' %}">← Voltar</a>
+</div>
+
+<form method="post" class="cartao" novalidate>
+   {% csrf_token %}
+   <div class="formulario">
+      {% include 'agendamentos/partials/campo.html' with campo=form.nome %}
+      {% include 'agendamentos/partials/campo.html' with campo=form.ordem %}
+      <div class="campo">
+         <label class="caixa-selecao">{{ form.ativo }} {{ form.ativo.label }}</label>
+         <span class="campo-ajuda">{{ form.ativo.help_text }}</span>
+      </div>
+   </div>
+   <div class="acoes mt">
+      <button type="submit" class="botao botao-primario">Salvar segmento</button>
+      <a class="botao" href="{% url 'lista_segmentos' %}">Cancelar</a>
+      {% if segmento and not segmento.turmas.exists %}<a class="botao botao-perigo-texto" href="{% url 'excluir_segmento' segmento.pk %}">Excluir</a>{% endif %}
+   </div>
+</form>
+{% endblock %}

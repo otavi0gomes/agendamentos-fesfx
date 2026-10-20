@@ -1,0 +1,32 @@
+{% extends 'agendamentos/base_app.html' %}
+
+{% block titulo %}{% if turma %}Editar turma{% else %}Nova turma{% endif %}{% endblock %}
+{% block classe_pagina %}pagina-estreita{% endblock %}
+
+{% block conteudo %}
+<div class="cabecalho-pagina">
+   <div>
+      <h1>{% if turma %}{{ turma.nome }}{% else %}Nova turma{% endif %}</h1>
+      {% if turma %}<p>{{ total_reservas }} reserva{{ total_reservas|pluralize }} com esta turma. Mudar o nome ou o segmento vale também para elas.</p>{% endif %}
+   </div>
+   <a class="botao" href="{% url 'lista_turmas' %}">← Voltar</a>
+</div>
+
+<form method="post" class="cartao" novalidate>
+   {% csrf_token %}
+   <div class="formulario">
+      {% include 'agendamentos/partials/campo.html' with campo=form.nome %}
+      {% include 'agendamentos/partials/campo.html' with campo=form.segmento %}
+      <div class="campo">
+         <label class="caixa-selecao">{{ form.ativo }} {{ form.ativo.label }}</label>
+         <span class="campo-ajuda">Desativar esconde a turma da nova reserva; as reservas já feitas continuam com ela.</span>
+      </div>
+   </div>
+   <div class="acoes mt">
+      <button type="submit" class="botao botao-primario">Salvar turma</button>
+      {% if not turma %}<button type="submit" name="salvar_e_nova" value="1" class="botao">Salvar e cadastrar outra</button>{% endif %}
+      <a class="botao" href="{% url 'lista_turmas' %}">Cancelar</a>
+      {% if turma and not total_reservas %}<a class="botao botao-perigo-texto" href="{% url 'excluir_turma' turma.pk %}">Excluir</a>{% endif %}
+   </div>
+</form>
+{% endblock %}

@@ -240,11 +240,11 @@ def excluir_grupo(request, pk):
 
 @superusuario_obrigatorio
 def baixar_backup(request):
-    """Cópia dos dados (usuários, grupos, ambientes, horários e reservas) em JSON, para restaurar com loaddata"""
+    """Cópia dos dados (usuários, grupos, ambientes, horários, turmas e reservas) em JSON, para restaurar com loaddata"""
     saida = StringIO()
     call_command(
         'dumpdata', 'auth.group', 'auth.user', 'agendamentos.ambiente', 'agendamentos.horario',
-        'agendamentos.agendamento', 'agendamentos.perfilusuario',
+        'agendamentos.segmento', 'agendamentos.turma', 'agendamentos.agendamento', 'agendamentos.perfilusuario',
         natural_foreign=True, indent=2, stdout=saida,
     )
     conteudo = saida.getvalue()

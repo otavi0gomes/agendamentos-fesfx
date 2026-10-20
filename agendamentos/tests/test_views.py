@@ -63,7 +63,7 @@ class HomeTest(BaseTestCase):
         )
         cls.passado = cls.criar_agendamento(data=cls.hoje - timedelta(days=2), turma='HIST', aula='Aula Passada')
         cls.de_outro = cls.criar_agendamento(
-            usuario=cls.outro_professor, ambiente=cls.sala, turma='9Z', aula='Outro Professor', professor='Bruno',
+            usuario=cls.outro_professor, ambiente=cls.sala, turma='TURMA-9Z', aula='Outro Professor', professor='Bruno',
         )
 
     def listar(self, **params):
@@ -287,21 +287,21 @@ class HistoricoCalendarioTest(BaseTestCase):
 
 class DisponibilidadeTest(BaseTestCase):
     def test_grade_mostra_ocupado_e_livre(self):
-        self.criar_agendamento(usuario=self.outro_professor, professor='Bruno', turma='9Z')
+        self.criar_agendamento(usuario=self.outro_professor, professor='Bruno', turma='TURMA-9Z')
         # Para o professor, a reserva alheia aparece só como "Reservado"
         self.entrar(self.professor)
         resposta = self.client.get(reverse('disponibilidade'), {'data': self.daqui_5.isoformat()})
         self.assertContains(resposta, 'Reservado')
-        self.assertNotContains(resposta, '9Z')
+        self.assertNotContains(resposta, 'TURMA-9Z')
         self.assertContains(resposta, 'novo=1')
         # A coordenação vê a turma e o professor
         self.entrar(self.coordenador)
         resposta = self.client.get(reverse('disponibilidade'), {'data': self.daqui_5.isoformat()})
-        self.assertContains(resposta, '9Z')
+        self.assertContains(resposta, 'TURMA-9Z')
         self.assertContains(resposta, 'Bruno')
 
     def test_superusuario_altera_reserva_pela_grade(self):
-        agendamento = self.criar_agendamento(usuario=self.outro_professor, professor='Bruno', turma='9Z')
+        agendamento = self.criar_agendamento(usuario=self.outro_professor, professor='Bruno', turma='TURMA-9Z')
         url_editar = reverse('editar_agendamento', args=[agendamento.pk])
         url_grade = reverse('disponibilidade') + f'?data={self.daqui_5.isoformat()}'
 
@@ -326,12 +326,12 @@ class DisponibilidadeTest(BaseTestCase):
         self.assertRedirects(resposta, reverse('home'))
 
     def test_professor_e_coordenacao_nao_veem_link_de_alterar_na_grade(self):
-        agendamento = self.criar_agendamento(usuario=self.outro_professor, turma='9Z')
+        agendamento = self.criar_agendamento(usuario=self.outro_professor, turma='TURMA-9Z')
         url_editar = reverse('editar_agendamento', args=[agendamento.pk])
         for usuario in (self.professor, self.outro_professor, self.coordenador):
             self.entrar(usuario)
             resposta = self.client.get(reverse('disponibilidade'), {'data': self.daqui_5.isoformat()})
-            self.assertContains(resposta, 'Reservado' if usuario == self.professor else '9Z')
+            self.assertContains(resposta, 'Reservado' if usuario == self.professor else 'TURMA-9Z')
             self.assertNotContains(resposta, url_editar)
 
     def test_reserva_encerrada_nao_tem_link_de_alterar(self):
@@ -342,14 +342,14 @@ class DisponibilidadeTest(BaseTestCase):
         self.assertNotContains(resposta, reverse('editar_agendamento', args=[passado.pk]))
 
     def test_filtro_por_ambiente_mostra_uma_coluna(self):
-        self.criar_agendamento(ambiente=self.sala, turma='SALA9')
-        self.criar_agendamento(ambiente=self.lab, turma='LAB9')
+        self.criar_agendamento(ambiente=self.sala, turma='TURMA-SALA9')
+        self.criar_agendamento(ambiente=self.lab, turma='TURMA-LAB9')
         self.entrar(self.coordenador)
         resposta = self.client.get(reverse('disponibilidade'),
                                    {'data': self.daqui_5.isoformat(), 'ambiente': self.sala.pk})
         self.assertEqual(resposta.context['ambientes'], [self.sala])
-        self.assertContains(resposta, 'SALA9')
-        self.assertNotContains(resposta, 'LAB9')
+        self.assertContains(resposta, 'TURMA-SALA9')
+        self.assertNotContains(resposta, 'TURMA-LAB9')
         self.assertContains(resposta, 'disponibilidade-um')
         # As setas de dia mantêm o ambiente escolhido
         self.assertContains(resposta, f'ambiente={self.sala.pk}')

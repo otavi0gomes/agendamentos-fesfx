@@ -1,0 +1,4 @@
+<nav class="seletor mt" aria-label="Turmas e segmentos">
+   <a class="seletor-opcao{% if aba == 'turmas' %} ativo{% endif %}" href="{% url 'lista_turmas' %}"{% if aba == 'turmas' %} aria-current="page"{% endif %}>Turmas</a>
+   <a class="seletor-opcao{% if aba == 'segmentos' %} ativo{% endif %}" href="{% url 'lista_segmentos' %}"{% if aba == 'segmentos' %} aria-current="page"{% endif %}>Segmentos</a>
+</nav>

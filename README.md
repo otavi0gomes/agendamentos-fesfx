@@ -11,6 +11,7 @@ Reserva de ambientes da escola (Laboratório de Informática, Sala Invertida, An
 - **Calendário** mensal, **histórico** e **relatórios** (por ambiente, turno, dia da semana e turma) com filtro de período.
 - **PDF** das reservas com logo e filtros; **CSV** pelo admin.
 - **Coordenação** vê e gerencia as reservas de todos; o dono recebe um e-mail quando a coordenação altera ou exclui a reserva dele.
+- **Turmas e segmentos** (administrador): cadastrar, renomear, desativar e organizar as turmas por segmento.
 - **Usuários e grupos** (administrador): liberar quem se cadastrou, criar contas, mudar papéis, desativar sem perder o histórico, gerenciar grupos e **baixar backup**.
 - **Verificação em duas etapas**: código de 6 dígitos enviado por e-mail a cada login, com opção de confiar no navegador por 30 dias.
 - Cadastro só com nome e e-mail, confirmado por código; login pelo e-mail (só o administrador tem nome de usuário), recuperação de senha por e-mail, troca de senha no perfil, bloqueio após tentativas de login erradas.

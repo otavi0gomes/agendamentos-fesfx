@@ -1,0 +1,50 @@
+{% extends 'agendamentos/base_app.html' %}
+
+{% block titulo %}Segmentos{% endblock %}
+
+{% block conteudo %}
+<div class="cabecalho-pagina">
+   <div>
+      <h1>Turmas e segmentos</h1>
+      <p>Segmentos são as etapas de ensino. O nome aparece numa etiqueta ao lado da turma, na reserva e nos relatórios.</p>
+      {% include 'agendamentos/turmas/_abas.html' with aba='segmentos' %}
+   </div>
+   <a class="botao botao-primario" href="{% url 'novo_segmento' %}">+ Novo segmento</a>
+</div>
+
+<section class="cartao">
+   {% if segmentos %}
+   <div class="tabela-rolagem">
+      <table class="tabela">
+         <thead>
+            <tr>
+               <th scope="col">Segmento</th>
+               <th scope="col">Posição</th>
+               <th scope="col">Situação</th>
+               <th scope="col">Turmas ativas</th>
+               <th scope="col">Reservas</th>
+               <th scope="col"><span class="sr-only">Ações</span></th>
+            </tr>
+         </thead>
+         <tbody>
+            {% for s in segmentos %}
+            <tr>
+               <td><a href="{% url 'editar_segmento' s.pk %}"><span class="etiqueta etiqueta-segmento-{{ s.codigo }}">{{ s.nome }}</span></a></td>
+               <td>{{ s.ordem }}</td>
+               <td><span class="situacao situacao-{{ s.ativo|yesno:'ativo,desativado' }}">{{ s.ativo|yesno:'Ativo,Inativo' }}</span></td>
+               <td><a href="{% url 'lista_turmas' %}?segmento={{ s.pk }}">{{ s.total_turmas }}</a></td>
+               <td>{{ s.total_reservas }}</td>
+               <td class="celula-acoes">
+                  <a class="botao botao-pequeno" href="{% url 'nova_turma' %}?segmento={{ s.pk }}">+ Turma</a>
+                  <a class="botao botao-pequeno" href="{% url 'editar_segmento' s.pk %}">Editar</a>
+               </td>
+            </tr>
+            {% endfor %}
+         </tbody>
+      </table>
+   </div>
+   {% else %}
+   <div class="vazio"><h3>Nenhum segmento</h3></div>
+   {% endif %}
+</section>
+{% endblock %}

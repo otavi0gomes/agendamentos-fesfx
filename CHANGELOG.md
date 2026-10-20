@@ -6,6 +6,20 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.14.0] - 2026-10-20
+
+### Adicionado
+- **Tela "Turmas e segmentos"** (menu do usuário, só para o administrador), no mesmo estilo de "Usuários e grupos":
+  - lista de turmas agrupada por segmento, com busca (sem diferenciar acentos), filtro por segmento e por situação (ativas, inativas, todas) e o número de reservas futuras e totais de cada turma;
+  - cadastrar e editar turma (nome e segmento), com **"Salvar e cadastrar outra"** para lançar várias turmas do mesmo segmento seguidas; nome repetido é recusado sem diferenciar maiúsculas;
+  - **Ativar/Desativar** com um clique: turma desativada some da nova reserva e continua nas reservas antigas;
+  - excluir só turmas sem reservas e segmentos sem turmas (os outros podem ser desativados);
+  - aba **Segmentos**: criar, renomear, mudar a posição nas listas e desativar.
+
+### Corrigido
+- **Baixar backup** passa a incluir segmentos e turmas. Desde a 2.13.0 o arquivo não trazia essas tabelas e não poderia ser restaurado.
+- Testes que às vezes falhavam sem motivo: procuravam textos curtos (ex.: "9Z") que podiam aparecer por acaso no código aleatório da política de segurança.
+
 ## [2.13.0] - 2026-10-20
 
 **Exige `python manage.py migrate`** (migração 0015, que converte as reservas existentes). Faça um backup do banco antes (no PythonAnywhere, uma cópia do `db.sqlite3`).
@@ -14,7 +28,7 @@ antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 - **Turma e segmento agora são cadastros no banco**, como já eram ambientes e horários. Cada turma pertence a um segmento (EF I, EF II, EM) e cada reserva aponta para uma turma; o segmento da reserva vem da turma.
 - **Nova reserva sem o campo Segmento.** A turma é escolhida numa lista, com uma linha suave separando os segmentos, e o segmento da turma escolhida aparece numa etiqueta ao lado de **Turma**.
 - A migração cria os 3 segmentos e uma lista inicial de turmas (1º ao 5º A, 6º ao 9º A, 1º ao 3º EM A) e transforma cada turma já usada nas reservas em cadastro, no segmento em que ela era usada. Nenhuma reserva muda de turma ou de segmento. Dá para voltar com `migrate agendamentos 0014`.
-- Turmas e segmentos são mantidos em **Administração (avançado)** → Turmas / Segmentos. Turma desativada some da nova reserva, mas continua nas reservas antigas; turma com reservas não pode ser excluída.
+- Turmas e segmentos são mantidos em **Administração (avançado)** → Turmas / Segmentos (a partir da 2.14.0, também na tela **Turmas e segmentos**). Turma desativada some da nova reserva, mas continua nas reservas antigas; turma com reservas não pode ser excluída.
 - A busca da Agenda também encontra pelo segmento (ex.: "EM"). O admin filtra reservas por turma e por segmento.
 
 ### Corrigido
