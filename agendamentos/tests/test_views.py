@@ -387,3 +387,25 @@ class ModalNovaReservaTest(BaseTestCase):
         resposta = self.client.get(reverse('home'))
         self.assertEqual(resposta.context['form']['data'].value(), self.hoje)
         self.assertContains(resposta, f'value="{self.hoje.isoformat()}"')
+
+
+class ResumoDaAgendaTest(BaseTestCase):
+    def test_totais_do_resumo_em_uma_consulta(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+
+        self.criar_agendamento(data=self.hoje, horario=self.noite_1)
+        self.criar_agendamento(data=self.amanha)
+        self.criar_agendamento(data=self.hoje + timedelta(days=20))
+        self.criar_agendamento(data=self.hoje - timedelta(days=3))  # passado não conta
+        self.entrar(self.professor)
+        with CaptureQueriesContext(connection) as consultas:
+            resposta = self.client.get(reverse('home'))
+        # A reserva de hoje à noite só conta enquanto não terminou
+        hoje_conta = 1 if Agendamento.objects.futuros().filter(data=self.hoje).exists() else 0
+        self.assertEqual(resposta.context['total_futuros'], 2 + hoje_conta)
+        self.assertEqual(resposta.context['total_hoje'], hoje_conta)
+        self.assertEqual(resposta.context['total_semana'], 1 + hoje_conta)
+        # Uma contagem para a paginação e uma para os três números do resumo
+        contagens = [c['sql'] for c in consultas.captured_queries if 'COUNT(' in c['sql'].upper()]
+        self.assertEqual(len(contagens), 2)

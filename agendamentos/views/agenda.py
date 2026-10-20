@@ -4,7 +4,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.mail import send_mail
 from django.core.paginator import Paginator
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.core.exceptions import PermissionDenied
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -177,6 +177,12 @@ def home_agendamento(request):
 
     hoje = timezone.localdate()
     futuros = base.futuros()
+    # Os três números do resumo saem de uma consulta só
+    totais = futuros.aggregate(
+        total_futuros=Count('pk'),
+        total_hoje=Count('pk', filter=Q(data=hoje)),
+        total_semana=Count('pk', filter=Q(data__lte=hoje + timedelta(days=7))),
+    )
     contexto = {
         'form': form,
         'abrir_modal': abrir_modal,
@@ -184,9 +190,7 @@ def home_agendamento(request):
         'pode_pular_conflitos': getattr(form, 'pode_pular_conflitos', False),
         'agendamentos': _paginar(request, agendamentos),
         'proximos': futuros.filter(data__lte=hoje + timedelta(days=1))[:5],
-        'total_futuros': futuros.count(),
-        'total_hoje': futuros.filter(data=hoje).count(),
-        'total_semana': futuros.filter(data__lte=hoje + timedelta(days=7)).count(),
+        **totais,
         'filtros': filtros,
         'filtros_ativos': filtros_ativos,
         'ver_todos': ver_todos,
@@ -287,8 +291,7 @@ def calendario(request):
     mes = _parse_mes(request.GET.get('mes')) or timezone.localdate().replace(day=1)
     return render(request, 'agendamentos/calendario.html', {
         'agendamentos_dados': {'mes': mes.strftime('%Y-%m'), 'dias': _dias_do_mes(base, mes)},
-        'total_hoje': base.filter(data=timezone.localdate()).count(),
-        'total_geral': base.count(),
+        **base.aggregate(total_geral=Count('pk'), total_hoje=Count('pk', filter=Q(data=timezone.localdate()))),
         'ver_todos': ver_todos,
     })
 
