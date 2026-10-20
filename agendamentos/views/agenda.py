@@ -15,7 +15,7 @@ from django.views.decorators.http import require_GET
 
 from ..dias import dias_fechados_js, dias_sem_aula, horario_passou, motivo_fechado, proximo_dia_aberto
 from ..forms import AgendamentoForm
-from ..models import Agendamento, Ambiente, Horario
+from ..models import Agendamento, Ambiente, Horario, Segmento
 from ..permissoes import pode_agendar, pode_alterar, pode_criar_recorrencia, pode_excluir, pode_ver_todos
 from ..services import avisos
 from ..services.recorrencia import criar_agendamentos
@@ -58,6 +58,7 @@ def _aplicar_filtros(request, queryset):
         'data': request.GET.get('data_filtro', '').strip(),
         'turno': request.GET.get('turno_filtro', '').strip(),
         'ambiente': request.GET.get('ambiente_filtro', '').strip(),
+        'segmento': request.GET.get('segmento_filtro', '').strip(),
     }
 
     if filtros['busca']:
@@ -90,6 +91,11 @@ def _aplicar_filtros(request, queryset):
         queryset = queryset.filter(ambiente__codigo=filtros['ambiente'])
     else:
         filtros['ambiente'] = ''
+
+    if filtros['segmento'].isdigit():
+        queryset = queryset.filter(turma__segmento_id=filtros['segmento'])
+    else:
+        filtros['segmento'] = ''
 
     return queryset, filtros
 
@@ -175,7 +181,7 @@ def home_agendamento(request):
 
     base, ver_todos = _escopo(request)
     if request.GET.get('filtrar') == '1' and not any(
-        request.GET.get(c, '').strip() for c in ('busca', 'data_filtro', 'turno_filtro', 'ambiente_filtro')
+        request.GET.get(c, '').strip() for c in ('busca', 'data_filtro', 'turno_filtro', 'ambiente_filtro', 'segmento_filtro')
     ):
         messages.warning(request, 'Preencha ao menos um campo para filtrar.')
 
@@ -205,6 +211,7 @@ def home_agendamento(request):
         'filtros_ativos': filtros_ativos,
         'ver_todos': ver_todos,
         'ambientes': Ambiente.objects.all(),
+        'segmentos': Segmento.objects.all(),
         'turnos': Horario.TURNO_CHOICES,
     }
     return render(request, 'agendamentos/home.html', contexto)

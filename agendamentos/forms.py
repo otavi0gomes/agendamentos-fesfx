@@ -8,7 +8,7 @@ from django.utils import timezone
 from datetime import timedelta
 
 from .dias import horario_passou, motivo_fechado
-from .models import Agendamento, Ambiente, Horario, Turma
+from .models import Agendamento, Ambiente, Horario, Segmento, Turma
 from .usuarios import nome_exibicao, normalizar_email, separar_nome, sincronizar_username
 
 
@@ -352,12 +352,24 @@ class AgendamentoForm(forms.ModelForm):
       pass
 
 
+class TurmaFiltroField(forms.ModelChoiceField):
+   def label_from_instance(self, turma):
+      return turma.nome if turma.ano == timezone.localdate().year else f'{turma.nome} ({turma.ano})'
+
+
 class FiltroPeriodoForm(forms.Form):
-   """Filtro de período e ambiente usado em relatórios e na exportação em PDF"""
+   """Filtro de período, ambiente, segmento e turma usado em relatórios e na exportação em PDF"""
    data_inicio = forms.DateField(required=False, label='De', widget=forms.DateInput(attrs={'type': 'date'}))
    data_fim = forms.DateField(required=False, label='Até', widget=forms.DateInput(attrs={'type': 'date'}))
    ambiente = forms.ModelChoiceField(
       queryset=Ambiente.objects.all(), required=False, label='Ambiente', empty_label='Todos os ambientes',
+   )
+   segmento = forms.ModelChoiceField(
+      queryset=Segmento.objects.all(), required=False, label='Segmento', empty_label='Todos os segmentos',
+   )
+   turma = TurmaFiltroField(
+      queryset=Turma.objects.select_related('segmento').order_by('-ano', 'segmento__ordem', 'nome'),
+      required=False, label='Turma', empty_label='Todas as turmas',
    )
 
    def clean(self):
@@ -377,4 +389,8 @@ class FiltroPeriodoForm(forms.Form):
          queryset = queryset.filter(data__lte=dados['data_fim'])
       if dados.get('ambiente'):
          queryset = queryset.filter(ambiente=dados['ambiente'])
+      if dados.get('segmento'):
+         queryset = queryset.filter(turma__segmento=dados['segmento'])
+      if dados.get('turma'):
+         queryset = queryset.filter(turma=dados['turma'])
       return queryset

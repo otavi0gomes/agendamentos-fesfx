@@ -71,3 +71,31 @@ class AdminTest(BaseTestCase):
         self.assertEqual(demo.username, 'demo@example.com')
         self.assertFalse(demo.is_staff)
         self.assertTrue(demo.groups.filter(name='Professores').exists())
+
+
+class FiltroPorSegmentoETurmaTest(BaseTestCase):
+    def setUp(self):
+        from ..models import Turma
+        self.turma_em = Turma.objects.create(nome='ZZ-EM', ano=self.daqui_5.year, segmento=self.em)
+        self.criar_agendamento(turma=self.turma_em, aula='Aula do EM')
+        self.criar_agendamento(horario=self.manha_2, aula='Aula do EF')
+        self.entrar(self.professor)
+
+    def test_agenda_filtra_por_segmento(self):
+        resposta = self.client.get(reverse('home'), {'segmento_filtro': self.em.pk, 'filtrar': '1'})
+        self.assertEqual([a.aula for a in resposta.context['agendamentos']], ['Aula do EM'])
+
+    def test_relatorio_filtra_por_segmento_e_turma_e_tem_grafico(self):
+        resposta = self.client.get(reverse('relatorios'), {'segmento': self.em.pk})
+        self.assertEqual(resposta.context['total'], 1)
+        resposta = self.client.get(reverse('relatorios'), {'turma': self.turma_em.pk})
+        self.assertEqual(resposta.context['total'], 1)
+        resposta = self.client.get(reverse('relatorios'))
+        graficos = resposta.context['graficos']['segmento']
+        self.assertEqual(sorted(graficos['rotulos']), ['EF I', 'EM'])
+        self.assertIn('verde', graficos['cores'])
+        self.assertContains(resposta, 'grafico-segmento')
+
+    def test_pdf_respeita_o_filtro(self):
+        resposta = self.client.get(reverse('exportar_pdf'), {'segmento': self.em.pk})
+        self.assertEqual(resposta.status_code, 200)

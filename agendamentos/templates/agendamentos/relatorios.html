@@ -21,7 +21,8 @@
       {% include 'agendamentos/partials/campo.html' with campo=form.data_inicio %}
       {% include 'agendamentos/partials/campo.html' with campo=form.data_fim %}
       {% include 'agendamentos/partials/campo.html' with campo=form.ambiente %}
-      <div></div>
+      {% include 'agendamentos/partials/campo.html' with campo=form.segmento %}
+      {% include 'agendamentos/partials/campo.html' with campo=form.turma %}
       <div class="acoes">
          <button type="submit" class="botao botao-primario">Aplicar</button>
          <a class="botao" href="{% url 'relatorios' %}{% if pode_ver_todos %}?todos={{ ver_todos|yesno:'1,0' }}{% endif %}">Limpar</a>
@@ -46,6 +47,10 @@
    <div class="cartao">
       <h2>Por turno</h2>
       <div class="grafico"><canvas id="grafico-turno" aria-label="Reservas por turno" role="img"></canvas></div>
+   </div>
+   <div class="cartao">
+      <h2>Por segmento</h2>
+      <div class="grafico"><canvas id="grafico-segmento" aria-label="Reservas por segmento" role="img"></canvas></div>
    </div>
    <div class="cartao">
       <h2>Por dia da semana</h2>

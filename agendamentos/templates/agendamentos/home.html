@@ -65,7 +65,7 @@
       {% if pode_ver_todos %}<input type="hidden" name="todos" value="{{ ver_todos|yesno:'1,0' }}">{% endif %}
       <div class="campo">
          <label for="busca">Buscar</label>
-         <input type="search" id="busca" name="busca" value="{{ filtros.busca }}" placeholder="Turma, aula, professor ou ambiente">
+         <input type="search" id="busca" name="busca" value="{{ filtros.busca }}" placeholder="Turma, aula, professor, ambiente ou segmento">
       </div>
       <div class="campo">
          <label for="data_filtro">Data</label>
@@ -86,6 +86,15 @@
             <option value="">Todos</option>
             {% for ambiente in ambientes %}
             <option value="{{ ambiente.codigo }}" {% if filtros.ambiente == ambiente.codigo %}selected{% endif %}>{{ ambiente.nome }}</option>
+            {% endfor %}
+         </select>
+      </div>
+      <div class="campo">
+         <label for="segmento_filtro">Segmento</label>
+         <select id="segmento_filtro" name="segmento_filtro">
+            <option value="">Todos</option>
+            {% for segmento in segmentos %}
+            <option value="{{ segmento.pk }}" {% if filtros.segmento == segmento.pk|stringformat:'d' %}selected{% endif %}>{{ segmento.nome }}</option>
             {% endfor %}
          </select>
       </div>

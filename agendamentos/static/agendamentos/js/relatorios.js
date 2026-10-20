@@ -60,6 +60,28 @@
             options: { maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'bottom' } } },
          }));
       }
+
+      // Cada segmento com a cor da sua etiqueta (a mesma escolhida na tela de segmentos)
+      var canvasSegmento = document.getElementById('grafico-segmento');
+      if (canvasSegmento && dados.segmento) {
+         var coresSegmento = {
+            azul: '#2f6fd6', rosa: '#c94b6d', verde: '#4f8a2b', laranja: '#d98a1c',
+            roxo: '#7552d1', amarelo: '#c9a700', vermelho: '#c53030', cinza: '#718096',
+         };
+         graficos.push(new Chart(canvasSegmento, {
+            type: 'doughnut',
+            data: {
+               labels: dados.segmento.rotulos,
+               datasets: [{
+                  data: dados.segmento.valores,
+                  backgroundColor: dados.segmento.cores.map(function (c) { return coresSegmento[c] || primaria; }),
+                  borderColor: cor('--superficie'),
+                  borderWidth: 3,
+               }],
+            },
+            options: { maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'bottom' } } },
+         }));
+      }
    }
 
    desenhar();

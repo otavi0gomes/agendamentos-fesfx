@@ -39,6 +39,8 @@ def relatorios(request):
     rotulos_turno = dict(Horario.TURNO_CHOICES)
     por_turno = agendamentos.values('horario__turno').annotate(total=Count('id')).order_by('-total')
     por_ambiente = agendamentos.values('ambiente__nome').annotate(total=Count('id')).order_by('-total')
+    por_segmento = agendamentos.values('turma__segmento__nome', 'turma__segmento__cor', 'turma__segmento__ordem') \
+        .annotate(total=Count('id')).order_by('turma__segmento__ordem')
     por_turma = agendamentos.values('turma__nome', 'turma__ano').annotate(total=Count('id')).order_by('-total', 'turma__nome')
 
     por_dia = [0] * 7
@@ -55,6 +57,11 @@ def relatorios(request):
             'valores': [item['total'] for item in por_ambiente],
         },
         'dia_semana': {'rotulos': DIAS_SEMANA[:6], 'valores': por_dia[:6]},
+        'segmento': {
+            'rotulos': [item['turma__segmento__nome'] for item in por_segmento],
+            'valores': [item['total'] for item in por_segmento],
+            'cores': [item['turma__segmento__cor'] for item in por_segmento],
+        },
     }
 
     return render(request, 'agendamentos/relatorios.html', {
