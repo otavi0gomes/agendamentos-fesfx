@@ -58,7 +58,7 @@
          {% for item in por_turma|slice:":12" %}
          <div class="barra-item">
             <span>{{ item.turma }}</span>
-            <div class="barra-trilho"><div class="barra-preenchida" style="width: {% widthratio item.total maior 100 %}%"></div></div>
+            <div class="barra-trilho"><div class="barra-preenchida" data-largura="{% widthratio item.total maior 100 %}"></div></div>
             <span class="texto-suave">{{ item.total }}</span>
          </div>
          {% endfor %}
@@ -81,7 +81,9 @@
 
 {% block scripts %}
 {% if total %}
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"
+        integrity="sha512-CQBWl4fJHWbryGE+Pc7UAxWMUMNMWzWxF4SQo9CgkJIN1kx6djDQZjh3Y8SZ1d+6I+1zze6Z7kHXO7q3UyZAWw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="{% static 'agendamentos/js/relatorios.js' %}?v={{ versao }}"></script>
 {% endif %}
 {% endblock %}

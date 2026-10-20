@@ -173,3 +173,11 @@ class HistoricoPreservadoTest(BaseTestCase):
         reserva.refresh_from_db()
         self.assertIsNone(reserva.usuario)
         self.assertEqual(reserva.professor, 'Ana')
+
+
+class FormularioDePapelTest(BaseTestCase):
+    def test_papel_aparece_como_opcoes_de_marcar(self):
+        self.entrar(self.admin)
+        resposta = self.client.get(reverse('novo_usuario'))
+        self.assertContains(resposta, 'type="radio"', count=4)
+        self.assertNotContains(resposta, '<option value="pendente"')

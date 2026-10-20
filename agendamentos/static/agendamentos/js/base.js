@@ -143,5 +143,15 @@
       if (evento.key === 'Escape') fecharModal(document.querySelector('.modal.aberto'));
    });
 
+   // Modal que já vem aberto do servidor (formulário com erro): trava a rolagem do fundo
+   if (document.querySelector('.modal.aberto')) document.body.style.overflow = 'hidden';
+
+   // Larguras vindas do servidor (barras dos relatórios). Ficam em data-largura porque
+   // a política de segurança (CSP) não aceita style="" escrito no HTML.
+   document.querySelectorAll('[data-largura]').forEach(function (el) {
+      var valor = parseFloat(el.dataset.largura);
+      if (!isNaN(valor)) el.style.width = Math.max(0, Math.min(100, valor)) + '%';
+   });
+
    window.Agenda = { abrirModal: abrirModal, fecharModal: fecharModal };
 })();

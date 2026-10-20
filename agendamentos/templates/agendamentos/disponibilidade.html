@@ -39,7 +39,7 @@
          <tbody>
             {% for linha in linhas %}
                {% ifchanged linha.horario.turno %}
-               <tr class="linha-turno"><th colspan="{{ ambientes|length|add:1 }}">{{ linha.horario.get_turno_display }}</th></tr>
+               <tr class="linha-turno"><th colspan="{{ ambientes|length|add:1 }}"><span class="turno-rotulo">{{ linha.horario.get_turno_display }}</span></th></tr>
                {% endifchanged %}
                <tr{% if linha.encerrado %} class="linha-encerrada"{% endif %}>
                   <td>{{ linha.horario }}</td>

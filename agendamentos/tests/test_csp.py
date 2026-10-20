@@ -1,0 +1,41 @@
+import re
+
+from django.urls import reverse
+
+from .base import BaseTestCase
+
+
+class PoliticaDeConteudoTest(BaseTestCase):
+    def test_cabecalho_csp_e_nonce_do_script_do_tema(self):
+        self.entrar(self.professor)
+        resposta = self.client.get(reverse('home'))
+        politica = resposta.headers['Content-Security-Policy']
+        for trecho in ("default-src 'self'", "object-src 'none'", "frame-ancestors 'none'",
+                       "form-action 'self'", "base-uri 'self'"):
+            self.assertIn(trecho, politica)
+        self.assertNotIn('unsafe-inline', politica)
+        nonce = re.search(r"'nonce-([^']+)'", politica).group(1)
+        self.assertContains(resposta, f'<script nonce="{nonce}">')
+
+    def test_paginas_sem_script_nem_estilo_inline(self):
+        self.criar_agendamento()
+        self.entrar(self.admin)
+        for nome in ('home', 'disponibilidade', 'calendario', 'historico', 'relatorios', 'perfil', 'lista_usuarios'):
+            html = self.client.get(reverse(nome), {'novo': '1'} if nome == 'home' else {}).content.decode()
+            self.assertNotRegex(html, r'\son[a-z]+="', nome)  # onclick=, onchange=...
+            self.assertNotIn(' style="', html, nome)
+            # Todo <script> sem src é dado (json_script) ou leva o nonce
+            for tag in re.findall(r'<script(?![^>]*\bsrc=)[^>]*>', html):
+                self.assertTrue('application/json' in tag or 'nonce=' in tag, f'{nome}: {tag}')
+
+    def test_chart_js_com_integridade(self):
+        self.criar_agendamento()
+        self.entrar(self.professor)
+        resposta = self.client.get(reverse('relatorios'))
+        self.assertContains(resposta, 'integrity="sha512-')
+        self.assertContains(resposta, 'data-largura="100"')
+
+    def test_paginas_de_erro_tambem_tem_csp(self):
+        resposta = self.client.get('/nao-existe/')
+        self.assertEqual(resposta.status_code, 404)
+        self.assertIn('Content-Security-Policy', resposta.headers)

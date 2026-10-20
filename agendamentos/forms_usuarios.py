@@ -53,7 +53,7 @@ def aplicar_papel(usuario, papel):
 
 class UsuarioForm(forms.ModelForm):
     nome = forms.CharField(max_length=150, label='Nome')
-    papel = forms.ChoiceField(choices=PAPEIS, label='Papel', initial=PROFESSOR)
+    papel = forms.ChoiceField(choices=PAPEIS, label='Papel', initial=PROFESSOR, widget=forms.RadioSelect)
     outros_grupos = forms.ModelMultipleChoiceField(
         queryset=Group.objects.none(), required=False, label='Outros grupos',
         widget=forms.CheckboxSelectMultiple,

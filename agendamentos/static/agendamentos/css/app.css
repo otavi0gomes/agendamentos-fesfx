@@ -389,6 +389,9 @@ option:disabled { color: var(--texto-suave); }
    box-shadow: 1px 0 0 var(--borda);
 }
 .disponibilidade thead th:first-child { background: var(--superficie-2); }
+.disponibilidade .turno-rotulo { display: inline-block; position: sticky; left: .75rem; }
+/* Linhas encerradas ficam apagadas, mas a coluna fixa não pode ficar transparente */
+.linha-encerrada td:first-child { opacity: 1; color: var(--texto-suave); }
 .disponibilidade-um { min-width: 0; }
 @media (max-width: 640px) {
    .disponibilidade th:first-child, .disponibilidade td:first-child { width: 96px; white-space: normal; }
