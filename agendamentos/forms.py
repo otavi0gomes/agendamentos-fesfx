@@ -137,7 +137,7 @@ class HorarioChoiceField(forms.ModelChoiceField):
 
 
 class AgendamentoForm(forms.ModelForm):
-   turno = forms.ChoiceField(choices=Horario.TURNO_CHOICES, label='Turno')
+   # O turno não é escolhido: vem do horário (cada horário pertence a um turno no banco)
    horario = HorarioChoiceField(queryset=Horario.objects.none(), label='Horário')
    # Horários a mais no mesmo dia e ambiente (botão "+ Adicionar horário"; só na criação)
    horarios_extras = forms.ModelMultipleChoiceField(
@@ -161,7 +161,7 @@ class AgendamentoForm(forms.ModelForm):
    class Meta:
       model = Agendamento
       # recorrencia, quantidade e pular_fim_de_semana são tratados pelo serviço de criação
-      fields = ('data', 'ambiente', 'turno', 'horario', 'segmento', 'turma', 'aula')
+      fields = ('data', 'ambiente', 'horario', 'segmento', 'turma', 'aula')
       widgets = {
          'data': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
       }
@@ -177,11 +177,15 @@ class AgendamentoForm(forms.ModelForm):
       if self.instance.pk:
          ambientes = Ambiente.objects.filter(pk=self.instance.ambiente_id) | ambientes
          horarios = Horario.objects.filter(pk=self.instance.horario_id) | horarios
-         self.fields['turno'].initial = self.instance.horario.turno
       self.fields['ambiente'].queryset = ambientes.distinct()
       self.fields['ambiente'].empty_label = None
       self.fields['horario'].queryset = horarios.distinct().order_by('inicio')
       self.fields['horario'].empty_label = None
+      # A lista mostra os horários agrupados por turno (Matutino, Vespertino, Noturno)
+      self.fields['horario'].choices = [
+         (grupo['turno'], [(item['id'], item['rotulo']) for item in grupo['horarios']])
+         for grupo in self.horarios_por_turno()
+      ]
       self.fields['horarios_extras'].queryset = self.fields['horario'].queryset
 
       self.fields['data'].widget.attrs['min'] = timezone.localdate().isoformat()
@@ -201,10 +205,13 @@ class AgendamentoForm(forms.ModelForm):
       return [int(v) for v in self.data.getlist('horarios_extras') if str(v).isdigit()]
 
    def horarios_por_turno(self):
-      """Usado pelo JavaScript para filtrar a lista de horários conforme o turno"""
-      grupos = {}
+      """Horários agrupados por turno, na ordem do dia (usado na lista e pelo JavaScript)"""
+      nomes = dict(Horario.TURNO_CHOICES)
+      grupos = []
       for horario in self.fields['horario'].queryset:
-         grupos.setdefault(horario.turno, []).append({'id': horario.pk, 'rotulo': str(horario)})
+         if not grupos or grupos[-1]['codigo'] != horario.turno:
+            grupos.append({'codigo': horario.turno, 'turno': nomes[horario.turno], 'horarios': []})
+         grupos[-1]['horarios'].append({'id': horario.pk, 'rotulo': str(horario)})
       return grupos
 
    def clean_data(self):
@@ -216,10 +223,7 @@ class AgendamentoForm(forms.ModelForm):
 
    def clean(self):
       cleaned_data = super().clean()
-      turno = cleaned_data.get('turno')
       horario = cleaned_data.get('horario')
-      if turno and horario and horario.turno != turno:
-         self.add_error('horario', 'Horário incompatível com o turno selecionado.')
       cleaned_data['recorrencia'] = cleaned_data.get('recorrencia') or Agendamento.NENHUMA
       if cleaned_data['recorrencia'] == Agendamento.NENHUMA:
          cleaned_data['quantidade'] = 1
@@ -229,9 +233,6 @@ class AgendamentoForm(forms.ModelForm):
       # Horário principal + adicionais, sem repetição e em ordem
       horarios = [horario] if horario else []
       for extra in cleaned_data.get('horarios_extras') or []:
-         if turno and extra.turno != turno:
-            self.add_error('horario', 'Todos os horários precisam ser do turno escolhido.')
-            break
          if extra not in horarios:
             horarios.append(extra)
       cleaned_data['horarios'] = sorted(horarios, key=lambda h: h.inicio)

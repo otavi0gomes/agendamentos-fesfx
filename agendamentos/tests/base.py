@@ -66,7 +66,6 @@ class BaseTestCase(TestCase):
         dados = {
             'data': self.daqui_5.isoformat(),
             'ambiente': self.lab.pk,
-            'turno': 'MATUTINO',
             'horario': self.manha_2.pk,
             'turma': '2B',
             'aula': 'Robótica',

@@ -34,11 +34,10 @@ class VariosHorariosTest(BaseTestCase):
         self.client.post(reverse('home'), self.payload([self.manha_2, self.manha_3, self.manha_3]))
         self.assertEqual(self.criadas().count(), 2)
 
-    def test_horario_de_outro_turno_e_recusado(self):
-        resposta = self.client.post(reverse('home'), self.payload([self.tarde_1]))
-        self.assertEqual(resposta.status_code, 200)
-        self.assertIn('horario', resposta.context['form'].errors)
-        self.assertFalse(self.criadas().exists())
+    def test_horarios_de_turnos_diferentes_no_mesmo_dia(self):
+        # Manhã e tarde na mesma reserva: cada uma fica no turno do seu horário
+        self.client.post(reverse('home'), self.payload([self.tarde_1]))
+        self.assertEqual(sorted(a.turno for a in self.criadas()), ['MATUTINO', 'VESPERTINO'])
 
     def test_conflito_lista_horario_e_permite_pular(self):
         self.criar_agendamento(horario=self.manha_3, usuario=self.outro_professor)

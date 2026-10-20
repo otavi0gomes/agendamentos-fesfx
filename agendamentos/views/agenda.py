@@ -156,7 +156,7 @@ def home_agendamento(request):
         inicial = {'data': _parse_data(request.GET.get('data')) or timezone.localdate()}
         horario = Horario.objects.filter(pk=request.GET.get('horario') or 0).first()
         if horario:
-            inicial.update(horario=horario, turno=horario.turno)
+            inicial['horario'] = horario
         ambiente = Ambiente.objects.filter(pk=request.GET.get('ambiente') or 0).first()
         if ambiente:
             inicial['ambiente'] = ambiente

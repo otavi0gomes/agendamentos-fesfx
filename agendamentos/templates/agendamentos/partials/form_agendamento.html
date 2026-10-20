@@ -20,7 +20,6 @@
 
    {% include 'agendamentos/partials/campo.html' with campo=form.data %}
    {% include 'agendamentos/partials/campo.html' with campo=form.ambiente %}
-   {% include 'agendamentos/partials/campo.html' with campo=form.turno %}
    {% if form.horarios_extras %}
    {# Horário principal + linhas extras criadas pelo botão "+ Adicionar horário" #}
    {{ form.extras_enviados|json_script:"horarios-extras-iniciais" }}

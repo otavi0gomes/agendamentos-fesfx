@@ -16,10 +16,21 @@ class AgendamentoFormTest(BaseTestCase):
         self.assertFalse(form.is_valid())
         self.assertIn('horario', form.errors)
 
-    def test_horario_precisa_ser_do_turno(self):
-        form = AgendamentoForm(data=self.dados_formulario(turno='NOTURNO'), usuario=self.professor)
-        self.assertFalse(form.is_valid())
-        self.assertIn('horario', form.errors)
+    def test_turno_vem_do_horario(self):
+        # Não há campo de turno: o horário escolhido já diz se é matutino, vespertino ou noturno
+        form = AgendamentoForm(data=self.dados_formulario(horario=self.noite_1.pk), usuario=self.professor)
+        self.assertNotIn('turno', form.fields)
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.save(commit=False).turno, 'NOTURNO')
+
+    def test_lista_de_horarios_agrupada_por_turno(self):
+        form = AgendamentoForm(usuario=self.professor)
+        grupos = form.horarios_por_turno()
+        self.assertEqual([g['turno'] for g in grupos], ['Matutino', 'Vespertino', 'Noturno'])
+        self.assertEqual([len(g['horarios']) for g in grupos], [6, 6, 3])
+        html = str(form['horario'])
+        self.assertIn('<optgroup label="Matutino">', html)
+        self.assertIn('<optgroup label="Noturno">', html)
 
     def test_data_no_passado(self):
         ontem = (self.hoje - timedelta(days=1)).isoformat()

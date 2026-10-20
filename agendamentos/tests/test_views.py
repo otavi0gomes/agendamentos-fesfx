@@ -132,7 +132,7 @@ class HomeTest(BaseTestCase):
         form = resposta.context['form']
         self.assertTrue(resposta.context['abrir_modal'])
         self.assertEqual(form.initial['ambiente'], self.sala)
-        self.assertEqual(form.initial['turno'], 'VESPERTINO')
+        self.assertEqual(form.initial['horario'], self.tarde_1)
 
 
 class CriarAgendamentoTest(BaseTestCase):

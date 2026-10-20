@@ -1,18 +1,19 @@
-// Formulário de agendamento: mostra só os horários do turno escolhido,
-// desabilita os que já estão reservados no ambiente e data selecionados e,
-// na criação, permite adicionar mais horários no mesmo dia.
+// Formulário de agendamento: lista os horários agrupados por turno (o turno
+// vem do horário escolhido), desabilita os que já estão reservados no ambiente
+// e data selecionados e, na criação, permite adicionar mais horários no mesmo dia.
 (function () {
    'use strict';
 
    function iniciar(form) {
-      var turno = form.querySelector('[name=turno]');
       var horario = form.querySelector('[name=horario]');
       var data = form.querySelector('[name=data]');
       var ambiente = form.querySelector('[name=ambiente]');
       var dadosHorarios = document.getElementById(form.dataset.horarios);
-      if (!turno || !horario || !dadosHorarios) return;
+      if (!horario || !dadosHorarios) return;
 
-      var horariosPorTurno = JSON.parse(dadosHorarios.textContent);
+      var grupos = JSON.parse(dadosHorarios.textContent);
+      var lista = [];
+      grupos.forEach(function (g) { lista = lista.concat(g.horarios); });
       var urlOcupados = form.dataset.urlOcupados;
       var ignorar = form.dataset.ignorar || '';
       var ocupados = [];
@@ -29,20 +30,24 @@
       // Redesenha todas as listas de horário. Cada uma mantém sua escolha se ainda
       // for válida; senão, pega o primeiro horário livre que nenhuma outra usa.
       function desenharHorarios() {
-         var lista = horariosPorTurno[turno.value] || [];
          var todas = selects();
          var desejados = todas.map(function (s) { return s.value; });
          var usados = [];
 
          todas.forEach(function (select, indice) {
             select.innerHTML = '';
-            lista.forEach(function (item) {
-               var opcao = document.createElement('option');
-               opcao.value = item.id;
-               var ocupado = ocupados.indexOf(item.id) !== -1;
-               opcao.textContent = item.rotulo + (ocupado ? ' (reservado)' : '');
-               opcao.disabled = ocupado;
-               select.appendChild(opcao);
+            grupos.forEach(function (grupo) {
+               var optgroup = document.createElement('optgroup');
+               optgroup.label = grupo.turno;
+               grupo.horarios.forEach(function (item) {
+                  var opcao = document.createElement('option');
+                  opcao.value = item.id;
+                  var ocupado = ocupados.indexOf(item.id) !== -1;
+                  opcao.textContent = item.rotulo + (ocupado ? ' (reservado)' : '');
+                  opcao.disabled = ocupado;
+                  optgroup.appendChild(opcao);
+               });
+               select.appendChild(optgroup);
             });
             var livre = function (valor) {
                var opcao = Array.prototype.find.call(select.options, function (o) { return o.value === valor; });
@@ -57,7 +62,7 @@
             if (escolhido) usados.push(escolhido);
          });
 
-         // Linhas adicionais que ficaram sem horário (ex.: trocou para um turno com menos aulas) saem
+         // Linhas adicionais que ficaram sem horário livre (ex.: trocou a data ou o ambiente) saem
          var vazias = todas.slice(1).filter(function (select) { return !select.value; });
          if (vazias.length) {
             vazias.forEach(function (select) { select.parentNode.remove(); });
@@ -77,7 +82,7 @@
                return ocupados.indexOf(item.id) === -1 && usados.indexOf(String(item.id)) === -1;
             });
             botaoAdicionar.disabled = restantes.length === 0;
-            botaoAdicionar.title = restantes.length ? '' : 'Não há mais horários livres neste turno';
+            botaoAdicionar.title = restantes.length ? '' : 'Não há mais horários livres neste dia';
          }
       }
 
@@ -141,7 +146,6 @@
             .catch(function () { ocupados = []; desenharHorarios(); });
       }
 
-      turno.addEventListener('change', desenharHorarios);
       horario.addEventListener('change', desenharHorarios);
       if (data) data.addEventListener('change', buscarOcupados);
       if (ambiente) ambiente.addEventListener('change', buscarOcupados);

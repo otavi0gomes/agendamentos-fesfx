@@ -6,6 +6,12 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.12.0] - 2026-10-20
+
+### Alterado
+- **Nova reserva sem o campo Turno.** A lista de horários mostra todos os horários agrupados em Matutino, Vespertino e Noturno, e o turno da reserva vem do horário escolhido (no banco, cada horário já pertence a um turno). Vale também para a edição.
+- Com "+ Adicionar horário", dá para juntar horários de turnos diferentes no mesmo dia (ex.: uma aula de manhã e outra à tarde). Cada reserva fica no turno do seu horário.
+
 ## [2.11.0] - 2026-10-20
 
 Rodada de melhorias a partir de uma revisão de testes. **Exige `python manage.py migrate`** (migração 0014).
