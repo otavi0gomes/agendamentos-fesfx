@@ -20,6 +20,22 @@
    <div class="bloco-conflitos">{{ erro }}</div>
    {% endfor %}
 
+   {% if form.sugestoes.horarios or form.sugestoes.ambientes %}
+   {# Alternativas livres para resolver o problema acima com um clique #}
+   <div class="bloco-sugestoes campo-largo" data-sugestoes>
+      {% if form.sugestoes.ambientes %}
+      <div><span>Livre nesse horário:</span>
+         {% for valor, nome in form.sugestoes.ambientes %}<button type="button" class="botao botao-pequeno" data-usar-campo="ambiente" data-valor="{{ valor }}">{{ nome }}</button>{% endfor %}
+      </div>
+      {% endif %}
+      {% if form.sugestoes.horarios %}
+      <div><span>Horários livres{% if form.sugestoes.ambientes %} neste ambiente{% endif %}:</span>
+         {% for valor, rotulo in form.sugestoes.horarios %}<button type="button" class="botao botao-pequeno" data-usar-campo="horario" data-valor="{{ valor }}">{{ rotulo }}</button>{% endfor %}
+      </div>
+      {% endif %}
+   </div>
+   {% endif %}
+
    {% include 'agendamentos/partials/campo.html' with campo=form.data %}
    {% include 'agendamentos/partials/campo.html' with campo=form.ambiente %}
    {% if form.horarios_extras %}{{ form.extras_enviados|json_script:"horarios-extras-iniciais" }}{% endif %}

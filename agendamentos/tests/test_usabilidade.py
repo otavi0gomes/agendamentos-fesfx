@@ -69,3 +69,36 @@ class RepetirReservaTest(BaseTestCase):
         resposta = self.client.get(reverse('home'))
         self.assertContains(resposta, f'?repetir={reserva.pk}', count=2)  # "Repetir última" e o do cartão
         self.assertContains(resposta, '↻ Repetir última')
+
+
+class SugestoesNoErroTest(BaseTestCase):
+    def test_ambiente_ocupado_sugere_outros_ambientes_e_horarios(self):
+        self.criar_agendamento(horario=self.manha_2, usuario=self.outro_professor)
+        self.criar_agendamento(horario=self.manha_2, ambiente=self.sala, usuario=self.outro_professor)
+        form = AgendamentoForm(data=self.dados_formulario(horario=self.manha_2.pk), usuario=self.professor)
+        self.assertFalse(form.is_valid())
+        self.assertEqual([nome for _, nome in form.sugestoes['ambientes']], ['Anfiteatro'])
+        horarios = [rotulo for _, rotulo in form.sugestoes['horarios']]
+        self.assertNotIn('07:50', horarios)
+        self.assertEqual(horarios[0], '07:00')
+
+    def test_tela_mostra_os_botoes_de_sugestao(self):
+        self.criar_agendamento(horario=self.manha_2, usuario=self.outro_professor)
+        self.entrar(self.professor)
+        resposta = self.client.post(reverse('home'), self.dados_formulario(horario=self.manha_2.pk))
+        self.assertContains(resposta, 'Livre nesse horário:')
+        self.assertContains(resposta, f'data-usar-campo="ambiente" data-valor="{self.sala.pk}"')
+        self.assertContains(resposta, 'data-usar-campo="horario"')
+
+    def test_horario_que_ja_passou_sugere_os_proximos(self):
+        from datetime import datetime, time
+        from unittest import mock
+        from django.test import override_settings
+        from django.utils import timezone
+        meio_dia = timezone.make_aware(datetime.combine(self.hoje, time(12, 30)))
+        with override_settings(DIAS_FECHADOS=[]), mock.patch('agendamentos.forms.timezone.localtime', return_value=meio_dia):
+            form = AgendamentoForm(data=self.dados_formulario(data=self.hoje.isoformat(), horario=self.manha_1.pk),
+                                   usuario=self.professor)
+            self.assertFalse(form.is_valid())
+        self.assertEqual([r for _, r in form.sugestoes['horarios']], ['13:00', '13:50', '14:40'])
+        self.assertEqual(form.sugestoes['ambientes'], [])

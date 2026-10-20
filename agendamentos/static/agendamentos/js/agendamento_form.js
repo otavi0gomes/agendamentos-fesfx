@@ -191,6 +191,19 @@
       if (data) data.addEventListener('change', buscarOcupados);
       if (ambiente) ambiente.addEventListener('change', buscarOcupados);
 
+      // Sugestão clicada (ambiente ou horário livre): troca o campo e tira o aviso de erro
+      form.addEventListener('click', function (evento) {
+         var botao = evento.target.closest('[data-usar-campo]');
+         if (!botao) return;
+         var campo = form.querySelector('[name=' + botao.dataset.usarCampo + ']');
+         if (!campo) return;
+         campo.value = botao.dataset.valor;
+         campo.dispatchEvent(new Event('change'));
+         form.querySelectorAll('.campo-erro, .bloco-conflitos, [data-sugestoes]').forEach(function (e) { e.remove(); });
+         form.querySelectorAll('.com-erro').forEach(function (e) { e.classList.remove('com-erro'); });
+         campo.focus();
+      });
+
       // Turma: linha suave entre os segmentos e o segmento da escolhida ao lado do rótulo
       var turma = form.querySelector('[name=turma]');
       var dadosTurmas = document.getElementById('turmas-dados');
@@ -242,7 +255,7 @@
          modal.addEventListener('modal-fechado', function () {
             form.reset();
             caixaExtras.innerHTML = '';
-            form.querySelectorAll('.campo-erro, .bloco-conflitos').forEach(function (e) { e.remove(); });
+            form.querySelectorAll('.campo-erro, .bloco-conflitos, [data-sugestoes]').forEach(function (e) { e.remove(); });
             form.querySelectorAll('.com-erro').forEach(function (e) { e.classList.remove('com-erro'); });
             atualizarRecorrencia();
             desenharHorarios();

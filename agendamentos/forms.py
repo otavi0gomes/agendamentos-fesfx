@@ -238,6 +238,7 @@ class AgendamentoForm(forms.ModelForm):
       # (o professor costuma repetir); sem histórico, o ambiente padrão (AMBIENTE_PADRAO).
       # O que já veio escolhido (ex.: atalho da grade de disponibilidade) não muda.
       self.extras_iniciais = []
+      self.sugestoes = {'horarios': [], 'ambientes': []}
       if not self.instance.pk and not self.is_bound:
          ultima = (Agendamento.objects.filter(usuario=usuario).order_by('-criado_em', '-pk').first()
                    if usuario and usuario.is_authenticated else None)
@@ -317,6 +318,25 @@ class AgendamentoForm(forms.ModelForm):
          'bloquearAoIniciar': settings.HORARIO_BLOQUEIA_AO_INICIAR,
       }
 
+   # ----- Sugestões mostradas junto do erro, para resolver com um clique -----
+
+   def sugerir_horarios(self, data, ambiente, quantos=3):
+      """Próximos horários livres nesse dia e ambiente (os de hoje que já passaram ficam de fora)"""
+      if not data or not ambiente:
+         return
+      ocupados = set(Agendamento.objects.filter(data=data, ambiente=ambiente)
+                     .exclude(pk=self.instance.pk).values_list('horario_id', flat=True))
+      agora = timezone.localtime()
+      livres = [h for h in self.fields['horario'].objetos()
+                if h.pk not in ocupados and not (data == agora.date() and horario_passou(h, agora.time()))]
+      self.sugestoes['horarios'] = [(h.pk, f'{h.inicio:%H:%M}') for h in livres[:quantos]]
+
+   def sugerir_ambientes(self, data, horario):
+      """Outros ambientes livres no mesmo dia e horário"""
+      ocupados = set(Agendamento.objects.filter(data=data, horario=horario)
+                     .exclude(pk=self.instance.pk).values_list('ambiente_id', flat=True))
+      self.sugestoes['ambientes'] = [(a.pk, a.nome) for a in self.fields['ambiente'].objetos() if a.pk not in ocupados]
+
    def turmas_por_segmento(self):
       """Turmas agrupadas por segmento (o JavaScript separa os grupos e mostra o segmento da escolhida)"""
       ano = timezone.localdate().year
@@ -377,6 +397,7 @@ class AgendamentoForm(forms.ModelForm):
             lista = ', '.join(f'{h.inicio:%H:%M}' for h in encerrados)
             quando = 'começou' if settings.HORARIO_BLOQUEIA_AO_INICIAR else 'terminou'
             self.add_error('horario', f'Já passou hoje: {lista}. Escolha um horário que ainda não {quando}.')
+            self.sugerir_horarios(data, cleaned_data.get('ambiente'))
 
       # A turma precisa ser do ano letivo da reserva
       turma = cleaned_data.get('turma')
@@ -391,6 +412,8 @@ class AgendamentoForm(forms.ModelForm):
          if self.instance.pk:
             conflito = conflito.exclude(pk=self.instance.pk)
          if conflito.exists():
+            self.sugerir_ambientes(data, horario)
+            self.sugerir_horarios(data, ambiente)
             raise forms.ValidationError(
                f'{ambiente} já está reservado em {data:%d/%m/%Y}, das {horario}. Escolha outro horário ou ambiente.'
             )

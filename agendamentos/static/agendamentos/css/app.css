@@ -459,6 +459,10 @@ a.celula-editavel {
 a.celula-editavel:hover { border-color: var(--cor-primaria); box-shadow: 0 0 0 3px var(--foco); }
 a.celula-editavel::after { content: 'Alterar ›'; display: block; margin-top: .15rem; font-size: .75rem; color: var(--cor-primaria); font-weight: 500; }
 .linha-encerrada td { opacity: .55; }
+/* Sugestões junto do erro da reserva */
+.bloco-sugestoes { display: grid; gap: .4rem; padding: .6rem .75rem; border-radius: var(--raio-pequeno); background: var(--cor-info-suave); }
+.bloco-sugestoes div { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+.bloco-sugestoes span { font-size: .85rem; color: var(--texto-suave); margin-right: .25rem; }
 /* Seleção de vários horários na grade */
 .barra-grade { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; margin-bottom: .75rem; }
 .barra-grade [aria-pressed="true"] { border-color: var(--cor-primaria); color: var(--cor-primaria); background: var(--cor-primaria-suave); }
