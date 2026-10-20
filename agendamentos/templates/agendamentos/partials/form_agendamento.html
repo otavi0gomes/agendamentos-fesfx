@@ -43,10 +43,15 @@
    </div>
    {% include 'agendamentos/partials/campo.html' with campo=form.aula largo=True %}
 
+   {% if form.para %}
+   {# Administrador: escolhe em nome de quem a reserva fica #}
+   {% include 'agendamentos/partials/campo.html' with campo=form.para largo=True %}
+   {% else %}
    <div class="campo campo-largo">
       <span class="campo-rotulo">Professor</span>
       <input type="text" value="{% firstof professor user.get_full_name user.first_name user.email %}" readonly aria-label="Professor">
    </div>
+   {% endif %}
 
    {% if form.recorrencia %}
    <div class="bloco-recorrencia">

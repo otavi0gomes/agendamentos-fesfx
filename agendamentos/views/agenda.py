@@ -18,6 +18,7 @@ from ..models import Agendamento, Ambiente, Horario
 from ..permissoes import pode_agendar, pode_alterar, pode_criar_recorrencia, pode_excluir, pode_ver_todos
 from ..services import avisos
 from ..services.recorrencia import criar_agendamentos
+from ..usuarios import nome_exibicao
 from ..utils import normalizar_texto, requisicao_ajax
 
 
@@ -120,23 +121,29 @@ def _criar(request, form):
         messages.error(request, 'Somente administradores podem criar agendamentos recorrentes.')
         return redirect('home')
 
-    resultado = criar_agendamentos(dados, request.user, ignorar_conflitos=dados.get('ignorar_conflitos'))
+    # O administrador pode reservar em nome de outro professor
+    dono = dados.get('para') or request.user
+    resultado = criar_agendamentos(dados, dono, ignorar_conflitos=dados.get('ignorar_conflitos'))
     if resultado.bloqueado_por_conflito:
         # Os conflitos são listados dentro do modal; com várias reservas, dá para pular os ocupados
         form.conflitos = resultado.conflitos
         form.pode_pular_conflitos = dados['quantidade'] > 1 or len(dados['horarios']) > 1
         return None
 
+    em_nome = f' em nome de {nome_exibicao(dono)}' if dono.pk != request.user.pk else ''
     if len(resultado.criados) == 1:
-        messages.success(request, 'Agendamento criado com sucesso!')
+        messages.success(request, f'Agendamento criado com sucesso{em_nome}!')
     elif resultado.criados:
-        msg = f'{len(resultado.criados)} agendamentos criados.'
+        msg = f'{len(resultado.criados)} agendamentos criados{em_nome}.'
         if resultado.conflitos:
             msg += f' {len(resultado.conflitos)} horário(s) já ocupado(s) foram pulados.'
         messages.success(request, msg)
     else:
         messages.warning(request, 'Nenhum horário livre: nada foi criado.')
-    _avisar_por_email(request.user, resultado.criados)
+    if dono.pk != request.user.pk:
+        avisos.avisar_criacao(dono, resultado.criados, request.user)
+    else:
+        _avisar_por_email(request.user, resultado.criados)
     return redirect('home')
 
 

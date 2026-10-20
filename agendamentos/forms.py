@@ -2,10 +2,11 @@ from django import forms
 from django.conf import settings
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.models import User
+from django.db.models import Q
 from django.utils import timezone
 
 from .models import Agendamento, Ambiente, Horario, Turma
-from .usuarios import normalizar_email, separar_nome, sincronizar_username
+from .usuarios import nome_exibicao, normalizar_email, separar_nome, sincronizar_username
 
 
 def _email_em_uso(email, exceto=None):
@@ -136,6 +137,11 @@ class HorarioChoiceField(forms.ModelChoiceField):
       return str(horario)
 
 
+class ProfessorChoiceField(forms.ModelChoiceField):
+   def label_from_instance(self, usuario):
+      return nome_exibicao(usuario)
+
+
 class AgendamentoForm(forms.ModelForm):
    # O turno não é escolhido: vem do horário (cada horário pertence a um turno no banco)
    horario = HorarioChoiceField(queryset=Horario.objects.none(), label='Horário')
@@ -195,6 +201,16 @@ class AgendamentoForm(forms.ModelForm):
       # Na edição cada reserva tem um único horário
       if self.instance.pk:
          del self.fields['horarios_extras']
+      # O administrador pode reservar em nome de outro professor (só na criação)
+      if not self.instance.pk and usuario and usuario.is_superuser:
+         self.fields['para'] = ProfessorChoiceField(
+            queryset=User.objects.filter(is_active=True).filter(
+               Q(is_superuser=True) | Q(groups__name=settings.GRUPO_PROFESSORES)
+            ).distinct().order_by('first_name', 'last_name', 'email'),
+            initial=usuario.pk, empty_label=None, required=False, label='Professor',
+            help_text='A reserva fica em nome desta pessoa, que recebe um aviso por e-mail.',
+         )
+
       # Só administradores criam séries; na edição a recorrência não se aplica
       if self.instance.pk or not (usuario and usuario.is_superuser):
          for nome in ('recorrencia', 'quantidade', 'pular_fim_de_semana'):

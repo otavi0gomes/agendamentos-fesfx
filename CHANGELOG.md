@@ -6,6 +6,12 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.15.0] - 2026-10-20
+
+### Adicionado
+- **O administrador reserva em nome de um professor.** Na nova reserva, o campo **Professor** vira uma lista com os professores e administradores ativos (começa no próprio administrador). A reserva fica em nome da pessoa escolhida: aparece na agenda dela, ela pode editar e excluir como qualquer reserva sua, e recebe um e-mail avisando quem reservou. Vale também para séries recorrentes e vários horários.
+- Professores e coordenação continuam reservando só em nome próprio. Na edição, a reserva mantém o dono que já tem.
+
 ## [2.14.0] - 2026-10-20
 
 ### Adicionado

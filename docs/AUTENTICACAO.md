@@ -7,7 +7,7 @@
 | **Aguardando liberação** | Cria a conta em `/registrar/` com nome, e-mail e senha e confirma o e-mail com o código recebido | Entrar, ver a disponibilidade dos ambientes, editar o próprio perfil |
 | **Professor** | Administrador escolhe o papel **Professor** em **Usuários e grupos** (é o grupo **Professores**) | Tudo acima + criar, editar e excluir as próprias reservas futuras (as que já aconteceram ficam no histórico). Vê **só as próprias** reservas; na Disponibilidade, as de outras pessoas aparecem apenas como "Reservado" |
 | **Coordenação** (`is_staff`) | Papel **Coordenação** em **Usuários e grupos** | Ver as reservas de todos pelo seletor "Meus \| Todos" (abre em "Meus"), editar/excluir qualquer reserva (inclusive passadas; o dono recebe um e-mail avisando), acessar o admin (em **Administração**, no menu do usuário, no canto superior direito) |
-| **Administrador** (`is_superuser`) | `python manage.py createsuperuser` | Tudo + as telas **Usuários e grupos** e **Turmas e segmentos**, o botão **Baixar backup**, abrir as telas já em "Todos", criar reservas recorrentes (diárias ou semanais) e alterar uma reserva clicando nela na grade de Disponibilidade |
+| **Administrador** (`is_superuser`) | `python manage.py createsuperuser` | Tudo + as telas **Usuários e grupos** e **Turmas e segmentos**, o botão **Baixar backup**, abrir as telas já em "Todos", criar reservas recorrentes (diárias ou semanais), reservar em nome de um professor e alterar uma reserva clicando nela na grade de Disponibilidade |
 
 Uma conta nova **não agenda** até ser liberada. A tela inicial explica isso para o usuário.
 

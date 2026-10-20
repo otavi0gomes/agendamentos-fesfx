@@ -1,4 +1,4 @@
-"""Avisos por e-mail ao dono de uma reserva alterada ou excluída por outra pessoa"""
+"""Avisos por e-mail ao dono de uma reserva criada, alterada ou excluída por outra pessoa"""
 
 import logging
 from collections import defaultdict
@@ -22,6 +22,21 @@ def _enviar(destinatario, assunto, corpo):
         send_mail(assunto, corpo, None, [destinatario.email])
     except Exception:  # noqa: BLE001 - o aviso não pode impedir a alteração
         logger.exception('Falha ao avisar o usuário %s', destinatario.pk)
+
+
+def avisar_criacao(dono, agendamentos, autor):
+    """O administrador reservou em nome de outra pessoa"""
+    if not agendamentos or dono.pk == autor.pk:
+        return
+    lista = '\n'.join(f'- {descrever(a)}' for a in agendamentos)
+    _enviar(
+        dono,
+        'Reserva feita para você' if len(agendamentos) == 1 else f'{len(agendamentos)} reservas feitas para você',
+        f'Olá{", " + dono.first_name if dono.first_name else ""}!\n\n'
+        f'{nome_exibicao(autor)} fez {"esta reserva" if len(agendamentos) == 1 else "estas reservas"} '
+        f'em seu nome no Sistema de Agendamentos CSFX:\n\n{lista}\n\n'
+        'Ela aparece na sua agenda, e você pode editar ou excluir como qualquer reserva sua.\n',
+    )
 
 
 def avisar_alteracao(dono, antes, depois, autor):

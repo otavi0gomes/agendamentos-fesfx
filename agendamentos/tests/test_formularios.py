@@ -105,3 +105,59 @@ class IndicadorDeTurnoTest(BaseTestCase):
         self.entrar(self.professor)
         for url in (reverse('home'), reverse('editar_agendamento', args=[agendamento.pk])):
             self.assertContains(self.client.get(url), 'data-turno-escolhido', count=1)
+
+
+class ReservaEmNomeDeOutroTest(BaseTestCase):
+    def setUp(self):
+        from django.core import mail
+        mail.outbox = []
+
+    def test_so_o_administrador_escolhe_o_professor(self):
+        self.assertNotIn('para', AgendamentoForm(usuario=self.professor).fields)
+        self.assertNotIn('para', AgendamentoForm(usuario=self.coordenador).fields)
+        form = AgendamentoForm(usuario=self.admin)
+        self.assertEqual(form.fields['para'].initial, self.admin.pk)
+        opcoes = set(form.fields['para'].queryset)
+        # Só quem pode agendar: professores e administradores ativos
+        self.assertTrue({self.professor, self.outro_professor, self.admin} <= opcoes)
+        self.assertNotIn(self.sem_permissao, opcoes)
+        self.assertNotIn(self.coordenador, opcoes)
+        # Na edição a reserva continua com o dono que já tem
+        reserva = self.criar_agendamento()
+        self.assertNotIn('para', AgendamentoForm(instance=reserva, usuario=self.admin).fields)
+
+    def test_administrador_reserva_em_nome_do_professor(self):
+        from django.core import mail
+        from django.urls import reverse
+        from ..models import Agendamento
+        self.entrar(self.admin)
+        resposta = self.client.post(reverse('home'), self.dados_formulario(para=self.professor.pk), follow=True)
+        reserva = Agendamento.objects.get(aula='Robótica')
+        self.assertEqual(reserva.usuario, self.professor)
+        self.assertEqual(reserva.professor, 'Ana')
+        self.assertContains(resposta, 'em nome de Ana')
+        self.assertEqual(mail.outbox[-1].to, ['prof_a@example.com'])
+        self.assertIn('feita para você', mail.outbox[-1].subject)
+        self.assertIn('Admin', mail.outbox[-1].body)
+        # E aparece na agenda do professor
+        self.entrar(self.professor)
+        self.assertIn(reserva, self.client.get(reverse('home')).context['agendamentos'])
+
+    def test_sem_escolher_fica_com_o_proprio_administrador(self):
+        from django.urls import reverse
+        from ..models import Agendamento
+        self.entrar(self.admin)
+        self.client.post(reverse('home'), self.dados_formulario())
+        self.assertEqual(Agendamento.objects.get(aula='Robótica').usuario, self.admin)
+
+    def test_professor_nao_consegue_reservar_em_nome_de_outro(self):
+        from django.urls import reverse
+        from ..models import Agendamento
+        self.entrar(self.professor)
+        self.client.post(reverse('home'), self.dados_formulario(para=self.outro_professor.pk))
+        self.assertEqual(Agendamento.objects.get(aula='Robótica').usuario, self.professor)
+
+    def test_nao_aceita_quem_nao_pode_agendar(self):
+        form = AgendamentoForm(data=self.dados_formulario(para=self.sem_permissao.pk), usuario=self.admin)
+        self.assertFalse(form.is_valid())
+        self.assertIn('para', form.errors)
