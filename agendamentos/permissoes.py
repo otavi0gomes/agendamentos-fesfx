@@ -19,3 +19,10 @@ def pode_ver_todos(usuario):
 
 def pode_alterar(usuario, agendamento):
     return agendamento.usuario_id == usuario.id or pode_ver_todos(usuario)
+
+
+def pode_excluir(usuario, agendamento):
+    """Reservas que já aconteceram fazem parte do histórico: só a coordenação exclui"""
+    if not pode_alterar(usuario, agendamento):
+        return False
+    return not agendamento.ja_passou or pode_ver_todos(usuario)

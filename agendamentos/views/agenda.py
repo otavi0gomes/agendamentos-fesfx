@@ -15,7 +15,8 @@ from django.views.decorators.http import require_GET
 
 from ..forms import AgendamentoForm
 from ..models import Agendamento, Ambiente, Horario
-from ..permissoes import pode_agendar, pode_alterar, pode_criar_recorrencia, pode_ver_todos
+from ..permissoes import pode_agendar, pode_alterar, pode_criar_recorrencia, pode_excluir, pode_ver_todos
+from ..services import avisos
 from ..services.recorrencia import criar_agendamentos
 from ..utils import normalizar_texto, requisicao_ajax
 
@@ -215,10 +216,12 @@ def editar_agendamento(request, pk):
     if not url_has_allowed_host_and_scheme(voltar, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
         voltar = reverse('home')
 
+    antes = avisos.descrever(agendamento)
     form = AgendamentoForm(request.POST or None, instance=agendamento, usuario=request.user)
     if request.method == 'POST':
         if form.is_valid():
-            form.save()
+            salvo = form.save()
+            avisos.avisar_alteracao(salvo.usuario, antes, salvo, request.user)
             messages.success(request, 'Agendamento atualizado.')
             return redirect(voltar)
         # Os erros aparecem junto dos campos; aqui só um aviso geral no topo
@@ -234,18 +237,26 @@ def deletar_agendamento(request, pk):
     agendamento = get_object_or_404(Agendamento.objects.com_relacionados(), pk=pk)
     if not pode_alterar(request.user, agendamento):
         raise PermissionDenied('Você não tem permissão para excluir esta reserva.')
+    if not pode_excluir(request.user, agendamento):
+        raise PermissionDenied('Reservas que já aconteceram fazem parte do histórico e só a coordenação pode excluí-las.')
 
     restantes_serie = Agendamento.objects.none()
     if agendamento.serie:
-        restantes_serie = Agendamento.objects.filter(serie=agendamento.serie, data__gte=agendamento.data)
+        # A série nunca leva junto o que já aconteceu: só a reserva escolhida e as futuras
+        restantes_serie = Agendamento.objects.com_relacionados().filter(
+            serie=agendamento.serie, data__gte=agendamento.data,
+        ).futuros() | Agendamento.objects.com_relacionados().filter(pk=agendamento.pk)
 
     if request.method == 'POST':
         if request.POST.get('serie') == '1' and agendamento.serie:
-            total, _ = restantes_serie.delete()
-            mensagem = f'{total} agendamento(s) da série excluídos.'
+            excluidos = list(restantes_serie.distinct())
+            Agendamento.objects.filter(pk__in=[a.pk for a in excluidos]).delete()
+            mensagem = f'{len(excluidos)} agendamento(s) da série excluídos.'
         else:
+            excluidos = [agendamento]
             agendamento.delete()
             mensagem = 'Agendamento excluído.'
+        avisos.avisar_exclusao(excluidos, request.user)
         if requisicao_ajax(request):
             return JsonResponse({'status': 'success', 'message': mensagem})
         messages.success(request, mensagem)
@@ -253,7 +264,7 @@ def deletar_agendamento(request, pk):
 
     return render(request, 'agendamentos/confirmar_exclusao.html', {
         'agendamento': agendamento,
-        'total_serie': restantes_serie.count(),
+        'total_serie': restantes_serie.distinct().count(),
     })
 
 

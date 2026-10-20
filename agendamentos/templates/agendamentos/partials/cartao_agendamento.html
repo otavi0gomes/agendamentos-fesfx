@@ -12,10 +12,20 @@
       {% if agendamento.serie %}<dt>Grupo</dt><dd>{% if agendamento.recorrencia == 'NENHUMA' %}Vários horários{% else %}{{ agendamento.get_recorrencia_display }}{% endif %}</dd>{% endif %}
    </dl>
    <div class="agendamento-acoes">
+      {% if agendamento.ja_passou %}
+         {# Reserva que já aconteceu: só leitura; a coordenação ainda pode excluir #}
+         <span class="etiqueta etiqueta-neutra">já aconteceu</span>
+         {% if pode_ver_todos %}
+         <button type="button" class="botao botao-pequeno" data-excluir
+                 data-url="{% url 'deletar_agendamento' agendamento.pk %}"
+                 data-descricao="{{ agendamento.data|date:'d/m/Y' }}, {{ agendamento.horario }} — {{ agendamento.ambiente.nome }}">Excluir</button>
+         {% endif %}
+      {% else %}
       <a class="botao botao-pequeno" href="{% url 'editar_agendamento' agendamento.pk %}">Editar</a>
       <button type="button" class="botao botao-pequeno" data-excluir
               data-url="{% url 'deletar_agendamento' agendamento.pk %}"
               data-descricao="{{ agendamento.data|date:'d/m/Y' }}, {{ agendamento.horario }} — {{ agendamento.ambiente.nome }}"
               data-serie="{% if agendamento.serie %}1{% endif %}">Excluir</button>
+      {% endif %}
    </div>
 </article>

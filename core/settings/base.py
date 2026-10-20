@@ -119,6 +119,12 @@ USE_TZ = True
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
+# Sessão: computadores da escola são compartilhados. A sessão termina ao fechar o
+# navegador e também depois de SESSAO_HORAS sem uso (cada página aberta renova o prazo).
+SESSION_COOKIE_AGE = int(os.environ.get('SESSAO_HORAS', '8')) * 3600
+SESSION_EXPIRE_AT_BROWSER_CLOSE = env_bool('SESSAO_FECHA_COM_NAVEGADOR', True)
+SESSION_SAVE_EVERY_REQUEST = True
+
 # Login pelo e-mail; nome de usuário só para o administrador
 AUTHENTICATION_BACKENDS = ['agendamentos.backends.EmailOuUsuarioBackend']
 
