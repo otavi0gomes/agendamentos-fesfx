@@ -106,11 +106,11 @@ def _avisar_por_email(usuario, criados):
     )
 
 
-def _criar(request, form):
-    """Processa o formulário de nova reserva. Devolve um redirect, ou None para reexibir o formulário."""
+def _criar(request, form, destino='home'):
+    """Processa o formulário de nova reserva. Devolve um redirect (para destino), ou None para reexibir o formulário."""
     if not pode_agendar(request.user):
         messages.error(request, 'Sua conta ainda não foi liberada para agendar. Fale com a coordenação.')
-        return redirect('home')
+        return redirect(destino)
 
     if not form.is_valid():
         # Os erros aparecem dentro do modal, junto dos campos
@@ -119,7 +119,7 @@ def _criar(request, form):
     dados = form.cleaned_data
     if dados['recorrencia'] != Agendamento.NENHUMA and not pode_criar_recorrencia(request.user):
         messages.error(request, 'Somente administradores podem criar agendamentos recorrentes.')
-        return redirect('home')
+        return redirect(destino)
 
     # O administrador pode reservar em nome de outro professor
     dono = dados.get('para') or request.user
@@ -144,7 +144,7 @@ def _criar(request, form):
         avisos.avisar_criacao(dono, resultado.criados, request.user)
     else:
         _avisar_por_email(request.user, resultado.criados)
-    return redirect('home')
+    return redirect(destino)
 
 
 @login_required
@@ -341,6 +341,16 @@ def _dias_do_mes(base, mes):
 def disponibilidade(request):
     """Grade do dia com todos os ambientes e horários, mostrando o que está livre ou ocupado"""
     data = _parse_data(request.GET.get('data')) or timezone.localdate()
+
+    # A janela de nova reserva abre aqui mesmo ao clicar em "Livre"; depois de salvar, volta para esta grade
+    form = AgendamentoForm(request.POST or None, usuario=request.user, initial={'data': data})
+    abrir_modal = False
+    if request.method == 'POST':
+        resposta = _criar(request, form, destino=request.get_full_path())
+        if resposta:
+            return resposta
+        abrir_modal = True
+
     todos_ambientes = list(Ambiente.objects.filter(ativo=True))
     horarios = list(Horario.objects.filter(ativo=True))
 
@@ -372,6 +382,10 @@ def disponibilidade(request):
         'ambiente_escolhido': ambiente_escolhido,
         'linhas': linhas,
         'turnos': dict(Horario.TURNO_CHOICES),
+        'form': form,
+        'abrir_modal': abrir_modal,
+        'conflitos': getattr(form, 'conflitos', []),
+        'pode_pular_conflitos': getattr(form, 'pode_pular_conflitos', False),
     })
 
 

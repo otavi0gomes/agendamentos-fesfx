@@ -68,6 +68,7 @@
                      {% elif pode_agendar %}
                         <div class="celula-livre">
                            <a href="{% url 'home' %}?novo=1&data={{ data|date:'Y-m-d' }}&ambiente={{ celula.ambiente.pk }}&horario={{ linha.horario.pk }}"
+                              data-reservar data-data="{{ data|date:'Y-m-d' }}" data-ambiente="{{ celula.ambiente.pk }}" data-horario="{{ linha.horario.pk }}"
                               aria-label="Reservar {{ celula.ambiente.nome }}, {{ linha.horario }}">Livre</a>
                         </div>
                      {% else %}
@@ -87,8 +88,11 @@
    </div>
    {% endif %}
 </section>
+
+{% if pode_agendar %}{% include 'agendamentos/partials/modal_nova_reserva.html' with acao=request.get_full_path %}{% endif %}
 {% endblock %}
 
 {% block scripts %}
+<script src="{% static 'agendamentos/js/agendamento_form.js' %}?v={{ versao }}"></script>
 <script src="{% static 'agendamentos/js/disponibilidade.js' %}?v={{ versao }}"></script>
 {% endblock %}

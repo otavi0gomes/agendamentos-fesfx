@@ -1,0 +1,20 @@
+{# Janela de nova reserva. Usada na Agenda e na Disponibilidade; "acao" é para onde o formulário vai. #}
+<div class="modal{% if abrir_modal %} aberto{% endif %}" id="modal-novo" role="dialog" aria-modal="true" aria-labelledby="titulo-novo">
+   <div class="modal-caixa">
+      <form method="post" action="{{ acao }}" data-form-agendamento data-horarios="horarios-dados"
+            data-url-ocupados="{% url 'api_horarios_ocupados' %}" novalidate>
+         {% csrf_token %}
+         <div class="modal-topo">
+            <h2 id="titulo-novo">Nova reserva</h2>
+            <button type="button" class="fechar" data-fechar-modal aria-label="Fechar">&times;</button>
+         </div>
+         <div class="modal-corpo">
+            {% include 'agendamentos/partials/form_agendamento.html' %}
+         </div>
+         <div class="modal-rodape">
+            <button type="button" class="botao" data-fechar-modal>Cancelar</button>
+            <button type="submit" class="botao botao-primario">Confirmar reserva</button>
+         </div>
+      </form>
+   </div>
+</div>

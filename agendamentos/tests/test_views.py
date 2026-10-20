@@ -292,7 +292,7 @@ class DisponibilidadeTest(BaseTestCase):
         self.entrar(self.professor)
         resposta = self.client.get(reverse('disponibilidade'), {'data': self.daqui_5.isoformat()})
         self.assertContains(resposta, 'Reservado')
-        self.assertNotContains(resposta, 'TURMA-9Z')
+        self.assertNotIn('TURMA-9Z', self.html_sem_cadastro_de_turmas(resposta))
         self.assertContains(resposta, 'novo=1')
         # A coordenação vê a turma e o professor
         self.entrar(self.coordenador)
@@ -409,3 +409,38 @@ class ResumoDaAgendaTest(BaseTestCase):
         # Uma contagem para a paginação e uma para os três números do resumo
         contagens = [c['sql'] for c in consultas.captured_queries if 'COUNT(' in c['sql'].upper()]
         self.assertEqual(len(contagens), 2)
+
+
+class ReservaPelaDisponibilidadeTest(BaseTestCase):
+    def url(self):
+        return reverse('disponibilidade') + f'?data={self.daqui_5.isoformat()}&ambiente={self.sala.pk}'
+
+    def test_grade_traz_a_janela_de_reserva_e_os_dados_do_livre(self):
+        self.entrar(self.professor)
+        resposta = self.client.get(self.url())
+        self.assertContains(resposta, 'id="modal-novo"')
+        self.assertContains(resposta, f'action="{self.url().replace("&", "&amp;")}"')
+        self.assertContains(resposta, f'data-reservar data-data="{self.daqui_5.isoformat()}" data-ambiente="{self.sala.pk}"')
+        self.assertFalse(resposta.context['abrir_modal'])
+
+    def test_salvar_volta_para_a_mesma_grade(self):
+        self.entrar(self.professor)
+        resposta = self.client.post(self.url(), self.dados_formulario(ambiente=self.sala.pk), follow=True)
+        self.assertRedirects(resposta, self.url())
+        self.assertContains(resposta, 'Agendamento criado com sucesso')
+        self.assertTrue(Agendamento.objects.filter(aula='Robótica', ambiente=self.sala).exists())
+
+    def test_erro_reabre_a_janela_na_propria_grade(self):
+        self.criar_agendamento(ambiente=self.sala, horario=self.manha_2, usuario=self.outro_professor)
+        self.entrar(self.professor)
+        resposta = self.client.post(self.url(), self.dados_formulario(ambiente=self.sala.pk))
+        self.assertEqual(resposta.status_code, 200)
+        self.assertTemplateUsed(resposta, 'agendamentos/disponibilidade.html')
+        self.assertTrue(resposta.context['abrir_modal'])
+        self.assertContains(resposta, 'modal aberto')
+
+    def test_sem_permissao_nao_tem_janela_nem_cria(self):
+        self.entrar(self.sem_permissao)
+        self.assertNotContains(self.client.get(self.url()), 'id="modal-novo"')
+        self.client.post(self.url(), self.dados_formulario(ambiente=self.sala.pk))
+        self.assertFalse(Agendamento.objects.filter(aula='Robótica').exists())

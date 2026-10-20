@@ -1,3 +1,4 @@
+import re
 from datetime import time, timedelta
 
 from django.conf import settings
@@ -70,6 +71,16 @@ class BaseTestCase(TestCase):
         if isinstance(dados['turma'], str):
             dados['turma'] = cls.turma(dados['turma'])
         return Agendamento.objects.create(**dados)
+
+    @staticmethod
+    def html_sem_cadastro_de_turmas(resposta):
+        """HTML da página sem a lista de turmas do formulário de reserva.
+
+        A lista é o cadastro da escola (vale para todos), não dado de reserva; os
+        testes de privacidade conferem que nada da reserva alheia aparece fora dela.
+        """
+        return re.sub(r'<script id="turmas-dados".*?</script>|<select name="turma".*?</select>', '',
+                      resposta.content.decode(), flags=re.S)
 
     def entrar(self, usuario):
         self.client.force_login(usuario)

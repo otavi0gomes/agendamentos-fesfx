@@ -5,7 +5,7 @@ Reserva de ambientes da escola (Laboratório de Informática, Sala Invertida, An
 ## Funcionalidades
 
 - **Agenda**: próximas reservas, busca (turma, aula, professor, ambiente ou turno, com ou sem acento), filtros e criação de reserva.
-- **Disponibilidade**: grade do dia com todos os ambientes e horários. Um clique num horário livre já abre a reserva preenchida; o superusuário também pode clicar num horário ocupado para alterar a reserva. Professores veem só as próprias reservas; as dos outros aparecem como "Reservado".
+- **Disponibilidade**: grade do dia com todos os ambientes e horários. Um clique num horário livre abre ali mesmo a janela de reserva já preenchida; o superusuário também pode clicar num horário ocupado para alterar a reserva. Professores veem só as próprias reservas; as dos outros aparecem como "Reservado".
 - **Formulário inteligente**: lista os horários e as turmas sem precisar escolher turno nem segmento (eles aparecem ao lado do rótulo conforme a escolha), e marca como "(reservado)" os que já estão ocupados. O botão "+ Adicionar horário" reserva vários horários do mesmo dia de uma vez.
 - **Recorrência** (administradores): diária, com opção de pular fins de semana, ou semanal. Se alguma data estiver ocupada, o sistema lista os conflitos e pergunta se deve criar só as livres. A série inteira é salva de uma vez e pode ser excluída junta.
 - **Calendário** mensal, **histórico** e **relatórios** (por ambiente, turno, dia da semana e turma) com filtro de período.

@@ -6,6 +6,12 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.17.0] - 2026-10-20
+
+### Alterado
+- **Na Disponibilidade, clicar em "Livre" abre a janela de nova reserva ali mesmo**, já com a data, o ambiente e o horário clicados, em vez de ir para a Agenda. Depois de confirmar, a pessoa continua na mesma grade (mesma data e mesmo filtro de ambiente), já com o horário aparecendo como reservado. Se algo der errado (conflito, campo faltando), a janela reabre na própria Disponibilidade.
+- Sem JavaScript, ou abrindo o link em nova aba, o "Livre" continua levando para a Agenda com a reserva preenchida.
+
 ## [2.16.0] - 2026-10-20
 
 ### Alterado

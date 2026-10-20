@@ -1,4 +1,3 @@
-import re
 from datetime import timedelta
 
 from django.urls import reverse
@@ -28,10 +27,7 @@ class ProfessorVeSoOsSeusTest(BaseTestCase):
 
     def assert_sem_dados_alheios(self, resposta):
         self.assertEqual(resposta.status_code, 200)
-        # A lista de turmas do formulário é o cadastro da escola (vale para todos),
-        # não dado de reserva; fora dela nada da reserva alheia pode aparecer
-        html = re.sub(r'<script id="turmas-dados".*?</script>|<select name="turma".*?</select>', '',
-                      resposta.content.decode(), flags=re.S)
+        html = self.html_sem_cadastro_de_turmas(resposta)
         for texto in ('TURMA-ALHEIA', 'ALHEIA-ANTIGA', 'Aula do Bruno', 'Bruno Outro'):
             self.assertNotIn(texto, html)
 
