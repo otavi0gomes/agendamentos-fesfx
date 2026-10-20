@@ -214,7 +214,7 @@ pip install -r requirements.txt && python manage.py migrate && python manage.py 
 
 3. Clique em **Reload** na aba Web. As mudanças de cada versão estão no `CHANGELOG.md`.
 
-### Atualizar da 2.10 (ou anterior) para a 2.20
+### Atualizar da 2.10 (ou anterior) para a 2.20 ou mais nova
 
 Esta atualização tem **6 migrações**, e três delas mexem nos dados. Siga na ordem e não pule o backup.
 
@@ -235,10 +235,10 @@ cd ~/agendamentos && workon agendamentos && python -c "import sqlite3; o=sqlite3
 
 O arquivo `backup-antes-2.20.sqlite3` precisa aparecer na listagem, com tamanho maior que zero.
 
-**2. Código novo.** Na aba **Files**, envie `agendamentos-v2.20.0.zip` para a pasta `publicar`. Depois, no Bash:
+**2. Código novo.** Na aba **Files**, envie `agendamentos-v2.21.0.zip` para a pasta `publicar`. Depois, no Bash:
 
 ```bash
-cd ~ && unzip -o -q publicar/agendamentos-v2.20.0.zip
+cd ~ && unzip -o -q publicar/agendamentos-v2.21.0.zip
 ```
 
 O `-o` sobrescreve os arquivos do sistema; o `.env` e o `db.sqlite3` não estão no pacote e continuam como estão.
