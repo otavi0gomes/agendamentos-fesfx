@@ -207,6 +207,12 @@ CADASTRO_DOMINIOS = [d.lower().lstrip('@') for d in env_list('CADASTRO_DOMINIOS'
 # Dias da semana em que a escola fecha e não há reservas (0 = segunda ... 6 = domingo)
 DIAS_FECHADOS = [int(dia) for dia in env_list('DIAS_FECHADOS', '6')]
 
+# Até quantos dias à frente professores e coordenação podem reservar (o administrador não tem limite)
+RESERVA_MAX_DIAS = int(os.environ.get('RESERVA_MAX_DIAS', '60'))
+
+# Hoje, o horário deixa de aceitar reserva quando começa (true) ou só quando termina (false)
+HORARIO_BLOQUEIA_AO_INICIAR = env_bool('HORARIO_BLOQUEIA_AO_INICIAR', True)
+
 # Ambiente que já vem escolhido na nova reserva (código do ambiente)
 AMBIENTE_PADRAO = os.environ.get('AMBIENTE_PADRAO', 'LAB_INFO')
 

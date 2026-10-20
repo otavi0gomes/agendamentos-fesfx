@@ -124,9 +124,10 @@ class ReservaEmNomeDeOutroTest(BaseTestCase):
         self.assertTrue({self.professor, self.outro_professor, self.admin} <= opcoes)
         self.assertNotIn(self.sem_permissao, opcoes)
         self.assertNotIn(self.coordenador, opcoes)
-        # Na edição a reserva continua com o dono que já tem
+        # Na edição a lista começa no dono atual da reserva
         reserva = self.criar_agendamento()
-        self.assertNotIn('para', AgendamentoForm(instance=reserva, usuario=self.admin).fields)
+        self.assertEqual(AgendamentoForm(instance=reserva, usuario=self.admin).fields['para'].initial, self.professor.pk)
+        self.assertNotIn('para', AgendamentoForm(instance=reserva, usuario=self.professor).fields)
 
     def test_administrador_reserva_em_nome_do_professor(self):
         from django.core import mail
@@ -226,6 +227,84 @@ class HorarioEncerradoHojeTest(BaseTestCase):
 
     def test_formulario_leva_o_relogio_e_o_fim_de_cada_horario(self):
         form = AgendamentoForm(usuario=self.professor)
-        self.assertEqual(form.relogio(), {'hoje': self.hoje.isoformat(), 'minutos': 12 * 60 + 30})
+        self.assertEqual(form.relogio(), {'hoje': self.hoje.isoformat(), 'minutos': 12 * 60 + 30, 'bloquearAoIniciar': True})
         primeiro = form.horarios_por_turno()[0]['horarios'][0]
         self.assertEqual(primeiro['fim'], 7 * 60 + 50)
+
+
+class AntecedenciaTest(BaseTestCase):
+    def test_professor_reserva_ate_o_limite(self):
+        from django.conf import settings
+        from ..dias import proximo_dia_aberto
+        limite = self.hoje + timedelta(days=settings.RESERVA_MAX_DIAS)
+        depois = proximo_dia_aberto(limite + timedelta(days=1))
+        form = AgendamentoForm(data=self.dados_formulario(data=depois.isoformat()), usuario=self.professor)
+        self.assertFalse(form.is_valid())
+        self.assertIn(f'até {limite:%d/%m/%Y}', form.errors['data'][0])
+        self.assertEqual(form.fields['data'].widget.attrs['max'], limite.isoformat())
+        dentro = limite - timedelta(days=1 if limite.weekday() != 0 else 2)
+        dentro = dentro if dentro.weekday() != 6 else dentro - timedelta(days=1)
+        self.assertTrue(AgendamentoForm(data=self.dados_formulario(data=dentro.isoformat()), usuario=self.professor).is_valid())
+
+    def test_administrador_nao_tem_limite(self):
+        from ..dias import proximo_dia_aberto
+        longe = proximo_dia_aberto(self.hoje + timedelta(days=300))
+        form = AgendamentoForm(data=self.dados_formulario(data=longe.isoformat()), usuario=self.admin)
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertNotIn('max', form.fields['data'].widget.attrs)
+
+
+@override_settings(DIAS_FECHADOS=[])
+class BloqueioAoIniciarTest(BaseTestCase):
+    """Hoje às 13:10: a aula das 13:00 já começou"""
+
+    def setUp(self):
+        from datetime import datetime, time
+        from unittest import mock
+        from django.utils import timezone
+        agora = timezone.make_aware(datetime.combine(self.hoje, time(13, 10)))
+        relogio = mock.patch('agendamentos.forms.timezone.localtime', return_value=agora)
+        relogio.start()
+        self.addCleanup(relogio.stop)
+
+    def form(self):
+        dados = self.dados_formulario(data=self.hoje.isoformat(), horario=self.tarde_1.pk)
+        return AgendamentoForm(data=dados, usuario=self.professor)
+
+    def test_horario_que_ja_comecou_e_recusado(self):
+        form = self.form()
+        self.assertFalse(form.is_valid())
+        self.assertIn('não começou', form.errors['horario'][0])
+
+    @override_settings(HORARIO_BLOQUEIA_AO_INICIAR=False)
+    def test_com_a_opcao_desligada_aceita_ate_terminar(self):
+        self.assertTrue(self.form().is_valid())
+
+    def test_lista_leva_o_inicio_de_cada_horario(self):
+        primeiro = AgendamentoForm(usuario=self.professor).horarios_por_turno()[0]['horarios'][0]
+        self.assertEqual((primeiro['inicio'], primeiro['fim']), (7 * 60, 7 * 60 + 50))
+
+
+class TrocarProfessorNaEdicaoTest(BaseTestCase):
+    def test_administrador_passa_a_reserva_para_outro_professor(self):
+        from django.core import mail
+        from django.urls import reverse
+        reserva = self.criar_agendamento()
+        self.entrar(self.admin)
+        dados = self.dados_formulario(horario=reserva.horario.pk, turma=reserva.turma.pk, para=self.outro_professor.pk)
+        self.client.post(reverse('editar_agendamento', args=[reserva.pk]), dados)
+        reserva.refresh_from_db()
+        self.assertEqual(reserva.usuario, self.outro_professor)
+        self.assertEqual(reserva.professor, 'Bruno')
+        assuntos = {m.to[0]: m.subject for m in mail.outbox}
+        self.assertIn('passou para outro professor', assuntos['prof_a@example.com'])
+        self.assertIn('feita para você', assuntos['prof_b@example.com'])
+
+    def test_professor_nao_troca_o_dono(self):
+        from django.urls import reverse
+        reserva = self.criar_agendamento()
+        self.entrar(self.professor)
+        dados = self.dados_formulario(horario=reserva.horario.pk, turma=reserva.turma.pk, para=self.outro_professor.pk)
+        self.client.post(reverse('editar_agendamento', args=[reserva.pk]), dados)
+        reserva.refresh_from_db()
+        self.assertEqual(reserva.usuario, self.professor)

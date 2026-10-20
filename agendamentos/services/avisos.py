@@ -39,6 +39,20 @@ def avisar_criacao(dono, agendamentos, autor):
     )
 
 
+def avisar_transferencia(antigo, agendamento, autor):
+    """O administrador passou a reserva para outro professor: avisa quem era o dono"""
+    if antigo is None or antigo.pk == autor.pk:
+        return
+    _enviar(
+        antigo,
+        'Sua reserva passou para outro professor',
+        f'Olá{", " + antigo.first_name if antigo.first_name else ""}!\n\n'
+        f'{nome_exibicao(autor)} passou esta reserva para {agendamento.professor}:\n\n'
+        f'- {descrever(agendamento)}\n\n'
+        'Ela não aparece mais na sua agenda. Se tiver dúvidas, fale com a coordenação.\n',
+    )
+
+
 def avisar_alteracao(dono, antes, depois, autor):
     """antes: texto da reserva antes da edição; depois: a reserva já salva"""
     if dono is None or dono.pk == autor.pk:

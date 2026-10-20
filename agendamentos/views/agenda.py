@@ -13,7 +13,7 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET
 
-from ..dias import dias_fechados_js, dias_sem_aula, motivo_fechado, proximo_dia_aberto
+from ..dias import dias_fechados_js, dias_sem_aula, horario_passou, motivo_fechado, proximo_dia_aberto
 from ..forms import AgendamentoForm
 from ..models import Agendamento, Ambiente, Horario
 from ..permissoes import pode_agendar, pode_alterar, pode_criar_recorrencia, pode_excluir, pode_ver_todos
@@ -232,11 +232,22 @@ def editar_agendamento(request, pk):
         voltar = reverse('home')
 
     antes = avisos.descrever(agendamento)
+    dono_antes = agendamento.usuario
     form = AgendamentoForm(request.POST or None, instance=agendamento, usuario=request.user)
     if request.method == 'POST':
         if form.is_valid():
-            salvo = form.save()
-            avisos.avisar_alteracao(salvo.usuario, antes, salvo, request.user)
+            salvo = form.save(commit=False)
+            novo_dono = form.cleaned_data.get('para')
+            if novo_dono and novo_dono != dono_antes:
+                # O administrador passou a reserva para outro professor
+                salvo.usuario = novo_dono
+                salvo.professor = nome_exibicao(novo_dono)
+            salvo.save()
+            if novo_dono and novo_dono != dono_antes:
+                avisos.avisar_transferencia(dono_antes, salvo, request.user)
+                avisos.avisar_criacao(novo_dono, [salvo], request.user)
+            else:
+                avisos.avisar_alteracao(salvo.usuario, antes, salvo, request.user)
             messages.success(request, 'Agendamento atualizado.')
             return redirect(voltar)
         # Os erros aparecem junto dos campos; aqui só um aviso geral no topo
@@ -377,7 +388,7 @@ def disponibilidade(request):
     agora = timezone.localtime()
     linhas = []
     for horario in horarios:
-        encerrado = data < agora.date() or (data == agora.date() and horario.fim <= agora.time())
+        encerrado = data < agora.date() or (data == agora.date() and horario_passou(horario, agora.time()))
         linhas.append({
             'horario': horario,
             'encerrado': encerrado,

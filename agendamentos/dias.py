@@ -49,6 +49,12 @@ def proximo_dia_aberto(data):
     return data
 
 
+def horario_passou(horario, agora):
+    """Hoje, o horário não aceita mais reserva? (no início ou no fim, conforme HORARIO_BLOQUEIA_AO_INICIAR)"""
+    limite = horario.inicio if settings.HORARIO_BLOQUEIA_AO_INICIAR else horario.fim
+    return limite <= agora
+
+
 def dias_fechados_js():
     """Os dias da semana fechados na numeração do JavaScript (0 = domingo)"""
     return sorted((dia + 1) % 7 for dia in settings.DIAS_FECHADOS)

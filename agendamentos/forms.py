@@ -5,7 +5,9 @@ from django.contrib.auth.models import User
 from django.db.models import Q
 from django.utils import timezone
 
-from .dias import motivo_fechado
+from datetime import timedelta
+
+from .dias import horario_passou, motivo_fechado
 from .models import Agendamento, Ambiente, Horario, Turma
 from .usuarios import nome_exibicao, normalizar_email, separar_nome, sincronizar_username
 
@@ -208,15 +210,25 @@ class AgendamentoForm(forms.ModelForm):
       # Na edição cada reserva tem um único horário
       if self.instance.pk:
          del self.fields['horarios_extras']
-      # O administrador pode reservar em nome de outro professor (só na criação)
-      if not self.instance.pk and usuario and usuario.is_superuser:
+      # O administrador escolhe em nome de qual professor a reserva fica (na criação e na edição)
+      if usuario and usuario.is_superuser:
+         pessoas = User.objects.filter(is_active=True).filter(
+            Q(is_superuser=True) | Q(groups__name=settings.GRUPO_PROFESSORES)
+         )
+         if self.instance.pk and self.instance.usuario_id:
+            pessoas = pessoas | User.objects.filter(pk=self.instance.usuario_id)
          self.fields['para'] = ProfessorChoiceField(
-            queryset=User.objects.filter(is_active=True).filter(
-               Q(is_superuser=True) | Q(groups__name=settings.GRUPO_PROFESSORES)
-            ).distinct().order_by('first_name', 'last_name', 'email'),
-            initial=usuario.pk, empty_label=None, required=False, label='Professor',
+            queryset=pessoas.distinct().order_by('first_name', 'last_name', 'email'),
+            initial=self.instance.usuario_id if self.instance.pk else usuario.pk,
+            empty_label=None, required=False, label='Professor',
             help_text='A reserva fica em nome desta pessoa, que recebe um aviso por e-mail.',
          )
+
+      # Professores e coordenação reservam até RESERVA_MAX_DIAS à frente
+      self.limite_data = None
+      if usuario and not usuario.is_superuser and settings.RESERVA_MAX_DIAS:
+         self.limite_data = timezone.localdate() + timedelta(days=settings.RESERVA_MAX_DIAS)
+         self.fields['data'].widget.attrs['max'] = self.limite_data.isoformat()
 
       # Só administradores criam séries; na edição a recorrência não se aplica
       if self.instance.pk or not (usuario and usuario.is_superuser):
@@ -237,14 +249,19 @@ class AgendamentoForm(forms.ModelForm):
          if not grupos or grupos[-1]['codigo'] != horario.turno:
             grupos.append({'codigo': horario.turno, 'turno': nomes[horario.turno], 'horarios': []})
          grupos[-1]['horarios'].append({
-            'id': horario.pk, 'rotulo': str(horario), 'fim': horario.fim.hour * 60 + horario.fim.minute,
+            'id': horario.pk, 'rotulo': str(horario),
+            'inicio': horario.inicio.hour * 60 + horario.inicio.minute,
+            'fim': horario.fim.hour * 60 + horario.fim.minute,
          })
       return grupos
 
    def relogio(self):
-      """Data e hora do servidor, para o JavaScript apagar os horários de hoje que já terminaram"""
+      """Data e hora do servidor, para o JavaScript apagar os horários de hoje que já passaram"""
       agora = timezone.localtime()
-      return {'hoje': agora.date().isoformat(), 'minutos': agora.hour * 60 + agora.minute}
+      return {
+         'hoje': agora.date().isoformat(), 'minutos': agora.hour * 60 + agora.minute,
+         'bloquearAoIniciar': settings.HORARIO_BLOQUEIA_AO_INICIAR,
+      }
 
    def turmas_por_segmento(self):
       """Turmas agrupadas por segmento (o JavaScript separa os grupos e mostra o segmento da escolhida)"""
@@ -260,6 +277,10 @@ class AgendamentoForm(forms.ModelForm):
       mudou = not self.instance.pk or data != self.instance.data
       if data and mudou and data < timezone.localdate():
          raise forms.ValidationError('A data não pode estar no passado.')
+      if data and mudou and self.limite_data and data > self.limite_data:
+         raise forms.ValidationError(
+            f'Dá para reservar até {settings.RESERVA_MAX_DIAS} dias à frente (até {self.limite_data:%d/%m/%Y}).'
+         )
       motivo = motivo_fechado(data) if data and mudou else None
       if motivo:
          raise forms.ValidationError(f'{motivo} Escolha outro dia.')
@@ -281,15 +302,17 @@ class AgendamentoForm(forms.ModelForm):
             horarios.append(extra)
       cleaned_data['horarios'] = sorted(horarios, key=lambda h: h.inicio)
 
-      # Hoje, só horários que ainda não terminaram (na edição, só se a data ou o horário mudou)
+      # Hoje, só horários que ainda não começaram (ou terminaram; ver HORARIO_BLOQUEIA_AO_INICIAR).
+      # Na edição, só se a data ou o horário mudou.
       data = cleaned_data.get('data')
       agora = timezone.localtime()
       mudou = not self.instance.pk or data != self.instance.data or (horario and horario.pk != self.instance.horario_id)
       if data == agora.date() and mudou:
-         encerrados = [h for h in cleaned_data['horarios'] if h.fim <= agora.time()]
+         encerrados = [h for h in cleaned_data['horarios'] if horario_passou(h, agora.time())]
          if encerrados:
             lista = ', '.join(f'{h.inicio:%H:%M}' for h in encerrados)
-            self.add_error('horario', f'Já passou hoje: {lista}. Escolha um horário que ainda não terminou.')
+            quando = 'começou' if settings.HORARIO_BLOQUEIA_AO_INICIAR else 'terminou'
+            self.add_error('horario', f'Já passou hoje: {lista}. Escolha um horário que ainda não {quando}.')
 
       # Conflito de um agendamento único; com vários horários ou datas o serviço lista todos os conflitos
       data, ambiente = cleaned_data.get('data'), cleaned_data.get('ambiente')
