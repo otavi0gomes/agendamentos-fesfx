@@ -13,6 +13,11 @@
       {% include 'agendamentos/partials/alternar_todos.html' %}
       <a class="botao" href="{% url 'exportar_pdf' %}{% if pode_ver_todos %}?todos={{ ver_todos|yesno:'1,0' }}{% endif %}">Exportar PDF</a>
       {% if pode_agendar %}
+         {% if ultima_reserva %}
+         <a class="botao" href="{% url 'home' %}?repetir={{ ultima_reserva.pk }}"
+            title="Mesma reserva na próxima semana: {{ ultima_reserva.turma }}, {{ ultima_reserva.ambiente.nome }}, {{ ultima_reserva.data|date:'l'|lower }} {{ ultima_reserva.horario.inicio|time:'H:i' }}">
+            ↻ Repetir última</a>
+         {% endif %}
          <button type="button" class="botao botao-primario" data-abrir-modal="modal-novo">+ Nova reserva</button>
       {% endif %}
    </div>

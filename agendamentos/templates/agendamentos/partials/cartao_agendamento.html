@@ -15,6 +15,9 @@
       {% if agendamento.ja_passou %}
          {# Reserva que já aconteceu: só leitura; a coordenação ainda pode excluir #}
          <span class="etiqueta etiqueta-neutra">já aconteceu</span>
+         {% if pode_agendar and agendamento.usuario_id == user.id or user.is_superuser %}
+         <a class="botao botao-pequeno" href="{% url 'home' %}?repetir={{ agendamento.pk }}" title="Mesma reserva na próxima semana">Repetir</a>
+         {% endif %}
          {% if pode_ver_todos %}
          <button type="button" class="botao botao-pequeno" data-excluir
                  data-url="{% url 'deletar_agendamento' agendamento.pk %}"
@@ -22,6 +25,9 @@
          {% endif %}
       {% else %}
       <a class="botao botao-pequeno" href="{% url 'editar_agendamento' agendamento.pk %}">Editar</a>
+      {% if pode_agendar and agendamento.usuario_id == user.id or user.is_superuser %}
+      <a class="botao botao-pequeno" href="{% url 'home' %}?repetir={{ agendamento.pk }}" title="Mesma reserva na próxima semana">Repetir</a>
+      {% endif %}
       <button type="button" class="botao botao-pequeno" data-excluir
               data-url="{% url 'deletar_agendamento' agendamento.pk %}"
               data-descricao="{{ agendamento.data|date:'d/m/Y' }}, {{ agendamento.horario }} — {{ agendamento.ambiente.nome }}"

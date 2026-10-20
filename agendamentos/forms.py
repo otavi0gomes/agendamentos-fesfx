@@ -234,12 +234,24 @@ class AgendamentoForm(forms.ModelForm):
       self.fields['turma'].widget.attrs['class'] = 'lista-agrupada'
       self.fields['ambiente'].queryset = ambientes.distinct()
       self.fields['ambiente'].empty_label = None
-      # Nova reserva já vem com o ambiente mais usado (AMBIENTE_PADRAO), a não ser que
-      # outro tenha sido escolhido antes (ex.: atalho da grade de disponibilidade)
-      if not self.instance.pk and not self.initial.get('ambiente'):
-         padrao = next((a for a in self.fields['ambiente'].objetos() if a.codigo == settings.AMBIENTE_PADRAO), None)
-         if padrao:
-            self.initial['ambiente'] = padrao.pk
+      # Nova reserva já vem com o ambiente e a turma da última reserva da pessoa
+      # (o professor costuma repetir); sem histórico, o ambiente padrão (AMBIENTE_PADRAO).
+      # O que já veio escolhido (ex.: atalho da grade de disponibilidade) não muda.
+      self.extras_iniciais = []
+      if not self.instance.pk and not self.is_bound:
+         ultima = (Agendamento.objects.filter(usuario=usuario).order_by('-criado_em', '-pk').first()
+                   if usuario and usuario.is_authenticated else None)
+         ambientes_ok = {a.pk: a for a in self.fields['ambiente'].objetos()}
+         if not self.initial.get('ambiente'):
+            if ultima and ultima.ambiente_id in ambientes_ok:
+               self.initial['ambiente'] = ultima.ambiente_id
+            else:
+               padrao = next((a for a in ambientes_ok.values() if a.codigo == settings.AMBIENTE_PADRAO), None)
+               if padrao:
+                  self.initial['ambiente'] = padrao.pk
+         if not self.initial.get('turma') and ultima:
+            if ultima.turma_id in {t.pk for t in self.fields['turma'].objetos()}:
+               self.initial['turma'] = ultima.turma_id
       self.fields['horario'].queryset = horarios.distinct().order_by('inicio')
       self.fields['horario'].empty_label = None
       self.fields['horario'].widget.attrs['class'] = 'lista-agrupada lista-horarios'
@@ -277,8 +289,10 @@ class AgendamentoForm(forms.ModelForm):
 
    def extras_enviados(self):
       """Horários adicionais já escolhidos, para o JavaScript recriar as linhas ao reabrir o formulário"""
-      if 'horarios_extras' not in self.fields or not self.is_bound:
+      if 'horarios_extras' not in self.fields:
          return []
+      if not self.is_bound:
+         return list(self.extras_iniciais)  # ex.: "Repetir" uma reserva de vários horários
       return [int(v) for v in self.data.getlist('horarios_extras') if str(v).isdigit()]
 
    def horarios_por_turno(self):

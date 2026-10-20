@@ -44,6 +44,36 @@ def _paginar(request, queryset, por_pagina=10):
     return Paginator(queryset, por_pagina).get_page(request.GET.get('page'))
 
 
+def _proxima_semana(data):
+    """Mesmo dia da semana, depois de hoje, num dia em que a escola abre"""
+    hoje = timezone.localdate()
+    while data <= hoje:
+        data += timedelta(days=7)
+    for _ in range(10):
+        if not motivo_fechado(data):
+            return data
+        data += timedelta(days=7)
+    return data
+
+
+def _dados_para_repetir(original):
+    return {
+        'data': _proxima_semana(original.data),
+        'ambiente': original.ambiente_id,
+        'horario': original.horario_id,
+        'turma': original.turma_id,
+        'aula': original.aula,
+    }
+
+
+def _horarios_extras_da_serie(original):
+    """Os outros horários do mesmo dia, quando a reserva foi feita com "+ Adicionar horário" """
+    if not original.serie:
+        return []
+    return list(Agendamento.objects.filter(serie=original.serie, data=original.data)
+                .exclude(pk=original.pk).order_by('horario__inicio').values_list('horario_id', flat=True))
+
+
 def _parse_data(valor):
     try:
         return datetime.strptime(valor, '%Y-%m-%d').date()
@@ -155,6 +185,14 @@ def home_agendamento(request):
         if resposta:
             return resposta
         abrir_modal = True
+    elif request.GET.get('repetir', '').isdigit():
+        # "Repetir": a mesma reserva (ambiente, turma, aula e horários) na próxima semana
+        original = Agendamento.objects.filter(pk=request.GET['repetir']).select_related('horario').first()
+        if original and pode_alterar(request.user, original):
+            form = AgendamentoForm(initial=_dados_para_repetir(original), usuario=request.user)
+            form.extras_iniciais = _horarios_extras_da_serie(original)
+            abrir_modal = pode_agendar(request.user)
+            messages.info(request, 'Reserva repetida para a próxima semana. Confira a data e confirme.')
     elif request.GET.get('novo') == '1':
         # Atalho vindo da grade de disponibilidade, já com data/ambiente/horário escolhidos
         inicial = {'data': _parse_data(request.GET.get('data')) or timezone.localdate()}
@@ -194,6 +232,8 @@ def home_agendamento(request):
         'pode_pular_conflitos': getattr(form, 'pode_pular_conflitos', False),
         'agendamentos': _paginar(request, agendamentos),
         'proximos': futuros.filter(data__lte=hoje + timedelta(days=1))[:5],
+        'ultima_reserva': (Agendamento.objects.filter(usuario=request.user).com_relacionados()
+                           .order_by('-criado_em', '-pk').first() if pode_agendar(request.user) else None),
         **totais,
         'filtros': filtros,
         'filtros_ativos': filtros_ativos,
