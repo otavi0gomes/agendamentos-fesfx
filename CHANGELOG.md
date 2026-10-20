@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.12.1] - 2026-10-20
+
+### Adicionado
+- Ao lado do rótulo **Horário**, na nova reserva e na edição, aparece o turno do horário escolhido (Matutino, Vespertino ou Noturno), com a mesma cor das etiquetas da agenda. Muda na hora em que outro horário é escolhido.
+
 ## [2.12.0] - 2026-10-20
 
 ### Alterado

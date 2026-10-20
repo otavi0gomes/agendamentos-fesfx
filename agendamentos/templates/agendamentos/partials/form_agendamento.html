@@ -20,19 +20,19 @@
 
    {% include 'agendamentos/partials/campo.html' with campo=form.data %}
    {% include 'agendamentos/partials/campo.html' with campo=form.ambiente %}
-   {% if form.horarios_extras %}
-   {# Horário principal + linhas extras criadas pelo botão "+ Adicionar horário" #}
-   {{ form.extras_enviados|json_script:"horarios-extras-iniciais" }}
+   {% if form.horarios_extras %}{{ form.extras_enviados|json_script:"horarios-extras-iniciais" }}{% endif %}
    <div class="campo{% if form.horario.errors %} com-erro{% endif %}">
-      <label for="{{ form.horario.id_for_label }}">{{ form.horario.label }}</label>
+      {# O turno ao lado do rótulo acompanha o horário escolhido (horário principal) #}
+      <label for="{{ form.horario.id_for_label }}">{{ form.horario.label }}
+         <span class="etiqueta etiqueta-turno" data-turno-escolhido aria-live="polite" hidden></span></label>
       {{ form.horario }}
+      {% if form.horarios_extras %}
+      {# Linhas extras criadas pelo botão "+ Adicionar horário" #}
       <div class="horarios-extras" data-horarios-extras></div>
       <button type="button" class="botao botao-pequeno botao-adicionar" data-adicionar-horario>+ Adicionar horário</button>
+      {% endif %}
       {% for erro in form.horario.errors %}<span class="campo-erro">{{ erro }}</span>{% endfor %}
    </div>
-   {% else %}
-   {% include 'agendamentos/partials/campo.html' with campo=form.horario %}
-   {% endif %}
    {% include 'agendamentos/partials/campo.html' with campo=form.turma %}
    {% include 'agendamentos/partials/campo.html' with campo=form.segmento %}
    {% include 'agendamentos/partials/campo.html' with campo=form.aula largo=True %}

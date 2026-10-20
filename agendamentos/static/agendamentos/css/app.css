@@ -345,6 +345,8 @@ option:disabled { color: var(--texto-suave); }
 :root[data-tema="escuro"] .etiqueta-VESPERTINO { background: #123528; color: #6fd7ad; }
 :root[data-tema="escuro"] .etiqueta-NOTURNO { background: #2a2350; color: #b8a8f5; }
 .etiqueta-neutra { background: var(--superficie-2); color: var(--texto-suave); }
+.etiqueta-turno { margin-left: .4rem; font-size: .7rem; padding: .05rem .5rem; vertical-align: middle; }
+.etiqueta-turno[hidden] { display: none; }
 
 /* ---------- Lista de agendamentos ---------- */
 

@@ -13,7 +13,21 @@
 
       var grupos = JSON.parse(dadosHorarios.textContent);
       var lista = [];
-      grupos.forEach(function (g) { lista = lista.concat(g.horarios); });
+      var turnoDoHorario = {};
+      grupos.forEach(function (g) {
+         lista = lista.concat(g.horarios);
+         g.horarios.forEach(function (item) { turnoDoHorario[item.id] = g; });
+      });
+      var indicadorTurno = form.querySelector('[data-turno-escolhido]');
+
+      // Texto ao lado de "Horário" com o turno do horário principal
+      function mostrarTurno() {
+         if (!indicadorTurno) return;
+         var grupo = turnoDoHorario[horario.value];
+         indicadorTurno.hidden = !grupo;
+         indicadorTurno.textContent = grupo ? grupo.turno : '';
+         indicadorTurno.className = 'etiqueta etiqueta-turno' + (grupo ? ' etiqueta-' + grupo.codigo : '');
+      }
       var urlOcupados = form.dataset.urlOcupados;
       var ignorar = form.dataset.ignorar || '';
       var ocupados = [];
@@ -76,6 +90,8 @@
                if (o.value !== select.value && usados.indexOf(o.value) !== -1) o.disabled = true;
             });
          });
+
+         mostrarTurno();
 
          if (botaoAdicionar) {
             var restantes = lista.filter(function (item) {

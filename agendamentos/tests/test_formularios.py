@@ -95,3 +95,12 @@ class FiltroPeriodoFormTest(BaseTestCase):
     def test_inicio_depois_do_fim(self):
         form = FiltroPeriodoForm(data={'data_inicio': '2026-05-10', 'data_fim': '2026-05-01'})
         self.assertFalse(form.is_valid())
+
+
+class IndicadorDeTurnoTest(BaseTestCase):
+    def test_formularios_tem_o_indicador_de_turno(self):
+        from django.urls import reverse
+        agendamento = self.criar_agendamento()
+        self.entrar(self.professor)
+        for url in (reverse('home'), reverse('editar_agendamento', args=[agendamento.pk])):
+            self.assertContains(self.client.get(url), 'data-turno-escolhido', count=1)
