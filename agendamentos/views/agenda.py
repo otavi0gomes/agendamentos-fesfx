@@ -2,7 +2,6 @@ from datetime import datetime, timedelta
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.mail import send_mail
 from django.core.paginator import Paginator
 from django.db.models import Count, Q
 from django.core.exceptions import PermissionDenied
@@ -100,17 +99,6 @@ def _aplicar_filtros(request, queryset):
     return queryset, filtros
 
 
-def _avisar_por_email(usuario, criados):
-    if not usuario.email or len(criados) < 2:
-        return
-    linhas = '\n'.join(f'- {a.data:%d/%m/%Y}, {a.horario}' for a in criados)
-    send_mail(
-        'Agendamentos criados',
-        f'{len(criados)} agendamentos foram criados para você em {criados[0].ambiente}:\n\n{linhas}\n',
-        None,
-        [usuario.email],
-        fail_silently=True,
-    )
 
 
 def _criar(request, form, destino='home'):
@@ -150,7 +138,7 @@ def _criar(request, form, destino='home'):
     if dono.pk != request.user.pk:
         avisos.avisar_criacao(dono, resultado.criados, request.user)
     else:
-        _avisar_por_email(request.user, resultado.criados)
+        avisos.avisar_serie(request.user, resultado.criados)
     return redirect(destino)
 
 

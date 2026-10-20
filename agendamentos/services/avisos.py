@@ -1,13 +1,9 @@
 """Avisos por e-mail ao dono de uma reserva criada, alterada ou excluída por outra pessoa"""
 
-import logging
 from collections import defaultdict
 
-from django.core.mail import send_mail
-
 from ..usuarios import nome_exibicao
-
-logger = logging.getLogger(__name__)
+from .envio import enviar_depois
 
 
 def descrever(agendamento):
@@ -18,10 +14,16 @@ def descrever(agendamento):
 def _enviar(destinatario, assunto, corpo):
     if not destinatario.email or not destinatario.is_active:
         return
-    try:
-        send_mail(assunto, corpo, None, [destinatario.email])
-    except Exception:  # noqa: BLE001 - o aviso não pode impedir a alteração
-        logger.exception('Falha ao avisar o usuário %s', destinatario.pk)
+    enviar_depois(assunto, corpo, [destinatario.email])
+
+
+def avisar_serie(dono, agendamentos):
+    """Resumo para quem criou várias reservas de uma vez"""
+    if len(agendamentos) < 2:
+        return
+    linhas = '\n'.join(f'- {a.data:%d/%m/%Y}, {a.horario}' for a in agendamentos)
+    _enviar(dono, 'Agendamentos criados',
+            f'{len(agendamentos)} agendamentos foram criados para você em {agendamentos[0].ambiente}:\n\n{linhas}\n')
 
 
 def avisar_criacao(dono, agendamentos, autor):

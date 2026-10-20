@@ -3,6 +3,7 @@ from django.conf import settings
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.models import User
 from django.db.models import Q
+from django.forms.models import ModelChoiceIterator
 from django.utils import timezone
 
 from datetime import timedelta
@@ -135,12 +136,49 @@ class PerfilForm(forms.ModelForm):
       return usuario
 
 
-class HorarioChoiceField(forms.ModelChoiceField):
+class IteradorEmMemoria(ModelChoiceIterator):
+   """Monta as opções da lista sem nova consulta: usa os objetos já carregados pelo campo"""
+
+   def __iter__(self):
+      if self.field.empty_label is not None:
+         yield ('', self.field.empty_label)
+      for objeto in self.field.objetos():
+         yield self.choice(objeto)
+
+   def __len__(self):
+      return len(self.field.objetos()) + (self.field.empty_label is not None)
+
+   def __bool__(self):
+      return self.field.empty_label is not None or bool(self.field.objetos())
+
+
+class CampoEmMemoria(forms.ModelChoiceField):
+   """Lista que busca os objetos no banco uma vez só por formulário.
+
+   Sem isso, a mesma lista (ambientes, horários, turmas) era consultada de novo
+   para desenhar o campo, para os dados do JavaScript e para o valor padrão.
+   """
+   iterator = IteradorEmMemoria
+   _objetos = None
+
+   def objetos(self):
+      if self._objetos is None:
+         self._objetos = list(self.queryset)
+      return self._objetos
+
+   def _set_queryset(self, queryset):
+      self._objetos = None
+      super()._set_queryset(queryset)
+
+   queryset = property(forms.ModelChoiceField._get_queryset, _set_queryset)
+
+
+class HorarioChoiceField(CampoEmMemoria):
    def label_from_instance(self, horario):
       return str(horario)
 
 
-class ProfessorChoiceField(forms.ModelChoiceField):
+class ProfessorChoiceField(CampoEmMemoria):
    def label_from_instance(self, usuario):
       return nome_exibicao(usuario)
 
@@ -175,6 +213,7 @@ class AgendamentoForm(forms.ModelForm):
          'data': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
       }
       labels = {'ambiente': 'Ambiente', 'turma': 'Turma', 'aula': 'Aula'}
+      field_classes = {'ambiente': CampoEmMemoria, 'turma': CampoEmMemoria}
 
    def __init__(self, *args, usuario=None, **kwargs):
       super().__init__(*args, **kwargs)
@@ -198,7 +237,7 @@ class AgendamentoForm(forms.ModelForm):
       # Nova reserva já vem com o ambiente mais usado (AMBIENTE_PADRAO), a não ser que
       # outro tenha sido escolhido antes (ex.: atalho da grade de disponibilidade)
       if not self.instance.pk and not self.initial.get('ambiente'):
-         padrao = self.fields['ambiente'].queryset.filter(codigo=settings.AMBIENTE_PADRAO).first()
+         padrao = next((a for a in self.fields['ambiente'].objetos() if a.codigo == settings.AMBIENTE_PADRAO), None)
          if padrao:
             self.initial['ambiente'] = padrao.pk
       self.fields['horario'].queryset = horarios.distinct().order_by('inicio')
@@ -246,7 +285,7 @@ class AgendamentoForm(forms.ModelForm):
       """Horários agrupados por turno, na ordem do dia (o JavaScript mostra o turno do escolhido)"""
       nomes = dict(Horario.TURNO_CHOICES)
       grupos = []
-      for horario in self.fields['horario'].queryset:
+      for horario in self.fields['horario'].objetos():
          if not grupos or grupos[-1]['codigo'] != horario.turno:
             grupos.append({'codigo': horario.turno, 'turno': nomes[horario.turno], 'horarios': []})
          grupos[-1]['horarios'].append({
@@ -268,7 +307,7 @@ class AgendamentoForm(forms.ModelForm):
       """Turmas agrupadas por segmento (o JavaScript separa os grupos e mostra o segmento da escolhida)"""
       ano = timezone.localdate().year
       grupos = []
-      for turma in self.fields['turma'].queryset:
+      for turma in self.fields['turma'].objetos():
          chave = (turma.ano, turma.segmento_id)
          if not grupos or grupos[-1]['chave'] != chave:
             grupos.append({

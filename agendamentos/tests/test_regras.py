@@ -81,3 +81,27 @@ class SessaoTest(BaseTestCase):
         cookie = resposta.cookies.get(settings.SESSION_COOKIE_NAME)
         self.assertIsNotNone(cookie)
         self.assertEqual(cookie['max-age'], '')  # cookie de sessão: some ao fechar o navegador
+
+
+class AvisosEmSegundoPlanoTest(BaseTestCase):
+    def test_aviso_sai_numa_thread_depois_de_gravar(self):
+        from unittest import mock
+        from django.test import override_settings
+        reserva = self.criar_agendamento(horario=self.manha_1)
+        self.entrar(self.coordenador)
+        with override_settings(EMAIL_EM_SEGUNDO_PLANO=True), \
+                mock.patch('agendamentos.services.envio.threading.Thread') as thread, \
+                self.captureOnCommitCallbacks(execute=True):
+            resposta = self.client.post(reverse('deletar_agendamento', args=[reserva.pk]))
+        self.assertEqual(resposta.status_code, 302)
+        self.assertEqual(len(mail.outbox), 0)  # não saiu durante o clique
+        thread.assert_called_once()
+        self.assertEqual(thread.call_args.kwargs['args'][2], ['prof_a@example.com'])
+        thread.return_value.start.assert_called_once()
+
+    def test_falha_no_envio_nao_derruba_nada(self):
+        from unittest import mock
+        from ..services.envio import _enviar
+        with mock.patch('agendamentos.services.envio.send_mail', side_effect=OSError('sem rede')), \
+                self.assertLogs('agendamentos.services.envio', level='ERROR'):
+            _enviar('Assunto', 'Corpo', ['a@example.com'])

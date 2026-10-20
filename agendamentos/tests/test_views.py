@@ -464,3 +464,21 @@ class ReservaPelaDisponibilidadeTest(BaseTestCase):
         self.assertNotContains(self.client.get(self.url()), 'id="modal-novo"')
         self.client.post(self.url(), self.dados_formulario(ambiente=self.sala.pk))
         self.assertFalse(Agendamento.objects.filter(aula='Robótica').exists())
+
+
+class ConsultasDoFormularioTest(BaseTestCase):
+    def test_cada_lista_do_formulario_e_buscada_uma_vez(self):
+        import collections
+        import re
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+        self.entrar(self.professor)
+        for url in (reverse('home'), reverse('disponibilidade')):
+            with CaptureQueriesContext(connection) as consultas:
+                self.client.get(url)
+            tabelas = collections.Counter(
+                m.group(1) for c in consultas.captured_queries
+                if (m := re.search(r'FROM "(agendamentos_horario|agendamentos_turma)"', c['sql']))
+            )
+            self.assertLessEqual(tabelas['agendamentos_turma'], 1, url)
+            self.assertLessEqual(tabelas['agendamentos_horario'], 2, url)  # a grade da disponibilidade usa a sua

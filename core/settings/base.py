@@ -182,6 +182,9 @@ ANYMAIL = {
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'no-reply@csfx.com')
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
 
+# Avisos por e-mail saem em segundo plano, sem atrasar a tela (ver agendamentos/services/envio.py)
+EMAIL_EM_SEGUNDO_PLANO = env_bool('EMAIL_EM_SEGUNDO_PLANO', True)
+
 # Proteção contra força bruta no login
 LOGIN_MAX_TENTATIVAS = int(os.environ.get('LOGIN_MAX_TENTATIVAS', '5'))
 LOGIN_BLOQUEIO_MINUTOS = int(os.environ.get('LOGIN_BLOQUEIO_MINUTOS', '15'))

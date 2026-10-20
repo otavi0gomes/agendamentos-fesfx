@@ -17,3 +17,5 @@ DATABASES = {
 PASSWORD_HASHERS = ['django.contrib.auth.hashers.MD5PasswordHasher']
 
 EMAIL_BACKEND = 'django.core.mail.backends.locmem.EmailBackend'
+# Nos testes os avisos saem na hora, para aparecerem em mail.outbox
+EMAIL_EM_SEGUNDO_PLANO = False

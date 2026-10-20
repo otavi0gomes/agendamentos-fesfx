@@ -17,6 +17,7 @@ from django.views.decorators.http import require_POST
 from ..forms import RegistroForm
 from ..models import PerfilUsuario
 from ..services import mfa
+from ..services.envio import enviar_depois
 from ..usuarios import normalizar_email, sincronizar_username
 from ..utils import exibir_erros_formulario
 
@@ -39,16 +40,15 @@ def _avisar_dono_do_email(request, email):
     if cache.get(chave, 0) >= 3:
         return
     cache.set(chave, cache.get(chave, 0) + 1, 3600)
-    send_mail(
+    # Em segundo plano: a resposta demora o mesmo que um cadastro novo, sem revelar que o e-mail existe
+    enviar_depois(
         'Tentativa de cadastro com o seu e-mail',
         'Olá!\n\nAlguém tentou criar uma conta no Sistema de Agendamentos CSFX com este e-mail, '
         'que já está cadastrado.\n\n'
         f'Se foi você, entre normalmente: {request.build_absolute_uri(reverse("login"))}\n'
         f'Se esqueceu a senha: {request.build_absolute_uri(reverse("senha_recuperar"))}\n\n'
         'Se não foi você, pode ignorar esta mensagem: nada foi alterado.\n',
-        None,
         [email],
-        fail_silently=True,
     )
 
 
