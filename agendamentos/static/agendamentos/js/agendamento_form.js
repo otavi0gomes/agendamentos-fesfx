@@ -166,6 +166,37 @@
       if (data) data.addEventListener('change', buscarOcupados);
       if (ambiente) ambiente.addEventListener('change', buscarOcupados);
 
+      // Turma: linha suave entre os segmentos e o segmento da escolhida ao lado do rótulo
+      var turma = form.querySelector('[name=turma]');
+      var dadosTurmas = document.getElementById('turmas-dados');
+      var indicadorSegmento = form.querySelector('[data-segmento-escolhido]');
+      if (turma && dadosTurmas) {
+         var segmentos = JSON.parse(dadosTurmas.textContent);
+         var segmentoDaTurma = {};
+         var escolhida = turma.value;
+         var vazia = turma.querySelector('option[value=""]');
+         turma.innerHTML = '';
+         if (vazia) turma.appendChild(vazia);
+         segmentos.forEach(function (grupo, g) {
+            if (g > 0 || vazia) turma.appendChild(document.createElement('hr'));
+            grupo.turmas.forEach(function (item) {
+               segmentoDaTurma[item.id] = grupo;
+               turma.appendChild(new Option(item.rotulo, item.id));
+            });
+         });
+         turma.value = escolhida;
+         var mostrarSegmento = function () {
+            if (!indicadorSegmento) return;
+            var grupo = segmentoDaTurma[turma.value];
+            indicadorSegmento.hidden = !grupo;
+            indicadorSegmento.textContent = grupo ? grupo.nome : '';
+            indicadorSegmento.className = 'etiqueta etiqueta-turno' + (grupo ? ' etiqueta-segmento-' + grupo.codigo : '');
+         };
+         turma.addEventListener('change', mostrarSegmento);
+         form.addEventListener('reset', function () { setTimeout(mostrarSegmento, 0); });
+         mostrarSegmento();
+      }
+
       // Campos de repetição só aparecem quando há recorrência
       var recorrencia = form.querySelector('[name=recorrencia]');
       var blocoRepeticao = form.querySelector('[data-repeticao]');

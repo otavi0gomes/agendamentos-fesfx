@@ -4,7 +4,7 @@
     python manage.py popular_demo --limpar   apaga tudo o que este comando criou
 
 Tudo fica ligado a usuários com e-mail começando por "demo_", sem senha utilizável (ninguém
-entra com eles). Apagar esses usuários apaga as reservas deles junto.
+entra com eles). --limpar apaga esses usuários e as reservas deles.
 """
 
 import random
@@ -17,7 +17,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
 
-from ...models import Agendamento, Ambiente, Horario
+from ...models import Agendamento, Ambiente, Horario, Segmento, Turma
 
 PREFIXO = 'demo_'
 
@@ -64,7 +64,8 @@ class Command(BaseCommand):
 
     def limpar(self):
         usuarios = User.objects.filter(username__startswith=PREFIXO)
-        reservas = Agendamento.objects.filter(usuario__in=usuarios).count()
+        # Excluir uma conta não apaga mais as reservas dela, então as de demonstração saem antes
+        reservas, _ = Agendamento.objects.filter(usuario__in=usuarios).delete()
         total = usuarios.count()
         usuarios.delete()
         self.stdout.write(self.style.SUCCESS(
@@ -97,6 +98,16 @@ class Command(BaseCommand):
         ]
         ocupados = set(Agendamento.objects.filter(data__in=dias_uteis).values_list('data', 'ambiente_id', 'horario_id'))
 
+        turmas = {}
+
+        def turma_cadastrada(segmento, nome):
+            # Usa a turma já cadastrada; se não existir, cadastra no segmento indicado
+            if nome not in turmas:
+                turmas[nome] = Turma.objects.filter(nome=nome).first() or Turma.objects.create(
+                    nome=nome, segmento=Segmento.objects.get(codigo=segmento),
+                )
+            return turmas[nome]
+
         def reservar(professor, data, ambiente, horario, segmento, turma, aula, recorrencia='NENHUMA', serie=None):
             chave = (data, ambiente.pk, horario.pk)
             if chave in ocupados:
@@ -104,7 +115,7 @@ class Command(BaseCommand):
             ocupados.add(chave)
             Agendamento.objects.create(
                 usuario=professor, professor=professor.get_full_name(), data=data, ambiente=ambiente,
-                horario=horario, segmento=segmento, turma=turma, aula=aula, recorrencia=recorrencia, serie=serie,
+                horario=horario, turma=turma_cadastrada(segmento, turma), aula=aula, recorrencia=recorrencia, serie=serie,
             )
             return True
 

@@ -5,7 +5,7 @@ from django.contrib.auth.models import Group, User
 from django.test import TestCase
 from django.utils import timezone
 
-from ..models import Agendamento, Ambiente, Horario
+from ..models import Agendamento, Ambiente, Horario, Segmento, Turma
 
 SENHA = 'senha-de-teste-123'
 
@@ -24,6 +24,11 @@ class BaseTestCase(TestCase):
         cls.tarde_1 = Horario.objects.get(inicio=time(13, 0))
         cls.noite_1 = Horario.objects.get(inicio=time(19, 0))
         cls.grupo_professores = Group.objects.get(name=settings.GRUPO_PROFESSORES)
+        # Segmentos e turmas iniciais vêm da migração 0015
+        cls.ef1 = Segmento.objects.get(codigo='EF_I')
+        cls.ef2 = Segmento.objects.get(codigo='EF_II')
+        cls.em = Segmento.objects.get(codigo='EM')
+        cls.turma_ef2 = Turma.objects.create(nome='2B', segmento=cls.ef2)
 
         cls.professor = cls.criar_usuario('prof_a', first_name='Ana', professor=True)
         cls.outro_professor = cls.criar_usuario('prof_b', first_name='Bruno', professor=True)
@@ -45,6 +50,11 @@ class BaseTestCase(TestCase):
         return usuario
 
     @classmethod
+    def turma(cls, nome, segmento=None):
+        """Turma com esse nome (cadastrada no EF I se ainda não existir)"""
+        return Turma.objects.get_or_create(nome=nome, defaults={'segmento': segmento or cls.ef1})[0]
+
+    @classmethod
     def criar_agendamento(cls, **campos):
         dados = {
             'usuario': cls.professor,
@@ -54,9 +64,11 @@ class BaseTestCase(TestCase):
             'professor': 'Ana',
             'turma': '1A',
             'aula': 'Python Básico',
-            'segmento': 'EF_I',
         }
         dados.update(campos)
+        # Nos testes a turma pode vir só pelo nome
+        if isinstance(dados['turma'], str):
+            dados['turma'] = cls.turma(dados['turma'])
         return Agendamento.objects.create(**dados)
 
     def entrar(self, usuario):
@@ -67,9 +79,8 @@ class BaseTestCase(TestCase):
             'data': self.daqui_5.isoformat(),
             'ambiente': self.lab.pk,
             'horario': self.manha_2.pk,
-            'turma': '2B',
+            'turma': self.turma_ef2.pk,
             'aula': 'Robótica',
-            'segmento': 'EF_II',
             'recorrencia': 'NENHUMA',
         }
         dados.update(campos)

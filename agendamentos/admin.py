@@ -4,7 +4,7 @@ from django.contrib import admin
 from django.http import HttpResponse
 from django.utils import timezone
 
-from .models import Agendamento, Ambiente, CodigoVerificacao, Horario
+from .models import Agendamento, Ambiente, CodigoVerificacao, Horario, Segmento, Turma
 
 
 @admin.register(Ambiente)
@@ -23,6 +23,22 @@ class HorarioAdmin(admin.ModelAdmin):
     ordering = ('inicio',)
 
 
+@admin.register(Segmento)
+class SegmentoAdmin(admin.ModelAdmin):
+    list_display = ('nome', 'codigo', 'ordem', 'ativo')
+    list_editable = ('ordem', 'ativo')
+    search_fields = ('nome', 'codigo')
+
+
+@admin.register(Turma)
+class TurmaAdmin(admin.ModelAdmin):
+    list_display = ('nome', 'segmento', 'ativo')
+    list_editable = ('segmento', 'ativo')
+    list_filter = ('segmento', 'ativo')
+    search_fields = ('nome',)
+    list_select_related = ('segmento',)
+
+
 @admin.action(description='Exportar selecionados para CSV')
 def exportar_csv(modeladmin, request, queryset):
     resposta = HttpResponse(content_type='text/csv; charset=utf-8')
@@ -30,10 +46,10 @@ def exportar_csv(modeladmin, request, queryset):
     resposta.write('﻿')  # BOM para o Excel reconhecer acentos
     escritor = csv.writer(resposta, delimiter=';')
     escritor.writerow(['Data', 'Horário', 'Turno', 'Ambiente', 'Professor', 'Turma', 'Aula', 'Segmento', 'Recorrência'])
-    for a in queryset.select_related('ambiente', 'horario'):
+    for a in queryset.select_related('ambiente', 'horario', 'turma__segmento'):
         escritor.writerow([
             a.data.strftime('%d/%m/%Y'), str(a.horario), a.get_turno_display(), a.ambiente.nome,
-            a.professor, a.turma, a.aula, a.get_segmento_display(), a.get_recorrencia_display(),
+            a.professor, a.turma.nome, a.aula, a.get_segmento_display(), a.get_recorrencia_display(),
         ])
     return resposta
 
@@ -55,11 +71,11 @@ class CodigoVerificacaoAdmin(admin.ModelAdmin):
 
 @admin.register(Agendamento)
 class AgendamentoAdmin(admin.ModelAdmin):
-    list_display = ('data', 'horario', 'turno_display', 'ambiente', 'professor', 'turma', 'aula', 'segmento')
-    list_filter = ('ambiente', 'horario__turno', 'segmento', 'recorrencia', 'data')
-    search_fields = ('professor', 'turma', 'aula', 'usuario__email', 'usuario__first_name', 'usuario__last_name')
+    list_display = ('data', 'horario', 'turno_display', 'ambiente', 'professor', 'turma', 'aula', 'segmento_display')
+    list_filter = ('ambiente', 'horario__turno', 'turma__segmento', 'turma', 'recorrencia', 'data')
+    search_fields = ('professor', 'turma__nome', 'aula', 'usuario__email', 'usuario__first_name', 'usuario__last_name')
     date_hierarchy = 'data'
-    list_select_related = ('ambiente', 'horario', 'usuario')
+    list_select_related = ('ambiente', 'horario', 'usuario', 'turma__segmento')
     autocomplete_fields = ('usuario',)
     readonly_fields = ('serie', 'criado_em', 'atualizado_em')
     actions = [exportar_csv]
@@ -68,3 +84,7 @@ class AgendamentoAdmin(admin.ModelAdmin):
     @admin.display(description='Turno', ordering='horario__turno')
     def turno_display(self, obj):
         return obj.get_turno_display()
+
+    @admin.display(description='Segmento', ordering='turma__segmento__ordem')
+    def segmento_display(self, obj):
+        return obj.get_segmento_display()

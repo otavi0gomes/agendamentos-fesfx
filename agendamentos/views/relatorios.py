@@ -39,7 +39,7 @@ def relatorios(request):
     rotulos_turno = dict(Horario.TURNO_CHOICES)
     por_turno = agendamentos.values('horario__turno').annotate(total=Count('id')).order_by('-total')
     por_ambiente = agendamentos.values('ambiente__nome').annotate(total=Count('id')).order_by('-total')
-    por_turma = agendamentos.values('turma').annotate(total=Count('id')).order_by('-total', 'turma')
+    por_turma = agendamentos.values('turma__nome').annotate(total=Count('id')).order_by('-total', 'turma__nome')
 
     por_dia = [0] * 7
     for data in agendamentos.values_list('data', flat=True):

@@ -4,7 +4,7 @@ from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.models import User
 from django.utils import timezone
 
-from .models import Agendamento, Ambiente, Horario
+from .models import Agendamento, Ambiente, Horario, Turma
 from .usuarios import normalizar_email, separar_nome, sincronizar_username
 
 
@@ -161,11 +161,11 @@ class AgendamentoForm(forms.ModelForm):
    class Meta:
       model = Agendamento
       # recorrencia, quantidade e pular_fim_de_semana são tratados pelo serviço de criação
-      fields = ('data', 'ambiente', 'horario', 'segmento', 'turma', 'aula')
+      fields = ('data', 'ambiente', 'horario', 'turma', 'aula')
       widgets = {
          'data': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
       }
-      labels = {'ambiente': 'Ambiente', 'turma': 'Turma', 'aula': 'Aula', 'segmento': 'Segmento'}
+      labels = {'ambiente': 'Ambiente', 'turma': 'Turma', 'aula': 'Aula'}
 
    def __init__(self, *args, usuario=None, **kwargs):
       super().__init__(*args, **kwargs)
@@ -173,15 +173,21 @@ class AgendamentoForm(forms.ModelForm):
 
       ambientes = Ambiente.objects.filter(ativo=True)
       horarios = Horario.objects.filter(ativo=True)
-      # Ao editar, mantém visível um ambiente/horário que tenha sido desativado depois
+      turmas = Turma.objects.filter(ativo=True)
+      # Ao editar, mantém visível um ambiente/horário/turma que tenha sido desativado depois
       if self.instance.pk:
          ambientes = Ambiente.objects.filter(pk=self.instance.ambiente_id) | ambientes
          horarios = Horario.objects.filter(pk=self.instance.horario_id) | horarios
+         turmas = Turma.objects.filter(pk=self.instance.turma_id) | turmas
+      # O segmento não é escolhido: vem da turma (cada turma pertence a um segmento no banco)
+      self.fields['turma'].queryset = turmas.distinct().select_related('segmento').order_by('segmento__ordem', 'nome')
+      self.fields['turma'].empty_label = 'Escolha a turma'
+      self.fields['turma'].widget.attrs['class'] = 'lista-agrupada'
       self.fields['ambiente'].queryset = ambientes.distinct()
       self.fields['ambiente'].empty_label = None
       self.fields['horario'].queryset = horarios.distinct().order_by('inicio')
       self.fields['horario'].empty_label = None
-      self.fields['horario'].widget.attrs['class'] = 'lista-horarios'
+      self.fields['horario'].widget.attrs['class'] = 'lista-agrupada lista-horarios'
       self.fields['horarios_extras'].queryset = self.fields['horario'].queryset
 
       self.fields['data'].widget.attrs['min'] = timezone.localdate().isoformat()
@@ -208,6 +214,15 @@ class AgendamentoForm(forms.ModelForm):
          if not grupos or grupos[-1]['codigo'] != horario.turno:
             grupos.append({'codigo': horario.turno, 'turno': nomes[horario.turno], 'horarios': []})
          grupos[-1]['horarios'].append({'id': horario.pk, 'rotulo': str(horario)})
+      return grupos
+
+   def turmas_por_segmento(self):
+      """Turmas agrupadas por segmento (o JavaScript separa os grupos e mostra o segmento da escolhida)"""
+      grupos = []
+      for turma in self.fields['turma'].queryset:
+         if not grupos or grupos[-1]['codigo'] != turma.segmento.codigo:
+            grupos.append({'codigo': turma.segmento.codigo, 'nome': turma.segmento.nome, 'turmas': []})
+         grupos[-1]['turmas'].append({'id': turma.pk, 'rotulo': turma.nome})
       return grupos
 
    def clean_data(self):

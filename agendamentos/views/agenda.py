@@ -63,7 +63,8 @@ def _aplicar_filtros(request, queryset):
         ambientes = [a.pk for a in Ambiente.objects.all() if termo in normalizar_texto(a.nome)]
         turnos = [valor for valor, rotulo in Horario.TURNO_CHOICES if termo in normalizar_texto(rotulo)]
         queryset = queryset.filter(
-            Q(turma__icontains=filtros['busca'])
+            Q(turma__nome__icontains=filtros['busca'])
+            | Q(turma__segmento__nome__icontains=filtros['busca'])
             | Q(aula__icontains=filtros['busca'])
             | Q(professor__icontains=filtros['busca'])
             | Q(ambiente__in=ambientes)
@@ -320,7 +321,7 @@ def _dias_do_mes(base, mes):
     for agendamento in base.filter(data__gte=mes, data__lt=proximo):
         dias.setdefault(agendamento.data.isoformat(), []).append({
             'horario': str(agendamento.horario),
-            'turma': agendamento.turma,
+            'turma': agendamento.turma.nome,
             'aula': agendamento.aula,
             'turno': agendamento.get_turno_display(),
             'ambiente': agendamento.ambiente.nome,

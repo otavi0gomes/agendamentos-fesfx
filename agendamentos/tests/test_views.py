@@ -187,10 +187,10 @@ class EditarExcluirTest(BaseTestCase):
     def test_editar_invalido_mostra_erros(self):
         self.entrar(self.professor)
         resposta = self.client.post(
-            reverse('editar_agendamento', args=[self.agendamento.pk]), self.dados_formulario(segmento='INVALIDO'),
+            reverse('editar_agendamento', args=[self.agendamento.pk]), self.dados_formulario(turma='999999'),
         )
         self.assertEqual(resposta.status_code, 200)
-        self.assertIn('segmento', resposta.context['form'].errors)
+        self.assertIn('turma', resposta.context['form'].errors)
 
     def test_outro_professor_nao_edita_nem_exclui(self):
         self.entrar(self.outro_professor)

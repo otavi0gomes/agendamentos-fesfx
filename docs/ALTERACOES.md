@@ -70,7 +70,7 @@ O projeto original não estava sob controle de versão. A tag `v1.0.0` já inclu
 
 ## 3. Banco de dados
 
-Migrações novas: `0008` a `0014` (a `0012` faz o login interno de cada usuário comum ser o próprio e-mail; a `0013` cria a tabela dos códigos de verificação; a `0014` cria o perfil com a confirmação de e-mail e faz as reservas sobreviverem à exclusão da conta). Foram testadas antes numa cópia do banco, inclusive o caminho de volta (rollback).
+Migrações novas: `0008` a `0015` (a `0012` faz o login interno de cada usuário comum ser o próprio e-mail; a `0013` cria a tabela dos códigos de verificação; a `0014` cria o perfil com a confirmação de e-mail e faz as reservas sobreviverem à exclusão da conta; a `0015` transforma turma e segmento em cadastros). Foram testadas antes numa cópia do banco, inclusive o caminho de volta (rollback).
 
 - **Novos modelos `Ambiente` e `Horario`.** A migração cria os 3 ambientes e os 15 horários que eram fixos no código. Ambientes e horários podem ser desativados sem apagar o histórico.
 - **`Agendamento.ambiente` e `Agendamento.horario`** passaram de texto (`'LAB_INFO'`, `'07:00-07:50'`) para referências a esses modelos. Os 4 agendamentos existentes foram convertidos.
@@ -79,6 +79,7 @@ Migrações novas: `0008` a `0014` (a `0012` faz o login interno de cada usuári
 - **Recorrência:** além de "Não recorrente" e "Diária", agora há "Semanal".
 - **Índices** por usuário + data e por data + ambiente.
 - **Grupo Professores** criado com as permissões de agendamento, já com quem era `is_staff`.
+- **Novos modelos `Segmento` e `Turma`.** A turma, que era texto livre, e o segmento, que era um código, viram cadastros; cada turma pertence a um segmento e a reserva aponta para a turma.
 - **Histórico preservado**: no original, excluir uma conta apagava todas as reservas dela. Agora as reservas ficam (sem dono).
 
 ## 4. Funcionalidades novas

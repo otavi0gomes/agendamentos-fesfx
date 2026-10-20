@@ -63,7 +63,7 @@ def gerar_pdf_agendamentos(agendamentos, usuario, descricao_filtro, incluir_prof
             str(agendamento.horario),
             agendamento.get_turno_display(),
             Paragraph(escape(agendamento.ambiente.nome), celula),
-            Paragraph(escape(agendamento.turma), celula),
+            Paragraph(escape(agendamento.turma.nome), celula),
             Paragraph(escape(agendamento.aula), celula),
             agendamento.get_segmento_display(),
         ]

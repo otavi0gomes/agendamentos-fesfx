@@ -56,6 +56,35 @@ class Horario(models.Model):
         return f'{self.inicio:%H:%M}-{self.fim:%H:%M}'
 
 
+class Segmento(models.Model):
+    """Etapa de ensino (EF I, EF II, EM). Cada turma pertence a um segmento."""
+
+    codigo = models.CharField(max_length=10, unique=True, help_text='Código interno (ex.: EF_I)')
+    nome = models.CharField(max_length=50, unique=True, help_text='Como aparece no sistema (ex.: EF I)')
+    ordem = models.PositiveSmallIntegerField(default=0, help_text='Posição nas listas (menor primeiro)')
+    ativo = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ['ordem', 'nome']
+
+    def __str__(self):
+        return self.nome
+
+
+class Turma(models.Model):
+    """Turma da escola (ex.: 7º B). O segmento da reserva vem da turma."""
+
+    nome = models.CharField(max_length=50, unique=True)
+    segmento = models.ForeignKey(Segmento, on_delete=models.PROTECT, related_name='turmas')
+    ativo = models.BooleanField(default=True, help_text='Turmas inativas não aparecem para novas reservas')
+
+    class Meta:
+        ordering = ['segmento__ordem', 'nome']
+
+    def __str__(self):
+        return self.nome
+
+
 class PerfilUsuario(models.Model):
     """Dados extras da conta que o User do Django não tem"""
 
@@ -130,16 +159,10 @@ class AgendamentoQuerySet(models.QuerySet):
         return self.filter(Q(data__gt=agora.date()) | Q(data=agora.date(), horario__fim__gt=agora.time()))
 
     def com_relacionados(self):
-        return self.select_related('ambiente', 'horario', 'usuario')
+        return self.select_related('ambiente', 'horario', 'usuario', 'turma__segmento')
 
 
 class Agendamento(models.Model):
-    SEGMENTO_CHOICES = [
-        ('EF_I', 'EF I'),
-        ('EF_II', 'EF II'),
-        ('EM', 'EM'),
-    ]
-
     NENHUMA = 'NENHUMA'
     DIARIA = 'DIARIA'
     SEMANAL = 'SEMANAL'
@@ -155,9 +178,8 @@ class Agendamento(models.Model):
     ambiente = models.ForeignKey(Ambiente, on_delete=models.PROTECT, related_name='agendamentos')
     horario = models.ForeignKey(Horario, on_delete=models.PROTECT, related_name='agendamentos')
     professor = models.CharField(max_length=100)
-    turma = models.CharField(max_length=50)
+    turma = models.ForeignKey(Turma, on_delete=models.PROTECT, related_name='agendamentos')
     aula = models.CharField(max_length=100)
-    segmento = models.CharField(max_length=10, choices=SEGMENTO_CHOICES, default='EF_I')
     recorrencia = models.CharField(
         max_length=10, choices=RECORRENCIA_CHOICES, default=NENHUMA, verbose_name='Recorrência'
     )
@@ -189,6 +211,14 @@ class Agendamento(models.Model):
 
     def get_turno_display(self):
         return self.horario.get_turno_display()
+
+    @property
+    def segmento(self):
+        """O segmento vem da turma"""
+        return self.turma.segmento
+
+    def get_segmento_display(self):
+        return self.turma.segmento.nome
 
     @property
     def inicio(self):

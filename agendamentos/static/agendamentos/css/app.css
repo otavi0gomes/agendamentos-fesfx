@@ -347,27 +347,34 @@ option:disabled { color: var(--texto-suave); }
 .etiqueta-neutra { background: var(--superficie-2); color: var(--texto-suave); }
 .etiqueta-turno { margin-left: .4rem; font-size: .7rem; padding: .05rem .5rem; vertical-align: middle; }
 .etiqueta-turno[hidden] { display: none; }
-/* Lista de horários. Nos navegadores que permitem (Chrome/Edge recentes), a lista
+/* Listas de horário e de turma. Nos navegadores que permitem (Chrome/Edge recentes), a lista
    aberta é desenhada pela página, com uma linha bem suave separando os turnos.
    Nos outros, fica a lista padrão do navegador, com a linha dele. */
 select hr { border: 0; border-top: 1px solid var(--separador-turno); margin: .2rem .5rem; }
 :root { --separador-turno: #eef1f5; }
 :root[data-tema="escuro"] { --separador-turno: #223049; }
 @supports (appearance: base-select) {
-   select.lista-horarios, select.lista-horarios::picker(select) { appearance: base-select; }
-   select.lista-horarios { display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
-   select.lista-horarios::picker-icon { color: var(--texto-suave); }
-   select.lista-horarios::picker(select) {
+   select.lista-agrupada, select.lista-agrupada::picker(select) { appearance: base-select; }
+   select.lista-agrupada { display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+   select.lista-agrupada::picker-icon { color: var(--texto-suave); }
+   select.lista-agrupada::picker(select) {
       border: 1px solid var(--borda); border-radius: var(--raio-pequeno);
       background: var(--superficie); color: var(--texto);
       box-shadow: var(--sombra); padding: .25rem 0; margin-top: .25rem; max-height: 22rem;
    }
-   select.lista-horarios option { padding: .4rem .75rem; font-size: .92rem; }
-   select.lista-horarios option::checkmark { display: none; }
-   select.lista-horarios option:hover, select.lista-horarios option:focus-visible { background: var(--superficie-2); outline: none; }
-   select.lista-horarios option:checked { background: var(--cor-primaria-suave); color: var(--cor-primaria); font-weight: 500; }
-   select.lista-horarios option:disabled { color: var(--texto-suave); opacity: .6; cursor: default; background: none; }
+   select.lista-agrupada option { padding: .4rem .75rem; font-size: .92rem; }
+   select.lista-agrupada option::checkmark { display: none; }
+   select.lista-agrupada option:hover, select.lista-agrupada option:focus-visible { background: var(--superficie-2); outline: none; }
+   select.lista-agrupada option:checked { background: var(--cor-primaria-suave); color: var(--cor-primaria); font-weight: 500; }
+   select.lista-agrupada option:disabled { color: var(--texto-suave); opacity: .6; cursor: default; background: none; }
 }
+/* Segmento da turma escolhida (ao lado do rótulo Turma) */
+.etiqueta-segmento-EF_I { background: #e6efff; color: #1f4fa3; }
+.etiqueta-segmento-EF_II { background: #fde9ee; color: #a3324c; }
+.etiqueta-segmento-EM { background: #eaf4e2; color: #3f6c1e; }
+:root[data-tema="escuro"] .etiqueta-segmento-EF_I { background: #1b2c4f; color: #9dbcf5; }
+:root[data-tema="escuro"] .etiqueta-segmento-EF_II { background: #45202b; color: #f2a5b8; }
+:root[data-tema="escuro"] .etiqueta-segmento-EM { background: #233a17; color: #a9d68a; }
 
 /* ---------- Lista de agendamentos ---------- */
 

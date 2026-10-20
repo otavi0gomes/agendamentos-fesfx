@@ -1,5 +1,6 @@
 {# Campos do agendamento. Usado no modal de criação e na página de edição. #}
 {{ form.horarios_por_turno|json_script:"horarios-dados" }}
+{{ form.turmas_por_segmento|json_script:"turmas-dados" }}
 <div class="formulario formulario-2col">
    {% if conflitos %}
    <div class="bloco-conflitos">
@@ -33,8 +34,13 @@
       {% endif %}
       {% for erro in form.horario.errors %}<span class="campo-erro">{{ erro }}</span>{% endfor %}
    </div>
-   {% include 'agendamentos/partials/campo.html' with campo=form.turma %}
-   {% include 'agendamentos/partials/campo.html' with campo=form.segmento %}
+   <div class="campo{% if form.turma.errors %} com-erro{% endif %}">
+      {# O segmento ao lado do rótulo acompanha a turma escolhida #}
+      <label for="{{ form.turma.id_for_label }}">{{ form.turma.label }}
+         <span class="etiqueta etiqueta-turno" data-segmento-escolhido aria-live="polite" hidden></span></label>
+      {{ form.turma }}
+      {% for erro in form.turma.errors %}<span class="campo-erro">{{ erro }}</span>{% endfor %}
+   </div>
    {% include 'agendamentos/partials/campo.html' with campo=form.aula largo=True %}
 
    <div class="campo campo-largo">
