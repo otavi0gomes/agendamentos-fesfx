@@ -10,10 +10,11 @@ Reserva de ambientes da escola (Laboratório de Informática, Sala Invertida, An
 - **Recorrência** (administradores): diária, com opção de pular fins de semana, ou semanal. Se alguma data estiver ocupada, o sistema lista os conflitos e pergunta se deve criar só as livres. A série inteira é salva de uma vez e pode ser excluída junta.
 - **Calendário** mensal, **histórico** e **relatórios** (por ambiente, turno, dia da semana e turma) com filtro de período.
 - **PDF** das reservas com logo e filtros; **CSV** pelo admin.
-- **Coordenação** vê e gerencia as reservas de todos.
+- **Coordenação** vê e gerencia as reservas de todos; o dono recebe um e-mail quando a coordenação altera ou exclui a reserva dele.
+- **Usuários e grupos** (administrador): liberar quem se cadastrou, criar contas, mudar papéis, desativar sem perder o histórico, gerenciar grupos e **baixar backup**.
 - **Verificação em duas etapas**: código de 6 dígitos enviado por e-mail a cada login, com opção de confiar no navegador por 30 dias.
-- Cadastro só com nome e e-mail, login pelo e-mail (só o administrador tem nome de usuário), recuperação de senha por e-mail, troca de senha no perfil, bloqueio após tentativas de login erradas.
-- Tema claro/escuro e layout para celular.
+- Cadastro só com nome e e-mail, confirmado por código; login pelo e-mail (só o administrador tem nome de usuário), recuperação de senha por e-mail, troca de senha no perfil, bloqueio após tentativas de login erradas.
+- Tema claro/escuro e layout para celular. Sessão termina ao fechar o navegador; CSP em todas as páginas.
 
 Permissões e acesso: [docs/AUTENTICACAO.md](docs/AUTENTICACAO.md). Histórico de versões: [CHANGELOG.md](CHANGELOG.md).
 
@@ -107,7 +108,7 @@ Para lançar uma nova versão:
 
 ## Backup do banco
 
-Antes de migrações que alteram dados:
+O administrador baixa um backup pelo menu do usuário (**Baixar backup**). Pelo terminal, antes de migrações que alteram dados:
 
 ```bash
 python manage.py dumpdata --natural-foreign --indent 2 -o backups/backup.json

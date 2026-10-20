@@ -6,6 +6,41 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.11.0] - 2026-10-20
+
+Rodada de melhorias a partir de uma revisão de testes. **Exige `python manage.py migrate`** (migração 0014).
+
+### Adicionado
+- **Tela "Usuários e grupos"** (menu do usuário, só para o administrador). Sem precisar do painel avançado:
+  - lista com busca (sem diferenciar acentos) e filtros: aguardando liberação, professores, coordenação, administradores, desativados;
+  - criar conta (a pessoa recebe por e-mail o link para definir a senha), editar nome, e-mail, papel e grupos;
+  - **Liberar** quem se cadastrou com um clique;
+  - desativar (com opção de liberar as reservas futuras) e reativar contas; reenviar o link de senha;
+  - criar, editar e excluir grupos, com membros e permissões. O grupo "Professores" não pode ser excluído nem renomeado.
+  - O sistema impede o administrador de tirar o próprio acesso e de rebaixar ou desativar o último administrador.
+- **Baixar backup** no menu do administrador: um arquivo JSON com usuários, grupos, ambientes, horários e reservas.
+- **Cadastro confirma o e-mail**: a conta só é criada depois do código de 6 dígitos enviado para o endereço informado. O pedido vale por 1 hora.
+- `CADASTRO_DOMINIOS` no `.env` limita o cadastro a domínios da escola (ex.: `csfx.com.br`).
+- **Trocar o e-mail no perfil também pede o código**, enviado para o endereço novo; o antigo recebe um aviso.
+- Quando a coordenação edita ou exclui a reserva de outra pessoa, **o dono recebe um e-mail** com o que mudou e quem mudou.
+- **Páginas de erro** (400, 403, 404, 500 e falha de CSRF) com o visual do sistema e botão para voltar.
+- **Política de segurança de conteúdo (CSP)** em todas as páginas: o navegador só executa scripts do próprio sistema e do cdnjs. O Chart.js é conferido por hash (SRI). Um script injetado numa página não roda.
+- Disponibilidade: **escolher um ambiente só** (bom no celular).
+
+### Alterado
+- **Excluir uma conta não apaga mais o histórico**: as reservas ficam, sem dono. O normal agora é desativar a conta pela tela de usuários.
+- **Reservas que já aconteceram fazem parte do histórico**: o professor não as exclui (só a coordenação), e excluir uma série nunca apaga as datas passadas.
+- **A sessão termina ao fechar o navegador** e depois de 8 horas sem uso (`SESSAO_HORAS`, `SESSAO_FECHA_COM_NAVEGADOR`). Antes durava 2 semanas.
+- O cadastro não revela mais se um e-mail já tem conta: o dono do e-mail recebe um aviso e a tela é a mesma de um cadastro novo.
+- Disponibilidade: no celular, a coluna do horário e o nome do turno ficam fixos ao rolar a grade para o lado.
+- Calendário: carrega **um mês por vez** em vez do histórico inteiro. O mês exibido fica no endereço.
+- Nova reserva já começa no dia de hoje, e **Cancelar** limpa o formulário e os horários adicionados.
+- Os números do resumo da Agenda e do Calendário saem de uma consulta só.
+- `emails_dev/` apaga sozinho os arquivos com mais de 7 dias.
+
+### Testes
+- 195 testes (eram 136). Novos casos: corrida entre duas pessoas reservando o mesmo horário, série sem nenhum horário livre, filtro com data inválida, limite de códigos na primeira etapa do login, cookie de navegador confiável adulterado, política de CSP e scripts/estilos inline nas páginas.
+
 ## [2.10.0] - 2026-10-20
 
 ### Adicionado

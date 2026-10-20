@@ -4,24 +4,34 @@
 
 | Perfil | Como obter | Pode |
 |---|---|---|
-| **Usuário registrado** | Cria a conta em `/registrar/` só com nome, e-mail e senha | Entrar, ver a disponibilidade dos ambientes, editar o próprio perfil |
-| **Professor** | Coordenação adiciona a conta ao grupo **Professores** no admin | Tudo acima + criar, editar e excluir as próprias reservas. Vê **só as próprias** reservas; na Disponibilidade, as de outras pessoas aparecem apenas como "Reservado" |
-| **Coordenação** (`is_staff`) | Marcada como "Membro da equipe" no admin | Ver as reservas de todos pelo seletor "Meus \| Todos" (abre em "Meus"), editar/excluir qualquer reserva, acessar o admin (em **Administração**, no menu do usuário, no canto superior direito) |
-| **Administrador** (`is_superuser`) | `python manage.py createsuperuser` | Tudo + abrir as telas já em "Todos", criar reservas recorrentes (diárias ou semanais) e alterar uma reserva clicando nela na grade de Disponibilidade |
+| **Aguardando liberação** | Cria a conta em `/registrar/` com nome, e-mail e senha e confirma o e-mail com o código recebido | Entrar, ver a disponibilidade dos ambientes, editar o próprio perfil |
+| **Professor** | Administrador escolhe o papel **Professor** em **Usuários e grupos** (é o grupo **Professores**) | Tudo acima + criar, editar e excluir as próprias reservas futuras (as que já aconteceram ficam no histórico). Vê **só as próprias** reservas; na Disponibilidade, as de outras pessoas aparecem apenas como "Reservado" |
+| **Coordenação** (`is_staff`) | Papel **Coordenação** em **Usuários e grupos** | Ver as reservas de todos pelo seletor "Meus \| Todos" (abre em "Meus"), editar/excluir qualquer reserva (inclusive passadas; o dono recebe um e-mail avisando), acessar o admin (em **Administração**, no menu do usuário, no canto superior direito) |
+| **Administrador** (`is_superuser`) | `python manage.py createsuperuser` | Tudo + a tela **Usuários e grupos**, o botão **Baixar backup**, abrir as telas já em "Todos", criar reservas recorrentes (diárias ou semanais) e alterar uma reserva clicando nela na grade de Disponibilidade |
 
 Uma conta nova **não agenda** até ser liberada. A tela inicial explica isso para o usuário.
 
-### Liberar um professor
+### Tela "Usuários e grupos" (administrador)
 
-1. Entre com uma conta da coordenação e abra **Administração** no menu do usuário (ou acesse `/admin/`).
-2. **Usuários** → escolha a pessoa.
-3. Em **Grupos**, adicione **Professores** e salve.
+No menu do usuário (canto superior direito), **Usuários e grupos** abre `/usuarios/`:
+
+- **Liberar um professor**: filtre por "Aguardando liberação" e clique em **Liberar**. Ou abra a pessoa, escolha o papel e salve.
+- **Criar conta**: **+ Novo usuário**, com nome, e-mail e papel. A pessoa recebe por e-mail um link para definir a própria senha (o link pode ser reenviado na tela da pessoa).
+- **Desativar** em vez de excluir: a pessoa não entra mais, o histórico fica, e dá para liberar as reservas futuras dela na mesma hora. **Reativar** desfaz.
+- **Grupos**: criar, renomear, escolher membros e permissões. O grupo **Professores** é o que dá o direito de agendar e não pode ser excluído nem renomeado.
+- O sistema não deixa o administrador tirar o próprio acesso nem rebaixar ou desativar o último administrador.
+- **Baixar backup** (no mesmo menu) gera um JSON com usuários, grupos, ambientes, horários e reservas, que pode ser restaurado com `python manage.py loaddata`.
+
+O painel avançado do Django (`/admin/`) continua disponível em **Administração (avançado)**.
 
 Na migração para a versão 2.0, quem já era professor pela regra antiga (`is_staff`) foi colocado no grupo automaticamente.
 
 ## Identificação e login
 
 - Usuários comuns (professores, coordenação, contas aguardando liberação) **não têm nome de usuário**: são identificados pelo **e-mail**. O cadastro pede só nome, e-mail e senha.
+- **O cadastro confirma o e-mail**: a conta só passa a valer depois do código de 6 dígitos enviado para o endereço informado (prazo de 1 hora). Quem fechou a página pode entrar com o e-mail e a senha para receber um código novo.
+- O cadastro **não revela** se um e-mail já tem conta: nesse caso, o dono do e-mail recebe um aviso e a tela é a mesma.
+- `CADASTRO_DOMINIOS` no `.env` limita o cadastro a domínios da escola (ex.: `csfx.com.br`). Vazio aceita qualquer domínio.
 - `/login/` com **e-mail e senha** (sem diferenciar maiúsculas).
 - Só o **administrador** (superusuário) tem nome de usuário: pode entrar com ele ou com o e-mail. Um nome de usuário digitado por quem não é administrador é recusado.
 - Internamente o Django exige um nome de usuário único; para usuários comuns ele é preenchido automaticamente com o e-mail e acompanha o e-mail quando ele muda no perfil. A migração 0012 converteu as contas que já existiam.
@@ -63,6 +73,8 @@ Vale para **todos os usuários**, inclusive o administrador e o login do `/admin
 
 Em `/perfil/` o usuário altera o **nome** e o **e-mail** (validado e único; é o que ele usa para entrar) e a própria senha.
 
+Trocar o e-mail pede o código enviado para o **endereço novo**; enquanto não for confirmado, o login continua sendo o e-mail antigo, que recebe um aviso da troca.
+
 ## Segurança
 
 - Senhas com hash PBKDF2 (padrão do Django) e validadores de força.
@@ -70,3 +82,5 @@ Em `/perfil/` o usuário altera o **nome** e o **e-mail** (validado e único; é
 - O redirecionamento `?next=` após o login só aceita endereços do próprio site.
 - Textos digitados pelos usuários são escapados nas páginas, no calendário e no PDF.
 - Em produção (`core.settings.prod`): HTTPS obrigatório, cookies seguros, HSTS e `X-Frame-Options: DENY`.
+- **Sessão curta**: termina ao fechar o navegador e depois de 8 horas sem uso (`SESSAO_HORAS`, `SESSAO_FECHA_COM_NAVEGADOR`). Os computadores da escola são compartilhados.
+- **Política de segurança de conteúdo (CSP)** em todas as páginas: só rodam scripts do próprio sistema (o do tema leva um nonce) e o Chart.js do cdnjs, conferido por hash (SRI). Nenhuma página usa `onclick=` ou `style=` no HTML. Se um texto malicioso escapasse para a página, o navegador não o executaria.

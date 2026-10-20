@@ -63,11 +63,14 @@ O projeto original não estava sob controle de versão. A tag `v1.0.0` já inclu
 | Cadastro e login com nome de usuário | Cadastro só com nome e e-mail; login pelo e-mail. Só o administrador tem nome de usuário |
 | Qualquer `is_staff` podia agendar; contas novas não tinham caminho claro | Grupo **Professores** controla quem agenda; a tela avisa quem aguarda liberação |
 | Com `DEBUG` ausente do `.env`, o HTTPS forçado ligava até no computador local | `dev` sem HTTPS; `prod` com HTTPS, cookies seguros, HSTS, `nosniff` e `X-Frame-Options: DENY`, e exige `DJANGO_SECRET_KEY` |
+| Cadastro aceitava qualquer e-mail e dizia quando ele já tinha conta | E-mail confirmado por código; o cadastro não revela contas existentes; domínios podem ser limitados (`CADASTRO_DOMINIOS`) |
+| Sessão de 2 semanas | Termina ao fechar o navegador e após 8 horas sem uso |
+| Scripts e estilos escritos no HTML, Chart.js sem conferência | Política de segurança de conteúdo (CSP) em todas as páginas; Chart.js conferido por hash (SRI) |
 | `.gitignore` só com `.env` | Ignora também ambientes virtuais, cache do Python, logs, backups e banco SQLite |
 
 ## 3. Banco de dados
 
-Migrações novas: `0008` a `0013` (a `0012` faz o login interno de cada usuário comum ser o próprio e-mail; a `0013` cria a tabela dos códigos de verificação). Foram testadas antes numa cópia do banco, inclusive o caminho de volta (rollback).
+Migrações novas: `0008` a `0014` (a `0012` faz o login interno de cada usuário comum ser o próprio e-mail; a `0013` cria a tabela dos códigos de verificação; a `0014` cria o perfil com a confirmação de e-mail e faz as reservas sobreviverem à exclusão da conta). Foram testadas antes numa cópia do banco, inclusive o caminho de volta (rollback).
 
 - **Novos modelos `Ambiente` e `Horario`.** A migração cria os 3 ambientes e os 15 horários que eram fixos no código. Ambientes e horários podem ser desativados sem apagar o histórico.
 - **`Agendamento.ambiente` e `Agendamento.horario`** passaram de texto (`'LAB_INFO'`, `'07:00-07:50'`) para referências a esses modelos. Os 4 agendamentos existentes foram convertidos.
@@ -76,6 +79,7 @@ Migrações novas: `0008` a `0013` (a `0012` faz o login interno de cada usuári
 - **Recorrência:** além de "Não recorrente" e "Diária", agora há "Semanal".
 - **Índices** por usuário + data e por data + ambiente.
 - **Grupo Professores** criado com as permissões de agendamento, já com quem era `is_staff`.
+- **Histórico preservado**: no original, excluir uma conta apagava todas as reservas dela. Agora as reservas ficam (sem dono).
 
 ## 4. Funcionalidades novas
 
@@ -90,6 +94,8 @@ Migrações novas: `0008` a `0013` (a `0012` faz o login interno de cada usuári
 - **PDF** em paisagem, com logo, filtros, total e coluna de professor para a coordenação.
 - **Admin**: ambientes e horários editáveis; agendamentos com filtros, busca, navegação por data e **exportação para CSV**.
 - **Perfil** com troca de senha e lista dos grupos.
+- **Usuários e grupos**: tela do administrador para liberar professores, criar e desativar contas, mudar papéis, gerenciar grupos e baixar backup, sem precisar do painel do Django.
+- **Cadastro com confirmação de e-mail** e **troca de e-mail com código**; o dono é avisado quando a coordenação muda ou exclui a reserva dele.
 - O ícone da aba (`/favicon.ico`) deixou de dar erro 404 em toda página.
 
 ## 5. Telas
@@ -100,6 +106,7 @@ Migrações novas: `0008` a `0013` (a `0012` faz o login interno de cada usuári
 - **Edição em página própria**, com o mesmo formulário da criação. O modal de edição antigo montava os campos à mão, separado do formulário real.
 - **Exclusão** por modal de confirmação, com página de confirmação para quem estiver sem JavaScript.
 - **Erros** junto do campo que precisa ser corrigido, sem repetir a mensagem no topo.
+- **Páginas de erro** (403, 404, 500...) com o visual do sistema. **Disponibilidade no celular** com coluna de horário fixa e escolha de um ambiente; **calendário** carregado mês a mês.
 - Acessibilidade: rótulos nos botões de ícone, foco visível, `Esc` fecha janelas e o calendário é navegável pelo teclado.
 
 ## 6. Estrutura do código
@@ -134,5 +141,5 @@ Migrações novas: `0008` a `0013` (a `0012` faz o login interno de cada usuári
 
 ```bash
 git log --oneline --decorate
-git diff --stat v1.0.0 v2.9.1
+git diff --stat v1.0.0 v2.11.0
 ```
