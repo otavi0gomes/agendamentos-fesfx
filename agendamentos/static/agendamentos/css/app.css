@@ -372,9 +372,11 @@ select hr { border: 0; border-top: 1px solid var(--separador-turno); margin: .2r
 .etiqueta-segmento-EF_I { background: #e6efff; color: #1f4fa3; }
 .etiqueta-segmento-EF_II { background: #fde9ee; color: #a3324c; }
 .etiqueta-segmento-EM { background: #eaf4e2; color: #3f6c1e; }
+.etiqueta-segmento-OUTROS { background: #fff1dc; color: #8a5300; }
 :root[data-tema="escuro"] .etiqueta-segmento-EF_I { background: #1b2c4f; color: #9dbcf5; }
 :root[data-tema="escuro"] .etiqueta-segmento-EF_II { background: #45202b; color: #f2a5b8; }
 :root[data-tema="escuro"] .etiqueta-segmento-EM { background: #233a17; color: #a9d68a; }
+:root[data-tema="escuro"] .etiqueta-segmento-OUTROS { background: #3d2c12; color: #f0c27a; }
 
 /* ---------- Lista de agendamentos ---------- */
 

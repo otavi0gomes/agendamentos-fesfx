@@ -7,10 +7,20 @@ from .base import BaseTestCase
 
 
 class TurmaESegmentoTest(BaseTestCase):
-    def test_migracao_cria_segmentos_e_turmas_iniciais(self):
-        self.assertEqual(list(Segmento.objects.values_list('nome', flat=True)), ['EF I', 'EF II', 'EM'])
-        self.assertEqual(Turma.objects.get(nome='7º A').segmento, self.ef2)
-        self.assertEqual(Turma.objects.get(nome='1º EM A').segmento, self.em)
+    def test_migracao_cria_segmentos_e_a_lista_de_turmas(self):
+        self.assertEqual(list(Segmento.objects.values_list('nome', flat=True)), ['EF I', 'EF II', 'EM', 'Outros'])
+        ativas = Turma.objects.filter(ativo=True)
+        self.assertEqual(ativas.exclude(nome='2B').count(), 56)  # 2B é criada pelos testes
+        self.assertEqual(Turma.objects.get(nome='10').segmento, self.ef1)
+        self.assertEqual(Turma.objects.get(nome='54').segmento, self.ef1)
+        self.assertEqual(Turma.objects.get(nome='60').segmento, self.ef2)
+        self.assertEqual(Turma.objects.get(nome='94').segmento, self.ef2)
+        self.assertEqual(Turma.objects.get(nome='100').segmento, self.em)
+        self.assertEqual(Turma.objects.get(nome='303').segmento, self.em)
+        for nome in ('INTEGRAL', 'OUTROS', 'INFANTIL', 'SINTESE'):
+            self.assertEqual(Turma.objects.get(nome=nome).segmento.codigo, 'OUTROS')
+        # As da lista inicial da 0015 ficam desativadas (as reservas delas continuam)
+        self.assertFalse(Turma.objects.get(nome='7º A').ativo)
 
     def test_segmento_da_reserva_vem_da_turma(self):
         self.entrar(self.professor)
@@ -28,7 +38,7 @@ class TurmaESegmentoTest(BaseTestCase):
 
     def test_turmas_agrupadas_por_segmento(self):
         grupos = AgendamentoForm(usuario=self.professor).turmas_por_segmento()
-        self.assertEqual([g['nome'] for g in grupos], ['EF I', 'EF II', 'EM'])
+        self.assertEqual([g['nome'] for g in grupos], ['EF I', 'EF II', 'EM', 'Outros'])
         self.assertIn({'id': self.turma_ef2.pk, 'rotulo': '2B'}, grupos[1]['turmas'])
 
     def test_turma_inativa_some_da_nova_reserva_mas_fica_na_edicao(self):

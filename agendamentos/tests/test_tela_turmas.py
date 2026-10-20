@@ -35,10 +35,11 @@ class TelaTurmasTest(BaseTestCase):
         nomes = [t.nome for t in resposta.context['pagina'].object_list]
         self.assertIn('2B', nomes)
         self.assertNotIn('1º EM A', nomes)
-        resposta = self.client.get(reverse('lista_turmas'), {'busca': 'em a'})
-        self.assertEqual({t.segmento for t in resposta.context['pagina'].object_list}, {self.em})
-        self.assertNotIn('Turma Velha', [t.nome for t in resposta.context['pagina'].object_list])
-        resposta = self.client.get(reverse('lista_turmas'), {'situacao': 'inativas'})
+        resposta = self.client.get(reverse('lista_turmas'), {'busca': 'integ'})
+        self.assertEqual([t.nome for t in resposta.context['pagina'].object_list], ['INTEGRAL'])
+        resposta = self.client.get(reverse('lista_turmas'), {'busca': 'velha'})
+        self.assertEqual(list(resposta.context['pagina'].object_list), [])  # inativa não aparece em "Ativas"
+        resposta = self.client.get(reverse('lista_turmas'), {'situacao': 'inativas', 'busca': 'velha'})
         self.assertEqual([t.nome for t in resposta.context['pagina'].object_list], ['Turma Velha'])
 
     def test_cria_turma_e_ja_aparece_na_reserva(self):

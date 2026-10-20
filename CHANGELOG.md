@@ -6,6 +6,18 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.19.0] - 2026-10-20
+
+**Exige `python manage.py migrate`** (migração 0016).
+
+### Alterado
+- **Lista oficial de turmas da escola**, com o segmento de cada uma (código = ano + número da turma):
+  - **EF I**: 10, 11, 12, 20 a 23, 30 a 33, 40 a 43, 50 a 54;
+  - **EF II**: 60 a 64, 70 a 74, 80 a 84, 90 a 94;
+  - **EM**: 100 a 103, 200 a 203, 300 a 303;
+  - **Outros** (segmento novo, etiqueta laranja): INTEGRAL, OUTROS, INFANTIL, SINTESE.
+- As turmas antigas (1º A, 7º B, 1º EM A...) foram **desativadas**: não aparecem mais na nova reserva, mas as reservas já feitas continuam com elas no histórico. Dá para reativar alguma pela tela Turmas e segmentos.
+
 ## [2.18.1] - 2026-10-20
 
 ### Adicionado
