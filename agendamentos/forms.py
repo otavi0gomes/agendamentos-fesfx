@@ -191,6 +191,12 @@ class AgendamentoForm(forms.ModelForm):
       self.fields['turma'].widget.attrs['class'] = 'lista-agrupada'
       self.fields['ambiente'].queryset = ambientes.distinct()
       self.fields['ambiente'].empty_label = None
+      # Nova reserva já vem com o ambiente mais usado (AMBIENTE_PADRAO), a não ser que
+      # outro tenha sido escolhido antes (ex.: atalho da grade de disponibilidade)
+      if not self.instance.pk and not self.initial.get('ambiente'):
+         padrao = self.fields['ambiente'].queryset.filter(codigo=settings.AMBIENTE_PADRAO).first()
+         if padrao:
+            self.initial['ambiente'] = padrao.pk
       self.fields['horario'].queryset = horarios.distinct().order_by('inicio')
       self.fields['horario'].empty_label = None
       self.fields['horario'].widget.attrs['class'] = 'lista-agrupada lista-horarios'

@@ -204,9 +204,12 @@ MFA_CONFIAR_DIAS = int(os.environ.get('MFA_CONFIAR_DIAS', '30'))
 # Vazio = qualquer domínio.
 CADASTRO_DOMINIOS = [d.lower().lstrip('@') for d in env_list('CADASTRO_DOMINIOS', '')]
 
+# Ambiente que já vem escolhido na nova reserva (código do ambiente)
+AMBIENTE_PADRAO = os.environ.get('AMBIENTE_PADRAO', 'LAB_INFO')
+
 # Nome do grupo cujos membros podem criar agendamentos
 GRUPO_PROFESSORES = 'Professores'
 
 # Versão do sistema (ver CHANGELOG.md). Vai no endereço do CSS/JS para o
 # navegador baixar os arquivos novos a cada versão em vez de usar o cache.
-VERSAO = '2.15.0'
+VERSAO = '2.15.1'

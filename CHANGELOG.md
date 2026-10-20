@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.15.1] - 2026-10-20
+
+### Alterado
+- A nova reserva já vem com o **Laboratório de Informática** escolhido no campo Ambiente (antes vinha o primeiro da lista em ordem alfabética, o Anfiteatro). O atalho da grade de Disponibilidade continua abrindo no ambiente clicado, e a edição mantém o ambiente da reserva. Para trocar o padrão, use `AMBIENTE_PADRAO` no `.env` com o código do ambiente.
+
 ## [2.15.0] - 2026-10-20
 
 ### Adicionado

@@ -161,3 +161,21 @@ class ReservaEmNomeDeOutroTest(BaseTestCase):
         form = AgendamentoForm(data=self.dados_formulario(para=self.sem_permissao.pk), usuario=self.admin)
         self.assertFalse(form.is_valid())
         self.assertIn('para', form.errors)
+
+
+class AmbientePadraoTest(BaseTestCase):
+    def test_nova_reserva_comeca_no_laboratorio(self):
+        self.assertEqual(AgendamentoForm(usuario=self.professor)['ambiente'].value(), self.lab.pk)
+
+    def test_atalho_da_grade_mantem_o_ambiente_escolhido(self):
+        form = AgendamentoForm(initial={'ambiente': self.sala}, usuario=self.professor)
+        self.assertEqual(form['ambiente'].value(), self.sala.pk)
+
+    def test_edicao_mantem_o_ambiente_da_reserva(self):
+        reserva = self.criar_agendamento(ambiente=self.anfiteatro)
+        self.assertEqual(AgendamentoForm(instance=reserva, usuario=self.professor)['ambiente'].value(), self.anfiteatro.pk)
+
+    def test_laboratorio_inativo_cai_no_primeiro_da_lista(self):
+        from django.test import override_settings
+        with override_settings(AMBIENTE_PADRAO='NAO_EXISTE'):
+            self.assertIsNone(AgendamentoForm(usuario=self.professor)['ambiente'].value())
