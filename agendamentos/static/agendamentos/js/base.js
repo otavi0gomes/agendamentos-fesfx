@@ -124,6 +124,7 @@
       modal.classList.remove('aberto');
       document.body.style.overflow = '';
       if (ultimoFoco) ultimoFoco.focus();
+      modal.dispatchEvent(new CustomEvent('modal-fechado'));
    }
 
    document.addEventListener('click', function (evento) {

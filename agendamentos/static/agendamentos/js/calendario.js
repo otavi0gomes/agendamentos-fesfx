@@ -3,20 +3,67 @@
 (function () {
    'use strict';
 
-   var dados = JSON.parse(document.getElementById('agendamentos-dados').textContent);
+   // A página traz só o mês exibido; os outros meses vêm da API e ficam guardados
+   var inicial = JSON.parse(document.getElementById('agendamentos-dados').textContent);
    var MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
       'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 
    var hoje = new Date();
-   var mes = hoje.getMonth();
-   var ano = hoje.getFullYear();
+   var ano = Number(inicial.mes.slice(0, 4));
+   var mes = Number(inicial.mes.slice(5, 7)) - 1;
+   var porMes = {};
+   porMes[inicial.mes] = inicial.dias;
+   var dados = inicial.dias;
    var selecionada = null;
+   var pedido = 0;
 
+   var tabela = document.getElementById('calendario');
    var corpo = document.getElementById('corpo-calendario');
    var detalhes = document.getElementById('detalhes-dia');
 
    function chave(a, m, d) {
       return a + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+   }
+
+   function chaveMes() {
+      return ano + '-' + String(mes + 1).padStart(2, '0');
+   }
+
+   function carregar() {
+      var k = chaveMes();
+      // O mês aparece no endereço para recarregar a página no mesmo lugar
+      var url = new URL(window.location.href);
+      url.searchParams.set('mes', k);
+      history.replaceState(null, '', url);
+      // ... e trocar entre Meus/Todos continua no mesmo mês
+      document.querySelectorAll('.seletor-opcao').forEach(function (a) {
+         var destino = new URL(a.href);
+         destino.searchParams.set('mes', k);
+         a.href = destino;
+      });
+
+      if (porMes[k]) { dados = porMes[k]; desenhar(); return; }
+
+      var meu = ++pedido;
+      var api = new URL(tabela.dataset.api, window.location.href);
+      api.searchParams.set('mes', k);
+      if (tabela.dataset.todos) api.searchParams.set('todos', tabela.dataset.todos);
+      dados = {};
+      desenhar();
+      tabela.setAttribute('aria-busy', 'true');
+      fetch(api, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+         .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+         .then(function (json) {
+            porMes[json.mes] = json.dias;
+            // Se a pessoa já trocou de mês de novo, esta resposta ficou velha
+            if (meu === pedido) { dados = json.dias; desenhar(); }
+         })
+         .catch(function () {
+            if (meu === pedido) document.getElementById('total-mes').textContent = '—';
+         })
+         .finally(function () {
+            if (meu === pedido) tabela.setAttribute('aria-busy', 'false');
+         });
    }
 
    function el(tag, classe, texto) {
@@ -26,16 +73,11 @@
       return e;
    }
 
+   // "Hoje" e "Total" vêm prontos do servidor; aqui só o total do mês exibido
    function atualizarTotais() {
-      var prefixo = ano + '-' + String(mes + 1).padStart(2, '0') + '-';
-      var total = 0, doMes = 0;
-      Object.keys(dados).forEach(function (k) {
-         total += dados[k].length;
-         if (k.indexOf(prefixo) === 0) doMes += dados[k].length;
-      });
-      document.getElementById('total-geral').textContent = total;
+      var doMes = 0;
+      Object.keys(dados).forEach(function (k) { doMes += dados[k].length; });
       document.getElementById('total-mes').textContent = doMes;
-      document.getElementById('total-hoje').textContent = (dados[chave(hoje.getFullYear(), hoje.getMonth(), hoje.getDate())] || []).length;
    }
 
    function desenhar() {
@@ -127,11 +169,11 @@
 
    document.getElementById('mes-anterior').addEventListener('click', function () {
       if (--mes < 0) { mes = 11; ano--; }
-      desenhar(); fecharDetalhes();
+      fecharDetalhes(); carregar();
    });
    document.getElementById('mes-proximo').addEventListener('click', function () {
       if (++mes > 11) { mes = 0; ano++; }
-      desenhar(); fecharDetalhes();
+      fecharDetalhes(); carregar();
    });
    document.getElementById('fechar-detalhes').addEventListener('click', fecharDetalhes);
 

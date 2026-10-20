@@ -241,6 +241,49 @@ class HistoricoCalendarioTest(BaseTestCase):
         resposta = self.client.get(reverse('calendario'))
         self.assertNotContains(resposta, '</script><script>alert(1)')
 
+    def test_calendario_traz_so_o_mes_exibido(self):
+        este_mes = self.hoje.replace(day=1)
+        mes_passado = (este_mes - timedelta(days=1)).replace(day=1)
+        self.criar_agendamento(data=este_mes, turma='DESTE-MES')
+        self.criar_agendamento(data=mes_passado, turma='MES-PASSADO')
+        self.criar_agendamento(data=self.hoje, horario=self.noite_1, turma='DE-HOJE')
+        self.entrar(self.professor)
+        resposta = self.client.get(reverse('calendario'))
+        dados = resposta.context['agendamentos_dados']
+        self.assertEqual(dados['mes'], este_mes.strftime('%Y-%m'))
+        turmas = [item['turma'] for itens in dados['dias'].values() for item in itens]
+        self.assertIn('DESTE-MES', turmas)
+        self.assertNotIn('MES-PASSADO', turmas)
+        # Os totais do topo contam tudo, não só o mês da página
+        self.assertEqual(resposta.context['total_geral'], 3)
+        self.assertEqual(resposta.context['total_hoje'], 1)
+
+        resposta = self.client.get(reverse('calendario'), {'mes': mes_passado.strftime('%Y-%m')})
+        self.assertEqual(resposta.context['agendamentos_dados']['mes'], mes_passado.strftime('%Y-%m'))
+
+    def test_api_do_calendario(self):
+        mes_passado = (self.hoje.replace(day=1) - timedelta(days=1)).replace(day=1)
+        self.criar_agendamento(data=mes_passado, turma='MES-PASSADO')
+        self.criar_agendamento(usuario=self.outro_professor, data=mes_passado, horario=self.tarde_1, turma='DO-BRUNO')
+        url = reverse('api_calendario')
+        mes = mes_passado.strftime('%Y-%m')
+
+        self.entrar(self.professor)
+        json = self.client.get(url, {'mes': mes}).json()
+        self.assertEqual(json['mes'], mes)
+        self.assertEqual([i['turma'] for i in json['dias'][mes_passado.isoformat()]], ['MES-PASSADO'])
+        self.assertEqual(self.client.get(url, {'mes': '2026-13'}).status_code, 400)
+        self.assertEqual(self.client.get(url).status_code, 400)
+
+        # Coordenação com ?todos=1 vê as reservas de todos
+        self.entrar(self.coordenador)
+        json = self.client.get(url, {'mes': mes, 'todos': '1'}).json()
+        self.assertEqual(len(json['dias'][mes_passado.isoformat()]), 2)
+
+    def test_api_do_calendario_exige_login(self):
+        resposta = self.client.get(reverse('api_calendario'), {'mes': '2026-01'})
+        self.assertEqual(resposta.status_code, 302)
+
 
 class DisponibilidadeTest(BaseTestCase):
     def test_grade_mostra_ocupado_e_livre(self):
@@ -298,6 +341,31 @@ class DisponibilidadeTest(BaseTestCase):
         self.assertContains(resposta, 'ANTIGA')
         self.assertNotContains(resposta, reverse('editar_agendamento', args=[passado.pk]))
 
+    def test_filtro_por_ambiente_mostra_uma_coluna(self):
+        self.criar_agendamento(ambiente=self.sala, turma='SALA9')
+        self.criar_agendamento(ambiente=self.lab, turma='LAB9')
+        self.entrar(self.coordenador)
+        resposta = self.client.get(reverse('disponibilidade'),
+                                   {'data': self.daqui_5.isoformat(), 'ambiente': self.sala.pk})
+        self.assertEqual(resposta.context['ambientes'], [self.sala])
+        self.assertContains(resposta, 'SALA9')
+        self.assertNotContains(resposta, 'LAB9')
+        self.assertContains(resposta, 'disponibilidade-um')
+        # As setas de dia mantêm o ambiente escolhido
+        self.assertContains(resposta, f'ambiente={self.sala.pk}')
+
+    def test_filtro_de_ambiente_invalido_mostra_todos(self):
+        self.entrar(self.professor)
+        resposta = self.client.get(reverse('disponibilidade'), {'ambiente': 'xyz'})
+        self.assertGreater(len(resposta.context['ambientes']), 1)
+        self.assertIsNone(resposta.context['ambiente_escolhido'])
+
+    def test_data_invalida_cai_para_hoje(self):
+        self.entrar(self.professor)
+        resposta = self.client.get(reverse('disponibilidade'), {'data': '2026-13-45'})
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(resposta.context['data'], self.hoje)
+
     def test_sem_permissao_nao_ve_link_de_reserva(self):
         self.entrar(self.sem_permissao)
         resposta = self.client.get(reverse('disponibilidade'), {'data': self.daqui_5.isoformat()})
@@ -311,3 +379,11 @@ class DisponibilidadeTest(BaseTestCase):
         self.assertEqual(self.client.get(url, params).json(), {'ocupados': [self.manha_1.pk]})
         self.assertEqual(self.client.get(url, {**params, 'ignorar': agendamento.pk}).json(), {'ocupados': []})
         self.assertEqual(self.client.get(url, {'data': 'x'}).json(), {'ocupados': []})
+
+
+class ModalNovaReservaTest(BaseTestCase):
+    def test_nova_reserva_comeca_no_dia_de_hoje(self):
+        self.entrar(self.professor)
+        resposta = self.client.get(reverse('home'))
+        self.assertEqual(resposta.context['form']['data'].value(), self.hoje)
+        self.assertContains(resposta, f'value="{self.hoje.isoformat()}"')

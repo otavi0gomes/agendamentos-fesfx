@@ -40,6 +40,12 @@ class ProfessorVeSoOsSeusTest(BaseTestCase):
                 self.assert_sem_dados_alheios(self.client.get(reverse(nome), params))
         self.assertEqual(self.client.get(reverse('relatorios'), {'todos': '1'}).context['total'], 2)
 
+    def test_api_do_calendario(self):
+        for data in (self.hoje - timedelta(days=2), self.daqui_5):
+            for params in ({}, {'todos': '1'}):
+                params = dict(params, mes=data.strftime('%Y-%m'))
+                self.assert_sem_dados_alheios(self.client.get(reverse('api_calendario'), params))
+
     def test_pdf(self):
         resposta = self.client.get(reverse('exportar_pdf'), {'todos': '1', 'data_inicio': '2000-01-01'})
         self.assertNotIn(b'Bruno', resposta.content)

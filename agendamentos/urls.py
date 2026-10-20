@@ -16,6 +16,7 @@ urlpatterns = [
     path('agendamento/<int:pk>/editar/', views.editar_agendamento, name='editar_agendamento'),
     path('agendamento/<int:pk>/deletar/', views.deletar_agendamento, name='deletar_agendamento'),
     path('api/horarios-ocupados/', views.api_horarios_ocupados, name='api_horarios_ocupados'),
+    path('api/calendario/', views.api_calendario, name='api_calendario'),
 
     # Usuários, grupos e backup (só superusuário)
     path('usuarios/', usuarios.lista_usuarios, name='lista_usuarios'),

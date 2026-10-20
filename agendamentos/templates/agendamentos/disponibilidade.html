@@ -1,4 +1,5 @@
 {% extends 'agendamentos/base_app.html' %}
+{% load static %}
 
 {% block titulo %}Disponibilidade{% endblock %}
 
@@ -6,14 +7,21 @@
 <div class="cabecalho-pagina">
    <div>
       <h1>Disponibilidade</h1>
-      <p>Todos os ambientes em {{ data|date:"l, j \d\e F \d\e Y"|lower }}.{% if pode_agendar %} Clique em um horário livre para reservar.{% endif %}{% if not pode_ver_todos %} Reservas de outros professores aparecem só como "Reservado".{% endif %}</p>
+      <p>{% if ambiente_escolhido %}{{ ambiente_escolhido.nome }}{% else %}Todos os ambientes{% endif %} em {{ data|date:"l, j \d\e F \d\e Y"|lower }}.{% if pode_agendar %} Clique em um horário livre para reservar.{% endif %}{% if not pode_ver_todos %} Reservas de outros professores aparecem só como "Reservado".{% endif %}</p>
    </div>
-   <form method="get" class="navegacao-data" aria-label="Escolher data">
-      <a class="botao" href="?data={{ anterior|date:'Y-m-d' }}" aria-label="Dia anterior">‹</a>
+   <form method="get" class="navegacao-data" aria-label="Escolher data e ambiente">
+      <a class="botao" href="{% querystring data=anterior|date:'Y-m-d' %}" aria-label="Dia anterior">‹</a>
       <label class="sr-only" for="data">Data</label>
-      <input type="date" id="data" name="data" value="{{ data|date:'Y-m-d' }}" onchange="this.form.submit()">
-      <a class="botao" href="?data={{ proximo|date:'Y-m-d' }}" aria-label="Próximo dia">›</a>
-      <a class="botao" href="{% url 'disponibilidade' %}">Hoje</a>
+      <input type="date" id="data" name="data" value="{{ data|date:'Y-m-d' }}" data-enviar-ao-mudar>
+      <a class="botao" href="{% querystring data=proximo|date:'Y-m-d' %}" aria-label="Próximo dia">›</a>
+      <a class="botao" href="{% querystring data=None %}">Hoje</a>
+      <label class="sr-only" for="ambiente">Ambiente</label>
+      <select id="ambiente" name="ambiente" data-enviar-ao-mudar>
+         <option value="">Todos os ambientes</option>
+         {% for amb in todos_ambientes %}
+         <option value="{{ amb.pk }}"{% if ambiente_escolhido and amb.pk == ambiente_escolhido.pk %} selected{% endif %}>{{ amb.nome }}</option>
+         {% endfor %}
+      </select>
       <noscript><button type="submit" class="botao">Ver</button></noscript>
    </form>
 </div>
@@ -21,7 +29,7 @@
 <section class="cartao">
    {% if ambientes and linhas %}
    <div class="tabela-rolagem">
-      <table class="tabela disponibilidade">
+      <table class="tabela disponibilidade{% if ambientes|length == 1 %} disponibilidade-um{% endif %}">
          <thead>
             <tr>
                <th scope="col">Horário</th>
@@ -79,4 +87,8 @@
    </div>
    {% endif %}
 </section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'agendamentos/js/disponibilidade.js' %}?v={{ versao }}"></script>
 {% endblock %}

@@ -158,6 +158,20 @@
       if (recorrencia) recorrencia.addEventListener('change', atualizarRecorrencia);
       atualizarRecorrencia();
 
+      // Cancelar a nova reserva descarta o que foi preenchido, inclusive os horários a mais
+      var modal = form.closest('.modal');
+      if (modal && caixaExtras) {
+         modal.addEventListener('modal-fechado', function () {
+            form.reset();
+            caixaExtras.innerHTML = '';
+            form.querySelectorAll('.campo-erro, .bloco-conflitos').forEach(function (e) { e.remove(); });
+            form.querySelectorAll('.com-erro').forEach(function (e) { e.classList.remove('com-erro'); });
+            atualizarRecorrencia();
+            desenharHorarios();
+            buscarOcupados();
+         });
+      }
+
       desenharHorarios();
       buscarOcupados();
    }

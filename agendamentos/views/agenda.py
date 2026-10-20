@@ -142,7 +142,8 @@ def _criar(request, form):
 @login_required
 def home_agendamento(request):
     """Agenda: próximos agendamentos, filtros e criação de reserva"""
-    form = AgendamentoForm(request.POST or None, usuario=request.user)
+    # A nova reserva já começa no dia de hoje
+    form = AgendamentoForm(request.POST or None, usuario=request.user, initial={'data': timezone.localdate()})
     abrir_modal = False
 
     if request.method == 'POST':
@@ -280,9 +281,40 @@ def historico_agendamentos(request):
 
 @login_required
 def calendario(request):
+    """Calendário mensal. A página já vem com o mês exibido; os outros meses
+    são buscados em api_calendario conforme a pessoa navega."""
     base, ver_todos = _escopo(request)
+    mes = _parse_mes(request.GET.get('mes')) or timezone.localdate().replace(day=1)
+    return render(request, 'agendamentos/calendario.html', {
+        'agendamentos_dados': {'mes': mes.strftime('%Y-%m'), 'dias': _dias_do_mes(base, mes)},
+        'total_hoje': base.filter(data=timezone.localdate()).count(),
+        'total_geral': base.count(),
+        'ver_todos': ver_todos,
+    })
+
+
+@login_required
+@require_GET
+def api_calendario(request):
+    """Reservas de um mês (?mes=AAAA-MM), no mesmo escopo Meus/Todos da página"""
+    mes = _parse_mes(request.GET.get('mes'))
+    if not mes:
+        return JsonResponse({'erro': 'Mês inválido. Use AAAA-MM.'}, status=400)
+    base, _ = _escopo(request)
+    return JsonResponse({'mes': mes.strftime('%Y-%m'), 'dias': _dias_do_mes(base, mes)})
+
+
+def _parse_mes(valor):
+    try:
+        return datetime.strptime(valor, '%Y-%m').date()
+    except (TypeError, ValueError):
+        return None
+
+
+def _dias_do_mes(base, mes):
+    proximo = (mes + timedelta(days=32)).replace(day=1)
     dias = {}
-    for agendamento in base:
+    for agendamento in base.filter(data__gte=mes, data__lt=proximo):
         dias.setdefault(agendamento.data.isoformat(), []).append({
             'horario': str(agendamento.horario),
             'turma': agendamento.turma,
@@ -291,19 +323,24 @@ def calendario(request):
             'ambiente': agendamento.ambiente.nome,
             'professor': agendamento.professor,
         })
-    return render(request, 'agendamentos/calendario.html', {'agendamentos_dados': dias, 'ver_todos': ver_todos})
+    return dias
 
 
 @login_required
 def disponibilidade(request):
     """Grade do dia com todos os ambientes e horários, mostrando o que está livre ou ocupado"""
     data = _parse_data(request.GET.get('data')) or timezone.localdate()
-    ambientes = list(Ambiente.objects.filter(ativo=True))
+    todos_ambientes = list(Ambiente.objects.filter(ativo=True))
     horarios = list(Horario.objects.filter(ativo=True))
+
+    # No celular a grade com todos os ambientes não cabe: dá para ver um ambiente só
+    escolhido = request.GET.get('ambiente', '')
+    ambiente_escolhido = next((a for a in todos_ambientes if str(a.pk) == escolhido), None)
+    ambientes = [ambiente_escolhido] if ambiente_escolhido else todos_ambientes
 
     ocupados = {
         (a.ambiente_id, a.horario_id): a
-        for a in Agendamento.objects.filter(data=data).select_related('usuario')
+        for a in Agendamento.objects.filter(data=data, ambiente__in=ambientes).select_related('usuario')
     }
     agora = timezone.localtime()
     linhas = []
@@ -320,6 +357,8 @@ def disponibilidade(request):
         'anterior': data - timedelta(days=1),
         'proximo': data + timedelta(days=1),
         'ambientes': ambientes,
+        'todos_ambientes': todos_ambientes,
+        'ambiente_escolhido': ambiente_escolhido,
         'linhas': linhas,
         'turnos': dict(Horario.TURNO_CHOICES),
     })

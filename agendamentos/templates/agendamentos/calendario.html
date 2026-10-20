@@ -13,9 +13,9 @@
 </div>
 
 <section class="grade grade-4" aria-label="Resumo">
-   <div class="cartao indicador"><span class="indicador-rotulo">Hoje</span><span class="indicador-valor" id="total-hoje">0</span></div>
+   <div class="cartao indicador"><span class="indicador-rotulo">Hoje</span><span class="indicador-valor" id="total-hoje">{{ total_hoje }}</span></div>
    <div class="cartao indicador"><span class="indicador-rotulo">No mês exibido</span><span class="indicador-valor" id="total-mes">0</span></div>
-   <div class="cartao indicador"><span class="indicador-rotulo">Total</span><span class="indicador-valor" id="total-geral">0</span></div>
+   <div class="cartao indicador"><span class="indicador-rotulo">Total</span><span class="indicador-valor" id="total-geral">{{ total_geral }}</span></div>
 </section>
 
 <section class="cartao mt">
@@ -24,7 +24,7 @@
       <h2 id="mes-atual" aria-live="polite"></h2>
       <button type="button" class="botao" id="mes-proximo" aria-label="Próximo mês">Próximo ›</button>
    </div>
-   <table class="calendario">
+   <table class="calendario" id="calendario" data-api="{% url 'api_calendario' %}"{% if pode_ver_todos %} data-todos="{{ ver_todos|yesno:'1,0' }}"{% endif %} aria-busy="false">
       <thead>
          <tr><th>Dom</th><th>Seg</th><th>Ter</th><th>Qua</th><th>Qui</th><th>Sex</th><th>Sáb</th></tr>
       </thead>
