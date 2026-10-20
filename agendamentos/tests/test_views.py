@@ -383,10 +383,12 @@ class DisponibilidadeTest(BaseTestCase):
 
 class ModalNovaReservaTest(BaseTestCase):
     def test_nova_reserva_comeca_no_dia_de_hoje(self):
+        from ..dias import proximo_dia_aberto
+        inicio = proximo_dia_aberto(self.hoje)  # hoje, ou segunda se hoje for domingo
         self.entrar(self.professor)
         resposta = self.client.get(reverse('home'))
-        self.assertEqual(resposta.context['form']['data'].value(), self.hoje)
-        self.assertContains(resposta, f'value="{self.hoje.isoformat()}"')
+        self.assertEqual(resposta.context['form']['data'].value(), inicio)
+        self.assertContains(resposta, f'value="{inicio.isoformat()}"')
 
 
 class ResumoDaAgendaTest(BaseTestCase):

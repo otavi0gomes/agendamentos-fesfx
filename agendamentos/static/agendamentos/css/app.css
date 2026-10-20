@@ -447,6 +447,12 @@ a.celula-editavel {
 a.celula-editavel:hover { border-color: var(--cor-primaria); box-shadow: 0 0 0 3px var(--foco); }
 a.celula-editavel::after { content: 'Alterar ›'; display: block; margin-top: .15rem; font-size: .75rem; color: var(--cor-primaria); font-weight: 500; }
 .linha-encerrada td { opacity: .55; }
+/* Dia em que a escola fecha (domingo) */
+.celula-fechada span { color: var(--cor-perigo); border-style: solid; border-color: color-mix(in srgb, var(--cor-perigo) 30%, transparent); background: var(--cor-perigo-suave); font-weight: 600; }
+.calendario td.fechado { background: var(--cor-perigo-suave); }
+.calendario td.fechado .dia { color: var(--cor-perigo); }
+.calendario .item.item-fechado { background: none; color: var(--cor-perigo); font-weight: 600; }
+.mensagem-fechado { background: var(--cor-perigo-suave); color: var(--cor-perigo); border-color: color-mix(in srgb, var(--cor-perigo) 30%, transparent); }
 .navegacao-data { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
 .navegacao-data input { width: auto; }
 

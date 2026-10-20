@@ -7,7 +7,7 @@
 <div class="cabecalho-pagina">
    <div>
       <h1>Disponibilidade</h1>
-      <p>{% if ambiente_escolhido %}{{ ambiente_escolhido.nome }}{% else %}Todos os ambientes{% endif %} em {{ data|date:"l, j \d\e F \d\e Y"|lower }}.{% if pode_agendar %} Clique em um horário livre para reservar.{% endif %}{% if not pode_ver_todos %} Reservas de outros professores aparecem só como "Reservado".{% endif %}</p>
+      <p>{% if ambiente_escolhido %}{{ ambiente_escolhido.nome }}{% else %}Todos os ambientes{% endif %} em {{ data|date:"l, j \d\e F \d\e Y"|lower }}.{% if pode_agendar and not fechado %} Clique em um horário livre para reservar.{% endif %}{% if not pode_ver_todos %} Reservas de outros professores aparecem só como "Reservado".{% endif %}</p>
    </div>
    <form method="get" class="navegacao-data" aria-label="Escolher data e ambiente">
       <a class="botao" href="{% querystring data=anterior|date:'Y-m-d' %}" aria-label="Dia anterior">‹</a>
@@ -25,6 +25,14 @@
       <noscript><button type="submit" class="botao">Ver</button></noscript>
    </form>
 </div>
+
+{% if fechado %}
+<div class="mensagens">
+   <div class="mensagem mensagem-fechado" role="status">
+      <span class="mensagem-texto"><strong>Fechado.</strong> A escola não abre neste dia, então não há reservas. Use as setas para ir a outro dia.</span>
+   </div>
+</div>
+{% endif %}
 
 <section class="cartao">
    {% if ambientes and linhas %}
@@ -63,6 +71,8 @@
                         {# Reserva de outra pessoa: o professor só fica sabendo que o horário está ocupado #}
                         <div class="celula-ocupada celula-reservada">Reservado</div>
                         {% endif %}
+                     {% elif fechado %}
+                        <div class="celula-livre celula-fechada"><span>Fechado</span></div>
                      {% elif linha.encerrado %}
                         <div class="celula-livre"><span class="texto-suave">—</span></div>
                      {% elif pode_agendar %}

@@ -6,6 +6,16 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.18.1] - 2026-10-20
+
+### Adicionado
+- **Domingo fechado.** A escola não abre aos domingos, e o sistema mostra isso em vermelho:
+  - **Disponibilidade**: aviso "Fechado" no topo e todos os horários livres aparecem como **Fechado**, sem link para reservar. Reservas antigas que já existam num domingo continuam aparecendo;
+  - **Calendário**: os domingos ficam em vermelho, com "Fechado";
+  - **Nova reserva**: data num domingo é recusada ("A escola está fechada aos domingos"). Se hoje for domingo, o formulário já começa na segunda;
+  - **Séries diárias** pulam o domingo sem contar como repetição (a opção "Pular sábados e domingos" continua pulando também o sábado).
+- `DIAS_FECHADOS` no `.env` define os dias fechados (0 = segunda ... 6 = domingo; padrão `6`). Ex.: `DIAS_FECHADOS=5,6` fecha sábado e domingo.
+
 ## [2.17.0] - 2026-10-20
 
 ### Alterado

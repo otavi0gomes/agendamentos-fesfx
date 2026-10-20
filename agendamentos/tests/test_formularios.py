@@ -1,5 +1,7 @@
 from datetime import timedelta
 
+from django.test import override_settings
+
 from ..forms import AgendamentoForm, FiltroPeriodoForm, PerfilForm
 from .base import BaseTestCase
 
@@ -181,6 +183,7 @@ class AmbientePadraoTest(BaseTestCase):
             self.assertIsNone(AgendamentoForm(usuario=self.professor)['ambiente'].value())
 
 
+@override_settings(DIAS_FECHADOS=[])  # roda qualquer dia, inclusive domingo
 class HorarioEncerradoHojeTest(BaseTestCase):
     """Hoje ao meio-dia: a manhã já terminou, a tarde e a noite ainda não"""
 

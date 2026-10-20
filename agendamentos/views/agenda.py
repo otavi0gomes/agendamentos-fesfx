@@ -13,6 +13,7 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET
 
+from ..dias import dias_fechados_js, esta_fechado, proximo_dia_aberto
 from ..forms import AgendamentoForm
 from ..models import Agendamento, Ambiente, Horario
 from ..permissoes import pode_agendar, pode_alterar, pode_criar_recorrencia, pode_excluir, pode_ver_todos
@@ -150,8 +151,9 @@ def _criar(request, form, destino='home'):
 @login_required
 def home_agendamento(request):
     """Agenda: próximos agendamentos, filtros e criação de reserva"""
-    # A nova reserva já começa no dia de hoje
-    form = AgendamentoForm(request.POST or None, usuario=request.user, initial={'data': timezone.localdate()})
+    # A nova reserva já começa hoje (ou no próximo dia aberto, se hoje for domingo)
+    form = AgendamentoForm(request.POST or None, usuario=request.user,
+                           initial={'data': proximo_dia_aberto(timezone.localdate())})
     abrir_modal = False
 
     if request.method == 'POST':
@@ -298,7 +300,9 @@ def calendario(request):
     base, ver_todos = _escopo(request)
     mes = _parse_mes(request.GET.get('mes')) or timezone.localdate().replace(day=1)
     return render(request, 'agendamentos/calendario.html', {
-        'agendamentos_dados': {'mes': mes.strftime('%Y-%m'), 'dias': _dias_do_mes(base, mes)},
+        'agendamentos_dados': {
+            'mes': mes.strftime('%Y-%m'), 'dias': _dias_do_mes(base, mes), 'fechados': dias_fechados_js(),
+        },
         **base.aggregate(total_geral=Count('pk'), total_hoje=Count('pk', filter=Q(data=timezone.localdate()))),
         'ver_todos': ver_todos,
     })
@@ -386,6 +390,7 @@ def disponibilidade(request):
         'abrir_modal': abrir_modal,
         'conflitos': getattr(form, 'conflitos', []),
         'pode_pular_conflitos': getattr(form, 'pode_pular_conflitos', False),
+        'fechado': esta_fechado(data),
     })
 
 

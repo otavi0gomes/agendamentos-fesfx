@@ -5,6 +5,7 @@ from django.contrib.auth.models import User
 from django.db.models import Q
 from django.utils import timezone
 
+from .dias import NOMES_DIAS_PLURAL, esta_fechado
 from .models import Agendamento, Ambiente, Horario, Turma
 from .usuarios import nome_exibicao, normalizar_email, separar_nome, sincronizar_username
 
@@ -259,6 +260,8 @@ class AgendamentoForm(forms.ModelForm):
       mudou = not self.instance.pk or data != self.instance.data
       if data and mudou and data < timezone.localdate():
          raise forms.ValidationError('A data não pode estar no passado.')
+      if data and mudou and esta_fechado(data):
+         raise forms.ValidationError(f'A escola está fechada aos {NOMES_DIAS_PLURAL[data.weekday()]}. Escolha outro dia.')
       return data
 
    def clean(self):

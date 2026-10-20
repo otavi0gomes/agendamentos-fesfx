@@ -14,6 +14,7 @@
    var porMes = {};
    porMes[inicial.mes] = inicial.dias;
    var dados = inicial.dias;
+   var fechados = inicial.fechados || [];  // dias da semana sem aula (0 = domingo)
    var selecionada = null;
    var pedido = 0;
 
@@ -110,11 +111,15 @@
       var td = el('td');
       td.tabIndex = 0;
       td.setAttribute('role', 'button');
-      td.setAttribute('aria-label', dia + ' de ' + MESES[mes] + ', ' + itens.length + ' reserva(s)');
+      td.setAttribute('aria-label', dia + ' de ' + MESES[mes] + ', ' + itens.length + ' reserva(s)' +
+         (fechados.indexOf(new Date(ano, mes, dia).getDay()) !== -1 ? ', fechado' : ''));
       if (dia === hoje.getDate() && mes === hoje.getMonth() && ano === hoje.getFullYear()) td.classList.add('hoje');
       if (itens.length) td.classList.add('tem-itens');
+      var fechado = fechados.indexOf(new Date(ano, mes, dia).getDay()) !== -1;
+      if (fechado) td.classList.add('fechado');
 
       td.appendChild(el('div', 'dia', String(dia)));
+      if (fechado && !itens.length) td.appendChild(el('span', 'item item-fechado', 'Fechado'));
       itens.slice(0, 2).forEach(function (item) {
          var span = el('span', 'item', item.horario.slice(0, 5) + ' ' + item.turma);
          span.title = item.horario + ' · ' + item.turma + ' · ' + item.ambiente;

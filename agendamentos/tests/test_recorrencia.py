@@ -10,8 +10,8 @@ from .base import BaseTestCase
 
 class GerarDatasTest(BaseTestCase):
     def test_diaria(self):
-        datas = gerar_datas(date(2026, 10, 16), 'DIARIA', 3)  # sexta
-        self.assertEqual(datas, [date(2026, 10, 16), date(2026, 10, 17), date(2026, 10, 18)])
+        datas = gerar_datas(date(2026, 10, 16), 'DIARIA', 3)  # sexta; domingo é fechado e fica de fora
+        self.assertEqual(datas, [date(2026, 10, 16), date(2026, 10, 17), date(2026, 10, 19)])
 
     def test_diaria_pulando_fim_de_semana(self):
         datas = gerar_datas(date(2026, 10, 16), 'DIARIA', 3, pular_fim_de_semana=True)

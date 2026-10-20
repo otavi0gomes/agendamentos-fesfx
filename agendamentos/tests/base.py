@@ -6,6 +6,7 @@ from django.contrib.auth.models import Group, User
 from django.test import TestCase
 from django.utils import timezone
 
+from ..dias import proximo_dia_aberto
 from ..models import Agendamento, Ambiente, Horario, Segmento, Turma
 
 SENHA = 'senha-de-teste-123'
@@ -38,8 +39,9 @@ class BaseTestCase(TestCase):
         cls.admin = User.objects.create_superuser('admin', 'admin@example.com', SENHA, first_name='Admin')
 
         cls.hoje = timezone.localdate()
-        cls.amanha = cls.hoje + timedelta(days=1)
-        cls.daqui_5 = cls.hoje + timedelta(days=5)
+        # Datas futuras sempre em dias em que a escola abre (domingo é fechado)
+        cls.amanha = proximo_dia_aberto(cls.hoje + timedelta(days=1))
+        cls.daqui_5 = proximo_dia_aberto(cls.hoje + timedelta(days=5))
 
     @classmethod
     def criar_usuario(cls, apelido, professor=False, **campos):

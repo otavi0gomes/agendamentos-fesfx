@@ -204,6 +204,9 @@ MFA_CONFIAR_DIAS = int(os.environ.get('MFA_CONFIAR_DIAS', '30'))
 # Vazio = qualquer domínio.
 CADASTRO_DOMINIOS = [d.lower().lstrip('@') for d in env_list('CADASTRO_DOMINIOS', '')]
 
+# Dias da semana em que a escola fecha e não há reservas (0 = segunda ... 6 = domingo)
+DIAS_FECHADOS = [int(dia) for dia in env_list('DIAS_FECHADOS', '6')]
+
 # Ambiente que já vem escolhido na nova reserva (código do ambiente)
 AMBIENTE_PADRAO = os.environ.get('AMBIENTE_PADRAO', 'LAB_INFO')
 
@@ -212,4 +215,4 @@ GRUPO_PROFESSORES = 'Professores'
 
 # Versão do sistema (ver CHANGELOG.md). Vai no endereço do CSS/JS para o
 # navegador baixar os arquivos novos a cada versão em vez de usar o cache.
-VERSAO = '2.17.0'
+VERSAO = '2.18.1'
