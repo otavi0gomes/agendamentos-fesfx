@@ -13,7 +13,10 @@
    var mes = Number(inicial.mes.slice(5, 7)) - 1;
    var porMes = {};
    porMes[inicial.mes] = inicial.dias;
+   var semAulaPorMes = {};
+   semAulaPorMes[inicial.mes] = inicial.sem_aula || {};
    var dados = inicial.dias;
+   var semAula = semAulaPorMes[inicial.mes];
    var fechados = inicial.fechados || [];  // dias da semana sem aula (0 = domingo)
    var selecionada = null;
    var pedido = 0;
@@ -22,12 +25,10 @@
    var corpo = document.getElementById('corpo-calendario');
    var detalhes = document.getElementById('detalhes-dia');
 
-   function chave(a, m, d) {
-      return a + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
-   }
+   var chave = Regras.chaveDia;
 
    function chaveMes() {
-      return ano + '-' + String(mes + 1).padStart(2, '0');
+      return Regras.chaveMes(ano, mes);
    }
 
    function carregar() {
@@ -43,21 +44,23 @@
          a.href = destino;
       });
 
-      if (porMes[k]) { dados = porMes[k]; desenhar(); return; }
+      if (porMes[k]) { dados = porMes[k]; semAula = semAulaPorMes[k] || {}; desenhar(); return; }
 
       var meu = ++pedido;
       var api = new URL(tabela.dataset.api, window.location.href);
       api.searchParams.set('mes', k);
       if (tabela.dataset.todos) api.searchParams.set('todos', tabela.dataset.todos);
       dados = {};
+      semAula = {};
       desenhar();
       tabela.setAttribute('aria-busy', 'true');
       fetch(api, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
          .then(function (json) {
             porMes[json.mes] = json.dias;
+            semAulaPorMes[json.mes] = json.sem_aula || {};
             // Se a pessoa já trocou de mês de novo, esta resposta ficou velha
-            if (meu === pedido) { dados = json.dias; desenhar(); }
+            if (meu === pedido) { dados = json.dias; semAula = semAulaPorMes[json.mes]; desenhar(); }
          })
          .catch(function () {
             if (meu === pedido) document.getElementById('total-mes').textContent = '—';
@@ -111,15 +114,20 @@
       var td = el('td');
       td.tabIndex = 0;
       td.setAttribute('role', 'button');
+      // Domingo, feriado ou recesso: o motivo aparece no dia (ex.: "Tiradentes")
+      var fechado = Regras.motivoFechado(ano, mes, dia, fechados, semAula);
       td.setAttribute('aria-label', dia + ' de ' + MESES[mes] + ', ' + itens.length + ' reserva(s)' +
-         (fechados.indexOf(new Date(ano, mes, dia).getDay()) !== -1 ? ', fechado' : ''));
+         (fechado ? ', fechado: ' + fechado : ''));
       if (dia === hoje.getDate() && mes === hoje.getMonth() && ano === hoje.getFullYear()) td.classList.add('hoje');
       if (itens.length) td.classList.add('tem-itens');
-      var fechado = fechados.indexOf(new Date(ano, mes, dia).getDay()) !== -1;
       if (fechado) td.classList.add('fechado');
 
       td.appendChild(el('div', 'dia', String(dia)));
-      if (fechado && !itens.length) td.appendChild(el('span', 'item item-fechado', 'Fechado'));
+      if (fechado) {
+         var aviso = el('span', 'item item-fechado', fechado);
+         aviso.title = fechado;
+         td.appendChild(aviso);
+      }
       itens.slice(0, 2).forEach(function (item) {
          var span = el('span', 'item', item.horario.slice(0, 5) + ' ' + item.turma);
          span.title = item.horario + ' · ' + item.turma + ' · ' + item.ambiente;

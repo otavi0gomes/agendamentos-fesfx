@@ -13,7 +13,7 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET
 
-from ..dias import dias_fechados_js, esta_fechado, proximo_dia_aberto
+from ..dias import dias_fechados_js, dias_sem_aula, motivo_fechado, proximo_dia_aberto
 from ..forms import AgendamentoForm
 from ..models import Agendamento, Ambiente, Horario
 from ..permissoes import pode_agendar, pode_alterar, pode_criar_recorrencia, pode_excluir, pode_ver_todos
@@ -302,6 +302,7 @@ def calendario(request):
     return render(request, 'agendamentos/calendario.html', {
         'agendamentos_dados': {
             'mes': mes.strftime('%Y-%m'), 'dias': _dias_do_mes(base, mes), 'fechados': dias_fechados_js(),
+            'sem_aula': _sem_aula_do_mes(mes),
         },
         **base.aggregate(total_geral=Count('pk'), total_hoje=Count('pk', filter=Q(data=timezone.localdate()))),
         'ver_todos': ver_todos,
@@ -316,7 +317,7 @@ def api_calendario(request):
     if not mes:
         return JsonResponse({'erro': 'Mês inválido. Use AAAA-MM.'}, status=400)
     base, _ = _escopo(request)
-    return JsonResponse({'mes': mes.strftime('%Y-%m'), 'dias': _dias_do_mes(base, mes)})
+    return JsonResponse({'mes': mes.strftime('%Y-%m'), 'dias': _dias_do_mes(base, mes), 'sem_aula': _sem_aula_do_mes(mes)})
 
 
 def _parse_mes(valor):
@@ -324,6 +325,12 @@ def _parse_mes(valor):
         return datetime.strptime(valor, '%Y-%m').date()
     except (TypeError, ValueError):
         return None
+
+
+def _sem_aula_do_mes(mes):
+    """Feriados e recessos do mês, {AAAA-MM-DD: descrição}"""
+    proximo = (mes + timedelta(days=32)).replace(day=1)
+    return {d.isoformat(): texto for d, texto in dias_sem_aula(mes, proximo - timedelta(days=1)).items()}
 
 
 def _dias_do_mes(base, mes):
@@ -390,7 +397,7 @@ def disponibilidade(request):
         'abrir_modal': abrir_modal,
         'conflitos': getattr(form, 'conflitos', []),
         'pode_pular_conflitos': getattr(form, 'pode_pular_conflitos', False),
-        'fechado': esta_fechado(data),
+        'fechado': motivo_fechado(data),
     })
 
 

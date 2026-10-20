@@ -29,7 +29,7 @@
 {% if fechado %}
 <div class="mensagens">
    <div class="mensagem mensagem-fechado" role="status">
-      <span class="mensagem-texto"><strong>Fechado.</strong> A escola não abre neste dia, então não há reservas. Use as setas para ir a outro dia.</span>
+      <span class="mensagem-texto"><strong>Fechado.</strong> {{ fechado }} Não há reservas neste dia; use as setas para ir a outro.</span>
    </div>
 </div>
 {% endif %}
@@ -104,6 +104,7 @@
 {% endblock %}
 
 {% block scripts %}
+<script src="{% static 'agendamentos/js/regras.js' %}?v={{ versao }}"></script>
 <script src="{% static 'agendamentos/js/agendamento_form.js' %}?v={{ versao }}"></script>
 <script src="{% static 'agendamentos/js/disponibilidade.js' %}?v={{ versao }}"></script>
 {% endblock %}

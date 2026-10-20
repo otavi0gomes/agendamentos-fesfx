@@ -557,6 +557,9 @@ a.celula-editavel::after { content: 'Alterar ›'; display: block; margin-top: .
 .filtros-usuarios { grid-template-columns: 2fr 1fr auto; }
 @media (max-width: 640px) { .filtros-usuarios { grid-template-columns: 1fr; } }
 .filtros-turmas { grid-template-columns: 2fr 1fr 1fr auto; }
+.filtros-dias { grid-template-columns: 1fr 1fr 2fr auto; align-items: start; }
+@media (max-width: 640px) { .filtros-dias { grid-template-columns: 1fr; } }
+.etiqueta-fechado { background: var(--cor-perigo-suave); color: var(--cor-perigo); }
 @media (max-width: 640px) { .filtros-turmas { grid-template-columns: 1fr; } }
 .tabela .linha-grupo th { background: var(--superficie); color: var(--cor-primaria); padding-top: .9rem; border-bottom: 1px solid var(--borda); }
 .botao-perigo-texto { color: var(--cor-perigo); margin-left: auto; }

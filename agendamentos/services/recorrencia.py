@@ -4,7 +4,7 @@ from datetime import timedelta
 
 from django.db import IntegrityError, transaction
 
-from ..dias import esta_fechado
+from ..dias import dias_sem_aula, esta_fechado
 from ..models import Agendamento
 from ..usuarios import nome_exibicao
 
@@ -22,18 +22,24 @@ class ResultadoCriacao:
 def gerar_datas(inicio, recorrencia, quantidade, pular_fim_de_semana=False):
     """Datas de uma série a partir da primeira data.
 
-    Na recorrência diária, os dias em que a escola fecha (domingo) são sempre
-    pulados, e sábados e domingos também quando pedido, sem contar como
-    repetição; na semanal, a série cai sempre no mesmo dia da semana.
+    Dias em que a escola fecha (domingo, feriados, recessos) são pulados sem
+    contar como repetição; na diária, sábados e domingos também quando pedido.
+    Na semanal, a série cai sempre no mesmo dia da semana.
     """
     if recorrencia == Agendamento.NENHUMA or quantidade <= 1:
         return [inicio]
 
     passo = timedelta(days=7 if recorrencia == Agendamento.SEMANAL else 1)
+    cadastrados = dias_sem_aula(inicio)  # feriados e recessos, numa consulta só
     datas, atual = [], inicio
-    while len(datas) < quantidade:
-        if recorrencia == Agendamento.DIARIA and (esta_fechado(atual) or (pular_fim_de_semana and atual.weekday() >= 5)):
-            atual += timedelta(days=1)
+    limite = inicio + timedelta(days=7 * 400)  # nunca gira para sempre (ex.: semanal num dia sempre fechado)
+    while len(datas) < quantidade and atual <= limite:
+        pular = esta_fechado(atual, cadastrados)
+        if recorrencia == Agendamento.DIARIA and pular_fim_de_semana and atual.weekday() >= 5:
+            pular = True
+        if pular:
+            # Dia fechado não conta como repetição (na semanal, a série segue para a semana seguinte)
+            atual += passo
             continue
         datas.append(atual)
         atual += passo

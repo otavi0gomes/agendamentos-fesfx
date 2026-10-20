@@ -1,0 +1,61 @@
+{% extends 'agendamentos/base_app.html' %}
+
+{% block titulo %}Dias sem aula{% endblock %}
+
+{% block conteudo %}
+<div class="cabecalho-pagina">
+   <div>
+      <h1>Dias sem aula</h1>
+      <p>Feriados, recessos e férias. Nesses dias a Disponibilidade e o Calendário mostram "Fechado" e ninguém reserva. Os domingos já são fechados.</p>
+   </div>
+</div>
+
+<section class="cartao">
+   <h2>Marcar dia ou período</h2>
+   <form method="post" class="filtros filtros-dias" novalidate>
+      {% csrf_token %}
+      {% include 'agendamentos/partials/campo.html' with campo=form.inicio %}
+      {% include 'agendamentos/partials/campo.html' with campo=form.fim %}
+      {% include 'agendamentos/partials/campo.html' with campo=form.descricao %}
+      <div class="acoes"><button type="submit" class="botao botao-primario">Marcar sem aula</button></div>
+   </form>
+</section>
+
+<section class="cartao mt">
+   <div class="cartao-titulo">
+      <h2>{% if mostrar_anteriores %}Todos os dias marcados{% else %}Próximos dias sem aula{% endif %}</h2>
+      {% if mostrar_anteriores %}<a class="botao botao-pequeno" href="?">Só os próximos</a>
+      {% elif total_anteriores %}<a class="botao botao-pequeno" href="?anteriores=1">Ver também os anteriores ({{ total_anteriores }})</a>{% endif %}
+   </div>
+   {% if linhas %}
+   <div class="tabela-rolagem">
+      <table class="tabela">
+         <thead>
+            <tr><th scope="col">Data</th><th scope="col">Motivo</th><th scope="col">Reservas no dia</th><th scope="col"><span class="sr-only">Ações</span></th></tr>
+         </thead>
+         <tbody>
+            {% for linha in linhas %}
+            <tr>
+               <td>{{ linha.dia.data|date:"d/m/Y" }} <span class="texto-suave">({{ linha.dia.data|date:"l"|lower }})</span></td>
+               <td><span class="etiqueta etiqueta-fechado">{{ linha.dia.descricao }}</span></td>
+               <td>{% if linha.reservas %}<a href="{% url 'disponibilidade' %}?data={{ linha.dia.data|date:'Y-m-d' }}">{{ linha.reservas }}</a>{% else %}0{% endif %}</td>
+               <td class="celula-acoes">
+                  <form method="post" action="{% url 'excluir_dia_sem_aula' linha.dia.pk %}">
+                     {% csrf_token %}
+                     <button type="submit" class="botao botao-pequeno">Voltar a ter aula</button>
+                  </form>
+               </td>
+            </tr>
+            {% endfor %}
+         </tbody>
+      </table>
+   </div>
+   {% else %}
+   <div class="vazio">
+      <div class="vazio-icone" aria-hidden="true">📅</div>
+      <h3>Nenhum dia marcado</h3>
+      <p>Use o formulário acima para marcar feriados e recessos.</p>
+   </div>
+   {% endif %}
+</section>
+{% endblock %}

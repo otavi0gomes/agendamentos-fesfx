@@ -93,6 +93,21 @@ class Turma(models.Model):
         return self.nome
 
 
+class DiaSemAula(models.Model):
+    """Data em que a escola não abre (feriado, recesso, férias). Domingo já é fechado por padrão."""
+
+    data = models.DateField(unique=True)
+    descricao = models.CharField('descrição', max_length=100, help_text='Ex.: Feriado de Tiradentes, Recesso escolar')
+
+    class Meta:
+        ordering = ['data']
+        verbose_name = 'dia sem aula'
+        verbose_name_plural = 'dias sem aula'
+
+    def __str__(self):
+        return f'{self.data:%d/%m/%Y} — {self.descricao}'
+
+
 class PerfilUsuario(models.Model):
     """Dados extras da conta que o User do Django não tem"""
 

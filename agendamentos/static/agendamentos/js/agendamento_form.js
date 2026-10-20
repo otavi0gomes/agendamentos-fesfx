@@ -29,10 +29,9 @@
       var horarioOriginal = form.dataset.ignorar ? horario.value : null;
       var dataOriginal = form.dataset.ignorar && data ? data.value : null;
       function encerrado(item) {
-         if (!relogio || !data || data.value !== relogio.hoje) return false;
+         if (!data) return false;
          if (horarioOriginal && String(item.id) === horarioOriginal && data.value === dataOriginal) return false;
-         var minutosAgora = relogio.minutos + Math.floor((Date.now() - carregadoEm) / 60000);
-         return item.fim <= minutosAgora;
+         return Regras.horarioEncerrado(item, data.value, relogio, (Date.now() - carregadoEm) / 60000);
       }
 
       // Texto ao lado de "Horário" com o turno do horário principal

@@ -4,7 +4,7 @@ from django.contrib import admin
 from django.http import HttpResponse
 from django.utils import timezone
 
-from .models import Agendamento, Ambiente, CodigoVerificacao, Horario, Segmento, Turma
+from .models import Agendamento, Ambiente, CodigoVerificacao, DiaSemAula, Horario, Segmento, Turma
 
 
 @admin.register(Ambiente)
@@ -21,6 +21,13 @@ class HorarioAdmin(admin.ModelAdmin):
     list_editable = ('ativo',)
     list_filter = ('turno', 'ativo')
     ordering = ('inicio',)
+
+
+@admin.register(DiaSemAula)
+class DiaSemAulaAdmin(admin.ModelAdmin):
+    list_display = ('data', 'descricao')
+    date_hierarchy = 'data'
+    search_fields = ('descricao',)
 
 
 @admin.register(Segmento)
