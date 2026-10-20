@@ -140,7 +140,11 @@
    });
 
    document.addEventListener('keydown', function (evento) {
-      if (evento.key === 'Escape') fecharModal(document.querySelector('.modal.aberto'));
+      if (evento.key !== 'Escape') return;
+      // Esc com uma lista de opções aberta só fecha a lista, não a janela
+      var listaAberta = false;
+      try { listaAberta = evento.target.tagName === 'SELECT' && evento.target.matches(':open'); } catch (e) {}
+      if (!listaAberta) fecharModal(document.querySelector('.modal.aberto'));
    });
 
    // Modal que já vem aberto do servidor (formulário com erro): trava a rolagem do fundo

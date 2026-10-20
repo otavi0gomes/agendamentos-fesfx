@@ -347,9 +347,27 @@ option:disabled { color: var(--texto-suave); }
 .etiqueta-neutra { background: var(--superficie-2); color: var(--texto-suave); }
 .etiqueta-turno { margin-left: .4rem; font-size: .7rem; padding: .05rem .5rem; vertical-align: middle; }
 .etiqueta-turno[hidden] { display: none; }
-/* Separador entre os turnos na lista de horários: bem suave, quase da cor do fundo */
-select hr { border: 0; border-top: 1px solid #eef1f5; color: #eef1f5; background: #eef1f5; margin: .2rem 0; }
-:root[data-tema="escuro"] select hr { border-top-color: #243049; color: #243049; background: #243049; }
+/* Lista de horários. Nos navegadores que permitem (Chrome/Edge recentes), a lista
+   aberta é desenhada pela página, com uma linha bem suave separando os turnos.
+   Nos outros, fica a lista padrão do navegador, com a linha dele. */
+select hr { border: 0; border-top: 1px solid var(--separador-turno); margin: .2rem .5rem; }
+:root { --separador-turno: #eef1f5; }
+:root[data-tema="escuro"] { --separador-turno: #223049; }
+@supports (appearance: base-select) {
+   select.lista-horarios, select.lista-horarios::picker(select) { appearance: base-select; }
+   select.lista-horarios { display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+   select.lista-horarios::picker-icon { color: var(--texto-suave); }
+   select.lista-horarios::picker(select) {
+      border: 1px solid var(--borda); border-radius: var(--raio-pequeno);
+      background: var(--superficie); color: var(--texto);
+      box-shadow: var(--sombra); padding: .25rem 0; margin-top: .25rem; max-height: 22rem;
+   }
+   select.lista-horarios option { padding: .4rem .75rem; font-size: .92rem; }
+   select.lista-horarios option::checkmark { display: none; }
+   select.lista-horarios option:hover, select.lista-horarios option:focus-visible { background: var(--superficie-2); outline: none; }
+   select.lista-horarios option:checked { background: var(--cor-primaria-suave); color: var(--cor-primaria); font-weight: 500; }
+   select.lista-horarios option:disabled { color: var(--texto-suave); opacity: .6; cursor: default; background: none; }
+}
 
 /* ---------- Lista de agendamentos ---------- */
 

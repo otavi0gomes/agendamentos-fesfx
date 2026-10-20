@@ -6,6 +6,14 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.12.6] - 2026-10-20
+
+### Alterado
+- A lista suspensa de horários passa a ser desenhada pelo sistema (nos navegadores que permitem, como Chrome e Edge recentes), com o visual dos outros campos e uma **linha bem suave** separando os turnos. Nos demais navegadores continua a lista padrão, com a linha do próprio navegador.
+
+### Corrigido
+- Esc com a lista de horários aberta fecha só a lista, e não a janela da reserva inteira.
+
 ## [2.12.4] - 2026-10-20
 
 ### Alterado

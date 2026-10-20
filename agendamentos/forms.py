@@ -181,6 +181,7 @@ class AgendamentoForm(forms.ModelForm):
       self.fields['ambiente'].empty_label = None
       self.fields['horario'].queryset = horarios.distinct().order_by('inicio')
       self.fields['horario'].empty_label = None
+      self.fields['horario'].widget.attrs['class'] = 'lista-horarios'
       self.fields['horarios_extras'].queryset = self.fields['horario'].queryset
 
       self.fields['data'].widget.attrs['min'] = timezone.localdate().isoformat()

@@ -106,6 +106,7 @@
          linha.className = 'horario-extra';
          var select = document.createElement('select');
          select.name = 'horarios_extras';
+         select.className = 'lista-horarios';
          select.setAttribute('aria-label', 'Horário adicional');
          if (valor) select.appendChild(new Option('', valor, true, true));
          select.addEventListener('change', desenharHorarios);
