@@ -347,8 +347,9 @@ option:disabled { color: var(--texto-suave); }
 .etiqueta-neutra { background: var(--superficie-2); color: var(--texto-suave); }
 .etiqueta-turno { margin-left: .4rem; font-size: .7rem; padding: .05rem .5rem; vertical-align: middle; }
 .etiqueta-turno[hidden] { display: none; }
-/* Separador entre os turnos na lista de horários */
-select hr { border: 0; border-top: 1px solid #d9dee6; margin: .2rem 0; }
+/* Separador entre os turnos na lista de horários: bem suave, quase da cor do fundo */
+select hr { border: 0; border-top: 1px solid #eef1f5; color: #eef1f5; background: #eef1f5; margin: .2rem 0; }
+:root[data-tema="escuro"] select hr { border-top-color: #243049; color: #243049; background: #243049; }
 
 /* ---------- Lista de agendamentos ---------- */
 

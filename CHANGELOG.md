@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.12.4] - 2026-10-20
+
+### Alterado
+- A linha que separa os turnos na lista de horários ficou bem suave, quase da cor do fundo (no tema escuro, um tom próximo do fundo escuro).
+
 ## [2.12.3] - 2026-10-20
 
 ### Adicionado
