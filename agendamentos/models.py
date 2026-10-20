@@ -126,6 +126,50 @@ class DiaSemAula(models.Model):
         return f'{self.data:%d/%m/%Y} — {self.descricao}'
 
 
+class Configuracao(models.Model):
+    """Regras ajustáveis pela tela Configurações. Uma linha só (pk=1); ver config.py."""
+
+    reserva_max_dias = models.PositiveSmallIntegerField(
+        'antecedência máxima (dias)', default=60,
+        help_text='Até quantos dias à frente professores e coordenação podem reservar. 0 = sem limite. '
+                  'O administrador não tem limite.',
+    )
+    horario_bloqueia_ao_iniciar = models.BooleanField(
+        'bloquear o horário quando a aula começa', default=True,
+        help_text='Desmarcado: o horário de hoje aceita reserva até a aula terminar.',
+    )
+    dias_fechados = models.CharField('dias da semana sem aula', max_length=20, default='6', blank=True)
+    ambiente_padrao = models.ForeignKey(
+        Ambiente, on_delete=models.SET_NULL, null=True, blank=True, related_name='+',
+        verbose_name='ambiente padrão', help_text='Já vem escolhido na nova reserva de quem ainda não reservou.',
+    )
+    cadastro_dominios = models.CharField(
+        'domínios aceitos no cadastro', max_length=255, blank=True,
+        help_text='Separados por vírgula, ex.: csfx.com.br. Vazio = qualquer e-mail.',
+    )
+    atualizado_em = models.DateTimeField(auto_now=True)
+    atualizado_por = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+
+    class Meta:
+        verbose_name = 'configuração'
+        verbose_name_plural = 'configurações'
+
+    def __str__(self):
+        return 'Configurações do sistema'
+
+    def lista_dias_fechados(self):
+        return tuple(sorted(int(d) for d in self.dias_fechados.split(',') if d.strip().isdigit()))
+
+    def lista_dominios(self):
+        return tuple(d.strip().lower().lstrip('@') for d in self.cadastro_dominios.split(',') if d.strip())
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)
+        from .config import esquecer
+        esquecer()
+
+
 class PerfilUsuario(models.Model):
     """Dados extras da conta que o User do Django não tem"""
 

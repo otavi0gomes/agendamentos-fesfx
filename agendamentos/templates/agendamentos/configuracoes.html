@@ -1,0 +1,46 @@
+{% extends 'agendamentos/base_app.html' %}
+
+{% block titulo %}Configurações{% endblock %}
+{% block classe_pagina %}pagina-estreita{% endblock %}
+
+{% block conteudo %}
+<div class="cabecalho-pagina">
+   <div>
+      <h1>Configurações</h1>
+      <p>Regras de reserva que valem para todos. Mudanças aqui já contam nas próximas reservas; as reservas já feitas não mudam.</p>
+      {% if salva %}
+      <p class="texto-suave">Última alteração: {{ config.atualizado_em|date:"d/m/Y H:i" }}{% if config.atualizado_por %} por {% firstof config.atualizado_por.get_full_name config.atualizado_por.email %}{% endif %}.</p>
+      {% else %}
+      <p class="texto-suave">Ainda não salvas por aqui: os valores abaixo vêm do arquivo .env do servidor.</p>
+      {% endif %}
+   </div>
+</div>
+
+<form method="post" class="cartao" novalidate>
+   {% csrf_token %}
+   <div class="formulario">
+      <h2>Reservas</h2>
+      {% include 'agendamentos/partials/campo.html' with campo=form.reserva_max_dias %}
+      <div class="campo">
+         <label class="caixa-selecao">{{ form.horario_bloqueia_ao_iniciar }} {{ form.horario_bloqueia_ao_iniciar.label|capfirst }}</label>
+         <span class="campo-ajuda">{{ form.horario_bloqueia_ao_iniciar.help_text }}</span>
+      </div>
+      {% include 'agendamentos/partials/campo.html' with campo=form.ambiente_padrao %}
+
+      <fieldset class="campo">
+         <legend class="campo-rotulo">{{ form.dias_fechados.label }}</legend>
+         <div class="lista-caixas">
+            {% for opcao in form.dias_fechados %}<label class="caixa-selecao">{{ opcao.tag }} {{ opcao.choice_label }}</label>{% endfor %}
+         </div>
+         <span class="campo-ajuda">{{ form.dias_fechados.help_text }} <a href="{% url 'lista_dias_sem_aula' %}">Abrir Dias sem aula</a></span>
+         {% for erro in form.dias_fechados.errors %}<span class="campo-erro">{{ erro }}</span>{% endfor %}
+      </fieldset>
+
+      <h2>Cadastro</h2>
+      {% include 'agendamentos/partials/campo.html' with campo=form.cadastro_dominios %}
+   </div>
+   <div class="acoes mt">
+      <button type="submit" class="botao botao-primario">Salvar configurações</button>
+   </div>
+</form>
+{% endblock %}

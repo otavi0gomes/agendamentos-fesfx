@@ -8,6 +8,7 @@ from django.utils.text import slugify
 
 from django.utils import timezone
 
+from .config import regras
 from .models import CORES, Segmento, Turma
 
 
@@ -151,4 +152,5 @@ class DiasSemAulaForm(forms.Form):
         inicio = self.cleaned_data['inicio']
         fim = self.cleaned_data.get('fim') or inicio
         dias = [inicio + timedelta(days=n) for n in range((fim - inicio).days + 1)]
-        return [d for d in dias if d.weekday() not in settings.DIAS_FECHADOS] or dias
+        fechados = regras().dias_fechados
+        return [d for d in dias if d.weekday() not in fechados] or dias

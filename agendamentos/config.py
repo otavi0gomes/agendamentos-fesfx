@@ -1,0 +1,67 @@
+"""Regras do sistema ajustáveis pela tela "Configurações" (só administrador).
+
+Enquanto ninguém salvar a tela, valem os valores do .env (RESERVA_MAX_DIAS,
+HORARIO_BLOQUEIA_AO_INICIAR, DIAS_FECHADOS, AMBIENTE_PADRAO, CADASTRO_DOMINIOS).
+Depois de salva, vale o que está no banco.
+
+Para não consultar o banco a cada uso, as regras ficam em memória por até
+CONFIG_SEGUNDOS_EM_MEMORIA (30 s). Salvar a tela limpa a memória do processo que
+salvou; os outros processos do servidor passam a usar o valor novo em até 30 s.
+"""
+
+import time
+from dataclasses import dataclass
+
+from django.conf import settings
+
+
+@dataclass(frozen=True)
+class Regras:
+    reserva_max_dias: int            # 0 = sem limite
+    horario_bloqueia_ao_iniciar: bool
+    dias_fechados: tuple             # dias da semana (0 = segunda ... 6 = domingo)
+    ambiente_padrao: str             # código do ambiente que já vem escolhido
+    cadastro_dominios: tuple         # domínios aceitos no cadastro (vazio = qualquer)
+
+
+_memoria = {'linha': None, 'expira': 0.0}
+
+
+def regras_do_env():
+    return Regras(
+        reserva_max_dias=settings.RESERVA_MAX_DIAS,
+        horario_bloqueia_ao_iniciar=settings.HORARIO_BLOQUEIA_AO_INICIAR,
+        dias_fechados=tuple(settings.DIAS_FECHADOS),
+        ambiente_padrao=settings.AMBIENTE_PADRAO,
+        cadastro_dominios=tuple(settings.CADASTRO_DOMINIOS),
+    )
+
+
+def esquecer():
+    """Chamado ao salvar a tela: a próxima leitura busca de novo no banco"""
+    _memoria['linha'] = None
+    _memoria['expira'] = 0.0
+
+
+def _linha():
+    segundos = getattr(settings, 'CONFIG_SEGUNDOS_EM_MEMORIA', 30)
+    agora = time.monotonic()
+    if segundos and _memoria['expira'] > agora:
+        return _memoria['linha']
+    from .models import Configuracao
+    linha = Configuracao.objects.select_related('ambiente_padrao').filter(pk=1).first()
+    _memoria['linha'], _memoria['expira'] = linha, agora + segundos
+    return linha
+
+
+def regras():
+    linha = _linha()
+    if linha is None:
+        return regras_do_env()
+    return Regras(
+        reserva_max_dias=linha.reserva_max_dias,
+        horario_bloqueia_ao_iniciar=linha.horario_bloqueia_ao_iniciar,
+        dias_fechados=linha.lista_dias_fechados(),
+        ambiente_padrao=linha.ambiente_padrao.codigo if linha.ambiente_padrao else settings.AMBIENTE_PADRAO,
+        cadastro_dominios=linha.lista_dominios(),
+    )

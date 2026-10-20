@@ -1,12 +1,12 @@
 """Dias em que a escola está fechada.
 
-Dois tipos: dias da semana fixos (DIAS_FECHADOS; padrão: domingo) e datas
+Dois tipos: dias da semana fixos (tela Configurações; padrão: domingo) e datas
 cadastradas pelo administrador em "Dias sem aula" (feriados, recessos, férias).
 """
 
 from datetime import timedelta
 
-from django.conf import settings
+from .config import regras
 
 NOMES_DIAS = ['segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado', 'domingo']
 NOMES_DIAS_PLURAL = ['segundas-feiras', 'terças-feiras', 'quartas-feiras', 'quintas-feiras', 'sextas-feiras', 'sábados', 'domingos']
@@ -26,7 +26,7 @@ def motivo_fechado(data, cadastrados=None):
 
     cadastrados: resultado de dias_sem_aula(), para verificar muitas datas com uma consulta só.
     """
-    if data.weekday() in settings.DIAS_FECHADOS:
+    if data.weekday() in regras().dias_fechados:
         return f'A escola está fechada aos {NOMES_DIAS_PLURAL[data.weekday()]}.'
     if cadastrados is None:
         cadastrados = dias_sem_aula(data, data)
@@ -50,11 +50,11 @@ def proximo_dia_aberto(data):
 
 
 def horario_passou(horario, agora):
-    """Hoje, o horário não aceita mais reserva? (no início ou no fim, conforme HORARIO_BLOQUEIA_AO_INICIAR)"""
-    limite = horario.inicio if settings.HORARIO_BLOQUEIA_AO_INICIAR else horario.fim
+    """Hoje, o horário não aceita mais reserva? (no início ou no fim da aula, conforme a configuração)"""
+    limite = horario.inicio if regras().horario_bloqueia_ao_iniciar else horario.fim
     return limite <= agora
 
 
 def dias_fechados_js():
     """Os dias da semana fechados na numeração do JavaScript (0 = domingo)"""
-    return sorted((dia + 1) % 7 for dia in settings.DIAS_FECHADOS)
+    return sorted((dia + 1) % 7 for dia in regras().dias_fechados)

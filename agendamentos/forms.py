@@ -8,6 +8,7 @@ from django.utils import timezone
 
 from datetime import timedelta
 
+from .config import regras
 from .dias import horario_passou, motivo_fechado
 from .models import Agendamento, Ambiente, Horario, Segmento, Turma
 from .usuarios import nome_exibicao, normalizar_email, separar_nome, sincronizar_username
@@ -55,7 +56,7 @@ class RegistroForm(UserCreationForm):
       # Não avisa se o e-mail já tem conta (isso revelaria quem está cadastrado): a view
       # trata esse caso mandando um aviso para o dono do e-mail
       email = normalizar_email(self.cleaned_data.get('email'))
-      dominios = settings.CADASTRO_DOMINIOS
+      dominios = regras().cadastro_dominios
       if dominios and email.rpartition('@')[2] not in dominios:
          raise forms.ValidationError(
             'Use o seu e-mail da escola (' + ', '.join('@' + d for d in dominios) + ').'
@@ -247,7 +248,7 @@ class AgendamentoForm(forms.ModelForm):
             if ultima and ultima.ambiente_id in ambientes_ok:
                self.initial['ambiente'] = ultima.ambiente_id
             else:
-               padrao = next((a for a in ambientes_ok.values() if a.codigo == settings.AMBIENTE_PADRAO), None)
+               padrao = next((a for a in ambientes_ok.values() if a.codigo == regras().ambiente_padrao), None)
                if padrao:
                   self.initial['ambiente'] = padrao.pk
          if not self.initial.get('turma') and ultima:
@@ -279,8 +280,9 @@ class AgendamentoForm(forms.ModelForm):
 
       # Professores e coordenação reservam até RESERVA_MAX_DIAS à frente
       self.limite_data = None
-      if usuario and not usuario.is_superuser and settings.RESERVA_MAX_DIAS:
-         self.limite_data = timezone.localdate() + timedelta(days=settings.RESERVA_MAX_DIAS)
+      self.max_dias = regras().reserva_max_dias
+      if usuario and not usuario.is_superuser and self.max_dias:
+         self.limite_data = timezone.localdate() + timedelta(days=self.max_dias)
          self.fields['data'].widget.attrs['max'] = self.limite_data.isoformat()
 
       # Só administradores criam séries; na edição a recorrência não se aplica
@@ -315,7 +317,7 @@ class AgendamentoForm(forms.ModelForm):
       agora = timezone.localtime()
       return {
          'hoje': agora.date().isoformat(), 'minutos': agora.hour * 60 + agora.minute,
-         'bloquearAoIniciar': settings.HORARIO_BLOQUEIA_AO_INICIAR,
+         'bloquearAoIniciar': regras().horario_bloqueia_ao_iniciar,
       }
 
    # ----- Sugestões mostradas junto do erro, para resolver com um clique -----
@@ -363,7 +365,7 @@ class AgendamentoForm(forms.ModelForm):
          raise forms.ValidationError('A data não pode estar no passado.')
       if data and mudou and self.limite_data and data > self.limite_data:
          raise forms.ValidationError(
-            f'Dá para reservar até {settings.RESERVA_MAX_DIAS} dias à frente (até {self.limite_data:%d/%m/%Y}).'
+            f'Dá para reservar até {self.max_dias} dias à frente (até {self.limite_data:%d/%m/%Y}).'
          )
       motivo = motivo_fechado(data) if data and mudou else None
       if motivo:
@@ -395,7 +397,7 @@ class AgendamentoForm(forms.ModelForm):
          encerrados = [h for h in cleaned_data['horarios'] if horario_passou(h, agora.time())]
          if encerrados:
             lista = ', '.join(f'{h.inicio:%H:%M}' for h in encerrados)
-            quando = 'começou' if settings.HORARIO_BLOQUEIA_AO_INICIAR else 'terminou'
+            quando = 'começou' if regras().horario_bloqueia_ao_iniciar else 'terminou'
             self.add_error('horario', f'Já passou hoje: {lista}. Escolha um horário que ainda não {quando}.')
             self.sugerir_horarios(data, cleaned_data.get('ambiente'))
 

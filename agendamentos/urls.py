@@ -2,7 +2,7 @@ from django.contrib.auth import views as auth_views
 from django.urls import path, reverse_lazy
 
 from . import views
-from .views import dias, turmas, usuarios
+from .views import configuracoes, dias, turmas, usuarios
 
 senha = 'agendamentos/auth/'
 
@@ -44,6 +44,7 @@ urlpatterns = [
     path('turmas/segmentos/<int:pk>/excluir/', turmas.excluir_segmento, name='excluir_segmento'),
     path('dias-sem-aula/', dias.lista_dias_sem_aula, name='lista_dias_sem_aula'),
     path('dias-sem-aula/<int:pk>/excluir/', dias.excluir_dia_sem_aula, name='excluir_dia_sem_aula'),
+    path('configuracoes/', configuracoes.configuracoes, name='configuracoes'),
     path('backup/', usuarios.baixar_backup, name='baixar_backup'),
 
     path('registrar/', views.registrar, name='registrar'),

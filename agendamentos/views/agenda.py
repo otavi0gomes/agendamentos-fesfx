@@ -14,6 +14,7 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET, require_POST
 
+from ..config import regras
 from ..dias import dias_fechados_js, dias_sem_aula, horario_passou, motivo_fechado, proximo_dia_aberto
 from ..forms import AgendamentoForm
 from ..models import Agendamento, Ambiente, Horario, Segmento
@@ -448,7 +449,7 @@ def _ambiente_preferido(usuario, ambientes):
                   .values('ambiente').annotate(n=Count('pk')).order_by('-n').first())
     if mais_usado:
         return mais_usado['ambiente']
-    return next((a.pk for a in ambientes if a.codigo == settings.AMBIENTE_PADRAO), None)
+    return next((a.pk for a in ambientes if a.codigo == regras().ambiente_padrao), None)
 
 
 def _sem_aula_do_mes(mes):
