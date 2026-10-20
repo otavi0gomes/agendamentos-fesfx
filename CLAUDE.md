@@ -1,0 +1,38 @@
+# Instruções para o Claude neste projeto
+
+## Idioma
+
+- **Responda sempre em português do Brasil**: mensagens, resumos, listas de tarefas, perguntas e botões.
+- Commits, comentários no código, mensagens das telas e documentação também em português.
+
+## O que é
+
+Sistema de Agendamentos CSFX: reserva de ambientes da escola (laboratório, sala invertida, anfiteatro) por data e horário de aula. Django 6, Python 3.13+. Telas principais: **Reservas** (endereço `/`), **Agenda** (a grade do dia, endereço `/disponibilidade/`), Calendário, Histórico e Relatórios. O administrador tem também Usuários e grupos, Turmas e segmentos, Dias sem aula, Configurações e Alterações de reservas.
+
+Leia antes de mudar regras: `docs/REGRAS.md` (regras de negócio, com perguntas ainda abertas), `CHANGELOG.md` (o que mudou em cada versão) e `docs/AUTENTICACAO.md` (papéis e acesso).
+
+## Ambiente
+
+- Configurações em `core/settings/`: `dev` (padrão do `manage.py`), `prod` (publicação) e `test` (testes, SQLite em memória).
+- Segredos e banco ficam no `.env`, que **não vai para o git** (modelo: `.env.example`). Na escola o banco local é MySQL; em casa, use SQLite (`DB_ENGINE=django.db.backends.sqlite3`, `DB_NAME=db.sqlite3`).
+- Em desenvolvimento os e-mails (inclusive o código de acesso) aparecem no terminal do servidor e em `emails_dev/`.
+- Dados de exemplo: `python manage.py popular_demo` (e `--limpar` para remover).
+
+## Comandos
+
+```bash
+python manage.py test agendamentos --settings=core.settings.test   # todos os testes (incluem os de JavaScript se houver Node)
+node --test tests_js/regras.test.js                                 # só os de JavaScript
+python manage.py runserver                                          # servidor de desenvolvimento
+python manage.py makemigrations agendamentos && python manage.py migrate
+```
+
+## Como trabalhar aqui
+
+- Rode os testes antes de cada commit; todos precisam passar. Cada mudança nova ganha testes.
+- Mudanças de regra entram primeiro em `docs/REGRAS.md`.
+- A versão fica em `VERSAO` (`core/settings/base.py`) e vai no endereço do CSS/JS para o navegador baixar os arquivos novos. A cada entrega: atualizar `VERSAO`, escrever no `CHANGELOG.md`, fazer o commit e criar a tag (`git tag -a vX.Y.Z -m "..."`).
+- Pacote para publicar: `git archive --format=zip --prefix=agendamentos/ -o publicar/agendamentos-vX.Y.Z.zip vX.Y.Z`. O passo a passo da publicação no PythonAnywhere (SQLite) está em `docs/PUBLICAR_PYTHONANYWHERE.md`.
+- Migrações que mexem em dados precisam funcionar em SQLite (produção) e MySQL, e ter caminho de volta. Antes de migrar um banco com dados reais, faça backup.
+- Política de segurança (CSP): nada de `<script>` sem nonce, `onclick=` ou `style=` no HTML; scripts em `agendamentos/static/agendamentos/js/`.
+- Nunca coloque senhas, chaves ou o `.env` em commits, arquivos do projeto ou mensagens.
