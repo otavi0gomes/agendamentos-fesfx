@@ -347,6 +347,8 @@ option:disabled { color: var(--texto-suave); }
 .etiqueta-neutra { background: var(--superficie-2); color: var(--texto-suave); }
 .etiqueta-turno { margin-left: .4rem; font-size: .7rem; padding: .05rem .5rem; vertical-align: middle; }
 .etiqueta-turno[hidden] { display: none; }
+/* Separador entre os turnos na lista de horários */
+select hr { border: 0; border-top: 1px solid #d9dee6; margin: .2rem 0; }
 
 /* ---------- Lista de agendamentos ---------- */
 

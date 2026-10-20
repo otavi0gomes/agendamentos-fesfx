@@ -50,13 +50,17 @@
 
          todas.forEach(function (select, indice) {
             select.innerHTML = '';
-            lista.forEach(function (item) {
-               var opcao = document.createElement('option');
-               opcao.value = item.id;
-               var ocupado = ocupados.indexOf(item.id) !== -1;
-               opcao.textContent = item.rotulo + (ocupado ? ' (reservado)' : '');
-               opcao.disabled = ocupado;
-               select.appendChild(opcao);
+            grupos.forEach(function (grupo, g) {
+               // Linha fina entre um turno e outro (o navegador desenha o <hr> dentro da lista)
+               if (g > 0) select.appendChild(document.createElement('hr'));
+               grupo.horarios.forEach(function (item) {
+                  var opcao = document.createElement('option');
+                  opcao.value = item.id;
+                  var ocupado = ocupados.indexOf(item.id) !== -1;
+                  opcao.textContent = item.rotulo + (ocupado ? ' (reservado)' : '');
+                  opcao.disabled = ocupado;
+                  select.appendChild(opcao);
+               });
             });
             var livre = function (valor) {
                var opcao = Array.prototype.find.call(select.options, function (o) { return o.value === valor; });

@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.12.3] - 2026-10-20
+
+### Adicionado
+- Na lista de horários da reserva, uma linha fina separa os turnos (entre 11:30 e 13:00 e entre 17:30 e 19:00).
+
 ## [2.12.2] - 2026-10-20
 
 ### Alterado
