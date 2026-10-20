@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.19.1] - 2026-10-20
+
+### Alterado
+- Na Disponibilidade, **o professor clica na própria reserva para alterar** (horário, data, ambiente, turma ou aula), como o administrador já fazia com qualquer reserva. Depois de salvar, volta para a mesma grade. Reservas de outras pessoas continuam aparecendo só como "Reservado", e as que já terminaram não podem ser alteradas pela grade.
+
 ## [2.19.0] - 2026-10-20
 
 **Exige `python manage.py migrate`** (migração 0016).

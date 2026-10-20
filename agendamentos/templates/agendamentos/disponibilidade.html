@@ -54,13 +54,14 @@
                   {% for celula in linha.celulas %}
                   <td>
                      {% if celula.agendamento %}
-                        {% if user.is_superuser and not linha.encerrado %}
-                        <a class="celula-ocupada celula-editavel"
+                        {# O administrador altera qualquer reserva; o professor, as próprias #}
+                        {% if not linha.encerrado and user.is_superuser or not linha.encerrado and celula.agendamento.usuario_id == user.id %}
+                        <a class="celula-ocupada celula-editavel{% if celula.agendamento.usuario_id == user.id %} celula-minha{% endif %}"
                            href="{% url 'editar_agendamento' celula.agendamento.pk %}?voltar={{ request.get_full_path|urlencode }}"
                            title="Alterar esta reserva"
                            aria-label="Alterar reserva de {{ celula.agendamento.turma }}, {{ celula.ambiente.nome }}, {{ linha.horario }}">
                            <strong>{{ celula.agendamento.turma }}</strong>
-                           {{ celula.agendamento.professor }}
+                           {% if celula.agendamento.usuario_id == user.id %}Sua reserva{% else %}{{ celula.agendamento.professor }}{% endif %}
                         </a>
                         {% elif pode_ver_todos or celula.agendamento.usuario_id == user.id %}
                         <div class="celula-ocupada{% if celula.agendamento.usuario_id == user.id %} celula-minha{% endif %}">

@@ -325,14 +325,32 @@ class DisponibilidadeTest(BaseTestCase):
         )
         self.assertRedirects(resposta, reverse('home'))
 
-    def test_professor_e_coordenacao_nao_veem_link_de_alterar_na_grade(self):
+    def test_so_o_dono_e_o_administrador_veem_link_de_alterar_na_grade(self):
         agendamento = self.criar_agendamento(usuario=self.outro_professor, turma='TURMA-9Z')
         url_editar = reverse('editar_agendamento', args=[agendamento.pk])
-        for usuario in (self.professor, self.outro_professor, self.coordenador):
+        # Outro professor e a coordenação não alteram pela grade
+        for usuario in (self.professor, self.coordenador):
             self.entrar(usuario)
             resposta = self.client.get(reverse('disponibilidade'), {'data': self.daqui_5.isoformat()})
             self.assertContains(resposta, 'Reservado' if usuario == self.professor else 'TURMA-9Z')
             self.assertNotContains(resposta, url_editar)
+        # O dono clica na própria reserva para alterar
+        self.entrar(self.outro_professor)
+        resposta = self.client.get(reverse('disponibilidade'), {'data': self.daqui_5.isoformat()})
+        self.assertContains(resposta, f'href="{url_editar}?voltar=')
+        self.assertContains(resposta, 'celula-editavel celula-minha')
+        self.assertContains(resposta, 'Sua reserva')
+
+    def test_professor_troca_o_horario_pela_grade_e_volta_para_ela(self):
+        agendamento = self.criar_agendamento(horario=self.manha_1)
+        url_grade = reverse('disponibilidade') + f'?data={self.daqui_5.isoformat()}'
+        url_editar = reverse('editar_agendamento', args=[agendamento.pk])
+        self.entrar(self.professor)
+        resposta = self.client.post(f'{url_editar}?voltar={url_grade}',
+                                    self.dados_formulario(horario=self.tarde_1.pk, turma=agendamento.turma.pk))
+        self.assertRedirects(resposta, url_grade)
+        agendamento.refresh_from_db()
+        self.assertEqual(agendamento.horario, self.tarde_1)
 
     def test_reserva_encerrada_nao_tem_link_de_alterar(self):
         passado = self.criar_agendamento(data=self.hoje - timedelta(days=1), turma='ANTIGA')
