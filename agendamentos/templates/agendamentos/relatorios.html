@@ -16,7 +16,7 @@
 </div>
 
 <section class="cartao">
-   <form method="get" class="filtros" aria-label="Filtrar relatório">
+   <form method="get" class="filtros filtros-5" aria-label="Filtrar relatório">
       {% if pode_ver_todos %}<input type="hidden" name="todos" value="{{ ver_todos|yesno:'1,0' }}">{% endif %}
       {% include 'agendamentos/partials/campo.html' with campo=form.data_inicio %}
       {% include 'agendamentos/partials/campo.html' with campo=form.data_fim %}

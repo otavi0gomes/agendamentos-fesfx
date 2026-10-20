@@ -9,7 +9,7 @@
       <h1>Disponibilidade</h1>
       <p>{% if ambiente_escolhido %}{{ ambiente_escolhido.nome }}{% else %}Todos os ambientes{% endif %} em {{ data|date:"l, j \d\e F \d\e Y"|lower }}.{% if pode_agendar and not fechado %} Clique em um horário livre para reservar.{% endif %}{% if not pode_ver_todos %} Reservas de outros professores aparecem só como "Reservado".{% endif %}</p>
    </div>
-   <form method="get" class="navegacao-data" aria-label="Escolher data e ambiente">
+   <form method="get" class="navegacao-data" aria-label="Escolher data e ambiente"{% if ambiente_preferido %} data-ambiente-preferido="{{ ambiente_preferido }}"{% endif %}>
       <a class="botao" href="{% querystring data=anterior|date:'Y-m-d' %}" aria-label="Dia anterior">‹</a>
       <label class="sr-only" for="data">Data</label>
       <input type="date" id="data" name="data" value="{{ data|date:'Y-m-d' }}" data-enviar-ao-mudar>

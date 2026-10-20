@@ -84,7 +84,7 @@ p { margin: 0 0 .75rem; }
    overflow: hidden; clip: rect(0, 0, 0, 0); border: 0;
 }
 
-:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--cor-primaria); outline-offset: 2px; }
 
 /* ---------- Barra de navegação ---------- */
 
@@ -299,6 +299,27 @@ option:disabled { color: var(--texto-suave); }
 @media (max-width: 900px) { .filtros { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 520px) { .filtros { grid-template-columns: 1fr; } }
 .filtros .acoes { flex-wrap: nowrap; }
+/* Filtros com cinco campos (Agenda e Relatórios) */
+.filtros.filtros-5 { grid-template-columns: 2fr repeat(4, 1fr) auto; }
+@media (max-width: 1100px) { .filtros.filtros-5 { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 900px) { .filtros.filtros-5 { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .filtros.filtros-5 { grid-template-columns: 1fr; } }
+/* Filtros recolhíveis (no celular começam fechados) */
+.filtros-recolhiveis > summary {
+   cursor: pointer; font-weight: 600; list-style: none; display: flex; align-items: center; gap: .4rem;
+}
+.filtros-recolhiveis > summary::-webkit-details-marker { display: none; }
+.filtros-recolhiveis > summary::before { content: '▸'; transition: transform .15s; }
+.filtros-recolhiveis[open] > summary::before { transform: rotate(90deg); }
+.filtros-recolhiveis[open] > summary { margin-bottom: .75rem; }
+@media (min-width: 641px) { .filtros-recolhiveis > summary { display: none; } }
+/* Atalho de teclado para pular o menu */
+.pular-conteudo {
+   position: absolute; left: .75rem; top: -3rem; z-index: 100;
+   padding: .5rem .9rem; border-radius: var(--raio-pequeno);
+   background: var(--cor-primaria); color: #fff; font-weight: 600; text-decoration: none;
+}
+.pular-conteudo:focus { top: .75rem; }
 
 /* ---------- Mensagens ---------- */
 

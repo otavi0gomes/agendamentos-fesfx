@@ -147,6 +147,13 @@
       if (!listaAberta) fecharModal(document.querySelector('.modal.aberto'));
    });
 
+   // No celular, os filtros começam recolhidos (a lista de reservas aparece primeiro)
+   if (window.matchMedia && matchMedia('(max-width: 640px)').matches) {
+      document.querySelectorAll('[data-recolher-no-celular]:not([data-filtros-ativos])').forEach(function (d) {
+         d.open = false;
+      });
+   }
+
    // Modal que já vem aberto do servidor (formulário com erro): trava a rolagem do fundo
    if (document.querySelector('.modal.aberto')) document.body.style.overflow = 'hidden';
 

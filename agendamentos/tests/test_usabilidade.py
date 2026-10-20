@@ -171,3 +171,25 @@ class DesfazerExclusaoTest(BaseTestCase):
         resposta = self.client.post(reverse('deletar_agendamento', args=[self.criar_agendamento(horario=self.manha_2).pk]),
                                     {'voltar': 'https://exemplo-malicioso.com/'})
         self.assertRedirects(resposta, reverse('home'))
+
+
+class CelularEAcessibilidadeTest(BaseTestCase):
+    def test_grade_sabe_o_ambiente_que_a_pessoa_mais_usa(self):
+        self.criar_agendamento(ambiente=self.sala)
+        self.criar_agendamento(ambiente=self.sala, horario=self.manha_2)
+        self.criar_agendamento(ambiente=self.lab, horario=self.manha_3)
+        self.entrar(self.professor)
+        resposta = self.client.get(reverse('disponibilidade'))
+        self.assertEqual(resposta.context['ambiente_preferido'], self.sala.pk)
+        self.assertContains(resposta, f'data-ambiente-preferido="{self.sala.pk}"')
+        self.entrar(self.outro_professor)  # sem histórico: o ambiente padrão
+        self.assertEqual(self.client.get(reverse('disponibilidade')).context['ambiente_preferido'], self.lab.pk)
+
+    def test_atalho_para_pular_o_menu_e_filtros_recolhiveis(self):
+        self.entrar(self.professor)
+        resposta = self.client.get(reverse('home'))
+        self.assertContains(resposta, 'href="#conteudo">Pular para o conteúdo</a>')
+        self.assertContains(resposta, 'id="conteudo"')
+        self.assertContains(resposta, 'data-recolher-no-celular>')  # sem filtro ativo: recolhe no celular
+        resposta = self.client.get(reverse('home'), {'busca': 'x', 'filtrar': '1'})
+        self.assertContains(resposta, 'data-filtros-ativos')

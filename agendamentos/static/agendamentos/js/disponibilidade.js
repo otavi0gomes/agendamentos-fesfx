@@ -10,6 +10,17 @@
       });
    });
 
+   // No celular, a grade com todos os ambientes não cabe: sem um ambiente escolhido,
+   // abre direto no que a pessoa mais usa ("Todos os ambientes" continua disponível)
+   var navegacao = document.querySelector('[data-ambiente-preferido]');
+   var endereco = new URL(window.location.href);
+   if (navegacao && !endereco.searchParams.has('ambiente') && window.matchMedia &&
+         matchMedia('(max-width: 640px)').matches) {
+      endereco.searchParams.set('ambiente', navegacao.dataset.ambientePreferido);
+      window.location.replace(endereco);
+      return;
+   }
+
    var modal = document.getElementById('modal-novo');
    var form = modal && modal.querySelector('form[data-form-agendamento]');
    if (!form || !window.Agenda) return;
@@ -49,7 +60,10 @@
    }
 
    function limparSelecao() {
-      selecionados.forEach(function (l) { l.classList.remove('celula-selecionada'); l.setAttribute('aria-pressed', 'false'); });
+      selecionados.forEach(function (l) {
+         l.classList.remove('celula-selecionada');
+         if (modoSelecao) l.setAttribute('aria-pressed', 'false');
+      });
       selecionados = [];
       atualizarBarra();
    }
@@ -79,6 +93,10 @@
          botaoModo.setAttribute('aria-pressed', String(modoSelecao));
          botaoModo.textContent = modoSelecao ? 'Cancelar seleção' : 'Selecionar vários horários';
          if (dica) dica.hidden = !modoSelecao;
+         document.querySelectorAll('[data-reservar]').forEach(function (l) {
+            if (modoSelecao) { l.setAttribute('role', 'button'); l.setAttribute('aria-pressed', 'false'); }
+            else { l.removeAttribute('role'); l.removeAttribute('aria-pressed'); }
+         });
          if (!modoSelecao) limparSelecao();
       });
    }

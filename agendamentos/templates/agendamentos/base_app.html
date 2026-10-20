@@ -2,6 +2,7 @@
 {% load static %}
 
 {% block corpo %}
+<a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
 <header class="topo">
    <div class="topo-conteudo">
       <a class="marca" href="{% url 'home' %}">
@@ -58,7 +59,7 @@
    </div>
 </header>
 
-<main class="pagina {% block classe_pagina %}{% endblock %}">
+<main class="pagina {% block classe_pagina %}{% endblock %}" id="conteudo" tabindex="-1">
    {% include 'agendamentos/partials/mensagens.html' %}
    {% block conteudo %}{% endblock %}
 </main>

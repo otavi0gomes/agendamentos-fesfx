@@ -64,8 +64,9 @@
    </div>
 </section>
 
-<section class="cartao mt">
-   <form method="get" class="filtros" aria-label="Filtrar agendamentos">
+<details class="cartao mt filtros-recolhiveis" open data-recolher-no-celular{% if filtros_ativos %} data-filtros-ativos{% endif %}>
+   <summary>Filtros{% if filtros_ativos %} (ativos){% endif %}</summary>
+   <form method="get" class="filtros filtros-5" aria-label="Filtrar agendamentos">
       <input type="hidden" name="filtrar" value="1">
       {% if pode_ver_todos %}<input type="hidden" name="todos" value="{{ ver_todos|yesno:'1,0' }}">{% endif %}
       <div class="campo">
@@ -108,7 +109,7 @@
          {% if filtros_ativos %}<a class="botao" href="{% url 'home' %}{% if pode_ver_todos %}?todos={{ ver_todos|yesno:'1,0' }}{% endif %}">Limpar</a>{% endif %}
       </div>
    </form>
-</section>
+</details>
 
 <section class="cartao mt">
    <div class="cartao-titulo">

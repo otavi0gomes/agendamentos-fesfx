@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
@@ -440,6 +441,16 @@ def _parse_mes(valor):
         return None
 
 
+def _ambiente_preferido(usuario, ambientes):
+    """O ambiente que a pessoa mais reserva (ou o padrão), para a grade do celular já abrir nele"""
+    ativos = {a.pk for a in ambientes}
+    mais_usado = (Agendamento.objects.filter(usuario=usuario, ambiente__in=ativos)
+                  .values('ambiente').annotate(n=Count('pk')).order_by('-n').first())
+    if mais_usado:
+        return mais_usado['ambiente']
+    return next((a.pk for a in ambientes if a.codigo == settings.AMBIENTE_PADRAO), None)
+
+
 def _sem_aula_do_mes(mes):
     """Feriados e recessos do mês, {AAAA-MM-DD: descrição}"""
     proximo = (mes + timedelta(days=32)).replace(day=1)
@@ -511,6 +522,7 @@ def disponibilidade(request):
         'conflitos': getattr(form, 'conflitos', []),
         'pode_pular_conflitos': getattr(form, 'pode_pular_conflitos', False),
         'fechado': motivo_fechado(data),
+        'ambiente_preferido': _ambiente_preferido(request.user, todos_ambientes),
     })
 
 
