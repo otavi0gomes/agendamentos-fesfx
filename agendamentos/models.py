@@ -349,4 +349,4 @@ class HistoricoReserva(models.Model):
         verbose_name_plural = 'histórico de alterações'
 
     def __str__(self):
-        return f'{self.quando:%d/%m/%Y %H:%M} · {self.get_acao_display()} · {self.reserva}'
+        return f'{timezone.localtime(self.quando):%d/%m/%Y %H:%M} · {self.get_acao_display()} · {self.reserva}'

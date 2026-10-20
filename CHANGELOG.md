@@ -6,6 +6,14 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.22.1] - 2026-10-20
+
+### Alterado
+- **Excluir volta a pedir confirmação**: toda exclusão abre a janela "Tem certeza que deseja excluir esta reserva?" com os dados da reserva (na série, com a opção de levar as seguintes). Depois de confirmar, a mensagem continua trazendo **Desfazer** por 10 minutos.
+
+### Corrigido
+- No painel avançado, a descrição de cada alteração no histórico mostrava a hora em UTC (3 horas a mais). As telas do sistema já mostravam a hora certa.
+
 ## [2.22.0] - 2026-10-20
 
 **Exige `python manage.py migrate`** (migrações 0020 e 0021, só tabelas novas).

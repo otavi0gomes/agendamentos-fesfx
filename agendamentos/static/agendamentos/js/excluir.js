@@ -1,5 +1,6 @@
-// Exclusão de reserva. Reserva simples sai na hora (a mensagem traz "Desfazer");
-// reserva de uma série abre a janela para escolher se leva as outras junto.
+// Exclusão de reserva: sempre abre a janela de confirmação com os dados da reserva.
+// Na série, a janela também pergunta se as reservas seguintes vão junto.
+// Depois de excluir, a mensagem ainda traz "Desfazer" por alguns minutos.
 // Sem JavaScript, o botão cai na página de confirmação.
 (function () {
    'use strict';
@@ -11,15 +12,10 @@
       var botao = evento.target.closest('[data-excluir]');
       if (!botao) return;
       form.action = botao.dataset.url;
-      var serie = modal.querySelector('[data-excluir-serie]');
-      serie.querySelector('input').checked = false;
-      if (!botao.dataset.serie) {
-         serie.hidden = true;
-         form.submit();
-         return;
-      }
       modal.querySelector('[data-excluir-descricao]').textContent = botao.dataset.descricao;
-      serie.hidden = false;
+      var serie = modal.querySelector('[data-excluir-serie]');
+      serie.hidden = !botao.dataset.serie;
+      serie.querySelector('input').checked = false;
       window.Agenda.abrirModal(modal);
    });
 })();
