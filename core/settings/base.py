@@ -175,6 +175,10 @@ MFA_REENVIO_SEGUNDOS = int(os.environ.get('MFA_REENVIO_SEGUNDOS', '60'))
 MFA_MAX_CODIGOS_POR_HORA = int(os.environ.get('MFA_MAX_CODIGOS_POR_HORA', '6'))
 MFA_CONFIAR_DIAS = int(os.environ.get('MFA_CONFIAR_DIAS', '30'))
 
+# Cadastro aberto: só aceita e-mails destes domínios (ex.: csfx.com.br,escola.org).
+# Vazio = qualquer domínio.
+CADASTRO_DOMINIOS = [d.lower().lstrip('@') for d in env_list('CADASTRO_DOMINIOS', '')]
+
 # Nome do grupo cujos membros podem criar agendamentos
 GRUPO_PROFESSORES = 'Professores'
 

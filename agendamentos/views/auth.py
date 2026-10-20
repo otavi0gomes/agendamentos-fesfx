@@ -12,28 +12,11 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from ..forms import LoginForm, PerfilForm, RegistroForm
+from ..forms import LoginForm, PerfilForm
 from ..services import mfa, seguranca
+from . import cadastro
 from ..usuarios import nome_exibicao
 from ..utils import exibir_erros_formulario
-
-
-def registrar(request):
-    if request.user.is_authenticated:
-        return redirect('home')
-
-    form = RegistroForm(request.POST or None)
-    if request.method == 'POST':
-        if form.is_valid():
-            usuario = form.save()
-            messages.success(
-                request,
-                f'Conta criada, {usuario.first_name}! Faça login. Para agendar, a coordenação precisa liberar seu acesso.',
-            )
-            return redirect('login')
-        exibir_erros_formulario(request, form)
-
-    return render(request, 'agendamentos/auth/registrar.html', {'form': form})
 
 
 SESSAO_MFA = 'mfa_pendente'
@@ -94,6 +77,9 @@ def fazer_login(request):
             }
             return redirect('verificar_codigo')
         else:
+            retomada = cadastro.retomar_confirmacao_no_login(request, username, request.POST.get('password', ''))
+            if retomada:
+                return retomada
             seguranca.registrar_falha(request, username)
             exibir_erros_formulario(request, form)
 
@@ -175,7 +161,10 @@ def perfil_usuario(request):
 
     if acao == 'dados':
         if form.is_valid():
+            email_novo = form.email_novo
             form.save()
+            if email_novo:
+                return cadastro.iniciar_troca_de_email(request, email_novo)
             messages.success(request, 'Perfil atualizado.')
             return redirect('perfil')
         exibir_erros_formulario(request, form)

@@ -13,13 +13,14 @@ from .auth import (
     fazer_logout,
     perfil_usuario,
     reenviar_codigo,
-    registrar,
     verificar_codigo,
 )
+from .cadastro import confirmar_cadastro, confirmar_troca_email, reenviar_confirmacao, registrar
 from .relatorios import exportar_pdf, relatorios
 
 __all__ = [
     'api_horarios_ocupados', 'calendario', 'deletar_agendamento', 'disponibilidade', 'editar_agendamento',
     'historico_agendamentos', 'home_agendamento', 'fazer_login', 'fazer_logout', 'perfil_usuario',
     'registrar', 'exportar_pdf', 'relatorios', 'verificar_codigo', 'reenviar_codigo', 'cancelar_verificacao',
+    'confirmar_cadastro', 'reenviar_confirmacao', 'confirmar_troca_email',
 ]

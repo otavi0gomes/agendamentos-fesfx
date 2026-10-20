@@ -1,0 +1,31 @@
+{% extends 'agendamentos/base_app.html' %}
+{% load static %}
+
+{% block titulo %}Confirmar e-mail novo{% endblock %}
+{% block classe_pagina %}pagina-estreita{% endblock %}
+
+{% block conteudo %}
+<div class="cabecalho-pagina">
+   <div>
+      <h1>Confirme o e-mail novo</h1>
+      <p>Enviamos um código para <strong>{{ email_novo }}</strong>. Até confirmar, o e-mail da conta continua o atual.</p>
+   </div>
+</div>
+
+<form method="post" class="cartao" novalidate>
+   {% csrf_token %}
+   <div class="formulario">
+      <div class="campo">
+         <label for="codigo">Código</label>
+         <input type="text" id="codigo" name="codigo" class="campo-codigo" inputmode="numeric" pattern="[0-9]*"
+                autocomplete="one-time-code" maxlength="7" placeholder="000000" autofocus required>
+         <span class="campo-ajuda">Vale por {{ minutos_validade }} minutos. Confira também a caixa de spam.</span>
+      </div>
+   </div>
+   <div class="acoes mt">
+      <button type="submit" class="botao botao-primario">Confirmar troca</button>
+      <button type="submit" name="acao" value="reenviar" class="botao" formnovalidate {% if espera_reenvio %}disabled{% endif %}>Reenviar código</button>
+      <button type="submit" name="acao" value="cancelar" class="botao botao-texto" formnovalidate>Cancelar a troca</button>
+   </div>
+</form>
+{% endblock %}

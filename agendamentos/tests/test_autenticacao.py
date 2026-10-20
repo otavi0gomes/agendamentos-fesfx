@@ -27,12 +27,13 @@ class RegistroTest(BaseTestCase):
         self.assertNotContains(self.client.get(reverse('registrar')), 'Nome de usuário')
 
     def test_registro_usa_email_como_login(self):
-        self.assertRedirects(self.registrar(), reverse('login'))
+        self.assertRedirects(self.registrar(), reverse('confirmar_cadastro'))
         novo = User.objects.get(email='novo@example.com')
         self.assertEqual(novo.username, 'novo@example.com')
         self.assertEqual((novo.first_name, novo.last_name), ('Novo', 'Professor'))
         self.assertFalse(novo.groups.exists())
         self.assertFalse(novo.is_staff)
+        self.assertFalse(novo.is_active)  # só depois de confirmar o e-mail
 
     def test_duas_senhas_vazias_geram_uma_mensagem(self):
         resposta = self.registrar(password1='', password2='')
@@ -47,9 +48,13 @@ class RegistroTest(BaseTestCase):
     def test_campo_obrigatorio_usa_nome_do_campo(self):
         self.assertEqual(self.mensagens(self.registrar(nome='')), ['O campo nome é obrigatório.'])
 
-    def test_email_repetido(self):
+    def test_email_repetido_nao_e_revelado(self):
+        # A resposta é igual à de um cadastro novo; o dono do e-mail recebe um aviso
         resposta = self.registrar(email='PROF_A@example.com')
-        self.assertTrue(any('já está cadastrado' in m for m in self.mensagens(resposta)))
+        self.assertRedirects(resposta, reverse('confirmar_cadastro'))
+        self.assertEqual(User.objects.filter(email__iexact='prof_a@example.com').count(), 1)
+        self.assertIn('Tentativa de cadastro', mail.outbox[-1].subject)
+        self.assertEqual(mail.outbox[-1].to, ['prof_a@example.com'])
 
     def test_senha_parecida_com_o_nome_e_recusada(self):
         resposta = self.registrar(nome='Robertinho Silva', password1='robertinho', password2='robertinho')
@@ -139,17 +144,31 @@ class PerfilTest(BaseTestCase):
         self.assertEqual(list(resposta.context['form'].fields), ['nome', 'email'])
         self.assertNotContains(resposta, '<dt>Usuário</dt>')
 
-    def test_atualiza_nome_e_email_e_login_acompanha(self):
+    def test_atualiza_nome_e_email_so_depois_do_codigo(self):
         resposta = self.client.post(reverse('perfil'), {
             'acao': 'dados', 'nome': 'Ana Maria Souza', 'email': 'Ana.Nova@Example.com',
         })
-        self.assertRedirects(resposta, reverse('perfil'))
+        self.assertRedirects(resposta, reverse('confirmar_troca_email'))
         self.professor.refresh_from_db()
-        self.assertEqual(self.professor.get_full_name(), 'Ana Maria Souza')
+        self.assertEqual(self.professor.get_full_name(), 'Ana Maria Souza')  # o nome já vale
+        self.assertEqual(self.professor.email, 'prof_a@example.com')  # o e-mail ainda não
+        self.assertEqual(mail.outbox[-1].to, ['ana.nova@example.com'])
+
+        codigo = re.search(r'\b(\d{6})\b', mail.outbox[-1].body).group(1)
+        self.assertRedirects(self.client.post(reverse('confirmar_troca_email'), {'codigo': codigo}), reverse('perfil'))
+        self.professor.refresh_from_db()
         self.assertEqual(self.professor.email, 'ana.nova@example.com')
         self.assertEqual(self.professor.username, 'ana.nova@example.com')
+        self.assertEqual(mail.outbox[-1].to, ['prof_a@example.com'])  # aviso para o endereço antigo
         self.client.post(reverse('logout'))
         self.assertTrue(self.client.login(username='ana.nova@example.com', password=SENHA))
+
+    def test_codigo_errado_nao_troca_email(self):
+        self.client.post(reverse('perfil'), {'acao': 'dados', 'nome': 'Ana', 'email': 'nova@example.com'})
+        self.client.post(reverse('confirmar_troca_email'), {'codigo': '000000'})
+        self.client.post(reverse('confirmar_troca_email'), {'acao': 'cancelar'})
+        self.professor.refresh_from_db()
+        self.assertEqual(self.professor.email, 'prof_a@example.com')
 
     def test_email_de_outra_conta_e_recusado(self):
         resposta = self.client.post(reverse('perfil'), {'acao': 'dados', 'nome': 'Ana', 'email': 'prof_b@example.com'})

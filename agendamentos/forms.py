@@ -1,4 +1,5 @@
 from django import forms
+from django.conf import settings
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.models import User
 from django.utils import timezone
@@ -46,9 +47,14 @@ class RegistroForm(UserCreationForm):
          self.fields[nome].help_text = None
 
    def clean_email(self):
+      # Não avisa se o e-mail já tem conta (isso revelaria quem está cadastrado): a view
+      # trata esse caso mandando um aviso para o dono do e-mail
       email = normalizar_email(self.cleaned_data.get('email'))
-      if _email_em_uso(email):
-         raise forms.ValidationError('Este e-mail já está cadastrado.')
+      dominios = settings.CADASTRO_DOMINIOS
+      if dominios and email.rpartition('@')[2] not in dominios:
+         raise forms.ValidationError(
+            'Use o seu e-mail da escola (' + ', '.join('@' + d for d in dominios) + ').'
+         )
       return email
 
    def _post_clean(self):
@@ -100,6 +106,8 @@ class PerfilForm(forms.ModelForm):
       self.order_fields(self.field_order)
       self.fields['email'].required = True
       self.fields['nome'].initial = self.instance.get_full_name()
+      self.email_original = self.instance.email
+      self.fields['email'].help_text = 'Ao trocar, enviamos um código para o e-mail novo; a troca só vale depois de confirmar.'
 
    def clean_email(self):
       email = normalizar_email(self.cleaned_data.get('email'))
@@ -107,12 +115,19 @@ class PerfilForm(forms.ModelForm):
          raise forms.ValidationError('Este e-mail já está em uso.')
       return email
 
+   @property
+   def email_novo(self):
+      """E-mail digitado, se for diferente do atual (a troca precisa de confirmação)"""
+      novo = self.cleaned_data.get('email')
+      return novo if novo and novo != normalizar_email(self.email_original) else None
+
    def save(self, commit=True):
+      """Salva o nome. O e-mail continua o antigo até o código ser confirmado."""
       usuario = super().save(commit=False)
       usuario.first_name, usuario.last_name = separar_nome(self.cleaned_data['nome'])
-      sincronizar_username(usuario)
+      usuario.email = self.email_original
       if commit:
-         usuario.save()
+         usuario.save(update_fields=['first_name', 'last_name'])
       return usuario
 
 

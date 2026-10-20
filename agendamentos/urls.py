@@ -32,6 +32,9 @@ urlpatterns = [
     path('backup/', usuarios.baixar_backup, name='baixar_backup'),
 
     path('registrar/', views.registrar, name='registrar'),
+    path('registrar/confirmar/', views.confirmar_cadastro, name='confirmar_cadastro'),
+    path('registrar/confirmar/reenviar/', views.reenviar_confirmacao, name='reenviar_confirmacao'),
+    path('perfil/confirmar-email/', views.confirmar_troca_email, name='confirmar_troca_email'),
     path('login/', views.fazer_login, name='login'),
     path('login/codigo/', views.verificar_codigo, name='verificar_codigo'),
     path('login/codigo/reenviar/', views.reenviar_codigo, name='reenviar_codigo'),
