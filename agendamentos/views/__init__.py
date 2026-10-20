@@ -7,6 +7,7 @@ from .agenda import (
     disponibilidade,
     editar_agendamento,
     historico_agendamentos,
+    historico_alteracoes,
     home_agendamento,
 )
 from .auth import (
@@ -22,7 +23,7 @@ from .relatorios import exportar_pdf, relatorios
 
 __all__ = [
     'api_calendario', 'api_horarios_ocupados', 'calendario', 'deletar_agendamento', 'desfazer_exclusao', 'disponibilidade', 'editar_agendamento',
-    'historico_agendamentos', 'home_agendamento', 'fazer_login', 'fazer_logout', 'perfil_usuario',
+    'historico_agendamentos', 'historico_alteracoes', 'home_agendamento', 'fazer_login', 'fazer_logout', 'perfil_usuario',
     'registrar', 'exportar_pdf', 'relatorios', 'verificar_codigo', 'reenviar_codigo', 'cancelar_verificacao',
     'confirmar_cadastro', 'reenviar_confirmacao', 'confirmar_troca_email',
 ]

@@ -482,6 +482,13 @@ a.celula-editavel::after { content: 'Alterar ›'; display: block; margin-top: .
 .linha-encerrada td { opacity: .55; }
 .mensagem-acao { margin-left: auto; }
 .mensagem-acao + .mensagem-fechar { margin-left: .25rem; }
+/* Histórico de alterações */
+.linha-do-tempo { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.linha-do-tempo li { display: flex; flex-wrap: wrap; gap: .4rem .6rem; align-items: baseline; padding-left: .75rem; border-left: 2px solid var(--borda); }
+.linha-do-tempo .campo-ajuda { flex-basis: 100%; }
+.etiqueta-acao-criada, .etiqueta-acao-restaurada { background: var(--cor-sucesso-suave); color: var(--cor-sucesso); }
+.etiqueta-acao-alterada, .etiqueta-acao-transferida { background: var(--cor-primaria-suave); color: var(--cor-primaria); }
+.etiqueta-acao-excluida { background: var(--cor-perigo-suave); color: var(--cor-perigo); }
 /* Sugestões junto do erro da reserva */
 .bloco-sugestoes { display: grid; gap: .4rem; padding: .6rem .75rem; border-radius: var(--raio-pequeno); background: var(--cor-info-suave); }
 .bloco-sugestoes div { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }

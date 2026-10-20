@@ -244,7 +244,7 @@ def baixar_backup(request):
     saida = StringIO()
     call_command(
         'dumpdata', 'auth.group', 'auth.user', 'agendamentos.ambiente', 'agendamentos.horario',
-        'agendamentos.segmento', 'agendamentos.turma', 'agendamentos.diasemaula', 'agendamentos.configuracao',
+        'agendamentos.segmento', 'agendamentos.turma', 'agendamentos.diasemaula', 'agendamentos.configuracao', 'agendamentos.historicoreserva',
         'agendamentos.agendamento', 'agendamentos.perfilusuario',
         natural_foreign=True, indent=2, stdout=saida,
     )

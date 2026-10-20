@@ -1,0 +1,56 @@
+{% extends 'agendamentos/base_app.html' %}
+
+{% block titulo %}Alterações de reservas{% endblock %}
+
+{% block conteudo %}
+<div class="cabecalho-pagina">
+   <div>
+      <h1>Alterações de reservas</h1>
+      <p>Quem criou, alterou, passou para outro professor, excluiu ou restaurou cada reserva. Fica guardado mesmo depois que a reserva é excluída.</p>
+   </div>
+</div>
+
+<section class="cartao">
+   <form method="get" class="filtros filtros-usuarios" aria-label="Filtrar alterações">
+      <div class="campo">
+         <label for="busca">Buscar</label>
+         <input type="search" id="busca" name="busca" value="{{ busca }}" placeholder="Professor, turma, ambiente, data...">
+      </div>
+      <div class="campo">
+         <label for="acao">Ação</label>
+         <select id="acao" name="acao">
+            <option value="">Todas</option>
+            {% for valor, rotulo in acoes %}<option value="{{ valor }}"{% if acao == valor %} selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+         </select>
+      </div>
+      <div class="acoes">
+         <button type="submit" class="botao botao-primario">Filtrar</button>
+         {% if busca or acao %}<a class="botao" href="{% url 'historico_alteracoes' %}">Limpar</a>{% endif %}
+      </div>
+   </form>
+</section>
+
+<section class="cartao mt">
+   {% if pagina.object_list %}
+   <div class="tabela-rolagem">
+      <table class="tabela">
+         <thead><tr><th scope="col">Quando</th><th scope="col">Ação</th><th scope="col">Quem fez</th><th scope="col">Reserva</th><th scope="col">O que mudou</th></tr></thead>
+         <tbody>
+            {% for item in pagina.object_list %}
+            <tr>
+               <td>{{ item.quando|date:"d/m/Y H:i" }}</td>
+               <td><span class="etiqueta etiqueta-acao-{{ item.acao }}">{{ item.get_acao_display }}</span></td>
+               <td>{{ item.autor_nome }}</td>
+               <td>{% if item.agendamento_id %}<a href="{% url 'editar_agendamento' item.agendamento_id %}">{{ item.reserva }}</a>{% else %}{{ item.reserva }}{% endif %}</td>
+               <td>{{ item.detalhes|default:"—" }}</td>
+            </tr>
+            {% endfor %}
+         </tbody>
+      </table>
+   </div>
+   {% include 'agendamentos/partials/paginacao.html' with pagina=pagina %}
+   {% else %}
+   <div class="vazio"><div class="vazio-icone" aria-hidden="true">🕓</div><h3>Nenhuma alteração encontrada</h3></div>
+   {% endif %}
+</section>
+{% endblock %}

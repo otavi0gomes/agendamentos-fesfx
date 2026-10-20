@@ -4,7 +4,8 @@ from django.contrib import admin
 from django.http import HttpResponse
 from django.utils import timezone
 
-from .models import Agendamento, Ambiente, CodigoVerificacao, DiaSemAula, Horario, Segmento, Turma
+from .models import Agendamento, Ambiente, CodigoVerificacao, DiaSemAula, HistoricoReserva, Horario, Segmento, Turma
+from .services import historico
 
 
 @admin.register(Ambiente)
@@ -88,6 +89,26 @@ class AgendamentoAdmin(admin.ModelAdmin):
     actions = [exportar_csv]
     list_per_page = 50
 
+    def save_model(self, request, obj, form, change):
+        antes = historico.retrato(Agendamento.objects.com_relacionados().get(pk=obj.pk)) if change else None
+        super().save_model(request, obj, form, change)
+        salvo = Agendamento.objects.com_relacionados().get(pk=obj.pk)
+        if change:
+            mudancas = historico.diferencas(antes, historico.retrato(salvo))
+            if mudancas:
+                historico.registrar([salvo], HistoricoReserva.ALTERADA, request.user, f'{mudancas} (painel avançado)')
+        else:
+            historico.registrar([salvo], HistoricoReserva.CRIADA, request.user, 'Pelo painel avançado')
+
+    def delete_model(self, request, obj):
+        historico.registrar([obj], HistoricoReserva.EXCLUIDA, request.user, 'Pelo painel avançado')
+        super().delete_model(request, obj)
+
+    def delete_queryset(self, request, queryset):
+        historico.registrar(list(queryset.select_related('ambiente', 'horario', 'turma__segmento')),
+                            HistoricoReserva.EXCLUIDA, request.user, 'Pelo painel avançado')
+        super().delete_queryset(request, queryset)
+
     @admin.display(description='Turno', ordering='horario__turno')
     def turno_display(self, obj):
         return obj.get_turno_display()
@@ -95,3 +116,21 @@ class AgendamentoAdmin(admin.ModelAdmin):
     @admin.display(description='Segmento', ordering='turma__segmento__ordem')
     def segmento_display(self, obj):
         return obj.get_segmento_display()
+
+
+@admin.register(HistoricoReserva)
+class HistoricoReservaAdmin(admin.ModelAdmin):
+    """Só consulta: o histórico não pode ser editado nem apagado pelo painel"""
+    list_display = ('quando', 'acao', 'autor_nome', 'reserva', 'detalhes')
+    list_filter = ('acao', 'quando')
+    search_fields = ('reserva', 'autor_nome', 'detalhes')
+    date_hierarchy = 'quando'
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

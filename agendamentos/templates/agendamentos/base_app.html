@@ -41,6 +41,9 @@
                   <span>{% if user.is_superuser %}Administrador{% elif user.is_staff %}Coordenação{% elif pode_agendar %}Professor{% else %}Aguardando liberação{% endif %} · {% if user.is_superuser %}{{ user.username }}{% else %}{{ user.email }}{% endif %}</span>
                </div>
                <a href="{% url 'perfil' %}" class="{% if nome == 'perfil' %}ativo{% endif %}">Meu perfil</a>
+               {% if pode_ver_todos %}
+               <a href="{% url 'historico_alteracoes' %}" class="{% if nome == 'historico_alteracoes' %}ativo{% endif %}">Alterações de reservas</a>
+               {% endif %}
                {% if user.is_superuser %}
                <a href="{% url 'lista_usuarios' %}" class="{% if nome == 'lista_usuarios' or nome == 'editar_usuario' or nome == 'novo_usuario' or nome == 'lista_grupos' %}ativo{% endif %}">Usuários e grupos</a>
                <a href="{% url 'lista_turmas' %}" class="{% if nome == 'lista_turmas' or nome == 'nova_turma' or nome == 'editar_turma' or nome == 'lista_segmentos' or nome == 'novo_segmento' or nome == 'editar_segmento' %}ativo{% endif %}">Turmas e segmentos</a>

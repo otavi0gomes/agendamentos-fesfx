@@ -323,3 +323,30 @@ class Agendamento(models.Model):
         super().clean()
         if self.data and self.data < timezone.localdate() and not self.pk:
             raise ValidationError({'data': 'A data não pode estar no passado.'})
+
+
+class HistoricoReserva(models.Model):
+    """Quem criou, alterou, passou para outro professor, excluiu ou restaurou uma reserva"""
+
+    CRIADA, ALTERADA, TRANSFERIDA, EXCLUIDA, RESTAURADA = 'criada', 'alterada', 'transferida', 'excluida', 'restaurada'
+    ACOES = [
+        (CRIADA, 'Criada'), (ALTERADA, 'Alterada'), (TRANSFERIDA, 'Passada para outro professor'),
+        (EXCLUIDA, 'Excluída'), (RESTAURADA, 'Restaurada'),
+    ]
+
+    # Continua no histórico depois que a reserva é excluída (a ligação fica vazia)
+    agendamento = models.ForeignKey(Agendamento, on_delete=models.SET_NULL, null=True, blank=True, related_name='historico')
+    acao = models.CharField('ação', max_length=12, choices=ACOES)
+    reserva = models.CharField('reserva', max_length=300, help_text='Como a reserva estava, em texto')
+    detalhes = models.TextField(blank=True, help_text='O que mudou')
+    autor = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    autor_nome = models.CharField('quem fez', max_length=150)
+    quando = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ['-quando', '-pk']
+        verbose_name = 'alteração de reserva'
+        verbose_name_plural = 'histórico de alterações'
+
+    def __str__(self):
+        return f'{self.quando:%d/%m/%Y %H:%M} · {self.get_acao_display()} · {self.reserva}'

@@ -17,9 +17,9 @@ from django.views.decorators.http import require_GET, require_POST
 from ..config import regras
 from ..dias import dias_fechados_js, dias_sem_aula, horario_passou, motivo_fechado, proximo_dia_aberto
 from ..forms import AgendamentoForm
-from ..models import Agendamento, Ambiente, Horario, Segmento
+from ..models import Agendamento, Ambiente, HistoricoReserva, Horario, Segmento
 from ..permissoes import pode_agendar, pode_alterar, pode_criar_recorrencia, pode_excluir, pode_ver_todos
-from ..services import avisos
+from ..services import avisos, historico
 from ..services.recorrencia import criar_agendamentos
 from ..usuarios import nome_exibicao
 from ..utils import normalizar_texto, requisicao_ajax
@@ -159,6 +159,8 @@ def _criar(request, form, destino='home'):
         return None
 
     em_nome = f' em nome de {nome_exibicao(dono)}' if dono.pk != request.user.pk else ''
+    historico.registrar(resultado.criados, HistoricoReserva.CRIADA, request.user,
+                        f'Em nome de {nome_exibicao(dono)}' if em_nome else '')
     if len(resultado.criados) == 1:
         messages.success(request, f'Agendamento criado com sucesso{em_nome}!')
     elif resultado.criados:
@@ -248,6 +250,26 @@ def home_agendamento(request):
     return render(request, 'agendamentos/home.html', contexto)
 
 
+@login_required
+def historico_alteracoes(request):
+    """Todas as alterações de reservas, para a coordenação e o administrador"""
+    if not pode_ver_todos(request.user):
+        raise PermissionDenied('Só a coordenação e o administrador veem o histórico de alterações.')
+    linhas = HistoricoReserva.objects.select_related('agendamento')
+    acao = request.GET.get('acao', '')
+    if acao in dict(HistoricoReserva.ACOES):
+        linhas = linhas.filter(acao=acao)
+    else:
+        acao = ''
+    busca = request.GET.get('busca', '').strip()
+    if busca:
+        linhas = linhas.filter(Q(reserva__icontains=busca) | Q(autor_nome__icontains=busca) | Q(detalhes__icontains=busca))
+    return render(request, 'agendamentos/historico_alteracoes.html', {
+        'pagina': _paginar(request, linhas, por_pagina=30),
+        'acoes': HistoricoReserva.ACOES, 'acao': acao, 'busca': busca,
+    })
+
+
 # ----- Desfazer exclusão -----
 
 SESSAO_DESFAZER = 'desfazer_exclusao'
@@ -303,6 +325,8 @@ def desfazer_exclusao(request):
             perdidos += 1  # alguém reservou o mesmo horário agora há pouco
 
     if restaurados:
+        historico.registrar(Agendamento.objects.com_relacionados().filter(pk__in=[a.pk for a in restaurados]),
+                            HistoricoReserva.RESTAURADA, request.user, 'Exclusão desfeita')
         texto = 'Reserva restaurada.' if len(restaurados) == 1 else f'{len(restaurados)} reservas restauradas.'
         if perdidos:
             texto += f' {perdidos} não puderam voltar: o horário foi ocupado por outra pessoa ou já passou.'
@@ -335,6 +359,7 @@ def editar_agendamento(request, pk):
         voltar = reverse('home')
 
     antes = avisos.descrever(agendamento)
+    retrato_antes = historico.retrato(agendamento)
     dono_antes = agendamento.usuario
     form = AgendamentoForm(request.POST or None, instance=agendamento, usuario=request.user)
     if request.method == 'POST':
@@ -346,6 +371,12 @@ def editar_agendamento(request, pk):
                 salvo.usuario = novo_dono
                 salvo.professor = nome_exibicao(novo_dono)
             salvo.save()
+            salvo = Agendamento.objects.com_relacionados().get(pk=salvo.pk)
+            mudancas = historico.diferencas(retrato_antes, historico.retrato(salvo))
+            transferida = novo_dono and novo_dono != dono_antes
+            if mudancas or transferida:
+                historico.registrar([salvo], HistoricoReserva.TRANSFERIDA if transferida else HistoricoReserva.ALTERADA,
+                                    request.user, mudancas)
             if novo_dono and novo_dono != dono_antes:
                 avisos.avisar_transferencia(dono_antes, salvo, request.user)
                 avisos.avisar_criacao(novo_dono, [salvo], request.user)
@@ -358,6 +389,7 @@ def editar_agendamento(request, pk):
 
     return render(request, 'agendamentos/editar.html', {
         'form': form, 'agendamento': agendamento, 'resumo': resumo, 'voltar': voltar,
+        'historico': agendamento.historico.all()[:20],
     })
 
 
@@ -384,6 +416,8 @@ def deletar_agendamento(request, pk):
             excluidos = [agendamento]
             mensagem = 'Agendamento excluído.'
         _guardar_para_desfazer(request, excluidos)
+        historico.registrar(excluidos, HistoricoReserva.EXCLUIDA, request.user,
+                            'Série a partir desta data' if len(excluidos) > 1 else '')
         Agendamento.objects.filter(pk__in=[a.pk for a in excluidos]).delete()
         avisos.avisar_exclusao(excluidos, request.user)
         if requisicao_ajax(request):
