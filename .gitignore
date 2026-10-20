@@ -30,3 +30,7 @@ emails_dev/
 
 # Pacotes gerados para enviar ao servidor
 publicar/
+
+# Medição de cobertura dos testes
+.coverage
+htmlcov/

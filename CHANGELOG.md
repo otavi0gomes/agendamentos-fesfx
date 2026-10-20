@@ -6,6 +6,31 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.20.0] - 2026-10-20
+
+Rodada de melhorias a partir de uma revisão. **Exige `python manage.py migrate`** (migrações 0018 e 0019). Para quem ainda está na 2.10 ou antes, o passo a passo com backup está em `docs/PUBLICAR_PYTHONANYWHERE.md` ("Atualizar da 2.10 para a 2.20").
+
+### Adicionado
+- **Dias sem aula** (menu do administrador): marcar feriados, recessos e férias, um dia ou um período (os domingos já são fechados). Nesses dias a Disponibilidade e o Calendário mostram "Fechado" com o motivo, a nova reserva é recusada e as séries pulam o dia sem contar. Se já houver reservas nos dias marcados, o sistema avisa (elas não são apagadas).
+- **Ano letivo nas turmas.** O mesmo código pode existir em anos diferentes ("71" de 2026 e de 2027); a reserva usa a turma do ano da data, e o histórico não muda na virada do ano. Na tela de turmas: filtro por ano e botão **Copiar para o próximo ano**.
+- **Cadastrar várias turmas** de uma vez, colando a lista (uma por linha).
+- **Cor de cada segmento**, escolhida na tela de segmentos (8 cores, também no tema escuro). Segmento novo já começa numa cor livre.
+- **Filtros por segmento** na Agenda e **por segmento e turma** nos Relatórios e no PDF; gráfico **Por segmento** nos Relatórios.
+- O administrador **troca o professor de uma reserva na edição**; quem deixa de ser o dono e quem passa a ser recebem aviso.
+
+### Alterado
+- **Limite de antecedência**: professores e coordenação reservam até 60 dias à frente (`RESERVA_MAX_DIAS`); o administrador continua sem limite.
+- **Horário que já começou** não aceita mais reserva para hoje (`HORARIO_BLOQUEIA_AO_INICIAR`; com `false`, volta a aceitar até terminar).
+- **Avisos por e-mail em segundo plano**: a tela não espera o servidor de e-mail. O código de acesso continua saindo na hora. O aviso de "e-mail já cadastrado" também saiu da espera, e o tempo de resposta do cadastro não denuncia mais que o e-mail existe.
+- Menos consultas ao banco por página na Agenda e na Disponibilidade (de ~20 para ~15).
+
+### Testes
+- 291 testes (cobertura de 97%; o cadastro está em 100%). Os testes de JavaScript (`tests_js/`, com `node --test`) rodam junto quando o Node.js está instalado.
+- A atualização da 2.9.1 para esta versão foi ensaiada numa cópia em SQLite com 81 reservas: nenhuma mudou de turma ou de segmento.
+
+### Dados de desenvolvimento
+- O banco local de desenvolvimento ficou sem os dados de demonstração (professores "demo_" e as reservas fictícias). Não afeta o site publicado.
+
 ## [2.19.2] - 2026-10-20
 
 Rode `python manage.py migrate` para os nomes serem traduzidos.

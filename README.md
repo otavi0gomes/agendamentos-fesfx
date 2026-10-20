@@ -11,7 +11,8 @@ Reserva de ambientes da escola (Laboratório de Informática, Sala Invertida, An
 - **Calendário** mensal, **histórico** e **relatórios** (por ambiente, turno, dia da semana e turma) com filtro de período.
 - **PDF** das reservas com logo e filtros; **CSV** pelo admin.
 - **Coordenação** vê e gerencia as reservas de todos; o dono recebe um e-mail quando a coordenação altera ou exclui a reserva dele.
-- **Turmas e segmentos** (administrador): cadastrar, renomear, desativar e organizar as turmas por segmento.
+- **Turmas e segmentos** (administrador): turmas por ano letivo e segmento, cadastro de várias de uma vez, cópia para o ano seguinte e cor de cada segmento.
+- **Dias sem aula** (administrador): feriados, recessos e férias fecham a Disponibilidade, o Calendário e as reservas. Domingo é fechado sempre.
 - **Usuários e grupos** (administrador): liberar quem se cadastrou, criar contas, mudar papéis, desativar sem perder o histórico, gerenciar grupos e **baixar backup**.
 - **Verificação em duas etapas**: código de 6 dígitos enviado por e-mail a cada login, com opção de confiar no navegador por 30 dias.
 - Cadastro só com nome e e-mail, confirmado por código; login pelo e-mail (só o administrador tem nome de usuário), recuperação de senha por e-mail, troca de senha no perfil, bloqueio após tentativas de login erradas.
@@ -64,7 +65,11 @@ python manage.py popular_demo --limpar
 python manage.py test agendamentos --settings=core.settings.test
 ```
 
-Os testes usam SQLite em memória e não tocam no MySQL.
+Os testes usam SQLite em memória e não tocam no MySQL. Com o Node.js instalado, os testes de JavaScript (`tests_js/`) rodam junto; sozinhos:
+
+```bash
+node --test tests_js/regras.test.js
+```
 
 ## Configurações
 

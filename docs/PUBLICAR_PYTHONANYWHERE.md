@@ -214,6 +214,66 @@ pip install -r requirements.txt && python manage.py migrate && python manage.py 
 
 3. Clique em **Reload** na aba Web. As mudanças de cada versão estão no `CHANGELOG.md`.
 
+### Atualizar da 2.10 (ou anterior) para a 2.20
+
+Esta atualização tem **6 migrações**, e três delas mexem nos dados. Siga na ordem e não pule o backup.
+
+| Migração | O que faz |
+|---|---|
+| 0014 | Confirmação de e-mail no cadastro; excluir uma conta não apaga mais as reservas dela |
+| 0015 | Turma e segmento viram cadastros: cada reserva passa a apontar para uma turma (converte as reservas existentes) |
+| 0016 | Cadastra a lista oficial de turmas (10 a 303, INTEGRAL, OUTROS, INFANTIL, SINTESE) e desativa as antigas |
+| 0017 | Nomes em português nos cadastros e nas permissões |
+| 0018 | Tabela de dias sem aula (feriados e recessos) |
+| 0019 | Ano letivo nas turmas e cor de cada segmento |
+
+**1. Backup do banco** (no Bash do PythonAnywhere):
+
+```bash
+cd ~/agendamentos && workon agendamentos && python -c "import sqlite3; o=sqlite3.connect('db.sqlite3'); d=sqlite3.connect('backup-antes-2.20.sqlite3'); o.backup(d); d.close(); o.close()" && ls -lh backup-antes-2.20.sqlite3
+```
+
+O arquivo `backup-antes-2.20.sqlite3` precisa aparecer na listagem, com tamanho maior que zero.
+
+**2. Código novo.** Na aba **Files**, envie `agendamentos-v2.20.0.zip` para a pasta `publicar`. Depois, no Bash:
+
+```bash
+cd ~ && unzip -o -q publicar/agendamentos-v2.20.0.zip
+```
+
+O `-o` sobrescreve os arquivos do sistema; o `.env` e o `db.sqlite3` não estão no pacote e continuam como estão.
+
+**3. Dependências, migrações e arquivos estáticos:**
+
+```bash
+cd ~/agendamentos && workon agendamentos && pip install -r requirements.txt && python manage.py migrate && python manage.py collectstatic --noinput
+```
+
+No fim do `migrate` devem aparecer as linhas `Applying agendamentos.0014...` até `0019... OK`, sem erro.
+
+**4. Conferir antes de abrir para todos:**
+
+```bash
+python manage.py check --deploy && python manage.py shell -c "from agendamentos.models import Turma, Agendamento; print(Turma.objects.filter(ativo=True).count(), 'turmas ativas;', Agendamento.objects.count(), 'reservas')"
+```
+
+Devem aparecer **56 turmas ativas** e o mesmo número de reservas que havia antes.
+
+**5.** Clique em **Reload** na aba Web e entre como administrador. Todos vão precisar entrar de novo, porque a sessão agora termina ao fechar o navegador.
+
+**6. Depois de publicar**, no menu do usuário:
+- **Dias sem aula**: marque os feriados e recessos do ano.
+- **Turmas e segmentos**: confira a lista; ajuste nomes e cores se quiser.
+- Opcional, no `.env`: `RESERVA_MAX_DIAS`, `HORARIO_BLOQUEIA_AO_INICIAR`, `CADASTRO_DOMINIOS` (ver `.env.example`). Depois de mudar o `.env`, clique em **Reload**.
+
+**Se algo der errado**, volte ao estado anterior: copie o backup por cima do banco, descompacte o `.zip` da versão antiga e clique em **Reload**.
+
+```bash
+cd ~/agendamentos && cp backup-antes-2.20.sqlite3 db.sqlite3 && cd ~ && unzip -o -q publicar/agendamentos-v2.10.0.zip
+```
+
+(Troque `agendamentos-v2.10.0.zip` pelo pacote que estava publicado antes.)
+
 ### Backup do banco
 
 Com o SQLite, o banco inteiro é o arquivo `db.sqlite3`. Para uma cópia segura mesmo com o site no ar:
