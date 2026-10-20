@@ -20,7 +20,7 @@ Reserva de ambientes da escola (Laboratório de Informática, Sala Invertida, An
 - Cadastro só com nome e e-mail, confirmado por código; login pelo e-mail (só o administrador tem nome de usuário), recuperação de senha por e-mail, troca de senha no perfil, bloqueio após tentativas de login erradas.
 - Tema claro/escuro e layout para celular. Sessão termina ao fechar o navegador; CSP em todas as páginas.
 
-Permissões e acesso: [docs/AUTENTICACAO.md](docs/AUTENTICACAO.md). Teste com professores: [docs/TESTE_USABILIDADE.md](docs/TESTE_USABILIDADE.md). Regras do sistema: [docs/REGRAS.md](docs/REGRAS.md). Histórico de versões: [CHANGELOG.md](CHANGELOG.md).
+Permissões e acesso: [docs/AUTENTICACAO.md](docs/AUTENTICACAO.md). Teste com professores: [docs/TESTE_USABILIDADE.md](docs/TESTE_USABILIDADE.md). Regras do sistema: [docs/REGRAS.md](docs/REGRAS.md). Trabalhar em outro computador: [docs/TRABALHAR_EM_CASA.md](docs/TRABALHAR_EM_CASA.md). Histórico de versões: [CHANGELOG.md](CHANGELOG.md).
 
 ## Instalação
 
