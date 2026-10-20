@@ -19,6 +19,21 @@
          g.horarios.forEach(function (item) { turnoDoHorario[item.id] = g; });
       });
       var indicadorTurno = form.querySelector('[data-turno-escolhido]');
+      var avisoSemHorarios = form.querySelector('[data-sem-horarios]');
+
+      // Relógio do servidor (o do computador pode estar errado), andando a partir do carregamento
+      var dadosRelogio = document.getElementById('relogio-dados');
+      var relogio = dadosRelogio ? JSON.parse(dadosRelogio.textContent) : null;
+      var carregadoEm = Date.now();
+      // Na edição, o horário que a reserva já tem continua valendo mesmo que tenha passado
+      var horarioOriginal = form.dataset.ignorar ? horario.value : null;
+      var dataOriginal = form.dataset.ignorar && data ? data.value : null;
+      function encerrado(item) {
+         if (!relogio || !data || data.value !== relogio.hoje) return false;
+         if (horarioOriginal && String(item.id) === horarioOriginal && data.value === dataOriginal) return false;
+         var minutosAgora = relogio.minutos + Math.floor((Date.now() - carregadoEm) / 60000);
+         return item.fim <= minutosAgora;
+      }
 
       // Texto ao lado de "Horário" com o turno do horário principal
       function mostrarTurno() {
@@ -57,8 +72,9 @@
                   var opcao = document.createElement('option');
                   opcao.value = item.id;
                   var ocupado = ocupados.indexOf(item.id) !== -1;
-                  opcao.textContent = item.rotulo + (ocupado ? ' (reservado)' : '');
-                  opcao.disabled = ocupado;
+                  var passou = encerrado(item);
+                  opcao.textContent = item.rotulo + (passou ? ' (encerrado)' : ocupado ? ' (reservado)' : '');
+                  opcao.disabled = ocupado || passou;
                   select.appendChild(opcao);
                });
             });
@@ -91,10 +107,11 @@
          });
 
          mostrarTurno();
+         if (avisoSemHorarios) avisoSemHorarios.hidden = !!horario.value;
 
          if (botaoAdicionar) {
             var restantes = lista.filter(function (item) {
-               return ocupados.indexOf(item.id) === -1 && usados.indexOf(String(item.id)) === -1;
+               return ocupados.indexOf(item.id) === -1 && !encerrado(item) && usados.indexOf(String(item.id)) === -1;
             });
             botaoAdicionar.disabled = restantes.length === 0;
             botaoAdicionar.title = restantes.length ? '' : 'Não há mais horários livres neste dia';
@@ -222,6 +239,9 @@
             buscarOcupados();
          });
       }
+
+      // Com a janela aberta, o horário que acabou de terminar também fica indisponível
+      setInterval(desenharHorarios, 60000);
 
       desenharHorarios();
       buscarOcupados();

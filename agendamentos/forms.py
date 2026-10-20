@@ -235,8 +235,15 @@ class AgendamentoForm(forms.ModelForm):
       for horario in self.fields['horario'].queryset:
          if not grupos or grupos[-1]['codigo'] != horario.turno:
             grupos.append({'codigo': horario.turno, 'turno': nomes[horario.turno], 'horarios': []})
-         grupos[-1]['horarios'].append({'id': horario.pk, 'rotulo': str(horario)})
+         grupos[-1]['horarios'].append({
+            'id': horario.pk, 'rotulo': str(horario), 'fim': horario.fim.hour * 60 + horario.fim.minute,
+         })
       return grupos
+
+   def relogio(self):
+      """Data e hora do servidor, para o JavaScript apagar os horários de hoje que já terminaram"""
+      agora = timezone.localtime()
+      return {'hoje': agora.date().isoformat(), 'minutos': agora.hour * 60 + agora.minute}
 
    def turmas_por_segmento(self):
       """Turmas agrupadas por segmento (o JavaScript separa os grupos e mostra o segmento da escolhida)"""
@@ -269,6 +276,16 @@ class AgendamentoForm(forms.ModelForm):
          if extra not in horarios:
             horarios.append(extra)
       cleaned_data['horarios'] = sorted(horarios, key=lambda h: h.inicio)
+
+      # Hoje, só horários que ainda não terminaram (na edição, só se a data ou o horário mudou)
+      data = cleaned_data.get('data')
+      agora = timezone.localtime()
+      mudou = not self.instance.pk or data != self.instance.data or (horario and horario.pk != self.instance.horario_id)
+      if data == agora.date() and mudou:
+         encerrados = [h for h in cleaned_data['horarios'] if h.fim <= agora.time()]
+         if encerrados:
+            lista = ', '.join(f'{h.inicio:%H:%M}' for h in encerrados)
+            self.add_error('horario', f'Já passou hoje: {lista}. Escolha um horário que ainda não terminou.')
 
       # Conflito de um agendamento único; com vários horários ou datas o serviço lista todos os conflitos
       data, ambiente = cleaned_data.get('data'), cleaned_data.get('ambiente')

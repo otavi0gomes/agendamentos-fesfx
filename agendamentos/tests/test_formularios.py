@@ -179,3 +179,50 @@ class AmbientePadraoTest(BaseTestCase):
         from django.test import override_settings
         with override_settings(AMBIENTE_PADRAO='NAO_EXISTE'):
             self.assertIsNone(AgendamentoForm(usuario=self.professor)['ambiente'].value())
+
+
+class HorarioEncerradoHojeTest(BaseTestCase):
+    """Hoje ao meio-dia: a manhã já terminou, a tarde e a noite ainda não"""
+
+    def setUp(self):
+        from datetime import datetime, time
+        from unittest import mock
+        from django.utils import timezone
+        meio_dia = timezone.make_aware(datetime.combine(self.hoje, time(12, 30)))
+        relogio = mock.patch('agendamentos.forms.timezone.localtime', return_value=meio_dia)
+        relogio.start()
+        self.addCleanup(relogio.stop)
+
+    def form(self, **campos):
+        dados = self.dados_formulario(data=self.hoje.isoformat(), **campos)
+        return AgendamentoForm(data=dados, usuario=self.professor)
+
+    def test_horario_que_ja_terminou_hoje_e_recusado(self):
+        form = self.form(horario=self.manha_2.pk)
+        self.assertFalse(form.is_valid())
+        self.assertIn('Já passou hoje: 07:50', form.errors['horario'][0])
+
+    def test_horario_que_ainda_vai_acontecer_hoje_e_aceito(self):
+        self.assertTrue(self.form(horario=self.tarde_1.pk).is_valid())
+
+    def test_outro_dia_aceita_qualquer_horario(self):
+        dados = self.dados_formulario(horario=self.manha_1.pk)
+        self.assertTrue(AgendamentoForm(data=dados, usuario=self.professor).is_valid())
+
+    def test_horario_adicional_encerrado_tambem_e_recusado(self):
+        form = self.form(horario=self.tarde_1.pk, horarios_extras=[self.manha_3.pk])
+        self.assertFalse(form.is_valid())
+        self.assertIn('08:40', form.errors['horario'][0])
+
+    def test_edicao_sem_mudar_o_horario_continua_valendo(self):
+        reserva = self.criar_agendamento(data=self.hoje, horario=self.manha_1)
+        dados = self.dados_formulario(data=self.hoje.isoformat(), horario=self.manha_1.pk, aula='Corrigida')
+        self.assertTrue(AgendamentoForm(data=dados, instance=reserva, usuario=self.professor).is_valid())
+        dados['horario'] = self.manha_2.pk
+        self.assertFalse(AgendamentoForm(data=dados, instance=reserva, usuario=self.professor).is_valid())
+
+    def test_formulario_leva_o_relogio_e_o_fim_de_cada_horario(self):
+        form = AgendamentoForm(usuario=self.professor)
+        self.assertEqual(form.relogio(), {'hoje': self.hoje.isoformat(), 'minutos': 12 * 60 + 30})
+        primeiro = form.horarios_por_turno()[0]['horarios'][0]
+        self.assertEqual(primeiro['fim'], 7 * 60 + 50)

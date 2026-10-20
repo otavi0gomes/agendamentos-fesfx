@@ -6,6 +6,14 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.16.0] - 2026-10-20
+
+### Alterado
+- **Hoje, horário que já terminou não pode ser reservado.** Na lista de horários, os de hoje que já acabaram aparecem como "(encerrado)" e não podem ser escolhidos; a lista se atualiza sozinha a cada minuto com a janela aberta. O sistema também recusa ao salvar ("Já passou hoje: 07:50..."), inclusive nos horários adicionais. Um horário em andamento ainda pode ser reservado até o fim dele.
+- O relógio usado é o do servidor, não o do computador de quem reserva.
+- Na edição, a reserva que já tem um horário encerrado hoje pode ser salva sem mudar o horário (ex.: corrigir a turma); só a troca para outro horário encerrado é recusada.
+- Quando não sobra nenhum horário livre hoje, o formulário avisa para escolher outra data.
+
 ## [2.15.1] - 2026-10-20
 
 ### Alterado
