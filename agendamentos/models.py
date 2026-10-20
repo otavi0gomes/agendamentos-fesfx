@@ -60,12 +60,24 @@ class Horario(models.Model):
         return f'{self.inicio:%H:%M}-{self.fim:%H:%M}'
 
 
+def ano_atual():
+    return timezone.localdate().year
+
+
+# Cores das etiquetas de segmento (cada uma tem a sua classe etiqueta-cor-<valor> no CSS)
+CORES = [
+    ('azul', 'Azul'), ('rosa', 'Rosa'), ('verde', 'Verde'), ('laranja', 'Laranja'),
+    ('roxo', 'Roxo'), ('amarelo', 'Amarelo'), ('vermelho', 'Vermelho'), ('cinza', 'Cinza'),
+]
+
+
 class Segmento(models.Model):
     """Etapa de ensino (EF I, EF II, EM). Cada turma pertence a um segmento."""
 
     codigo = models.CharField(max_length=10, unique=True, help_text='Código interno (ex.: EF_I)')
     nome = models.CharField(max_length=50, unique=True, help_text='Como aparece no sistema (ex.: EF I)')
     ordem = models.PositiveSmallIntegerField(default=0, help_text='Posição nas listas (menor primeiro)')
+    cor = models.CharField(max_length=10, choices=CORES, default='azul', help_text='Cor da etiqueta do segmento')
     ativo = models.BooleanField(default=True)
 
     class Meta:
@@ -78,14 +90,20 @@ class Segmento(models.Model):
 
 
 class Turma(models.Model):
-    """Turma da escola (ex.: 7º B). O segmento da reserva vem da turma."""
+    """Turma da escola num ano letivo (ex.: 71 de 2026). O segmento da reserva vem da turma.
 
-    nome = models.CharField(max_length=50, unique=True)
+    O mesmo código pode existir em anos diferentes ("71" de 2026 e "71" de 2027):
+    cada reserva fica com a turma do seu ano, e o histórico não muda na virada do ano.
+    """
+
+    nome = models.CharField(max_length=50)
+    ano = models.PositiveSmallIntegerField('ano letivo', default=ano_atual)
     segmento = models.ForeignKey(Segmento, on_delete=models.PROTECT, related_name='turmas')
     ativo = models.BooleanField(default=True, help_text='Turmas inativas não aparecem para novas reservas')
 
     class Meta:
-        ordering = ['segmento__ordem', 'nome']
+        ordering = ['ano', 'segmento__ordem', 'nome']
+        constraints = [models.UniqueConstraint(fields=['nome', 'ano'], name='turma_unica_por_ano')]
         verbose_name = 'turma'
         verbose_name_plural = 'turmas'
 

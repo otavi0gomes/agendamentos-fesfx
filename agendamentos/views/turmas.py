@@ -4,10 +4,11 @@ from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from ..forms_turmas import SegmentoForm, TurmaForm
+from ..forms_turmas import SegmentoForm, TurmaForm, VariasTurmasForm, _anos_letivos
 from ..models import Segmento, Turma
 from ..utils import exibir_erros_formulario, normalizar_texto
 from .usuarios import superusuario_obrigatorio
@@ -20,6 +21,9 @@ def lista_turmas(request):
     situacao = request.GET.get('situacao', '')
     segmento = request.GET.get('segmento', '')
     busca = request.GET.get('busca', '').strip()
+    atual = timezone.localdate().year
+    ano = request.GET.get('ano', str(atual))
+    ano = int(ano) if ano.isdigit() else atual
 
     turmas = Turma.objects.select_related('segmento').annotate(
         total_reservas=Count('agendamentos'),
@@ -30,6 +34,7 @@ def lista_turmas(request):
     elif situacao != 'todas':
         situacao = ''
         turmas = turmas.filter(ativo=True)
+    turmas = turmas.filter(ano=ano)
     if segmento.isdigit():
         turmas = turmas.filter(segmento_id=segmento)
     if busca:
@@ -43,8 +48,50 @@ def lista_turmas(request):
         'situacao': situacao,
         'segmento': segmento,
         'busca': busca,
-        'total_inativas': Turma.objects.filter(ativo=False).count(),
+        'total_inativas': Turma.objects.filter(ativo=False, ano=ano).count(),
+        'ano': ano,
+        'anos': _anos_letivos(),
+        'proximo_ano': ano + 1,
+        'faltam_no_proximo': Turma.objects.filter(ano=ano, ativo=True).exclude(
+            nome__in=Turma.objects.filter(ano=ano + 1).values('nome')).count(),
     })
+
+
+@superusuario_obrigatorio
+def varias_turmas(request):
+    form = VariasTurmasForm(request.POST or None)
+    if request.method == 'POST':
+        if form.is_valid():
+            segmento, ano = form.cleaned_data['segmento'], form.cleaned_data['ano']
+            existentes = {n.lower() for n in Turma.objects.filter(ano=ano).values_list('nome', flat=True)}
+            novas = [n for n in form.cleaned_data['nomes'] if n.lower() not in existentes]
+            Turma.objects.bulk_create([Turma(nome=n, ano=ano, segmento=segmento) for n in novas])
+            ignoradas = len(form.cleaned_data['nomes']) - len(novas)
+            texto = f'{len(novas)} turma(s) cadastrada(s) em {segmento} {ano}.'
+            if ignoradas:
+                texto += f' {ignoradas} já existia(m) e foi(ram) ignorada(s).'
+            messages.success(request, texto)
+            return redirect(f"{reverse('lista_turmas')}?ano={ano}&segmento={segmento.pk}")
+        exibir_erros_formulario(request, form)
+    return render(request, 'agendamentos/turmas/varias.html', {'form': form})
+
+
+@superusuario_obrigatorio
+@require_POST
+def copiar_turmas(request):
+    """Copia as turmas ativas de um ano para o seguinte (virada do ano letivo)"""
+    origem = request.POST.get('ano', '')
+    if not origem.isdigit():
+        return redirect('lista_turmas')
+    origem = int(origem)
+    destino = origem + 1
+    existentes = set(Turma.objects.filter(ano=destino).values_list('nome', flat=True))
+    novas = [Turma(nome=t.nome, ano=destino, segmento_id=t.segmento_id)
+             for t in Turma.objects.filter(ano=origem, ativo=True) if t.nome not in existentes]
+    Turma.objects.bulk_create(novas)
+    messages.success(request, f'{len(novas)} turma(s) copiada(s) de {origem} para {destino}. '
+                              f'As reservas de {destino} já usam as turmas novas; as de {origem} continuam com as antigas.')
+    return redirect(f"{reverse('lista_turmas')}?ano={destino}")
 
 
 @superusuario_obrigatorio
@@ -53,14 +100,16 @@ def editar_turma(request, pk=None):
     inicial = {}
     if not turma and request.GET.get('segmento', '').isdigit():
         inicial['segmento'] = request.GET['segmento']
+    if not turma:
+        inicial['ano'] = int(request.GET['ano']) if request.GET.get('ano', '').isdigit() else timezone.localdate().year
     form = TurmaForm(request.POST or None, instance=turma, initial=inicial)
     if request.method == 'POST':
         if form.is_valid():
             salva = form.save()
             messages.success(request, f'Turma "{salva.nome}" salva.')
             if 'salvar_e_nova' in request.POST:
-                return redirect(f"{request.path}?segmento={salva.segmento_id}")
-            return redirect('lista_turmas')
+                return redirect(f"{request.path}?segmento={salva.segmento_id}&ano={salva.ano}")
+            return redirect(f"{reverse('lista_turmas')}?ano={salva.ano}")
         exibir_erros_formulario(request, form)
     return render(request, 'agendamentos/turmas/form.html', {
         'form': form, 'turma': turma,

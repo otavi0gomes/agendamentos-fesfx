@@ -206,7 +206,7 @@
             var grupo = segmentoDaTurma[turma.value];
             indicadorSegmento.hidden = !grupo;
             indicadorSegmento.textContent = grupo ? grupo.nome : '';
-            indicadorSegmento.className = 'etiqueta etiqueta-turno' + (grupo ? ' etiqueta-segmento-' + grupo.codigo : '');
+            indicadorSegmento.className = 'etiqueta etiqueta-turno' + (grupo ? ' etiqueta-cor-' + grupo.cor : '');
          };
          turma.addEventListener('change', mostrarSegmento);
          form.addEventListener('reset', function () { setTimeout(mostrarSegmento, 0); });

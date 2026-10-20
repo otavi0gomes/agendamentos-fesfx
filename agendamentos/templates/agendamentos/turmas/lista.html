@@ -9,7 +9,15 @@
       <p>As turmas que aparecem na nova reserva. Cada turma pertence a um segmento, que vai junto para a reserva.</p>
       {% include 'agendamentos/turmas/_abas.html' with aba='turmas' %}
    </div>
-   <a class="botao botao-primario" href="{% url 'nova_turma' %}{% if segmento %}?segmento={{ segmento }}{% endif %}">+ Nova turma</a>
+   <div class="acoes">
+      <form method="post" action="{% url 'copiar_turmas' %}">
+         {% csrf_token %}
+         <input type="hidden" name="ano" value="{{ ano }}">
+         <button type="submit" class="botao"{% if not faltam_no_proximo %} disabled title="Todas as turmas ativas de {{ ano }} já existem em {{ proximo_ano }}"{% endif %}>Copiar para {{ proximo_ano }}</button>
+      </form>
+      <a class="botao" href="{% url 'varias_turmas' %}">Cadastrar várias</a>
+      <a class="botao botao-primario" href="{% url 'nova_turma' %}?ano={{ ano }}{% if segmento %}&amp;segmento={{ segmento }}{% endif %}">+ Nova turma</a>
+   </div>
 </div>
 
 <section class="cartao">
@@ -17,6 +25,12 @@
       <div class="campo">
          <label for="busca">Buscar</label>
          <input type="search" id="busca" name="busca" value="{{ busca }}" placeholder="Nome da turma">
+      </div>
+      <div class="campo">
+         <label for="ano">Ano letivo</label>
+         <select id="ano" name="ano">
+            {% for a in anos %}<option value="{{ a }}"{% if a == ano %} selected{% endif %}>{{ a }}</option>{% endfor %}
+         </select>
       </div>
       <div class="campo">
          <label for="segmento">Segmento</label>
@@ -33,7 +47,7 @@
       </div>
       <div class="acoes">
          <button type="submit" class="botao botao-primario">Filtrar</button>
-         {% if busca or segmento or situacao %}<a class="botao" href="{% url 'lista_turmas' %}">Limpar</a>{% endif %}
+         {% if busca or segmento or situacao or request.GET.ano %}<a class="botao" href="{% url 'lista_turmas' %}">Limpar</a>{% endif %}
       </div>
    </form>
 </section>
@@ -55,11 +69,11 @@
          <tbody>
             {% for t in pagina.object_list %}
             {% ifchanged t.segmento_id %}
-            <tr class="linha-grupo"><th colspan="6" scope="colgroup">{{ t.segmento.nome }}</th></tr>
+            <tr class="linha-grupo"><th colspan="6" scope="colgroup">{{ t.segmento.nome }} · {{ t.ano }}</th></tr>
             {% endifchanged %}
             <tr>
                <td><a href="{% url 'editar_turma' t.pk %}">{{ t.nome }}</a></td>
-               <td><span class="etiqueta etiqueta-segmento-{{ t.segmento.codigo }}">{{ t.segmento.nome }}</span></td>
+               <td><span class="etiqueta etiqueta-cor-{{ t.segmento.cor }}">{{ t.segmento.nome }}</span></td>
                <td><span class="situacao situacao-{{ t.ativo|yesno:'ativo,desativado' }}">{{ t.ativo|yesno:'Ativa,Inativa' }}</span></td>
                <td>{{ t.reservas_futuras }}</td>
                <td>{{ t.total_reservas }}</td>

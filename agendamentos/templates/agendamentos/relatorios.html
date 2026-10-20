@@ -57,7 +57,7 @@
       <div class="barra-lista">
          {% for item in por_turma|slice:":12" %}
          <div class="barra-item">
-            <span>{{ item.turma__nome }}</span>
+            <span>{{ item.turma__nome }}{% if item.turma__ano != ano_atual %} ({{ item.turma__ano }}){% endif %}</span>
             <div class="barra-trilho"><div class="barra-preenchida" data-largura="{% widthratio item.total maior 100 %}"></div></div>
             <span class="texto-suave">{{ item.total }}</span>
          </div>

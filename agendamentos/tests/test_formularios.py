@@ -248,8 +248,10 @@ class AntecedenciaTest(BaseTestCase):
 
     def test_administrador_nao_tem_limite(self):
         from ..dias import proximo_dia_aberto
+        from ..models import Turma
         longe = proximo_dia_aberto(self.hoje + timedelta(days=300))
-        form = AgendamentoForm(data=self.dados_formulario(data=longe.isoformat()), usuario=self.admin)
+        turma = Turma.objects.create(nome='2B', ano=longe.year, segmento=self.ef2) if longe.year != self.hoje.year else self.turma_ef2
+        form = AgendamentoForm(data=self.dados_formulario(data=longe.isoformat(), turma=turma.pk), usuario=self.admin)
         self.assertTrue(form.is_valid(), form.errors)
         self.assertNotIn('max', form.fields['data'].widget.attrs)
 

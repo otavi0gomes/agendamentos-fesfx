@@ -182,14 +182,15 @@ class AgendamentoForm(forms.ModelForm):
 
       ambientes = Ambiente.objects.filter(ativo=True)
       horarios = Horario.objects.filter(ativo=True)
-      turmas = Turma.objects.filter(ativo=True)
+      # Turmas ativas do ano letivo atual em diante (as de anos anteriores ficam só no histórico)
+      turmas = Turma.objects.filter(ativo=True, ano__gte=timezone.localdate().year)
       # Ao editar, mantém visível um ambiente/horário/turma que tenha sido desativado depois
       if self.instance.pk:
          ambientes = Ambiente.objects.filter(pk=self.instance.ambiente_id) | ambientes
          horarios = Horario.objects.filter(pk=self.instance.horario_id) | horarios
          turmas = Turma.objects.filter(pk=self.instance.turma_id) | turmas
       # O segmento não é escolhido: vem da turma (cada turma pertence a um segmento no banco)
-      self.fields['turma'].queryset = turmas.distinct().select_related('segmento').order_by('segmento__ordem', 'nome')
+      self.fields['turma'].queryset = turmas.distinct().select_related('segmento').order_by('ano', 'segmento__ordem', 'nome')
       self.fields['turma'].empty_label = 'Escolha a turma'
       self.fields['turma'].widget.attrs['class'] = 'lista-agrupada'
       self.fields['ambiente'].queryset = ambientes.distinct()
@@ -265,11 +266,21 @@ class AgendamentoForm(forms.ModelForm):
 
    def turmas_por_segmento(self):
       """Turmas agrupadas por segmento (o JavaScript separa os grupos e mostra o segmento da escolhida)"""
+      ano = timezone.localdate().year
       grupos = []
       for turma in self.fields['turma'].queryset:
-         if not grupos or grupos[-1]['codigo'] != turma.segmento.codigo:
-            grupos.append({'codigo': turma.segmento.codigo, 'nome': turma.segmento.nome, 'turmas': []})
-         grupos[-1]['turmas'].append({'id': turma.pk, 'rotulo': turma.nome})
+         chave = (turma.ano, turma.segmento_id)
+         if not grupos or grupos[-1]['chave'] != chave:
+            grupos.append({
+               'chave': chave, 'codigo': turma.segmento.codigo, 'cor': turma.segmento.cor,
+               'nome': turma.segmento.nome if turma.ano == ano else f'{turma.segmento.nome} {turma.ano}',
+               'turmas': [],
+            })
+         # Turma de outro ano letivo leva o ano no nome, para não confundir com a de agora
+         rotulo = turma.nome if turma.ano == ano else f'{turma.nome} ({turma.ano})'
+         grupos[-1]['turmas'].append({'id': turma.pk, 'rotulo': rotulo})
+      for grupo in grupos:
+         del grupo['chave']
       return grupos
 
    def clean_data(self):
@@ -313,6 +324,12 @@ class AgendamentoForm(forms.ModelForm):
             lista = ', '.join(f'{h.inicio:%H:%M}' for h in encerrados)
             quando = 'começou' if settings.HORARIO_BLOQUEIA_AO_INICIAR else 'terminou'
             self.add_error('horario', f'Já passou hoje: {lista}. Escolha um horário que ainda não {quando}.')
+
+      # A turma precisa ser do ano letivo da reserva
+      turma = cleaned_data.get('turma')
+      if turma and data and (not self.instance.pk or turma.pk != self.instance.turma_id or data != self.instance.data):
+         if turma.ano != data.year:
+            self.add_error('turma', f'A turma {turma.nome} é do ano letivo {turma.ano}. Escolha uma turma de {data.year}.')
 
       # Conflito de um agendamento único; com vários horários ou datas o serviço lista todos os conflitos
       data, ambiente = cleaned_data.get('data'), cleaned_data.get('ambiente')

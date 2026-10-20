@@ -16,6 +16,14 @@
    {% csrf_token %}
    <div class="formulario">
       {% include 'agendamentos/partials/campo.html' with campo=form.nome %}
+      <fieldset class="campo">
+         <legend class="campo-rotulo">{{ form.cor.label }}</legend>
+         <div class="opcoes-cor">
+            {% for opcao in form.cor %}
+            <label>{{ opcao.tag }} <span class="etiqueta etiqueta-cor-{{ opcao.data.value }}">{{ form.nome.value|default:"Exemplo" }}</span></label>
+            {% endfor %}
+         </div>
+      </fieldset>
       {% include 'agendamentos/partials/campo.html' with campo=form.ordem %}
       <div class="campo">
          <label class="caixa-selecao">{{ form.ativo }} {{ form.ativo.label }}</label>

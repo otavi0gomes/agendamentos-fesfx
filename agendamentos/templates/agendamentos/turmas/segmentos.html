@@ -29,7 +29,7 @@
          <tbody>
             {% for s in segmentos %}
             <tr>
-               <td><a href="{% url 'editar_segmento' s.pk %}"><span class="etiqueta etiqueta-segmento-{{ s.codigo }}">{{ s.nome }}</span></a></td>
+               <td><a href="{% url 'editar_segmento' s.pk %}"><span class="etiqueta etiqueta-cor-{{ s.cor }}">{{ s.nome }}</span></a></td>
                <td>{{ s.ordem }}</td>
                <td><span class="situacao situacao-{{ s.ativo|yesno:'ativo,desativado' }}">{{ s.ativo|yesno:'Ativo,Inativo' }}</span></td>
                <td><a href="{% url 'lista_turmas' %}?segmento={{ s.pk }}">{{ s.total_turmas }}</a></td>

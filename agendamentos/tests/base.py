@@ -30,7 +30,6 @@ class BaseTestCase(TestCase):
         cls.ef1 = Segmento.objects.get(codigo='EF_I')
         cls.ef2 = Segmento.objects.get(codigo='EF_II')
         cls.em = Segmento.objects.get(codigo='EM')
-        cls.turma_ef2 = Turma.objects.create(nome='2B', segmento=cls.ef2)
 
         cls.professor = cls.criar_usuario('prof_a', first_name='Ana', professor=True)
         cls.outro_professor = cls.criar_usuario('prof_b', first_name='Bruno', professor=True)
@@ -42,6 +41,7 @@ class BaseTestCase(TestCase):
         # Datas futuras sempre em dias em que a escola abre (domingo é fechado)
         cls.amanha = proximo_dia_aberto(cls.hoje + timedelta(days=1))
         cls.daqui_5 = proximo_dia_aberto(cls.hoje + timedelta(days=5))
+        cls.turma_ef2 = Turma.objects.create(nome='2B', segmento=cls.ef2, ano=cls.daqui_5.year)
 
     @classmethod
     def criar_usuario(cls, apelido, professor=False, **campos):
@@ -55,7 +55,7 @@ class BaseTestCase(TestCase):
     @classmethod
     def turma(cls, nome, segmento=None):
         """Turma com esse nome (cadastrada no EF I se ainda não existir)"""
-        return Turma.objects.get_or_create(nome=nome, defaults={'segmento': segmento or cls.ef1})[0]
+        return Turma.objects.get_or_create(nome=nome, ano=cls.daqui_5.year, defaults={'segmento': segmento or cls.ef1})[0]
 
     @classmethod
     def criar_agendamento(cls, **campos):

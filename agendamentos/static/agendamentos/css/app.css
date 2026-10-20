@@ -368,15 +368,25 @@ select hr { border: 0; border-top: 1px solid var(--separador-turno); margin: .2r
    select.lista-agrupada option:checked { background: var(--cor-primaria-suave); color: var(--cor-primaria); font-weight: 500; }
    select.lista-agrupada option:disabled { color: var(--texto-suave); opacity: .6; cursor: default; background: none; }
 }
-/* Segmento da turma escolhida (ao lado do rótulo Turma) */
-.etiqueta-segmento-EF_I { background: #e6efff; color: #1f4fa3; }
-.etiqueta-segmento-EF_II { background: #fde9ee; color: #a3324c; }
-.etiqueta-segmento-EM { background: #eaf4e2; color: #3f6c1e; }
-.etiqueta-segmento-OUTROS { background: #fff1dc; color: #8a5300; }
-:root[data-tema="escuro"] .etiqueta-segmento-EF_I { background: #1b2c4f; color: #9dbcf5; }
-:root[data-tema="escuro"] .etiqueta-segmento-EF_II { background: #45202b; color: #f2a5b8; }
-:root[data-tema="escuro"] .etiqueta-segmento-EM { background: #233a17; color: #a9d68a; }
-:root[data-tema="escuro"] .etiqueta-segmento-OUTROS { background: #3d2c12; color: #f0c27a; }
+/* Cores das etiquetas de segmento (escolhidas na tela de segmentos) */
+.etiqueta-cor-azul { background: #e6efff; color: #1f4fa3; }
+.etiqueta-cor-rosa { background: #fde9ee; color: #a3324c; }
+.etiqueta-cor-verde { background: #eaf4e2; color: #3f6c1e; }
+.etiqueta-cor-laranja { background: #fff1dc; color: #8a5300; }
+.etiqueta-cor-roxo { background: #efe9fc; color: #5b3fb0; }
+.etiqueta-cor-amarelo { background: #fdf6c9; color: #6e5c00; }
+.etiqueta-cor-vermelho { background: #fdeaea; color: #a52222; }
+.etiqueta-cor-cinza { background: #eceff3; color: #4a5568; }
+:root[data-tema="escuro"] .etiqueta-cor-azul { background: #1b2c4f; color: #9dbcf5; }
+:root[data-tema="escuro"] .etiqueta-cor-rosa { background: #45202b; color: #f2a5b8; }
+:root[data-tema="escuro"] .etiqueta-cor-verde { background: #233a17; color: #a9d68a; }
+:root[data-tema="escuro"] .etiqueta-cor-laranja { background: #3d2c12; color: #f0c27a; }
+:root[data-tema="escuro"] .etiqueta-cor-roxo { background: #2c2350; color: #c3b2f6; }
+:root[data-tema="escuro"] .etiqueta-cor-amarelo { background: #3a3410; color: #eedc7a; }
+:root[data-tema="escuro"] .etiqueta-cor-vermelho { background: #431c1c; color: #f3a3a3; }
+:root[data-tema="escuro"] .etiqueta-cor-cinza { background: #2a3242; color: #c2cad6; }
+.opcoes-cor { display: flex; flex-wrap: wrap; gap: .5rem; }
+.opcoes-cor label { display: inline-flex; align-items: center; gap: .35rem; cursor: pointer; }
 
 /* ---------- Lista de agendamentos ---------- */
 

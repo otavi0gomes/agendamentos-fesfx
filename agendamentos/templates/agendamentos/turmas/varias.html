@@ -1,0 +1,27 @@
+{% extends 'agendamentos/base_app.html' %}
+
+{% block titulo %}Cadastrar várias turmas{% endblock %}
+{% block classe_pagina %}pagina-estreita{% endblock %}
+
+{% block conteudo %}
+<div class="cabecalho-pagina">
+   <div>
+      <h1>Cadastrar várias turmas</h1>
+      <p>Cole a lista de turmas de um segmento. Útil no começo do ano letivo.</p>
+   </div>
+   <a class="botao" href="{% url 'lista_turmas' %}">← Voltar</a>
+</div>
+
+<form method="post" class="cartao" novalidate>
+   {% csrf_token %}
+   <div class="formulario formulario-2col">
+      {% include 'agendamentos/partials/campo.html' with campo=form.segmento %}
+      {% include 'agendamentos/partials/campo.html' with campo=form.ano %}
+      {% include 'agendamentos/partials/campo.html' with campo=form.nomes largo=True %}
+   </div>
+   <div class="acoes mt">
+      <button type="submit" class="botao botao-primario">Cadastrar turmas</button>
+      <a class="botao" href="{% url 'lista_turmas' %}">Cancelar</a>
+   </div>
+</form>
+{% endblock %}

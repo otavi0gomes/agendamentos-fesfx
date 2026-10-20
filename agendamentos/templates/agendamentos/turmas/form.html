@@ -17,6 +17,7 @@
    <div class="formulario">
       {% include 'agendamentos/partials/campo.html' with campo=form.nome %}
       {% include 'agendamentos/partials/campo.html' with campo=form.segmento %}
+      {% include 'agendamentos/partials/campo.html' with campo=form.ano %}
       <div class="campo">
          <label class="caixa-selecao">{{ form.ativo }} {{ form.ativo.label }}</label>
          <span class="campo-ajuda">Desativar esconde a turma da nova reserva; as reservas já feitas continuam com ela.</span>

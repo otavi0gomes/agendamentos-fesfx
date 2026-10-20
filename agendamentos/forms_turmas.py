@@ -6,42 +6,91 @@ from django import forms
 from django.conf import settings
 from django.utils.text import slugify
 
-from .models import Segmento, Turma
+from django.utils import timezone
+
+from .models import CORES, Segmento, Turma
 
 
 def _limpar_nome(valor):
     return ' '.join((valor or '').split())
 
 
+def _anos_letivos():
+    atual = timezone.localdate().year
+    anos = set(Turma.objects.values_list('ano', flat=True)) | {atual, atual + 1}
+    return sorted(anos, reverse=True)
+
+
+def _segmentos_ativos(incluir=None):
+    segmentos = Segmento.objects.filter(ativo=True)
+    if incluir:
+        segmentos = segmentos | Segmento.objects.filter(pk=incluir)
+    return segmentos.distinct().order_by('ordem', 'nome')
+
+
 class TurmaForm(forms.ModelForm):
     class Meta:
         model = Turma
-        fields = ('nome', 'segmento', 'ativo')
-        labels = {'nome': 'Nome da turma', 'segmento': 'Segmento', 'ativo': 'Ativa (aparece na nova reserva)'}
+        fields = ('nome', 'segmento', 'ano', 'ativo')
+        labels = {'nome': 'Nome da turma', 'segmento': 'Segmento', 'ano': 'Ano letivo',
+                  'ativo': 'Ativa (aparece na nova reserva)'}
         help_texts = {'nome': 'Como aparece nas reservas, ex.: 7º B ou 2º EM A.', 'ativo': ''}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        segmentos = Segmento.objects.filter(ativo=True)
-        if self.instance.pk:
-            segmentos = segmentos | Segmento.objects.filter(pk=self.instance.segmento_id)
-        self.fields['segmento'].queryset = segmentos.distinct().order_by('ordem', 'nome')
+        self.fields['segmento'].queryset = _segmentos_ativos(self.instance.segmento_id if self.instance.pk else None)
         self.fields['segmento'].empty_label = None
+        self.fields['ano'].widget = forms.Select(choices=[(a, a) for a in _anos_letivos()])
         self.fields['nome'].widget.attrs.update({'autofocus': True, 'autocomplete': 'off'})
 
     def clean_nome(self):
-        nome = _limpar_nome(self.cleaned_data.get('nome'))
-        repetida = Turma.objects.filter(nome__iexact=nome).exclude(pk=self.instance.pk).first()
-        if repetida:
-            raise forms.ValidationError(f'Já existe a turma "{repetida.nome}" ({repetida.segmento}).')
-        return nome
+        return _limpar_nome(self.cleaned_data.get('nome'))
+
+    def clean(self):
+        dados = super().clean()
+        nome, ano = dados.get('nome'), dados.get('ano')
+        if nome and ano:
+            repetida = Turma.objects.filter(nome__iexact=nome, ano=ano).exclude(pk=self.instance.pk).first()
+            if repetida:
+                self.add_error('nome', f'Já existe a turma "{repetida.nome}" em {ano} ({repetida.segmento}).')
+        return dados
+
+
+class VariasTurmasForm(forms.Form):
+    """Cadastra várias turmas de um segmento colando a lista (uma por linha)"""
+    segmento = forms.ModelChoiceField(queryset=Segmento.objects.none(), empty_label=None, label='Segmento')
+    ano = forms.TypedChoiceField(coerce=int, label='Ano letivo')
+    nomes = forms.CharField(
+        label='Turmas', widget=forms.Textarea(attrs={'rows': 10, 'placeholder': '60\n61\n62'}),
+        help_text='Uma por linha (vírgula também serve). As que já existem nesse ano são ignoradas.',
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['segmento'].queryset = _segmentos_ativos()
+        self.fields['ano'].choices = [(a, a) for a in _anos_letivos()]
+        self.fields['ano'].initial = timezone.localdate().year
+
+    def clean_nomes(self):
+        vistos, nomes = set(), []
+        for parte in self.cleaned_data['nomes'].replace(',', '\n').splitlines():
+            nome = _limpar_nome(parte)
+            if nome and nome.lower() not in vistos:
+                vistos.add(nome.lower())
+                nomes.append(nome)
+        if not nomes:
+            raise forms.ValidationError('Escreva pelo menos uma turma.')
+        if any(len(n) > 50 for n in nomes):
+            raise forms.ValidationError('Cada turma pode ter até 50 caracteres.')
+        return nomes
 
 
 class SegmentoForm(forms.ModelForm):
     class Meta:
         model = Segmento
-        fields = ('nome', 'ordem', 'ativo')
-        labels = {'nome': 'Nome do segmento', 'ordem': 'Posição nas listas', 'ativo': 'Ativo'}
+        fields = ('nome', 'cor', 'ordem', 'ativo')
+        labels = {'nome': 'Nome do segmento', 'cor': 'Cor da etiqueta', 'ordem': 'Posição nas listas', 'ativo': 'Ativo'}
+        widgets = {'cor': forms.RadioSelect}
         help_texts = {
             'nome': 'Curto, como aparece ao lado da turma: EF I, EF II, EM.',
             'ordem': 'Menor aparece primeiro.',
@@ -51,6 +100,10 @@ class SegmentoForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['nome'].widget.attrs.update({'autofocus': True, 'autocomplete': 'off'})
+        if not self.instance.pk:
+            # Segmento novo começa numa cor que ainda ninguém usa
+            usadas = set(Segmento.objects.values_list('cor', flat=True))
+            self.initial.setdefault('cor', next((c for c, _ in CORES if c not in usadas), 'cinza'))
 
     def clean_nome(self):
         nome = _limpar_nome(self.cleaned_data.get('nome'))
