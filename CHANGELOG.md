@@ -6,6 +6,17 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.22.0] - 2026-10-20
+
+**Exige `python manage.py migrate`** (migrações 0020 e 0021, só tabelas novas).
+
+### Adicionado
+- **Tela Configurações** (menu do administrador): antecedência máxima das reservas, bloqueio do horário quando a aula começa, dias da semana sem aula, ambiente padrão e domínios aceitos no cadastro. Muda na hora, sem editar o `.env` nem reiniciar o site. Enquanto a tela não for salva, continuam valendo os valores do `.env`.
+- **Histórico de alterações das reservas**: cada reserva criada, alterada (com o que mudou: "Horário: 07:00 → 13:00"), passada para outro professor, excluída ou restaurada fica registrada com quem fez e quando, inclusive pelo painel avançado. O registro continua depois que a reserva é excluída e não pode ser apagado.
+  - Na edição de uma reserva aparece o histórico dela.
+  - Página **Alterações de reservas** para a coordenação e o administrador, com busca e filtro por ação.
+- **`docs/REGRAS.md`**: as regras do sistema em linguagem da escola, para a coordenação revisar, com as perguntas que ainda precisam de decisão.
+
 ## [2.21.0] - 2026-10-20
 
 Rodada de usabilidade. Não tem migração nova.

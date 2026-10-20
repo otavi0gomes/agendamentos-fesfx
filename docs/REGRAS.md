@@ -1,0 +1,98 @@
+# Regras do Sistema de Agendamentos
+
+**Rascunho para a coordenação revisar.** Este documento descreve, em linguagem da escola, como o sistema funciona hoje (versão 2.22). Toda regra nova deve entrar aqui **antes** de entrar no sistema. As perguntas que ainda precisam de decisão estão no fim, em "Para decidir".
+
+Os números marcados com ⚙ podem ser mudados pelo administrador em **Configurações**, sem mexer no sistema.
+
+---
+
+## 1. Quem é quem
+
+| Papel | Quem dá | O que pode |
+|---|---|---|
+| **Aguardando liberação** | A própria pessoa, ao se cadastrar | Entrar no sistema e consultar a Agenda (a grade do dia). **Não reserva.** |
+| **Professor** | Administrador, em Usuários e grupos | Reservar em nome próprio; ver, editar e excluir **as próprias** reservas futuras. Na Agenda, as reservas dos colegas aparecem só como "Reservado". |
+| **Coordenação** | Administrador, em Usuários e grupos | Ver as reservas de todos; editar e excluir qualquer reserva, inclusive as que já aconteceram; ver as Alterações de reservas. |
+| **Administrador** | Quem instala o sistema | Tudo o que a coordenação faz, e mais: reservar em nome de um professor, criar reservas que se repetem, reservar sem limite de data, trocar o professor de uma reserva, e cuidar de usuários, turmas, dias sem aula, configurações e backup. |
+
+- A coordenação só cria reservas se também estiver no grupo **Professores** (ver "Para decidir").
+- Uma conta desativada não entra mais, mas as reservas e o histórico dela continuam.
+
+## 2. Fazer uma reserva
+
+Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma aula.
+
+1. **Não existe reserva dupla:** o mesmo ambiente, na mesma data e no mesmo horário, só pode ter uma reserva.
+2. **Não se reserva no passado.** Para hoje, o horário deixa de aceitar reserva **quando a aula começa** ⚙ (pode ser mudado para "quando a aula termina").
+3. **Até quando:** professores e coordenação reservam até **60 dias à frente** ⚙. O administrador não tem limite.
+4. **Dias sem aula:** não há reserva aos **domingos** ⚙ nem nos dias marcados em **Dias sem aula** (feriados, recessos e férias).
+5. **Turma:** precisa estar ativa e ser do **ano letivo da data** da reserva (a turma "71" de 2026 não serve para uma data de 2027). O segmento (EF I, EF II, EM, Outros) vem da turma.
+6. **Vários horários no mesmo dia:** dá para reservar vários horários do mesmo ambiente de uma vez. Se algum já estiver ocupado, o sistema mostra quais e deixa criar só os livres.
+7. **Reservas que se repetem** (só o administrador): diárias ou semanais, até 365 vezes. Dias sem aula são pulados e não contam. Se alguma data estiver ocupada, o sistema lista e pergunta se deve criar só as livres. A série é gravada inteira ou nada.
+8. **Em nome de outro professor** (só o administrador): a reserva fica com o professor escolhido, que recebe um e-mail.
+
+## 3. Alterar uma reserva
+
+1. Só reservas que **ainda não aconteceram** podem ser alteradas.
+2. O professor altera só as próprias; a coordenação e o administrador, qualquer uma.
+3. Mudar a data ou o horário passa pelas mesmas regras de uma reserva nova (item 2).
+4. O administrador pode **passar a reserva para outro professor**; os dois recebem aviso.
+5. Quando a coordenação ou o administrador alteram a reserva de outra pessoa, o dono recebe um e-mail com o que mudou.
+
+## 4. Excluir uma reserva
+
+1. O professor exclui só as próprias reservas **futuras**. As que já aconteceram fazem parte do histórico, e só a coordenação as exclui.
+2. Numa série, dá para excluir só a reserva escolhida ou ela e as seguintes. As que já aconteceram nunca são excluídas junto.
+3. Depois de excluir, dá para **desfazer por 10 minutos**. A reserva volta só se o horário ainda estiver livre e não tiver passado.
+4. Quando a coordenação exclui a reserva de outra pessoa, o dono recebe um e-mail; se ela desfizer, o dono é avisado de novo.
+
+## 5. Dias sem aula
+
+1. Domingo é sempre fechado ⚙.
+2. Feriados, recessos e férias são marcados pelo administrador em **Dias sem aula**, um dia ou um período.
+3. Ao marcar um dia que já tem reservas, o sistema **avisa, mas não cancela** essas reservas (ver "Para decidir").
+
+## 6. Turmas e segmentos
+
+1. Cada turma pertence a um segmento e a um ano letivo. Na virada do ano, o administrador copia as turmas para o ano seguinte.
+2. Turma desativada some da nova reserva, mas continua nas reservas antigas.
+3. Turma com reservas não pode ser excluída, só desativada. O mesmo vale para segmento com turmas.
+
+## 7. Contas e acesso
+
+1. O cadastro só vale depois de confirmar o e-mail com um código (válido por 1 hora). O cadastro pode ser limitado a e-mails da escola ⚙.
+2. Para entrar: e-mail, senha e um código enviado por e-mail. O navegador pode ser marcado como confiável por 30 dias.
+3. Depois de 5 tentativas erradas, o login fica bloqueado por 15 minutos.
+4. A sessão termina ao fechar o navegador ou depois de 8 horas sem uso.
+
+## 8. Registro de tudo
+
+1. Cada reserva criada, alterada, passada para outro professor, excluída ou restaurada fica registrada, com quem fez, quando e o que mudou.
+2. O registro continua mesmo depois que a reserva é excluída e não pode ser apagado pelo sistema.
+3. A coordenação e o administrador veem tudo em **Alterações de reservas**; cada reserva mostra o próprio histórico na tela de edição.
+
+---
+
+## Para decidir
+
+Perguntas que o sistema ainda não responde, ou responde de um jeito que talvez não seja o desejado. Anote a decisão ao lado de cada uma.
+
+1. **Coordenação reserva?** Hoje a coordenação só cria reservas se também estiver no grupo Professores. Ela deveria poder reservar sempre? E reservar em nome de um professor, como o administrador?
+2. **Dia sem aula com reservas:** ao marcar um feriado num dia que já tem reservas, o sistema deveria **cancelar** essas reservas e avisar os professores automaticamente?
+3. **Séries do administrador** podem passar dos 60 dias (por exemplo, uma aula semanal o semestre inteiro). Está certo assim?
+4. **Limite por professor:** deve existir um máximo de horários por semana para cada professor em cada ambiente? Qual?
+5. **Ambientes com aprovação:** algum ambiente (ex.: o Anfiteatro) deve exigir aprovação da coordenação antes de a reserva valer?
+6. **Cancelamento em cima da hora:** deve haver um prazo mínimo para cancelar (ex.: até 2 horas antes)? E registrar quando o professor **não compareceu**?
+7. **Desfazer:** 10 minutos para desfazer uma exclusão é suficiente?
+8. **Quem vê o quê:** professores devem continuar vendo só "Reservado" nas reservas dos colegas, ou ver também a turma e o nome do professor?
+
+| Pergunta | Decisão | Quem decidiu | Data |
+|---|---|---|---|
+| 1 | | | |
+| 2 | | | |
+| 3 | | | |
+| 4 | | | |
+| 5 | | | |
+| 6 | | | |
+| 7 | | | |
+| 8 | | | |
