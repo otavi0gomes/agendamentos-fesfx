@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.12.2] - 2026-10-20
+
+### Alterado
+- A lista de horários da reserva volta a ser uma lista simples, sem os títulos Matutino, Vespertino e Noturno. O turno continua aparecendo na etiqueta ao lado de **Horário**.
+
 ## [2.12.1] - 2026-10-20
 
 ### Adicionado

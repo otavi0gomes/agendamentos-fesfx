@@ -1,5 +1,5 @@
-// Formulário de agendamento: lista os horários agrupados por turno (o turno
-// vem do horário escolhido), desabilita os que já estão reservados no ambiente
+// Formulário de agendamento: lista os horários do dia (o turno vem do horário
+// escolhido e aparece ao lado do rótulo), desabilita os que já estão reservados no ambiente
 // e data selecionados e, na criação, permite adicionar mais horários no mesmo dia.
 (function () {
    'use strict';
@@ -50,18 +50,13 @@
 
          todas.forEach(function (select, indice) {
             select.innerHTML = '';
-            grupos.forEach(function (grupo) {
-               var optgroup = document.createElement('optgroup');
-               optgroup.label = grupo.turno;
-               grupo.horarios.forEach(function (item) {
-                  var opcao = document.createElement('option');
-                  opcao.value = item.id;
-                  var ocupado = ocupados.indexOf(item.id) !== -1;
-                  opcao.textContent = item.rotulo + (ocupado ? ' (reservado)' : '');
-                  opcao.disabled = ocupado;
-                  optgroup.appendChild(opcao);
-               });
-               select.appendChild(optgroup);
+            lista.forEach(function (item) {
+               var opcao = document.createElement('option');
+               opcao.value = item.id;
+               var ocupado = ocupados.indexOf(item.id) !== -1;
+               opcao.textContent = item.rotulo + (ocupado ? ' (reservado)' : '');
+               opcao.disabled = ocupado;
+               select.appendChild(opcao);
             });
             var livre = function (valor) {
                var opcao = Array.prototype.find.call(select.options, function (o) { return o.value === valor; });

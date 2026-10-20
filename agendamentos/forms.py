@@ -181,11 +181,6 @@ class AgendamentoForm(forms.ModelForm):
       self.fields['ambiente'].empty_label = None
       self.fields['horario'].queryset = horarios.distinct().order_by('inicio')
       self.fields['horario'].empty_label = None
-      # A lista mostra os horários agrupados por turno (Matutino, Vespertino, Noturno)
-      self.fields['horario'].choices = [
-         (grupo['turno'], [(item['id'], item['rotulo']) for item in grupo['horarios']])
-         for grupo in self.horarios_por_turno()
-      ]
       self.fields['horarios_extras'].queryset = self.fields['horario'].queryset
 
       self.fields['data'].widget.attrs['min'] = timezone.localdate().isoformat()
@@ -205,7 +200,7 @@ class AgendamentoForm(forms.ModelForm):
       return [int(v) for v in self.data.getlist('horarios_extras') if str(v).isdigit()]
 
    def horarios_por_turno(self):
-      """Horários agrupados por turno, na ordem do dia (usado na lista e pelo JavaScript)"""
+      """Horários agrupados por turno, na ordem do dia (o JavaScript mostra o turno do escolhido)"""
       nomes = dict(Horario.TURNO_CHOICES)
       grupos = []
       for horario in self.fields['horario'].queryset:

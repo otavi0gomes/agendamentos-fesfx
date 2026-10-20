@@ -23,14 +23,15 @@ class AgendamentoFormTest(BaseTestCase):
         self.assertTrue(form.is_valid(), form.errors)
         self.assertEqual(form.save(commit=False).turno, 'NOTURNO')
 
-    def test_lista_de_horarios_agrupada_por_turno(self):
+    def test_lista_de_horarios_sem_grupos_de_turno(self):
         form = AgendamentoForm(usuario=self.professor)
+        # O turno de cada horário continua disponível para a etiqueta ao lado do rótulo
         grupos = form.horarios_por_turno()
         self.assertEqual([g['turno'] for g in grupos], ['Matutino', 'Vespertino', 'Noturno'])
         self.assertEqual([len(g['horarios']) for g in grupos], [6, 6, 3])
         html = str(form['horario'])
-        self.assertIn('<optgroup label="Matutino">', html)
-        self.assertIn('<optgroup label="Noturno">', html)
+        self.assertNotIn('<optgroup', html)
+        self.assertEqual(html.count('<option'), 15)
 
     def test_data_no_passado(self):
         ontem = (self.hoje - timedelta(days=1)).isoformat()
