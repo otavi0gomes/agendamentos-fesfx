@@ -1,5 +1,7 @@
-// Disponibilidade: trocar a data ou o ambiente já atualiza a grade, e clicar em
-// "Livre" abre a janela de nova reserva aqui mesmo, já preenchida.
+// Disponibilidade: trocar a data ou o ambiente já atualiza a grade; clicar em
+// "Livre" abre a janela de nova reserva aqui mesmo, já preenchida; no modo
+// "Selecionar vários horários", os cliques marcam horários de um mesmo ambiente
+// e a reserva sai com todos eles de uma vez.
 (function () {
    'use strict';
    document.querySelectorAll('[data-enviar-ao-mudar]').forEach(function (campo) {
@@ -12,25 +14,88 @@
    var form = modal && modal.querySelector('form[data-form-agendamento]');
    if (!form || !window.Agenda) return;
 
+   var botaoModo = document.querySelector('[data-modo-selecao]');
+   var dica = document.querySelector('[data-dica-selecao]');
+   var barra = document.querySelector('[data-barra-selecao]');
+   var resumo = document.querySelector('[data-resumo-selecao]');
+   var selecionados = [];  // links "Livre" marcados, todos do mesmo ambiente
+   var modoSelecao = false;
+
    function preencher(nome, valor) {
       var campo = form.querySelector('[name=' + nome + ']');
       if (campo) campo.value = valor;
       return campo;
    }
 
+   function abrirReserva(data, ambiente, horarios) {
+      form.reset();
+      preencher('ambiente', ambiente);
+      var campoData = preencher('data', data);
+      form.dispatchEvent(new CustomEvent('preencher-horarios', { detail: { horarios: horarios } }));
+      if (!form.querySelector('[data-horarios-extras]')) preencher('horario', horarios[0]);
+      // A mudança de data/ambiente busca os horários ocupados e redesenha a lista,
+      // mantendo os horários escolhidos
+      if (campoData) campoData.dispatchEvent(new Event('change'));
+      window.Agenda.abrirModal(modal);
+   }
+
+   function atualizarBarra() {
+      if (!barra) return;
+      barra.hidden = !selecionados.length;
+      if (selecionados.length) {
+         var horarios = selecionados.map(function (l) { return l.dataset.rotuloHorario; }).join(', ');
+         resumo.textContent = selecionados.length + ' horário(s) em ' + selecionados[0].dataset.nomeAmbiente + ': ' + horarios;
+      }
+   }
+
+   function limparSelecao() {
+      selecionados.forEach(function (l) { l.classList.remove('celula-selecionada'); l.setAttribute('aria-pressed', 'false'); });
+      selecionados = [];
+      atualizarBarra();
+   }
+
+   function alternar(link) {
+      // Outro ambiente: recomeça a seleção nele
+      if (selecionados.length && selecionados[0].dataset.ambiente !== link.dataset.ambiente) limparSelecao();
+      var i = selecionados.indexOf(link);
+      if (i === -1) {
+         selecionados.push(link);
+         link.classList.add('celula-selecionada');
+         link.setAttribute('aria-pressed', 'true');
+      } else {
+         selecionados.splice(i, 1);
+         link.classList.remove('celula-selecionada');
+         link.setAttribute('aria-pressed', 'false');
+      }
+      // Em ordem de horário, como na grade
+      var todos = Array.prototype.slice.call(document.querySelectorAll('[data-reservar]'));
+      selecionados.sort(function (a, b) { return todos.indexOf(a) - todos.indexOf(b); });
+      atualizarBarra();
+   }
+
+   if (botaoModo) {
+      botaoModo.addEventListener('click', function () {
+         modoSelecao = !modoSelecao;
+         botaoModo.setAttribute('aria-pressed', String(modoSelecao));
+         botaoModo.textContent = modoSelecao ? 'Cancelar seleção' : 'Selecionar vários horários';
+         if (dica) dica.hidden = !modoSelecao;
+         if (!modoSelecao) limparSelecao();
+      });
+   }
+   document.querySelector('[data-limpar-selecao]')?.addEventListener('click', limparSelecao);
+   document.querySelector('[data-concluir-selecao]')?.addEventListener('click', function () {
+      if (!selecionados.length) return;
+      abrirReserva(selecionados[0].dataset.data, selecionados[0].dataset.ambiente,
+                   selecionados.map(function (l) { return l.dataset.horario; }));
+   });
+
    document.addEventListener('click', function (evento) {
       var link = evento.target.closest('[data-reservar]');
       if (!link) return;
-      // Sem a janela (ou com Ctrl/clique do meio para nova aba), o link leva para a Agenda como antes
+      // Ctrl/clique do meio abre a Agenda em nova aba, como um link normal
       if (evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.button !== 0) return;
       evento.preventDefault();
-      form.reset();
-      preencher('horario', link.dataset.horario);
-      preencher('ambiente', link.dataset.ambiente);
-      var data = preencher('data', link.dataset.data);
-      // A mudança de data/ambiente busca os horários ocupados e redesenha a lista,
-      // mantendo o horário clicado
-      if (data) data.dispatchEvent(new Event('change'));
-      window.Agenda.abrirModal(modal);
+      if (modoSelecao) { alternar(link); return; }
+      abrirReserva(link.dataset.data, link.dataset.ambiente, [link.dataset.horario]);
    });
 })();

@@ -36,6 +36,12 @@
 
 <section class="cartao">
    {% if ambientes and linhas %}
+   {% if pode_agendar and not fechado %}
+   <div class="barra-grade">
+      <button type="button" class="botao botao-pequeno" data-modo-selecao aria-pressed="false">Selecionar vários horários</button>
+      <span class="texto-suave" data-dica-selecao hidden>Clique nos horários livres de um mesmo ambiente.</span>
+   </div>
+   {% endif %}
    <div class="tabela-rolagem">
       <table class="tabela disponibilidade{% if ambientes|length == 1 %} disponibilidade-um{% endif %}">
          <thead>
@@ -80,6 +86,7 @@
                         <div class="celula-livre">
                            <a href="{% url 'home' %}?novo=1&data={{ data|date:'Y-m-d' }}&ambiente={{ celula.ambiente.pk }}&horario={{ linha.horario.pk }}"
                               data-reservar data-data="{{ data|date:'Y-m-d' }}" data-ambiente="{{ celula.ambiente.pk }}" data-horario="{{ linha.horario.pk }}"
+                              data-nome-ambiente="{{ celula.ambiente.nome }}" data-rotulo-horario="{{ linha.horario.inicio|time:'H:i' }}"
                               aria-label="Reservar {{ celula.ambiente.nome }}, {{ linha.horario }}">Livre</a>
                         </div>
                      {% else %}
@@ -100,7 +107,14 @@
    {% endif %}
 </section>
 
-{% if pode_agendar %}{% include 'agendamentos/partials/modal_nova_reserva.html' with acao=request.get_full_path %}{% endif %}
+{% if pode_agendar %}
+<div class="barra-selecao" data-barra-selecao hidden role="region" aria-label="Horários selecionados">
+   <span data-resumo-selecao aria-live="polite"></span>
+   <button type="button" class="botao botao-pequeno" data-limpar-selecao>Limpar</button>
+   <button type="button" class="botao botao-pequeno botao-primario" data-concluir-selecao>Reservar</button>
+</div>
+{% include 'agendamentos/partials/modal_nova_reserva.html' with acao=request.get_full_path %}
+{% endif %}
 {% endblock %}
 
 {% block scripts %}

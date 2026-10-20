@@ -158,6 +158,15 @@
          if (iniciais) {
             JSON.parse(iniciais.textContent).forEach(function (id) { adicionarLinha(String(id)); });
          }
+         // A grade de disponibilidade manda vários horários de uma vez: o primeiro fica no
+         // campo principal e os outros viram linhas adicionais
+         form.addEventListener('preencher-horarios', function (evento) {
+            var ids = (evento.detail && evento.detail.horarios) || [];
+            caixaExtras.innerHTML = '';
+            if (ids.length) horario.value = String(ids[0]);
+            ids.slice(1).forEach(function (id) { adicionarLinha(String(id)); });
+            desenharHorarios();
+         });
       }
 
       function buscarOcupados() {
@@ -197,7 +206,9 @@
             if (g > 0 || vazia) turma.appendChild(document.createElement('hr'));
             grupo.turmas.forEach(function (item) {
                segmentoDaTurma[item.id] = grupo;
-               turma.appendChild(new Option(item.rotulo, item.id));
+               // defaultSelected: o form.reset() (Cancelar, grade) volta para a turma que veio do servidor
+               var padrao = String(item.id) === escolhida;
+               turma.appendChild(new Option(item.rotulo, item.id, padrao, padrao));
             });
          });
          turma.value = escolhida;

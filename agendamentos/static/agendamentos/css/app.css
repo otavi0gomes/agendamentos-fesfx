@@ -459,6 +459,17 @@ a.celula-editavel {
 a.celula-editavel:hover { border-color: var(--cor-primaria); box-shadow: 0 0 0 3px var(--foco); }
 a.celula-editavel::after { content: 'Alterar ›'; display: block; margin-top: .15rem; font-size: .75rem; color: var(--cor-primaria); font-weight: 500; }
 .linha-encerrada td { opacity: .55; }
+/* Seleção de vários horários na grade */
+.barra-grade { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; margin-bottom: .75rem; }
+.barra-grade [aria-pressed="true"] { border-color: var(--cor-primaria); color: var(--cor-primaria); background: var(--cor-primaria-suave); }
+.celula-livre a.celula-selecionada { background: var(--cor-primaria); border: 1px solid var(--cor-primaria); color: #fff; }
+.barra-selecao {
+   position: sticky; bottom: 1rem; z-index: 5; margin-top: 1rem;
+   display: flex; gap: .5rem; align-items: center; flex-wrap: wrap;
+   padding: .75rem 1rem; border-radius: var(--raio-pequeno);
+   background: var(--superficie); border: 1px solid var(--cor-primaria); box-shadow: var(--sombra);
+}
+.barra-selecao [data-resumo-selecao] { flex: 1; min-width: 12rem; font-weight: 500; }
 /* Dia em que a escola fecha (domingo) */
 .celula-fechada span { color: var(--cor-perigo); border-style: solid; border-color: color-mix(in srgb, var(--cor-perigo) 30%, transparent); background: var(--cor-perigo-suave); font-weight: 600; }
 .calendario td.fechado { background: var(--cor-perigo-suave); }
