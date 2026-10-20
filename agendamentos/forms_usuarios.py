@@ -116,7 +116,7 @@ class UsuarioForm(forms.ModelForm):
 
 class PermissaoChoiceField(forms.ModelMultipleChoiceField):
     def label_from_instance(self, permissao):
-        return f'{permissao.content_type.model_class()._meta.verbose_name.capitalize()}: {permissao.name}'
+        return permissao.name  # já em português ("Pode adicionar horário"), ver permissoes_pt.py
 
 
 class GrupoForm(forms.ModelForm):

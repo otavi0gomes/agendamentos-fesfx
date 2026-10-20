@@ -181,3 +181,21 @@ class FormularioDePapelTest(BaseTestCase):
         resposta = self.client.get(reverse('novo_usuario'))
         self.assertContains(resposta, 'type="radio"', count=4)
         self.assertNotContains(resposta, '<option value="pendente"')
+
+
+class PermissoesEmPortuguesTest(BaseTestCase):
+    def test_nomes_das_permissoes_em_portugues(self):
+        from django.contrib.auth.models import Permission
+        nomes = set(Permission.objects.filter(content_type__app_label='agendamentos').values_list('name', flat=True))
+        for nome in ('Pode adicionar agendamento', 'Pode alterar horário', 'Pode excluir turma', 'Pode ver segmento'):
+            self.assertIn(nome, nomes)
+        self.assertFalse([n for n in nomes if n.startswith('Can ')])
+        # As do Django também: "Pode adicionar usuário", "Pode ver grupo"
+        self.assertTrue(Permission.objects.filter(codename='add_user', name='Pode adicionar usuário').exists())
+        self.assertTrue(Permission.objects.filter(codename='view_group', name='Pode ver grupo').exists())
+
+    def test_tela_de_grupo_mostra_as_permissoes_em_portugues(self):
+        self.entrar(self.admin)
+        resposta = self.client.get(reverse('novo_grupo'))
+        self.assertContains(resposta, 'Pode alterar agendamento')
+        self.assertNotContains(resposta, 'Can add')

@@ -18,6 +18,8 @@ class Ambiente(models.Model):
 
     class Meta:
         ordering = ['nome']
+        verbose_name = 'ambiente'
+        verbose_name_plural = 'ambientes'
 
     def __str__(self):
         return self.nome
@@ -42,6 +44,8 @@ class Horario(models.Model):
 
     class Meta:
         ordering = ['inicio']
+        verbose_name = 'horário'
+        verbose_name_plural = 'horários'
         constraints = [
             models.UniqueConstraint(fields=['inicio', 'fim'], name='horario_unico'),
             models.CheckConstraint(condition=Q(fim__gt=models.F('inicio')), name='horario_fim_apos_inicio'),
@@ -66,6 +70,8 @@ class Segmento(models.Model):
 
     class Meta:
         ordering = ['ordem', 'nome']
+        verbose_name = 'segmento'
+        verbose_name_plural = 'segmentos'
 
     def __str__(self):
         return self.nome
@@ -80,6 +86,8 @@ class Turma(models.Model):
 
     class Meta:
         ordering = ['segmento__ordem', 'nome']
+        verbose_name = 'turma'
+        verbose_name_plural = 'turmas'
 
     def __str__(self):
         return self.nome
@@ -194,6 +202,8 @@ class Agendamento(models.Model):
 
     class Meta:
         ordering = ['data', 'horario__inicio']
+        verbose_name = 'agendamento'
+        verbose_name_plural = 'agendamentos'
         constraints = [
             models.UniqueConstraint(fields=['data', 'ambiente', 'horario'], name='agendamento_unico_por_horario'),
         ]

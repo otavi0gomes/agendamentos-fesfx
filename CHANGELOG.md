@@ -6,6 +6,14 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.19.2] - 2026-10-20
+
+Rode `python manage.py migrate` para os nomes serem traduzidos.
+
+### Alterado
+- **Permissões em português** nas telas de grupos (a do sistema e a do painel avançado): "Pode adicionar agendamento", "Pode alterar horário", "Pode excluir turma", "Pode ver segmento", em vez de "Can add agendamento". Vale também para as do Django ("Pode adicionar usuário", "Pode ver grupo"). Os nomes são corrigidos a cada `migrate`, inclusive para modelos novos.
+- Os cadastros têm nome com acento no painel avançado (horário, horários).
+
 ## [2.19.1] - 2026-10-20
 
 ### Alterado
