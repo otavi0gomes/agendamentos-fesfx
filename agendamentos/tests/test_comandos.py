@@ -20,10 +20,14 @@ class PopularDemoTest(BaseTestCase):
     def test_cria_e_limpa(self):
         meu = self.criar_agendamento()
         saida = self.rodar('--quantidade', '30', '--semente', '1')
-        self.assertIn('Criados 5 professores', saida)
+        self.assertIn('Criados 12 professores e 30 agendamentos', saida)
 
         demo = Agendamento.objects.filter(usuario__username__startswith='demo_')
-        self.assertGreaterEqual(demo.count(), 30)
+        self.assertEqual(demo.count(), 30)
+        # Só turmas oficiais do ano (nenhuma inventada) e nenhum dia fechado
+        from ..dias import esta_fechado
+        self.assertFalse(demo.exclude(turma__ano=self.hoje.year).exists())
+        self.assertFalse(any(esta_fechado(d) for d in demo.values_list('data', flat=True)))
         self.assertTrue(demo.passados().exists())
         self.assertTrue(demo.futuros().exists())
         self.assertTrue(demo.filter(recorrencia='SEMANAL').exclude(serie=None).exists())
@@ -35,9 +39,17 @@ class PopularDemoTest(BaseTestCase):
 
         self.assertIn('Rode com --limpar', self.rodar())
 
-        self.assertIn('Removidos 5 professores', self.rodar('--limpar'))
+        self.assertIn('Removidos 12 professores', self.rodar('--limpar'))
         self.assertFalse(User.objects.filter(username__startswith='demo_').exists())
         self.assertTrue(Agendamento.objects.filter(pk=meu.pk).exists())
+
+    def test_respeita_ambiente_bloqueado(self):
+        from datetime import timedelta
+        from ..models import DiaSemAula
+        for n in range(-21, 22):
+            DiaSemAula.objects.get_or_create(data=self.hoje + timedelta(days=n), ambiente=self.lab, defaults={'descricao': 'Obra'})
+        self.rodar('--quantidade', '20', '--semente', '2')
+        self.assertFalse(Agendamento.objects.filter(usuario__username__startswith='demo_', ambiente=self.lab).exists())
 
 
 class TestarEmailTest(BaseTestCase):

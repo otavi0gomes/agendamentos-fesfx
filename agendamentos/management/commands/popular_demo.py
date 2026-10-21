@@ -1,7 +1,12 @@
-"""Gera professores e agendamentos fictícios para testar as telas e os relatórios.
+"""Gera professores e reservas fictícios para simular o uso real e testar telas e relatórios.
 
-    python manage.py popular_demo            cria os dados (3 semanas para trás e 3 para frente)
-    python manage.py popular_demo --limpar   apaga tudo o que este comando criou
+    python manage.py popular_demo                  80 reservas (3 semanas para trás e 3 para frente)
+    python manage.py popular_demo --quantidade 120 outro total
+    python manage.py popular_demo --limpar         apaga tudo o que este comando criou
+
+Usa as turmas ativas do ano, os horários em uso (sem a noite, se estiver desligada) e só os
+dias de aula: pula domingos, feriados, recessos e ambientes bloqueados. A manhã e a tarde
+são mais disputadas que a noite, e duas séries semanais aparecem como reservas recorrentes.
 
 Tudo fica ligado a usuários com e-mail começando por "demo_", sem senha utilizável (ninguém
 entra com eles). --limpar apaga esses usuários e as reservas deles.
@@ -17,7 +22,9 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
 
-from ...models import Agendamento, Ambiente, Horario, Segmento, Turma
+from ...config import horarios_em_uso
+from ...dias import ambientes_bloqueados, dias_sem_aula, esta_fechado
+from ...models import Agendamento, Ambiente, Horario, Turma
 
 PREFIXO = 'demo_'
 
@@ -27,28 +34,30 @@ PROFESSORES = [
     ('demo_carla', 'Carla', 'Mendes'),
     ('demo_diego', 'Diego', 'Nogueira'),
     ('demo_elisa', 'Elisa', 'Fonseca'),
+    ('demo_fabio', 'Fábio', 'Albuquerque'),
+    ('demo_gabriela', 'Gabriela', 'Souza'),
+    ('demo_henrique', 'Henrique', 'Lima'),
+    ('demo_isabela', 'Isabela', 'Martins'),
+    ('demo_joao', 'João', 'Pereira'),
+    ('demo_larissa', 'Larissa', 'Teixeira'),
+    ('demo_marcos', 'Marcos', 'Oliveira'),
 ]
-
-TURMAS = {
-    'EF_I': ['3º A', '4º A', '4º B', '5º A'],
-    'EF_II': ['6º A', '7º A', '7º B', '8º A', '9º A'],
-    'EM': ['1º EM A', '1º EM B', '2º EM A', '3º EM A'],
-}
 
 AULAS = [
     'Robótica', 'Programação em Scratch', 'Pesquisa orientada', 'Apresentação de trabalhos',
     'Matemática com GeoGebra', 'Laboratório de Ciências', 'Projeto interdisciplinar',
     'Inglês - vídeo e debate', 'História - documentário', 'Redação digital', 'Planilhas eletrônicas',
-    'Palestra convidada', 'Ensaio da apresentação', 'Simulado online',
+    'Palestra convidada', 'Ensaio da apresentação', 'Simulado online', 'Avaliação', 'Feira de ciências',
+    'Educação financeira', 'Geografia - mapas digitais', 'Leitura e interpretação', 'Física - simulações',
 ]
 
 
 class Command(BaseCommand):
-    help = 'Cria professores e agendamentos fictícios para testes (use --limpar para remover)'
+    help = 'Cria professores e reservas fictícios para simular o uso (use --limpar para remover)'
 
     def add_arguments(self, parser):
         parser.add_argument('--limpar', action='store_true', help='Apaga os dados criados por este comando')
-        parser.add_argument('--quantidade', type=int, default=70, help='Agendamentos avulsos (padrão: 70)')
+        parser.add_argument('--quantidade', type=int, default=80, help='Total de reservas (padrão: 80)')
         parser.add_argument('--semente', type=int, help='Semente do sorteio, para repetir os mesmos dados')
 
     def handle(self, *args, **opcoes):
@@ -74,11 +83,13 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def popular(self, quantidade, sorteio):
+        hoje = timezone.localdate()
         grupo = Group.objects.get(name=settings.GRUPO_PROFESSORES)
         ambientes = list(Ambiente.objects.filter(ativo=True))
-        horarios = list(Horario.objects.filter(ativo=True))
-        if not ambientes or not horarios:
-            self.stderr.write('Cadastre ambientes e horários antes (python manage.py migrate).')
+        horarios = list(horarios_em_uso())
+        turmas = list(Turma.objects.filter(ativo=True, ano=hoje.year).select_related('segmento'))
+        if not ambientes or not horarios or not turmas:
+            self.stderr.write('Cadastre ambientes, horários e as turmas do ano antes (python manage.py migrate).')
             return
 
         professores = []
@@ -91,68 +102,54 @@ class Command(BaseCommand):
             usuario.groups.add(grupo)
             professores.append(usuario)
 
-        hoje = timezone.localdate()
-        dias_uteis = [
-            hoje + timedelta(days=d) for d in range(-21, 22)
-            if (hoje + timedelta(days=d)).weekday() < 5
-        ]
-        ocupados = set(Agendamento.objects.filter(data__in=dias_uteis).values_list('data', 'ambiente_id', 'horario_id'))
+        # Só dias de aula de segunda a sexta (sem domingos, feriados e recessos)
+        inicio, fim = hoje - timedelta(days=21), hoje + timedelta(days=21)
+        sem_aula = dias_sem_aula(inicio, fim)
+        dias = [inicio + timedelta(days=n) for n in range((fim - inicio).days + 1)]
+        dias = [d for d in dias if d.weekday() < 5 and not esta_fechado(d, sem_aula)]
+        bloqueados = ambientes_bloqueados(inicio, fim)
+        ocupados = set(Agendamento.objects.filter(data__in=dias).values_list('data', 'ambiente_id', 'horario_id'))
 
-        turmas = {}
-
-        def turma_cadastrada(segmento, nome):
-            # Usa a turma já cadastrada; se não existir, cadastra no segmento indicado
-            if nome not in turmas:
-                turmas[nome] = Turma.objects.filter(nome=nome).first() or Turma.objects.create(
-                    nome=nome, segmento=Segmento.objects.get(codigo=segmento),
-                )
-            return turmas[nome]
-
-        def reservar(professor, data, ambiente, horario, segmento, turma, aula, recorrencia='NENHUMA', serie=None):
+        def reservar(professor, data, ambiente, horario, turma, aula, recorrencia='NENHUMA', serie=None):
             chave = (data, ambiente.pk, horario.pk)
-            if chave in ocupados:
+            if chave in ocupados or (data, ambiente.pk) in bloqueados:
                 return False
             ocupados.add(chave)
             Agendamento.objects.create(
                 usuario=professor, professor=professor.get_full_name(), data=data, ambiente=ambiente,
-                horario=horario, turma=turma_cadastrada(segmento, turma), aula=aula, recorrencia=recorrencia, serie=serie,
+                horario=horario, turma=turma, aula=aula, recorrencia=recorrencia, serie=serie,
             )
             return True
 
-        # Horários da manhã e da tarde são mais disputados que os da noite
-        pesos = [5 if h.turno == 'MATUTINO' else 4 if h.turno == 'VESPERTINO' else 1 for h in horarios]
-
-        criados = tentativas = 0
-        while criados < quantidade and tentativas < quantidade * 20:
-            tentativas += 1
-            professor = sorteio.choice(professores)
-            segmento = sorteio.choice(list(TURMAS))
-            criados += reservar(
-                professor,
-                sorteio.choice(dias_uteis),
-                sorteio.choice(ambientes),
-                sorteio.choices(horarios, weights=pesos)[0],
-                segmento,
-                sorteio.choice(TURMAS[segmento]),
-                sorteio.choice(AULAS),
-            )
-
-        # Duas séries semanais, para aparecerem como recorrentes
-        series = 0
+        # Duas séries semanais (Robótica e Scratch), para aparecerem como recorrentes
+        criados = series = 0
+        vespertinos = [h for h in horarios if h.turno == Horario.VESPERTINO] or horarios
         for professor, aula in ((professores[0], 'Robótica'), (professores[2], 'Programação em Scratch')):
-            serie = uuid.uuid4()
-            ambiente = ambientes[0]
-            horario = sorteio.choice([h for h in horarios if h.turno == 'VESPERTINO'] or horarios)
-            segmento = 'EF_II'
-            turma = sorteio.choice(TURMAS[segmento])
-            primeira = hoje - timedelta(days=hoje.weekday()) - timedelta(days=14) + timedelta(days=series * 2)
-            for semana in range(6):
-                if reservar(professor, primeira + timedelta(weeks=semana), ambiente, horario,
-                            segmento, turma, aula, 'SEMANAL', serie):
+            serie, horario, turma = uuid.uuid4(), sorteio.choice(vespertinos), sorteio.choice(turmas)
+            dia_semana = series * 2  # segunda e quarta
+            datas = [d for d in dias if d.weekday() == dia_semana][:6]
+            for data in datas:
+                if criados < quantidade and reservar(professor, data, ambientes[0], horario, turma, aula, 'SEMANAL', serie):
                     criados += 1
             series += 1
 
-        passados = Agendamento.objects.filter(usuario__in=professores).passados().count()
+        # O resto avulso; o laboratório, a manhã e a tarde são os mais procurados
+        pesos_horario = [5 if h.turno == Horario.MATUTINO else 4 if h.turno == Horario.VESPERTINO else 1 for h in horarios]
+        pesos_ambiente = [3 if a.codigo == 'LAB_INFO' else 2 for a in ambientes]
+        tentativas = 0
+        while criados < quantidade and tentativas < quantidade * 30:
+            tentativas += 1
+            criados += reservar(
+                sorteio.choice(professores),
+                sorteio.choice(dias),
+                sorteio.choices(ambientes, weights=pesos_ambiente)[0],
+                sorteio.choices(horarios, weights=pesos_horario)[0],
+                sorteio.choice(turmas),
+                sorteio.choice(AULAS),
+            )
+
+        demo = Agendamento.objects.filter(usuario__in=professores)
+        passados = demo.passados().count()
         self.stdout.write(self.style.SUCCESS(
             f'Criados {len(professores)} professores e {criados} agendamentos '
             f'({passados} já passados, {criados - passados} futuros, {series} séries semanais).'

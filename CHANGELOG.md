@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.27.1] - 2026-10-21
+
+### Alterado
+- Dados de exemplo (`python manage.py popular_demo`): agora são 12 professores e 80 reservas por padrão, com o total exato pedido em `--quantidade`. Usam só as turmas oficiais do ano (antes inventavam turmas como "3º A"), os horários em uso e os dias de aula, sem feriados, recessos e ambientes bloqueados. O laboratório, a manhã e a tarde são os mais procurados, como na escola.
+
 ## [2.27.0] - 2026-10-21
 
 ### Adicionado
