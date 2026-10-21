@@ -15,10 +15,27 @@ NOMES_DIAS_PLURAL = ['segundas-feiras', 'terças-feiras', 'quartas-feiras', 'qui
 def dias_sem_aula(inicio, fim=None):
     """{data: descrição} das datas cadastradas a partir de inicio (até fim, se informado)"""
     from .models import DiaSemAula
-    datas = DiaSemAula.objects.filter(data__gte=inicio)
+    datas = DiaSemAula.objects.filter(data__gte=inicio, ambiente__isnull=True)
     if fim:
         datas = datas.filter(data__lte=fim)
     return dict(datas.values_list('data', 'descricao'))
+
+
+def ambientes_bloqueados(inicio, fim=None, ambiente=None):
+    """{(data, ambiente_id): descrição} dos dias em que só um ambiente fica fechado (ex.: manutenção)"""
+    from .models import DiaSemAula
+    datas = DiaSemAula.objects.filter(data__gte=inicio, data__lte=fim or inicio, ambiente__isnull=False)
+    if ambiente is not None:
+        datas = datas.filter(ambiente=ambiente)
+    return {(data, amb): texto for data, amb, texto in datas.values_list('data', 'ambiente_id', 'descricao')}
+
+
+def motivo_ambiente_bloqueado(data, ambiente):
+    """Por que esse ambiente não abre nessa data (manutenção, evento...), ou None"""
+    if not data or ambiente is None:
+        return None
+    texto = ambientes_bloqueados(data, data, ambiente).get((data, ambiente.pk))
+    return f'{ambiente.nome} indisponível em {data:%d/%m/%Y}: {texto}.' if texto else None
 
 
 def motivo_fechado(data, cadastrados=None):

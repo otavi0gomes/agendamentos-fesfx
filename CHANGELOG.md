@@ -6,6 +6,29 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.26.0] - 2026-10-21
+
+### Adicionado
+- **Bloquear um ambiente só** (ex.: laboratório em manutenção): a tela **Dias sem aula** ganhou o campo **Ambiente**. Vazio, fecha a escola toda, como antes. Com um ambiente, só ele fica **Indisponível** na Agenda, na página sem login, na nova reserva e no card Hoje; nas séries, o dia bloqueado vira conflito que dá para pular.
+- **Avise-me se liberar**: no card Hoje, quando um turno está cheio, o professor pede o aviso e recebe um e-mail se alguém excluir uma reserva daquele turno.
+- **Convite de calendário (.ics)**: botão **Calendário** em cada reserva (Google Agenda, Outlook, celular) e endereço `/minhas-reservas.ics` com todas as próximas. As reservas feitas pelo administrador em nome de alguém levam o arquivo no e-mail.
+- **Lembrete na véspera**: cada professor recebe por e-mail as reservas do próximo dia de aula, com o convite anexo. Liga e desliga em **Configurações**.
+- **Tarefa diária** (`python manage.py tarefas_diarias`): backup do banco, lembretes e limpeza dos avisos antigos. Também `python manage.py backup_banco` para um backup na hora (SQLite ou MySQL), mantendo as 7 cópias mais recentes.
+- **Aviso de erro por e-mail**: com `ADMINS` no `.env`, cada erro do site chega por e-mail para o administrador.
+- **Ocupação dos ambientes** em Relatórios (coordenação e administrador): porcentagem dos horários reservados por ambiente e turno no período.
+- **Instalar no celular**: o site pode ser adicionado à tela inicial e abre em tela cheia, com ícone próprio.
+- **Primeiro acesso**: quem ainda não fez nenhuma reserva vê "Como reservar" em 3 passos, até clicar em "Entendi".
+- **Testes automáticos no GitHub** (GitHub Actions) a cada envio.
+- **Script de entrega** (`python scripts/entregar.py X.Y.Z "resumo"`): troca a versão, roda os testes, faz o commit, a tag e o pacote, e envia para o GitHub.
+
+### Alterado
+- Página Reservas: o número "Hoje" saiu dos indicadores e foi para o card Hoje; os filtros começam recolhidos também no computador (abrem sozinhos quando há filtro ativo).
+- O código das telas saiu de um arquivo só (`views/agenda.py`, 690 linhas) para um arquivo por tela: `reservas.py`, `agenda.py`, `calendario.py`, `historico.py` e `comum.py`.
+- Os testes rodam com o relógio fixo numa quarta-feira às 06:30, para não falharem por cair num domingo ou depois das aulas (`TESTES_RELOGIO_REAL=1` usa o relógio de verdade).
+
+### Para publicar
+- Migração **0024** (sem mexer nos dados que já existem). Depois de publicar, crie a **tarefa diária** na aba Tasks e acrescente `SITE_URL`, `ADMINS` e `BACKUP_PASTA` ao `.env` (veja o guia de publicação).
+
 ## [2.25.4] - 2026-10-21
 
 ### Alterado

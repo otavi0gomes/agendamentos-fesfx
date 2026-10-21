@@ -324,7 +324,7 @@ option:disabled { color: var(--texto-suave); }
 .filtros-recolhiveis > summary::before { content: '▸'; transition: transform .15s; }
 .filtros-recolhiveis[open] > summary::before { transform: rotate(90deg); }
 .filtros-recolhiveis[open] > summary { margin-bottom: .75rem; }
-@media (min-width: 641px) { .filtros-recolhiveis > summary { display: none; } }
+/* O título "Filtros" aparece também no computador: os filtros começam recolhidos em qualquer tela */
 /* Atalho de teclado para pular o menu */
 .pular-conteudo {
    position: absolute; left: .75rem; top: -3rem; z-index: 100;
@@ -362,10 +362,17 @@ option:disabled { color: var(--texto-suave); }
 .indicador-detalhe { font-size: .82rem; color: var(--texto-suave); }
 .indicador-valor-menor { font-size: 1.15rem; }
 
+/* ---------- Dica do primeiro acesso ---------- */
+
+.dica-primeiro-acesso { border-left: 4px solid var(--cor-primaria); }
+.dica-primeiro-acesso h2 { margin: 0 0 .5rem; font-size: 1.05rem; }
+.dica-primeiro-acesso ol { margin: 0 0 .75rem; padding-left: 1.25rem; display: grid; gap: .25rem; }
+
 /* ---------- Card "Hoje no ambiente" (Reservas) ---------- */
 
 .card-hoje-topo { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
 .card-hoje-topo h2 { margin: 0; font-size: 1.05rem; }
+.card-hoje-total { font-size: .82rem; }
 .card-hoje-ambiente select { padding: .3rem .5rem; font-size: .85rem; }
 .card-hoje-turnos { list-style: none; margin: .75rem 0 0; padding: 0; display: grid; gap: .5rem; }
 .card-hoje-turno { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem .6rem; font-size: .9rem; }
@@ -378,7 +385,15 @@ option:disabled { color: var(--texto-suave); }
 }
 a.card-hoje-livre:hover, a.card-hoje-livre:focus-visible { background: var(--cor-sucesso-suave); border-style: solid; }
 .card-hoje-aviso { color: var(--cor-perigo); font-weight: 500; }
+.card-hoje-avise { display: inline; }
 .card-hoje-rodape { margin: .75rem 0 0; font-size: .85rem; }
+
+/* ---------- Ocupação dos ambientes (Relatórios) ---------- */
+
+.tabela-ocupacao th[scope="row"] { font-weight: 500; text-align: left; }
+.ocupacao-celula { display: flex; align-items: center; gap: .5rem; min-width: 8rem; }
+.ocupacao-celula .barra-trilho { flex: 1; }
+.ocupacao-celula span { font-variant-numeric: tabular-nums; min-width: 2.6rem; text-align: right; }
 
 /* ---------- Etiquetas ---------- */
 

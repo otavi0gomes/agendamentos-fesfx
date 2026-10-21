@@ -181,6 +181,8 @@ ANYMAIL = {
 # Remetente: precisa ser um endereço aceito pelo provedor (no Gmail, a própria conta)
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'no-reply@csfx.com')
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
+# Quem recebe um e-mail quando o site dá erro (500), separados por vírgula. Vazio: ninguém.
+ADMINS = env_list('ADMINS', '')
 
 # Avisos por e-mail saem em segundo plano, sem atrasar a tela (ver agendamentos/services/envio.py)
 EMAIL_EM_SEGUNDO_PLANO = env_bool('EMAIL_EM_SEGUNDO_PLANO', True)
@@ -219,6 +221,12 @@ HORARIO_BLOQUEIA_AO_INICIAR = env_bool('HORARIO_BLOQUEIA_AO_INICIAR', True)
 # Turno da noite: false esconde os horários noturnos da reserva, da Agenda e da página pública
 NOTURNO_ATIVO = env_bool('NOTURNO_ATIVO', True)
 
+# Lembrete por e-mail na véspera (enviado pela tarefa diária: python manage.py tarefas_diarias)
+LEMBRETE_VESPERA = env_bool('LEMBRETE_VESPERA', True)
+
+# Endereço do site, para os links nos e-mails enviados fora de uma página (lembrete, "avise-me")
+SITE_URL = os.environ.get('SITE_URL', '').strip().rstrip('/')
+
 # Página "Horários dos ambientes" (/agenda-publica/): mostra a ocupação sem login
 AGENDA_PUBLICA = env_bool('AGENDA_PUBLICA', True)
 
@@ -230,4 +238,4 @@ GRUPO_PROFESSORES = 'Professores'
 
 # Versão do sistema (ver CHANGELOG.md). Vai no endereço do CSS/JS para o
 # navegador baixar os arquivos novos a cada versão em vez de usar o cache.
-VERSAO = '2.25.4'
+VERSAO = '2.26.0'

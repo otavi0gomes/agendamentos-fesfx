@@ -1,7 +1,7 @@
 """Regras do sistema ajustáveis pela tela "Configurações" (só administrador).
 
 Enquanto ninguém salvar a tela, valem os valores do .env (RESERVA_MAX_DIAS,
-HORARIO_BLOQUEIA_AO_INICIAR, DIAS_FECHADOS, AMBIENTE_PADRAO, CADASTRO_DOMINIOS, AGENDA_PUBLICA, NOTURNO_ATIVO).
+HORARIO_BLOQUEIA_AO_INICIAR, DIAS_FECHADOS, AMBIENTE_PADRAO, CADASTRO_DOMINIOS, AGENDA_PUBLICA, NOTURNO_ATIVO, LEMBRETE_VESPERA).
 Depois de salva, vale o que está no banco.
 
 Para não consultar o banco a cada uso, as regras ficam em memória por até
@@ -24,6 +24,7 @@ class Regras:
     cadastro_dominios: tuple         # domínios aceitos no cadastro (vazio = qualquer)
     agenda_publica: bool             # página de horários sem login ligada
     noturno_ativo: bool              # horários do turno da noite aparecem para reservar
+    lembrete_vespera: bool           # a tarefa diária manda o lembrete das reservas do próximo dia
 
 
 _memoria = {'linha': None, 'expira': 0.0}
@@ -38,6 +39,7 @@ def regras_do_env():
         cadastro_dominios=tuple(settings.CADASTRO_DOMINIOS),
         agenda_publica=settings.AGENDA_PUBLICA,
         noturno_ativo=settings.NOTURNO_ATIVO,
+        lembrete_vespera=settings.LEMBRETE_VESPERA,
     )
 
 
@@ -70,6 +72,7 @@ def regras():
         cadastro_dominios=linha.lista_dominios(),
         agenda_publica=linha.agenda_publica,
         noturno_ativo=linha.noturno_ativo,
+        lembrete_vespera=linha.lembrete_vespera,
     )
 
 

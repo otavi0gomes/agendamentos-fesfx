@@ -26,6 +26,11 @@
    </form>
 </div>
 
+{% for ambiente, motivo in bloqueados %}
+<div class="mensagem mensagem-fechado" role="status">
+   <span class="mensagem-texto"><strong>{{ ambiente.nome }} indisponível.</strong> {{ motivo }}</span>
+</div>
+{% endfor %}
 {% if fechado %}
 <div class="mensagens">
    <div class="mensagem mensagem-fechado" role="status">
@@ -78,8 +83,8 @@
                         {# Reserva de outra pessoa: o professor só fica sabendo que o horário está ocupado #}
                         <div class="celula-ocupada celula-reservada">Reservado</div>
                         {% endif %}
-                     {% elif fechado %}
-                        <div class="celula-livre celula-fechada"><span>Fechado</span></div>
+                     {% elif fechado or celula.bloqueado %}
+                        <div class="celula-livre celula-fechada"{% if celula.bloqueado %} title="{{ celula.bloqueado }}"{% endif %}><span>{% if fechado %}Fechado{% else %}Indisponível{% endif %}</span></div>
                      {% elif linha.encerrado %}
                         <div class="celula-livre"><span class="texto-suave">—</span></div>
                      {% elif pode_agendar %}

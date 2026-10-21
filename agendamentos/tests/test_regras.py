@@ -101,7 +101,7 @@ class AvisosEmSegundoPlanoTest(BaseTestCase):
 
     def test_falha_no_envio_nao_derruba_nada(self):
         from unittest import mock
-        from ..services.envio import _enviar
-        with mock.patch('agendamentos.services.envio.send_mail', side_effect=OSError('sem rede')), \
+        from ..services.envio import enviar_agora
+        with mock.patch('agendamentos.services.envio.EmailMessage.send', side_effect=OSError('sem rede')), \
                 self.assertLogs('agendamentos.services.envio', level='ERROR'):
-            _enviar('Assunto', 'Corpo', ['a@example.com'])
+            self.assertFalse(enviar_agora("Assunto", "Corpo", ["a@example.com"]))

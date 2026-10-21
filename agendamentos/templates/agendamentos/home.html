@@ -36,11 +36,6 @@
 
 <section class="grade grade-4" aria-label="Resumo">
    <div class="cartao indicador">
-      <span class="indicador-rotulo">Hoje</span>
-      <span class="indicador-valor">{{ total_hoje }}</span>
-      <span class="indicador-detalhe">reserva{{ total_hoje|pluralize }} ainda por acontecer</span>
-   </div>
-   <div class="cartao indicador">
       <span class="indicador-rotulo">Próximos 7 dias</span>
       <span class="indicador-valor">{{ total_semana }}</span>
       <span class="indicador-detalhe">incluindo hoje</span>
@@ -64,9 +59,21 @@
    </div>
 </section>
 
+{% if pode_agendar and not ultima_reserva %}
+<section class="cartao mt dica-primeiro-acesso" data-dica-unica="como-reservar" aria-labelledby="titulo-como-reservar">
+   <h2 id="titulo-como-reservar">Como reservar</h2>
+   <ol>
+      <li>Veja os horários livres no card <strong>Hoje</strong>, logo abaixo, ou na <a href="{% url 'disponibilidade' %}">Agenda</a>.</li>
+      <li>Clique num horário livre (ou em <strong>+ Nova reserva</strong>) e escolha a turma.</li>
+      <li>Confirme. A reserva aparece nesta página, onde dá para editar, repetir ou salvar no seu calendário.</li>
+   </ol>
+   <button type="button" class="botao botao-pequeno" data-fechar-dica>Entendi</button>
+</section>
+{% endif %}
+
 {% include 'agendamentos/partials/card_hoje.html' with card=card_hoje %}
 
-<details class="cartao mt filtros-recolhiveis" open data-recolher-no-celular{% if filtros_ativos %} data-filtros-ativos{% endif %}>
+<details class="cartao mt filtros-recolhiveis"{% if filtros_ativos %} open data-filtros-ativos{% endif %}>
    <summary>Filtros{% if filtros_ativos %} (ativos){% endif %}</summary>
    <form method="get" class="filtros filtros-5" aria-label="Filtrar agendamentos">
       <input type="hidden" name="filtrar" value="1">

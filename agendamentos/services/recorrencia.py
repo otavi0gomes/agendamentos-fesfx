@@ -4,7 +4,7 @@ from datetime import timedelta
 
 from django.db import IntegrityError, transaction
 
-from ..dias import dias_sem_aula, esta_fechado
+from ..dias import ambientes_bloqueados, dias_sem_aula, esta_fechado
 from ..models import Agendamento
 from ..usuarios import nome_exibicao
 
@@ -50,10 +50,12 @@ def em_conflito(datas, ambiente, horarios):
     """Pares (data, horário) já reservados nesse ambiente, em ordem"""
     por_id = {h.pk: h for h in horarios}
     ocupados = Agendamento.objects.filter(data__in=datas, ambiente=ambiente, horario__in=horarios)
-    return sorted(
-        ((data, por_id[horario_id]) for data, horario_id in ocupados.values_list('data', 'horario_id')),
-        key=lambda par: (par[0], par[1].inicio),
-    )
+    pares = set(ocupados.values_list('data', 'horario_id'))
+    # Dias em que o ambiente está bloqueado (manutenção) contam como ocupados em todos os horários
+    if datas:
+        bloqueados = ambientes_bloqueados(min(datas), max(datas), ambiente)
+        pares |= {(data, h.pk) for data in datas if (data, ambiente.pk) in bloqueados for h in horarios}
+    return sorted(((data, por_id[horario_id]) for data, horario_id in pares), key=lambda par: (par[0], par[1].inicio))
 
 
 def criar_agendamentos(dados, usuario, ignorar_conflitos=False):

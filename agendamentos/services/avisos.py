@@ -2,8 +2,12 @@
 
 from collections import defaultdict
 
+from django.conf import settings
+from django.urls import reverse
+
 from ..usuarios import nome_exibicao
-from .envio import enviar_depois
+from .convite import anexo
+from .envio import enviar_agora, enviar_depois
 
 
 def descrever(agendamento):
@@ -11,10 +15,47 @@ def descrever(agendamento):
             f'({agendamento.turma}, {agendamento.aula})')
 
 
-def _enviar(destinatario, assunto, corpo):
+def _enviar(destinatario, assunto, corpo, anexos=None):
     if not destinatario.email or not destinatario.is_active:
         return
-    enviar_depois(assunto, corpo, [destinatario.email])
+    enviar_depois(assunto, corpo, [destinatario.email], anexos)
+
+
+def link(caminho):
+    """Endereço completo para o e-mail (SITE_URL no .env), ou vazio se não estiver configurado"""
+    return f'{settings.SITE_URL}{caminho}' if settings.SITE_URL else ''
+
+
+CONVITE = 'O arquivo anexo (.ics) adiciona ao seu calendário (Google Agenda, Outlook ou celular).\n'
+
+
+def avisar_lembrete(dono, agendamentos):
+    """Véspera: as reservas do próximo dia de aula, com o convite. Envia na hora (roda na tarefa diária)."""
+    if not dono.email or not dono.is_active or not agendamentos:
+        return False
+    dia = agendamentos[0].data
+    lista = '\n'.join(f'- {a.horario} — {a.ambiente.nome} ({a.turma}, {a.aula})' for a in agendamentos)
+    endereco = link(reverse('home'))
+    return enviar_agora(
+        f'Lembrete: suas reservas de {dia:%d/%m}',
+        f'Olá{", " + dono.first_name if dono.first_name else ""}!\n\n'
+        f'Suas reservas para {dia:%d/%m/%Y}:\n\n{lista}\n\n{CONVITE}'
+        + (f'\nPara alterar ou cancelar: {endereco}\n' if endereco else ''),
+        [dono.email], [anexo(agendamentos, f'reservas-{dia:%Y-%m-%d}.ics')],
+    )
+
+
+def avisar_liberacao(interessado, data, ambiente, horario):
+    """"Avise-me se liberar": um horário do turno ficou livre"""
+    endereco = link(f'{reverse("disponibilidade")}?data={data:%Y-%m-%d}&ambiente={ambiente.pk}')
+    _enviar(
+        interessado,
+        f'Liberou um horário no {ambiente.nome}',
+        f'Olá{", " + interessado.first_name if interessado.first_name else ""}!\n\n'
+        f'Você pediu para ser avisado: ficou livre {data:%d/%m/%Y}, {horario} no {ambiente.nome}.\n\n'
+        'Quem reservar primeiro fica com o horário.'
+        + (f' Reserve aqui: {endereco}\n' if endereco else ' Entre no sistema para reservar.\n'),
+    )
 
 
 def avisar_serie(dono, agendamentos):
@@ -23,7 +64,8 @@ def avisar_serie(dono, agendamentos):
         return
     linhas = '\n'.join(f'- {a.data:%d/%m/%Y}, {a.horario}' for a in agendamentos)
     _enviar(dono, 'Agendamentos criados',
-            f'{len(agendamentos)} agendamentos foram criados para você em {agendamentos[0].ambiente}:\n\n{linhas}\n')
+            f'{len(agendamentos)} agendamentos foram criados para você em {agendamentos[0].ambiente}:\n\n{linhas}\n\n{CONVITE}',
+            [anexo(agendamentos, 'reservas.ics')])
 
 
 def avisar_criacao(dono, agendamentos, autor):
@@ -37,7 +79,8 @@ def avisar_criacao(dono, agendamentos, autor):
         f'Olá{", " + dono.first_name if dono.first_name else ""}!\n\n'
         f'{nome_exibicao(autor)} fez {"esta reserva" if len(agendamentos) == 1 else "estas reservas"} '
         f'em seu nome no Sistema de Agendamentos CSFX:\n\n{lista}\n\n'
-        'Ela aparece em Minhas reservas, e você pode editar ou excluir como qualquer reserva sua.\n',
+        'Ela aparece em Minhas reservas, e você pode editar ou excluir como qualquer reserva sua.\n\n' + CONVITE,
+        [anexo(agendamentos)],
     )
 
 

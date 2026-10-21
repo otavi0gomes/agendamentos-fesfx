@@ -9,7 +9,7 @@ from django.utils.text import slugify
 from django.utils import timezone
 
 from .config import regras
-from .models import CORES, Segmento, Turma
+from .models import CORES, Ambiente, Segmento, Turma
 
 
 def _limpar_nome(valor):
@@ -136,6 +136,10 @@ class DiasSemAulaForm(forms.Form):
     )
     descricao = forms.CharField(label='Motivo', max_length=100,
                                 widget=forms.TextInput(attrs={'placeholder': 'Ex.: Feriado de Tiradentes'}))
+    ambiente = forms.ModelChoiceField(
+        label='Ambiente', required=False, queryset=Ambiente.objects.filter(ativo=True),
+        empty_label='Escola toda', help_text='Escolha um ambiente para bloquear só ele (ex.: manutenção).',
+    )
 
     def clean(self):
         dados = super().clean()

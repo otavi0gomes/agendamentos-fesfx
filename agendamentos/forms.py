@@ -9,7 +9,7 @@ from django.utils import timezone
 from datetime import timedelta
 
 from .config import horarios_em_uso, regras
-from .dias import horario_passou, motivo_fechado
+from .dias import horario_passou, motivo_ambiente_bloqueado, motivo_fechado
 from .models import Agendamento, Ambiente, Horario, Segmento, Turma
 from .usuarios import nome_exibicao, normalizar_email, separar_nome, sincronizar_username
 
@@ -406,6 +406,13 @@ class AgendamentoForm(forms.ModelForm):
             quando = 'começou' if regras().horario_bloqueia_ao_iniciar else 'terminou'
             self.add_error('horario', f'Já passou hoje: {lista}. Escolha um horário que ainda não {quando}.')
             self.sugerir_horarios(data, cleaned_data.get('ambiente'))
+
+      # Ambiente fechado só nesse dia (manutenção, evento)
+      ambiente = cleaned_data.get('ambiente')
+      if data and ambiente and (not self.instance.pk or data != self.instance.data or ambiente.pk != self.instance.ambiente_id):
+         motivo = motivo_ambiente_bloqueado(data, ambiente)
+         if motivo:
+            self.add_error('ambiente', f'{motivo} Escolha outro ambiente ou outro dia.')
 
       # A turma precisa ser do ano letivo da reserva
       turma = cleaned_data.get('turma')

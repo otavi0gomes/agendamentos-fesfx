@@ -7,7 +7,7 @@
 
 ## O que é
 
-Sistema de Agendamentos CSFX: reserva de ambientes da escola (laboratório, sala invertida, anfiteatro) por data e horário de aula. Django 6, Python 3.13+. Telas principais: **Reservas** (endereço `/`), **Agenda** (a grade do dia, endereço `/disponibilidade/`), Calendário, Histórico e Relatórios. O administrador tem também Usuários e grupos, Turmas e segmentos, Dias sem aula, Configurações e Alterações de reservas.
+Sistema de Agendamentos CSFX: reserva de ambientes da escola (laboratório, sala invertida, anfiteatro) por data e horário de aula. Django 6, Python 3.13+. Telas principais: **Reservas** (endereço `/`), **Agenda** (a grade do dia, endereço `/disponibilidade/`), Calendário, Histórico e Relatórios; cada uma tem seu arquivo em `agendamentos/views/`. O administrador tem também Usuários e grupos, Turmas e segmentos, Dias sem aula, Configurações e Alterações de reservas.
 
 Código no GitHub (privado): https://github.com/otaviogomes1000-debug/agendamentos-csfx. Ao começar, `git pull`; ao terminar, commit e `git push`. Instalação em outro computador: `docs/TRABALHAR_EM_CASA.md`.
 
@@ -27,13 +27,18 @@ python manage.py test agendamentos --settings=core.settings.test   # todos os te
 node --test tests_js/regras.test.js                                 # só os de JavaScript
 python manage.py runserver                                          # servidor de desenvolvimento
 python manage.py makemigrations agendamentos && python manage.py migrate
+python manage.py tarefas_diarias                                    # backup, lembretes da véspera e limpeza (tarefa agendada)
+python manage.py backup_banco                                       # só o backup (SQLite ou MySQL)
+python scripts/entregar.py X.Y.Z "resumo"                            # entrega de versão (veja abaixo)
 ```
+
+Os testes rodam com o relógio fixo numa quarta-feira às 06:30 (`core/executor_testes.py`); `TESTES_RELOGIO_REAL=1` usa o de verdade. No GitHub, os testes rodam sozinhos a cada envio (`.github/workflows/testes.yml`).
 
 ## Como trabalhar aqui
 
 - Rode os testes antes de cada commit; todos precisam passar. Cada mudança nova ganha testes.
 - Mudanças de regra entram primeiro em `docs/REGRAS.md`.
-- A versão fica em `VERSAO` (`core/settings/base.py`) e vai no endereço do CSS/JS para o navegador baixar os arquivos novos. A cada entrega: atualizar `VERSAO`, escrever no `CHANGELOG.md`, fazer o commit e criar a tag (`git tag -a vX.Y.Z -m "..."`).
+- A versão fica em `VERSAO` (`core/settings/base.py`) e vai no endereço do CSS/JS para o navegador baixar os arquivos novos. A cada entrega: escrever no `CHANGELOG.md` a seção da versão e rodar `python scripts/entregar.py X.Y.Z "resumo"`, que troca `VERSAO`, roda os testes, faz o commit, a tag, o pacote e o envio.
 - Pacote para publicar: `git archive --format=zip --prefix=agendamentos/ -o publicar/agendamentos-vX.Y.Z.zip vX.Y.Z`. O passo a passo da publicação no PythonAnywhere (SQLite) está em `docs/PUBLICAR_PYTHONANYWHERE.md`.
 - Migrações que mexem em dados precisam funcionar em SQLite (produção) e MySQL, e ter caminho de volta. Antes de migrar um banco com dados reais, faça backup.
 - Política de segurança (CSP): nada de `<script>` sem nonce, `onclick=` ou `style=` no HTML; scripts em `agendamentos/static/agendamentos/js/`.

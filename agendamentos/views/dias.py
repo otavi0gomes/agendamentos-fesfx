@@ -18,10 +18,19 @@ def lista_dias_sem_aula(request):
     if request.method == 'POST':
         if form.is_valid():
             datas = form.datas()
+            ambiente = form.cleaned_data.get('ambiente')
             for data in datas:
-                DiaSemAula.objects.update_or_create(data=data, defaults={'descricao': form.cleaned_data['descricao']})
-            texto = f'{len(datas)} dias marcados sem aula.' if len(datas) > 1 else 'Dia marcado sem aula.'
-            reservas = Agendamento.objects.filter(data__in=datas).count()
+                DiaSemAula.objects.update_or_create(data=data, ambiente=ambiente,
+                                                    defaults={'descricao': form.cleaned_data['descricao']})
+            if ambiente:
+                texto = (f'{ambiente.nome} bloqueado em {len(datas)} dias.' if len(datas) > 1
+                         else f'{ambiente.nome} bloqueado no dia.')
+            else:
+                texto = f'{len(datas)} dias marcados sem aula.' if len(datas) > 1 else 'Dia marcado sem aula.'
+            reservas = Agendamento.objects.filter(data__in=datas)
+            if ambiente:
+                reservas = reservas.filter(ambiente=ambiente)
+            reservas = reservas.count()
             if reservas:
                 messages.warning(request, f'{texto} Atenção: já existem {reservas} reserva(s) nesses dias. '
                                           'Elas não foram apagadas; confira e avise os professores.')
@@ -32,14 +41,17 @@ def lista_dias_sem_aula(request):
 
     hoje = timezone.localdate()
     mostrar_anteriores = request.GET.get('anteriores') == '1'
-    dias = list(DiaSemAula.objects.all() if mostrar_anteriores else DiaSemAula.objects.filter(data__gte=hoje))
-    reservas = dict(
-        Agendamento.objects.filter(data__in=[d.data for d in dias])
-        .values('data').annotate(n=Count('pk')).values_list('data', 'n')
-    )
+    dias = DiaSemAula.objects.select_related('ambiente')
+    dias = list(dias if mostrar_anteriores else dias.filter(data__gte=hoje))
+    # Reservas em cada dia: na escola toda, ou só no ambiente bloqueado
+    por_ambiente = {}
+    for data, amb, n in (Agendamento.objects.filter(data__in=[d.data for d in dias])
+                         .values('data', 'ambiente').annotate(n=Count('pk')).values_list('data', 'ambiente', 'n')):
+        por_ambiente[(data, amb)] = n
+        por_ambiente[(data, None)] = por_ambiente.get((data, None), 0) + n
     return render(request, 'agendamentos/dias/lista.html', {
         'form': form,
-        'linhas': [{'dia': dia, 'reservas': reservas.get(dia.data, 0)} for dia in dias],
+        'linhas': [{'dia': dia, 'reservas': por_ambiente.get((dia.data, dia.ambiente_id), 0)} for dia in dias],
         'mostrar_anteriores': mostrar_anteriores,
         'total_anteriores': DiaSemAula.objects.filter(data__lt=hoje).count(),
     })
@@ -50,5 +62,8 @@ def lista_dias_sem_aula(request):
 def excluir_dia_sem_aula(request, pk):
     dia = get_object_or_404(DiaSemAula, pk=pk)
     dia.delete()
-    messages.success(request, f'{dia.data:%d/%m/%Y} volta a ter aula.')
+    if dia.ambiente_id:
+        messages.success(request, f'{dia.ambiente.nome} volta a abrir em {dia.data:%d/%m/%Y}.')
+    else:
+        messages.success(request, f'{dia.data:%d/%m/%Y} volta a ter aula.')
     return redirect('lista_dias_sem_aula')

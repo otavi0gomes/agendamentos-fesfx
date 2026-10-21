@@ -1,5 +1,5 @@
 from django.apps import AppConfig
-from django.db.models.signals import post_migrate
+from django.db.models.signals import post_delete, post_migrate
 
 
 class AgendamentosConfig(AppConfig):
@@ -11,3 +11,6 @@ class AgendamentosConfig(AppConfig):
 
         # Roda depois de cada migrate (inclusive o que cria o banco dos testes)
         post_migrate.connect(traduzir_permissoes, dispatch_uid='agendamentos.traduzir_permissoes')
+
+        from .sinais import avisar_interessados
+        post_delete.connect(avisar_interessados, sender='agendamentos.Agendamento', dispatch_uid='agendamentos.avisar_interessados')

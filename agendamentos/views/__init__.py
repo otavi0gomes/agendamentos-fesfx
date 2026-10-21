@@ -1,15 +1,8 @@
-from .agenda import (
-    api_calendario,
-    api_horarios_ocupados,
-    calendario,
-    deletar_agendamento,
-    desfazer_exclusao,
-    disponibilidade,
-    editar_agendamento,
-    historico_agendamentos,
-    historico_alteracoes,
-    home_agendamento,
-)
+# Uma tela por arquivo: reservas (/), agenda (/disponibilidade/), calendario, historico; comum tem o que elas dividem
+from .agenda import api_horarios_ocupados, disponibilidade
+from .calendario import api_calendario, calendario
+from .historico import historico_agendamentos, historico_alteracoes
+from .reservas import deletar_agendamento, desfazer_exclusao, editar_agendamento, home_agendamento
 from .auth import (
     cancelar_verificacao,
     fazer_login,

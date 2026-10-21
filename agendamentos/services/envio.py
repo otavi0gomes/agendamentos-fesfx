@@ -12,26 +12,33 @@ import logging
 import threading
 
 from django.conf import settings
-from django.core.mail import send_mail
+from django.core.mail import EmailMessage
 from django.db import transaction
 
 logger = logging.getLogger(__name__)
 
 
-def _enviar(assunto, corpo, destinos):
+def enviar_agora(assunto, corpo, destinos, anexos=None):
+    """Envia na hora; devolve True se saiu. anexos: [(nome, conteúdo, tipo)], ex.: o convite .ics"""
     try:
-        send_mail(assunto, corpo, None, destinos)
+        mensagem = EmailMessage(assunto, corpo, None, destinos)
+        for nome, conteudo, tipo in anexos or []:
+            mensagem.attach(nome, conteudo, tipo)
+        mensagem.send()
+        return True
     except Exception:  # noqa: BLE001 - um aviso que falhou não pode derrubar nada
         logger.exception('Falha ao enviar o aviso "%s" para %s', assunto, ', '.join(destinos))
+        return False
 
 
-def enviar_depois(assunto, corpo, destinos):
+
+def enviar_depois(assunto, corpo, destinos, anexos=None):
     destinos = [d for d in destinos if d]
     if not destinos:
         return
     if not settings.EMAIL_EM_SEGUNDO_PLANO:
-        _enviar(assunto, corpo, destinos)
+        enviar_agora(assunto, corpo, destinos, anexos)
         return
     transaction.on_commit(
-        lambda: threading.Thread(target=_enviar, args=(assunto, corpo, destinos), daemon=True).start()
+        lambda: threading.Thread(target=enviar_agora, args=(assunto, corpo, destinos, anexos), daemon=True).start()
     )

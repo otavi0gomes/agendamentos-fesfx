@@ -1,7 +1,10 @@
 {# Card "Hoje no ambiente": horários livres de hoje por turno, no ambiente padrão (ou no escolhido) #}
 <section class="cartao mt card-hoje" aria-labelledby="card-hoje-titulo">
    <div class="card-hoje-topo">
-      <h2 id="card-hoje-titulo">Hoje{% if card.ambiente %} · {{ card.ambiente.nome }}{% endif %}</h2>
+      <div>
+         <h2 id="card-hoje-titulo">Hoje{% if card.ambiente %} · {{ card.ambiente.nome }}{% endif %}</h2>
+         <span class="texto-suave card-hoje-total">{% if total_hoje %}{{ total_hoje }} reserva{{ total_hoje|pluralize }} {% if ver_todos %}na escola{% else %}sua{{ total_hoje|pluralize }}{% endif %} ainda hoje{% else %}Nenhuma reserva {% if ver_todos %}na escola{% else %}sua{% endif %} ainda hoje{% endif %}</span>
+      </div>
       {% if card.ambientes|length > 1 %}
       <form method="get" class="card-hoje-ambiente">
          {% for chave, valor in card.manter %}<input type="hidden" name="{{ chave }}" value="{{ valor }}">{% endfor %}
@@ -25,6 +28,20 @@
          <span class="etiqueta etiqueta-{{ turno.codigo }}">{{ turno.nome }}</span>
          {% if turno.situacao == 'cheio' %}
             <span class="card-hoje-aviso">Sem horários disponíveis no turno ({{ turno.nome }})</span>
+            {% if pode_agendar %}
+            <form method="post" action="{% url 'avisar_quando_liberar' %}" class="card-hoje-avise">
+               {% csrf_token %}
+               <input type="hidden" name="data" value="{{ card.data|date:'Y-m-d' }}">
+               <input type="hidden" name="ambiente" value="{{ card.ambiente.pk }}">
+               <input type="hidden" name="turno" value="{{ turno.codigo }}">
+               <input type="hidden" name="voltar" value="{{ request.get_full_path }}">
+               {% if turno.codigo in card.avisos %}
+               <button type="submit" class="botao botao-pequeno" title="Você recebe um e-mail se alguém cancelar">✓ Aviso ligado · cancelar</button>
+               {% else %}
+               <button type="submit" class="botao botao-pequeno" title="Recebe um e-mail se alguém cancelar uma reserva neste turno">Avise-me se liberar</button>
+               {% endif %}
+            </form>
+            {% endif %}
          {% elif turno.situacao == 'encerrado' %}
             <span class="texto-suave">Turno encerrado por hoje</span>
          {% else %}

@@ -108,6 +108,17 @@
       });
    });
 
+   // ----- Dicas que aparecem uma vez só (ex.: "Como reservar" no primeiro acesso) -----
+   document.querySelectorAll('[data-dica-unica]').forEach(function (dica) {
+      var chave = 'dica-vista-' + dica.dataset.dicaUnica;
+      try { if (localStorage.getItem(chave)) { dica.remove(); return; } } catch (e) { /* navegação privada */ }
+      var fechar = dica.querySelector('[data-fechar-dica]');
+      if (fechar) fechar.addEventListener('click', function () {
+         try { localStorage.setItem(chave, '1'); } catch (e) {}
+         dica.remove();
+      });
+   });
+
    // ----- "Voltar" das páginas de erro: volta no histórico quando houver de onde voltar -----
    document.querySelectorAll('[data-voltar]').forEach(function (link) {
       link.addEventListener('click', function (evento) {
@@ -163,13 +174,6 @@
       try { listaAberta = evento.target.tagName === 'SELECT' && evento.target.matches(':open'); } catch (e) {}
       if (!listaAberta) fecharModal(document.querySelector('.modal.aberto'));
    });
-
-   // No celular, os filtros começam recolhidos (a lista de reservas aparece primeiro)
-   if (window.matchMedia && matchMedia('(max-width: 640px)').matches) {
-      document.querySelectorAll('[data-recolher-no-celular]:not([data-filtros-ativos])').forEach(function (d) {
-         d.open = false;
-      });
-   }
 
    // Modal que já vem aberto do servidor (formulário com erro): trava a rolagem do fundo
    if (document.querySelector('.modal.aberto')) document.body.style.overflow = 'hidden';

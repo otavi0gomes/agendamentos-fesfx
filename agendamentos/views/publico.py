@@ -14,7 +14,8 @@ from django.urls import reverse
 from django.utils import timezone
 
 from ..config import regras
-from .agenda import _parse_data, montar_grade
+from .agenda import montar_grade
+from .comum import _parse_data
 
 # Quantos dias à frente a página pública mostra (o passado não aparece)
 DIAS_A_FRENTE = 120
@@ -49,3 +50,26 @@ def agenda_publica(request):
         'ambiente_preferido': padrao,
         'entrar': f"{reverse('login')}?" + urlencode({'next': reverse('disponibilidade')}),
     })
+
+
+def manifesto(request):
+    """Manifesto do app: no celular, "Adicionar à tela inicial" abre o sistema em tela cheia, como um aplicativo"""
+    from django.http import JsonResponse
+    from django.templatetags.static import static
+
+    icones = [{'src': static(f'agendamentos/images/icone-{t}.png'), 'sizes': f'{t}x{t}', 'type': 'image/png',
+               'purpose': 'any maskable'} for t in (192, 512)]
+    resposta = JsonResponse({
+        'name': 'Agendamentos CSFX',
+        'short_name': 'Agendamentos',
+        'description': 'Reserva de laboratório, sala invertida e anfiteatro',
+        'lang': 'pt-BR',
+        'start_url': '/',
+        'scope': '/',
+        'display': 'standalone',
+        'background_color': '#ffffff',
+        'theme_color': '#0b5cad',
+        'icons': icones,
+    }, json_dumps_params={'ensure_ascii': False})
+    resposta['Content-Type'] = 'application/manifest+json'
+    return resposta

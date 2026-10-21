@@ -4,10 +4,14 @@ from django.http import HttpResponse
 from django.shortcuts import render
 from django.utils import timezone
 
+from datetime import timedelta
+
+from ..config import horarios_em_uso
+from ..dias import ambientes_bloqueados, dias_sem_aula, esta_fechado
 from ..forms import FiltroPeriodoForm
-from ..models import Horario
+from ..models import Agendamento, Ambiente, Horario
 from ..services.pdf import gerar_pdf_agendamentos
-from .agenda import _escopo
+from .comum import _escopo
 
 DIAS_SEMANA = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo']
 
@@ -24,6 +28,54 @@ def _descrever_filtro(form):
     if dados.get('ambiente'):
         partes.append(dados['ambiente'].nome)
     return ', '.join(partes) or 'Agendamentos futuros'
+
+
+def ocupacao(inicio, fim, ambiente=None):
+    """Quanto de cada ambiente foi reservado no período, por turno (de todos os professores).
+
+    Capacidade = dias de aula do período x horários do turno, sem os dias em que o ambiente
+    esteve bloqueado (manutenção). Devolve {'turnos': [...], 'linhas': [{ambiente, celulas, total}]}.
+    """
+    datas = [inicio + timedelta(days=n) for n in range((fim - inicio).days + 1)]
+    sem_aula = dias_sem_aula(inicio, fim)
+    abertos = [d for d in datas if not esta_fechado(d, sem_aula)]
+    bloqueados = ambientes_bloqueados(inicio, fim)
+    horarios_por_turno = {}
+    for horario in horarios_em_uso():
+        horarios_por_turno[horario.turno] = horarios_por_turno.get(horario.turno, 0) + 1
+    turnos = [(codigo, nome) for codigo, nome in Horario.TURNO_CHOICES if codigo in horarios_por_turno]
+
+    ambientes = [ambiente] if ambiente else list(Ambiente.objects.filter(ativo=True))
+    reservas = {}
+    for amb, turno, n in (Agendamento.objects.filter(data__gte=inicio, data__lte=fim, ambiente__in=ambientes)
+                          .values('ambiente', 'horario__turno').annotate(n=Count('pk'))
+                          .values_list('ambiente', 'horario__turno', 'n')):
+        reservas[(amb, turno)] = n
+
+    linhas = []
+    for amb in ambientes:
+        dias = sum(1 for d in abertos if (d, amb.pk) not in bloqueados)
+        celulas, usados, capacidade_total = [], 0, 0
+        for codigo, _nome in turnos:
+            capacidade = dias * horarios_por_turno[codigo]
+            n = reservas.get((amb.pk, codigo), 0)
+            usados, capacidade_total = usados + n, capacidade_total + capacidade
+            celulas.append({'reservas': n, 'capacidade': capacidade,
+                            'porcentagem': round(100 * n / capacidade) if capacidade else 0})
+        linhas.append({'ambiente': amb, 'celulas': celulas,
+                       'porcentagem': round(100 * usados / capacidade_total) if capacidade_total else 0})
+    return {'turnos': turnos, 'linhas': linhas, 'inicio': inicio, 'fim': fim, 'dias': len(abertos)}
+
+
+def _periodo_ocupacao(form):
+    """O período do filtro ou, sem ele, o mês atual"""
+    hoje = timezone.localdate()
+    dados = form.cleaned_data if form.is_valid() else {}
+    inicio = dados.get('data_inicio') or hoje.replace(day=1)
+    fim = dados.get('data_fim') or ((inicio.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1))
+    if fim < inicio:
+        fim = inicio
+    return inicio, min(fim, inicio + timedelta(days=366)), dados.get('ambiente')
 
 
 def _filtro_ativo(form):
@@ -75,6 +127,8 @@ def relatorios(request):
         'ano_atual': timezone.localdate().year,
         'graficos': graficos,
         'query_pdf': request.GET.urlencode(),
+        # Ocupação é da escola toda: só para quem vê as reservas de todos
+        'ocupacao': ocupacao(*_periodo_ocupacao(form)) if ver_todos else None,
     })
 
 

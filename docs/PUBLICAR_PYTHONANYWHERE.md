@@ -132,6 +132,13 @@ DEFAULT_FROM_EMAIL=agendamentos.suaescola@gmail.com
 # EMAIL_PROVEDOR=brevo
 # BREVO_API_KEY=xkeysib-...
 # DEFAULT_FROM_EMAIL=remetente-verificado-no-brevo@...
+
+# Endereço do site (links nos lembretes) e quem recebe um e-mail quando o site dá erro
+SITE_URL=https://SEUUSUARIO.pythonanywhere.com
+ADMINS=ti@suaescola.com
+
+# Onde ficam as cópias do backup diário (passo "Tarefa diária")
+BACKUP_PASTA=/home/SEUUSUARIO/backups
 ```
 
 Se a conta for da região europeia, o endereço é `SEUUSUARIO.eu.pythonanywhere.com`.
@@ -230,6 +237,7 @@ Esta atualização tem **10 migrações**, e três delas mexem nos dados. Siga n
 | 0021 | Histórico de alterações das reservas |
 | 0022 | Liga/desliga da página de horários sem login |
 | 0023 | Liga/desliga do turno da noite |
+| 0024 | Bloqueio de um ambiente só (manutenção), lembrete na véspera e "Avise-me se liberar" |
 
 **1. Backup do banco** (no Bash do PythonAnywhere):
 
@@ -239,10 +247,10 @@ cd ~/agendamentos && workon agendamentos && python -c "import sqlite3; o=sqlite3
 
 O arquivo `backup-antes-2.20.sqlite3` precisa aparecer na listagem, com tamanho maior que zero.
 
-**2. Código novo.** Na aba **Files**, envie `agendamentos-v2.25.4.zip` para a pasta `publicar`. Depois, no Bash:
+**2. Código novo.** Na aba **Files**, envie `agendamentos-v2.26.0.zip` para a pasta `publicar`. Depois, no Bash:
 
 ```bash
-cd ~ && unzip -o -q publicar/agendamentos-v2.25.4.zip
+cd ~ && unzip -o -q publicar/agendamentos-v2.26.0.zip
 ```
 
 O `-o` sobrescreve os arquivos do sistema; o `.env` e o `db.sqlite3` não estão no pacote e continuam como estão.
@@ -253,7 +261,7 @@ O `-o` sobrescreve os arquivos do sistema; o `.env` e o `db.sqlite3` não estão
 cd ~/agendamentos && workon agendamentos && pip install -r requirements.txt && python manage.py migrate && python manage.py collectstatic --noinput
 ```
 
-No fim do `migrate` devem aparecer as linhas `Applying agendamentos.0014...` até `0023... OK`, sem erro.
+No fim do `migrate` devem aparecer as linhas `Applying agendamentos.0014...` até `0024... OK`, sem erro.
 
 **4. Conferir antes de abrir para todos:**
 
@@ -273,20 +281,35 @@ Devem aparecer **56 turmas ativas** e o mesmo número de reservas que havia ante
 **Se algo der errado**, volte ao estado anterior: copie o backup por cima do banco, descompacte o `.zip` da versão antiga e clique em **Reload**.
 
 ```bash
-cd ~/agendamentos && cp backup-antes-2.20.sqlite3 db.sqlite3 && cd ~ && unzip -o -q publicar/agendamentos-v2.10.0.zip
+cd ~/agendamentos && cp backup-antes-2.20.sqlite3 db.sqlite3 && cd ~ && unzip -o -q publicar/agendamentos-v2.26.0.zip
 ```
 
-(Troque `agendamentos-v2.10.0.zip` pelo pacote que estava publicado antes.)
+(Troque `agendamentos-v2.26.0.zip` pelo pacote que estava publicado antes.)
+
+### Tarefa diária: backup, lembretes e limpeza
+
+A conta gratuita permite **uma tarefa agendada por dia**, e ela faz três coisas:
+1. **backup do banco**, guardando as últimas 7 cópias em `BACKUP_PASTA`;
+2. **lembrete por e-mail** a cada professor com as reservas do próximo dia de aula, com o convite para o calendário (pode ser desligado em **Configurações**);
+3. limpeza dos pedidos de "Avise-me se liberar" de dias que já passaram.
+
+Na aba **Tasks**, em "Scheduled tasks", crie uma tarefa diária, de preferência no fim da tarde (o horário da tela é UTC: 21:00 UTC = 18:00 em Brasília), com o comando:
+
+```bash
+cd /home/SEUUSUARIO/agendamentos && /home/SEUUSUARIO/.virtualenvs/agendamentos/bin/python manage.py tarefas_diarias
+```
+
+O resultado de cada execução aparece no log da tarefa. Para testar na hora, rode o mesmo comando no Bash.
 
 ### Backup do banco
 
-Com o SQLite, o banco inteiro é o arquivo `db.sqlite3`. Para uma cópia segura mesmo com o site no ar:
+A tarefa diária já guarda as últimas 7 cópias. Para fazer uma cópia na hora, mesmo com o site no ar:
 
 ```bash
-cd ~/agendamentos && workon agendamentos && python -c "import sqlite3,datetime; o=sqlite3.connect('db.sqlite3'); d=sqlite3.connect('backup-'+datetime.date.today().isoformat()+'.sqlite3'); o.backup(d); d.close(); o.close()"
+cd ~/agendamentos && workon agendamentos && python manage.py backup_banco
 ```
 
-Baixe o arquivo `backup-AAAA-MM-DD.sqlite3` pela aba **Files** e guarde fora do PythonAnywhere. Faça isso com frequência (por exemplo, toda semana).
+As cópias ficam no PythonAnywhere: de vez em quando (por exemplo, todo mês), baixe uma delas pela aba **Files** e guarde fora dele.
 
 ### Se o e-mail parar de funcionar
 

@@ -38,6 +38,39 @@
    <div class="cartao indicador"><span class="indicador-rotulo">Ambientes</span><span class="indicador-valor">{{ total_ambientes }}</span><span class="indicador-detalhe">diferentes utilizados</span></div>
 </section>
 
+{% if ocupacao %}
+<section class="cartao mt" aria-labelledby="titulo-ocupacao">
+   <div class="cartao-titulo">
+      <h2 id="titulo-ocupacao">Ocupação dos ambientes</h2>
+      <span class="texto-suave">{{ ocupacao.inicio|date:"d/m/Y" }} a {{ ocupacao.fim|date:"d/m/Y" }} · {{ ocupacao.dias }} dia{{ ocupacao.dias|pluralize }} de aula</span>
+   </div>
+   <p class="texto-suave">Parte dos horários de aula que foi reservada, de todos os professores. Ajuda a ver qual ambiente está sobrando ou faltando.</p>
+   <div class="tabela-rolagem">
+      <table class="tabela tabela-ocupacao">
+         <thead>
+            <tr><th scope="col">Ambiente</th>{% for codigo, nome in ocupacao.turnos %}<th scope="col">{{ nome }}</th>{% endfor %}<th scope="col">Total</th></tr>
+         </thead>
+         <tbody>
+            {% for linha in ocupacao.linhas %}
+            <tr>
+               <th scope="row">{{ linha.ambiente.nome }}</th>
+               {% for celula in linha.celulas %}
+               <td title="{{ celula.reservas }} de {{ celula.capacidade }} horários">
+                  <div class="ocupacao-celula">
+                     <div class="barra-trilho"><div class="barra-preenchida" data-largura="{{ celula.porcentagem }}"></div></div>
+                     <span>{{ celula.porcentagem }}%</span>
+                  </div>
+               </td>
+               {% endfor %}
+               <td><strong>{{ linha.porcentagem }}%</strong></td>
+            </tr>
+            {% endfor %}
+         </tbody>
+      </table>
+   </div>
+</section>
+{% endif %}
+
 {% if total %}
 <section class="grade grade-2 mt">
    <div class="cartao">

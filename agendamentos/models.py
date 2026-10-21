@@ -112,18 +112,29 @@ class Turma(models.Model):
 
 
 class DiaSemAula(models.Model):
-    """Data em que a escola não abre (feriado, recesso, férias). Domingo já é fechado por padrão."""
+    """Data em que a escola não abre (feriado, recesso, férias). Domingo já é fechado por padrão.
 
-    data = models.DateField(unique=True)
+    Com um ambiente, só ele fica fechado nesse dia (ex.: laboratório em manutenção).
+    """
+
+    data = models.DateField()
     descricao = models.CharField('descrição', max_length=100, help_text='Ex.: Feriado de Tiradentes, Recesso escolar')
+    ambiente = models.ForeignKey(
+        Ambiente, on_delete=models.CASCADE, null=True, blank=True, related_name='dias_bloqueados',
+        help_text='Vazio: a escola toda fecha. Com um ambiente: só ele fica indisponível (ex.: manutenção).',
+    )
 
     class Meta:
-        ordering = ['data']
+        ordering = ['data', 'ambiente__nome']
         verbose_name = 'dia sem aula'
         verbose_name_plural = 'dias sem aula'
+        constraints = [
+            models.UniqueConstraint(fields=['data', 'ambiente'], name='dia_sem_aula_unico_por_ambiente'),
+        ]
 
     def __str__(self):
-        return f'{self.data:%d/%m/%Y} — {self.descricao}'
+        onde = f' ({self.ambiente.nome})' if self.ambiente_id else ''
+        return f'{self.data:%d/%m/%Y}{onde} — {self.descricao}'
 
 
 class Configuracao(models.Model):
@@ -151,6 +162,11 @@ class Configuracao(models.Model):
         'turno da noite disponível', default=True,
         help_text='Desmarcado: os horários da noite somem da nova reserva, da Agenda e da página pública. '
                   'As reservas da noite que já existem continuam valendo.',
+    )
+    lembrete_vespera = models.BooleanField(
+        'lembrete na véspera', default=True,
+        help_text='Cada professor recebe por e-mail, na véspera, as reservas do próximo dia de aula, '
+                  'com o convite para o calendário. Precisa da tarefa diária ligada no servidor.',
     )
     agenda_publica = models.BooleanField(
         'mostrar os horários sem login', default=True,
@@ -360,3 +376,23 @@ class HistoricoReserva(models.Model):
 
     def __str__(self):
         return f'{timezone.localtime(self.quando):%d/%m/%Y %H:%M} · {self.get_acao_display()} · {self.reserva}'
+
+
+class InteresseHorario(models.Model):
+    """"Avise-me se liberar": o professor quer saber quando abrir um horário no turno cheio"""
+
+    usuario = models.ForeignKey(User, on_delete=models.CASCADE, related_name='interesses')
+    data = models.DateField()
+    ambiente = models.ForeignKey(Ambiente, on_delete=models.CASCADE, related_name='interesses')
+    turno = models.CharField(max_length=10, choices=Horario.TURNO_CHOICES)
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'aviso de horário livre'
+        verbose_name_plural = 'avisos de horário livre'
+        constraints = [
+            models.UniqueConstraint(fields=['usuario', 'data', 'ambiente', 'turno'], name='interesse_unico'),
+        ]
+
+    def __str__(self):
+        return f'{self.usuario} — {self.ambiente} {self.data:%d/%m/%Y} ({self.get_turno_display()})'

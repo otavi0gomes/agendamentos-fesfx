@@ -4,7 +4,8 @@ from django.contrib import admin
 from django.http import HttpResponse
 from django.utils import timezone
 
-from .models import Agendamento, Ambiente, CodigoVerificacao, DiaSemAula, HistoricoReserva, Horario, Segmento, Turma
+from .models import (Agendamento, Ambiente, CodigoVerificacao, DiaSemAula, HistoricoReserva, Horario, InteresseHorario,
+                     Segmento, Turma)
 from .services import historico
 
 
@@ -26,7 +27,8 @@ class HorarioAdmin(admin.ModelAdmin):
 
 @admin.register(DiaSemAula)
 class DiaSemAulaAdmin(admin.ModelAdmin):
-    list_display = ('data', 'descricao')
+    list_display = ('data', 'ambiente', 'descricao')
+    list_filter = ('ambiente',)
     date_hierarchy = 'data'
     search_fields = ('descricao',)
 
@@ -134,3 +136,9 @@ class HistoricoReservaAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+
+@admin.register(InteresseHorario)
+class InteresseHorarioAdmin(admin.ModelAdmin):
+    list_display = ('usuario', 'data', 'ambiente', 'turno', 'criado_em')
+    list_filter = ('ambiente', 'turno')

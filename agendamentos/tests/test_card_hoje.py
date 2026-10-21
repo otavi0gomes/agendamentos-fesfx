@@ -5,7 +5,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from ..models import Horario
-from ..views.agenda import situacao_do_dia
+from ..views.reservas import situacao_do_dia
 from .base import BaseTestCase
 
 # Uma segunda-feira (a escola abre) e um domingo (fechado)
@@ -134,3 +134,26 @@ class BotaoAgendaCompletaTests(BaseTestCase):
         self.client.force_login(self.professor)
         resposta = self.client.get(reverse('home'))
         self.assertContains(resposta, f'class="botao botao-pequeno" href="{reverse("disponibilidade")}?ambiente={self.lab.pk}"')
+
+
+class InterfaceReservasTests(BaseTestCase):
+    def test_total_de_hoje_fica_no_card(self):
+        self.client.force_login(self.professor)
+        resposta = self.client.get(reverse('home'))
+        self.assertContains(resposta, 'card-hoje-total')
+        self.assertNotContains(resposta, 'ainda por acontecer')
+
+    def test_dica_do_primeiro_acesso_so_para_quem_nunca_reservou(self):
+        self.client.force_login(self.professor)
+        self.assertContains(self.client.get(reverse('home')), 'data-dica-unica="como-reservar"')
+        self.criar_agendamento()
+        self.assertNotContains(self.client.get(reverse('home')), 'data-dica-unica="como-reservar"')
+
+    def test_manifesto_do_app(self):
+        resposta = self.client.get(reverse('manifesto'))
+        self.assertEqual(resposta['Content-Type'], 'application/manifest+json')
+        dados = resposta.json()
+        self.assertEqual(dados['start_url'], '/')
+        self.assertEqual(len(dados['icons']), 2)
+        self.client.force_login(self.professor)
+        self.assertContains(self.client.get(reverse('home')), 'rel="manifest"')

@@ -50,8 +50,13 @@ CACHES = {
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
-    'handlers': {'console': {'class': 'logging.StreamHandler'}},
+    'handlers': {
+        'console': {'class': 'logging.StreamHandler'},
+        # ... e, com ADMINS no .env, também chegam por e-mail (sem as senhas e os dados da sessão)
+        'email_admins': {'class': 'django.utils.log.AdminEmailHandler', 'level': 'ERROR'},
+    },
     'loggers': {
         'django': {'handlers': ['console'], 'level': os.environ.get('LOG_NIVEL', 'WARNING')},
+        'django.request': {'handlers': ['console', 'email_admins'], 'level': 'ERROR', 'propagate': False},
     },
 }

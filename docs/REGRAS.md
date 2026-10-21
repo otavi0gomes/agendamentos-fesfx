@@ -54,6 +54,13 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 2. Feriados, recessos e férias são marcados pelo administrador em **Dias sem aula**, um dia ou um período.
 3. Ao marcar um dia que já tem reservas, o sistema **avisa, mas não cancela** essas reservas (ver "Para decidir").
 
+### Ambiente bloqueado (manutenção)
+
+1. Na tela **Dias sem aula**, o administrador pode escolher um **ambiente**: só ele fica fechado no dia (ou período), e os outros continuam abertos.
+2. Ninguém reserva o ambiente bloqueado; na Agenda ele aparece como **Indisponível**, com o motivo.
+3. Numa série (reserva que se repete), o dia bloqueado aparece como conflito e pode ser pulado.
+4. Reservas que já existiam no dia não são apagadas: a tela avisa quantas são, para a coordenação falar com os professores.
+
 ## 6. Turmas e segmentos
 
 1. Cada turma pertence a um segmento e a um ano letivo. Na virada do ano, o administrador copia as turmas para o ano seguinte.
@@ -85,6 +92,23 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 3. Horário que já passou não conta como livre (segue a regra "bloquear ao iniciar" das Configurações). O turno da noite só aparece se estiver ligado.
 4. Em domingo, feriado ou recesso, o card diz que a escola está fechada.
 5. Quem pode reservar clica no horário livre e a nova reserva abre já preenchida.
+
+### "Avise-me se liberar"
+
+1. Quando o card **Hoje** mostra "Sem horários disponíveis no turno", quem pode reservar clica em **Avise-me se liberar**.
+2. Se uma reserva daquele ambiente, dia e turno for **excluída**, a pessoa recebe um e-mail. O aviso vale uma vez só; quem reservar primeiro fica com o horário.
+3. Não avisa quando o horário que liberou já passou, nem quem excluiu a própria reserva.
+4. Clicar de novo no botão cancela o aviso. Os pedidos de dias que já passaram são apagados pela tarefa diária.
+
+### Lembretes e calendário
+
+1. Na véspera, cada professor recebe por e-mail as reservas do próximo dia de aula, com um arquivo de calendário (.ics) anexo. Liga e desliga em **Configurações**; depende da tarefa diária no servidor.
+2. Cada reserva tem o botão **Calendário**, que baixa o arquivo para o Google Agenda, Outlook ou celular. As reservas feitas pelo administrador em nome de alguém já levam o arquivo no e-mail.
+
+### Ocupação (Relatórios)
+
+1. A coordenação e o administrador veem, em **Relatórios**, a parte dos horários de aula que foi reservada em cada ambiente e turno.
+2. A conta usa todas as reservas do período (o filtro De/Até; sem filtro, o mês atual). Ficam de fora os dias sem aula e os dias em que o ambiente esteve bloqueado.
 
 ## 9. Registro de tudo
 

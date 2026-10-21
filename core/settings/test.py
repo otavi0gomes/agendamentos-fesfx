@@ -21,3 +21,5 @@ EMAIL_BACKEND = 'django.core.mail.backends.locmem.EmailBackend'
 EMAIL_EM_SEGUNDO_PLANO = False
 # Sem memória das configurações: cada teste lê o banco (ou o override_settings) na hora
 CONFIG_SEGUNDOS_EM_MEMORIA = 0
+# Relógio fixo nos testes (quarta-feira, 06:30); veja core/executor_testes.py
+TEST_RUNNER = 'core.executor_testes.ExecutorComDataFixa'

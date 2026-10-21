@@ -24,6 +24,7 @@
          {% endif %}
       {% else %}
       <a class="botao botao-pequeno" href="{% url 'editar_agendamento' agendamento.pk %}">Editar</a>
+      <a class="botao botao-pequeno" href="{% url 'convite_calendario' agendamento.pk %}" title="Adicionar ao Google Agenda, Outlook ou celular (.ics)">Calendário</a>
       {% if pode_agendar and agendamento.usuario_id == user.id or user.is_superuser %}
       <a class="botao botao-pequeno" href="{% url 'home' %}?repetir={{ agendamento.pk }}" title="Mesma reserva na próxima semana">Repetir</a>
       {% endif %}

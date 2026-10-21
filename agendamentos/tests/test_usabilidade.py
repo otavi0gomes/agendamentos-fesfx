@@ -149,7 +149,7 @@ class DesfazerExclusaoTest(BaseTestCase):
         self.entrar(self.professor)
         self.excluir(reserva)
         depois = timezone.now() + timedelta(minutes=11)
-        with mock.patch('agendamentos.views.agenda.timezone.now', return_value=depois):
+        with mock.patch('agendamentos.views.reservas.timezone.now', return_value=depois):
             resposta = self.client.post(reverse('desfazer_exclusao'), follow=True)
         self.assertContains(resposta, 'o prazo de alguns minutos acabou')
         self.assertFalse(Agendamento.objects.exists())
@@ -193,9 +193,10 @@ class CelularEAcessibilidadeTest(BaseTestCase):
         resposta = self.client.get(reverse('home'))
         self.assertContains(resposta, 'href="#conteudo">Pular para o conteúdo</a>')
         self.assertContains(resposta, 'id="conteudo"')
-        self.assertContains(resposta, 'data-recolher-no-celular>')  # sem filtro ativo: recolhe no celular
+        # Sem filtro ativo os filtros começam recolhidos (no computador também); com filtro, abertos
+        self.assertContains(resposta, '<details class="cartao mt filtros-recolhiveis">')
         resposta = self.client.get(reverse('home'), {'busca': 'x', 'filtrar': '1'})
-        self.assertContains(resposta, 'data-filtros-ativos')
+        self.assertContains(resposta, 'open data-filtros-ativos')
 
 
 class ReservarPeloCalendarioTest(BaseTestCase):

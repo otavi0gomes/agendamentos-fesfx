@@ -6,7 +6,8 @@
 <div class="cabecalho-pagina">
    <div>
       <h1>Dias sem aula</h1>
-      <p>Feriados, recessos e férias. Nesses dias a Agenda e o Calendário mostram "Fechado" e ninguém reserva. Os domingos já são fechados.</p>
+      <p>Feriados, recessos e férias. Nesses dias a Agenda e o Calendário mostram "Fechado" e ninguém reserva. Os domingos já são fechados.
+         Escolha um ambiente para bloquear só ele, por exemplo o laboratório em manutenção.</p>
    </div>
 </div>
 
@@ -17,6 +18,7 @@
       {% include 'agendamentos/partials/campo.html' with campo=form.inicio %}
       {% include 'agendamentos/partials/campo.html' with campo=form.fim %}
       {% include 'agendamentos/partials/campo.html' with campo=form.descricao %}
+      {% include 'agendamentos/partials/campo.html' with campo=form.ambiente %}
       <div class="acoes"><button type="submit" class="botao botao-primario">Marcar sem aula</button></div>
    </form>
 </section>
@@ -31,18 +33,19 @@
    <div class="tabela-rolagem">
       <table class="tabela">
          <thead>
-            <tr><th scope="col">Data</th><th scope="col">Motivo</th><th scope="col">Reservas no dia</th><th scope="col"><span class="sr-only">Ações</span></th></tr>
+            <tr><th scope="col">Data</th><th scope="col">Onde</th><th scope="col">Motivo</th><th scope="col">Reservas no dia</th><th scope="col"><span class="sr-only">Ações</span></th></tr>
          </thead>
          <tbody>
             {% for linha in linhas %}
             <tr>
                <td>{{ linha.dia.data|date:"d/m/Y" }} <span class="texto-suave">({{ linha.dia.data|date:"l"|lower }})</span></td>
+               <td>{% if linha.dia.ambiente %}{{ linha.dia.ambiente.nome }}{% else %}Escola toda{% endif %}</td>
                <td><span class="etiqueta etiqueta-fechado">{{ linha.dia.descricao }}</span></td>
                <td>{% if linha.reservas %}<a href="{% url 'disponibilidade' %}?data={{ linha.dia.data|date:'Y-m-d' }}">{{ linha.reservas }}</a>{% else %}0{% endif %}</td>
                <td class="celula-acoes">
                   <form method="post" action="{% url 'excluir_dia_sem_aula' linha.dia.pk %}">
                      {% csrf_token %}
-                     <button type="submit" class="botao botao-pequeno">Voltar a ter aula</button>
+                     <button type="submit" class="botao botao-pequeno">{% if linha.dia.ambiente %}Desbloquear{% else %}Voltar a ter aula{% endif %}</button>
                   </form>
                </td>
             </tr>

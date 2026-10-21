@@ -1,0 +1,30 @@
+# Roda todos os testes a cada envio para o GitHub (e em pull requests).
+# O resultado aparece como ✅ ou ❌ ao lado de cada commit, na aba "Actions".
+name: Testes
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+
+      # O mysqlclient (banco da escola) precisa das bibliotecas do MySQL para instalar
+      - name: Bibliotecas do MySQL
+        run: sudo apt-get update && sudo apt-get install -y libmysqlclient-dev pkg-config
+
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+
+      # Os testes usam SQLite em memória; os de JavaScript usam o Node que já vem na máquina
+      - name: Testes
+        run: python manage.py test agendamentos --settings=core.settings.test

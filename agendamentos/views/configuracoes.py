@@ -24,6 +24,7 @@ def _configuracao_atual():
         cadastro_dominios=', '.join(env.cadastro_dominios),
         agenda_publica=env.agenda_publica,
         noturno_ativo=env.noturno_ativo,
+        lembrete_vespera=env.lembrete_vespera,
     ), False
 
 

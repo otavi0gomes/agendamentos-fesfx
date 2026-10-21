@@ -2,13 +2,14 @@ from django.contrib.auth import views as auth_views
 from django.urls import path, reverse_lazy
 
 from . import views
-from .views import configuracoes, dias, publico, turmas, usuarios
+from .views import avisos, configuracoes, dias, publico, turmas, usuarios
 
 senha = 'agendamentos/auth/'
 
 urlpatterns = [
     path('', views.home_agendamento, name='home'),
     path('agenda-publica/', publico.agenda_publica, name='agenda_publica'),
+    path('manifest.json', publico.manifesto, name='manifesto'),
     path('disponibilidade/', views.disponibilidade, name='disponibilidade'),
     path('calendario/', views.calendario, name='calendario'),
     path('historico/', views.historico_agendamentos, name='historico'),
@@ -18,6 +19,9 @@ urlpatterns = [
     path('agendamento/<int:pk>/deletar/', views.deletar_agendamento, name='deletar_agendamento'),
     path('agendamento/desfazer/', views.desfazer_exclusao, name='desfazer_exclusao'),
     path('alteracoes/', views.historico_alteracoes, name='historico_alteracoes'),
+    path('agendamento/<int:pk>/calendario.ics', avisos.convite_calendario, name='convite_calendario'),
+    path('minhas-reservas.ics', avisos.convite_calendario, name='convite_minhas_reservas'),
+    path('avisar-quando-liberar/', avisos.avisar_quando_liberar, name='avisar_quando_liberar'),
     path('api/horarios-ocupados/', views.api_horarios_ocupados, name='api_horarios_ocupados'),
     path('api/calendario/', views.api_calendario, name='api_calendario'),
 
