@@ -1,7 +1,7 @@
 """Regras do sistema ajustáveis pela tela "Configurações" (só administrador).
 
 Enquanto ninguém salvar a tela, valem os valores do .env (RESERVA_MAX_DIAS,
-HORARIO_BLOQUEIA_AO_INICIAR, DIAS_FECHADOS, AMBIENTE_PADRAO, CADASTRO_DOMINIOS).
+HORARIO_BLOQUEIA_AO_INICIAR, DIAS_FECHADOS, AMBIENTE_PADRAO, CADASTRO_DOMINIOS, AGENDA_PUBLICA).
 Depois de salva, vale o que está no banco.
 
 Para não consultar o banco a cada uso, as regras ficam em memória por até
@@ -22,6 +22,7 @@ class Regras:
     dias_fechados: tuple             # dias da semana (0 = segunda ... 6 = domingo)
     ambiente_padrao: str             # código do ambiente que já vem escolhido
     cadastro_dominios: tuple         # domínios aceitos no cadastro (vazio = qualquer)
+    agenda_publica: bool             # página de horários sem login ligada
 
 
 _memoria = {'linha': None, 'expira': 0.0}
@@ -34,6 +35,7 @@ def regras_do_env():
         dias_fechados=tuple(settings.DIAS_FECHADOS),
         ambiente_padrao=settings.AMBIENTE_PADRAO,
         cadastro_dominios=tuple(settings.CADASTRO_DOMINIOS),
+        agenda_publica=settings.AGENDA_PUBLICA,
     )
 
 
@@ -64,4 +66,5 @@ def regras():
         dias_fechados=linha.lista_dias_fechados(),
         ambiente_padrao=linha.ambiente_padrao.codigo if linha.ambiente_padrao else settings.AMBIENTE_PADRAO,
         cadastro_dominios=linha.lista_dominios(),
+        agenda_publica=linha.agenda_publica,
     )

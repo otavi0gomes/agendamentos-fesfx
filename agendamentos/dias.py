@@ -49,9 +49,14 @@ def proximo_dia_aberto(data):
     return data
 
 
-def horario_passou(horario, agora):
-    """Hoje, o horário não aceita mais reserva? (no início ou no fim da aula, conforme a configuração)"""
-    limite = horario.inicio if regras().horario_bloqueia_ao_iniciar else horario.fim
+def horario_passou(horario, agora, bloquear_ao_iniciar=None):
+    """Hoje, o horário não aceita mais reserva? (no início ou no fim da aula, conforme a configuração)
+
+    bloquear_ao_iniciar: passe a regra já lida para verificar vários horários sem ler a configuração de novo.
+    """
+    if bloquear_ao_iniciar is None:
+        bloquear_ao_iniciar = regras().horario_bloqueia_ao_iniciar
+    limite = horario.inicio if bloquear_ao_iniciar else horario.fim
     return limite <= agora
 
 

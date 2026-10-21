@@ -12,6 +12,7 @@ Reserva de ambientes da escola (Laboratório de Informática, Sala Invertida, An
 - **PDF** das reservas com logo e filtros; **CSV** pelo admin.
 - **Coordenação** vê e gerencia as reservas de todos; o dono recebe um e-mail quando a coordenação altera ou exclui a reserva dele.
 - **Turmas e segmentos** (administrador): turmas por ano letivo e segmento, cadastro de várias de uma vez, cópia para o ano seguinte e cor de cada segmento.
+- **Horários dos ambientes** (`/agenda-publica/`, sem login): livre, ocupado ou fechado, sem nomes; para reservar, entra e já cai na janela de reserva.
 - **Configurações** (administrador): antecedência, bloqueio de horário, dias sem aula da semana, ambiente padrão e domínios do cadastro, sem mexer no `.env`.
 - **Alterações de reservas** (coordenação e administrador): quem criou, alterou, excluiu ou restaurou cada reserva, e o que mudou.
 - **Dias sem aula** (administrador): feriados, recessos e férias fecham a Agenda, o Calendário e as reservas. Domingo é fechado sempre.

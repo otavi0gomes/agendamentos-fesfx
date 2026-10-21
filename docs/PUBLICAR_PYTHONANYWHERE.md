@@ -216,7 +216,7 @@ pip install -r requirements.txt && python manage.py migrate && python manage.py 
 
 ### Atualizar da 2.10 (ou anterior) para a 2.20 ou mais nova
 
-Esta atualização tem **8 migrações**, e três delas mexem nos dados. Siga na ordem e não pule o backup.
+Esta atualização tem **9 migrações**, e três delas mexem nos dados. Siga na ordem e não pule o backup.
 
 | Migração | O que faz |
 |---|---|
@@ -228,6 +228,7 @@ Esta atualização tem **8 migrações**, e três delas mexem nos dados. Siga na
 | 0019 | Ano letivo nas turmas e cor de cada segmento |
 | 0020 | Tabela da tela Configurações |
 | 0021 | Histórico de alterações das reservas |
+| 0022 | Liga/desliga da página de horários sem login |
 
 **1. Backup do banco** (no Bash do PythonAnywhere):
 
@@ -251,7 +252,7 @@ O `-o` sobrescreve os arquivos do sistema; o `.env` e o `db.sqlite3` não estão
 cd ~/agendamentos && workon agendamentos && pip install -r requirements.txt && python manage.py migrate && python manage.py collectstatic --noinput
 ```
 
-No fim do `migrate` devem aparecer as linhas `Applying agendamentos.0014...` até `0021... OK`, sem erro.
+No fim do `migrate` devem aparecer as linhas `Applying agendamentos.0014...` até `0022... OK`, sem erro.
 
 **4. Conferir antes de abrir para todos:**
 

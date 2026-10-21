@@ -2,12 +2,13 @@ from django.contrib.auth import views as auth_views
 from django.urls import path, reverse_lazy
 
 from . import views
-from .views import configuracoes, dias, turmas, usuarios
+from .views import configuracoes, dias, publico, turmas, usuarios
 
 senha = 'agendamentos/auth/'
 
 urlpatterns = [
     path('', views.home_agendamento, name='home'),
+    path('agenda-publica/', publico.agenda_publica, name='agenda_publica'),
     path('disponibilidade/', views.disponibilidade, name='disponibilidade'),
     path('calendario/', views.calendario, name='calendario'),
     path('historico/', views.historico_agendamentos, name='historico'),

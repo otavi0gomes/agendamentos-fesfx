@@ -107,6 +107,16 @@
                    selecionados.map(function (l) { return l.dataset.horario; }));
    });
 
+   // Veio da Agenda pública (?horario=...): abre a reserva desse horário, se ainda estiver livre
+   var horarioPedido = endereco.searchParams.get('horario');
+   if (horarioPedido) {
+      var pedido = document.querySelector('[data-reservar][data-horario="' + horarioPedido + '"]' +
+         (endereco.searchParams.get('ambiente') ? '[data-ambiente="' + endereco.searchParams.get('ambiente') + '"]' : ''));
+      endereco.searchParams.delete('horario');
+      history.replaceState(null, '', endereco);
+      if (pedido) abrirReserva(pedido.dataset.data, pedido.dataset.ambiente, [pedido.dataset.horario]);
+   }
+
    document.addEventListener('click', function (evento) {
       var link = evento.target.closest('[data-reservar]');
       if (!link) return;

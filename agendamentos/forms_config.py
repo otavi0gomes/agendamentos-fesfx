@@ -15,7 +15,8 @@ class ConfiguracaoForm(forms.ModelForm):
 
     class Meta:
         model = Configuracao
-        fields = ('reserva_max_dias', 'horario_bloqueia_ao_iniciar', 'dias_fechados', 'ambiente_padrao', 'cadastro_dominios')
+        fields = ('reserva_max_dias', 'horario_bloqueia_ao_iniciar', 'dias_fechados', 'ambiente_padrao',
+                  'cadastro_dominios', 'agenda_publica')
         widgets = {'cadastro_dominios': forms.TextInput(attrs={'placeholder': 'csfx.com.br'})}
 
     def __init__(self, *args, **kwargs):

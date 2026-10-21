@@ -22,6 +22,7 @@ def _configuracao_atual():
         dias_fechados=','.join(str(d) for d in env.dias_fechados),
         ambiente_padrao=Ambiente.objects.filter(codigo=env.ambiente_padrao).first(),
         cadastro_dominios=', '.join(env.cadastro_dominios),
+        agenda_publica=env.agenda_publica,
     ), False
 
 

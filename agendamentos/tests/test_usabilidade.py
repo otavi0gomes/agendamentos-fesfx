@@ -37,7 +37,10 @@ class LembrarUltimaEscolhaTest(BaseTestCase):
 
 class RepetirReservaTest(BaseTestCase):
     def test_repetir_abre_a_mesma_reserva_na_proxima_semana(self):
-        antiga = self.criar_agendamento(data=self.hoje - timedelta(days=3), ambiente=self.sala,
+        dia = self.hoje - timedelta(days=3)
+        while dia.weekday() == 6:  # a reserva antiga não pode ter sido num domingo (fechado)
+            dia -= timedelta(days=1)
+        antiga = self.criar_agendamento(data=dia, ambiente=self.sala,
                                         horario=self.tarde_1, aula='Robótica de quinta')
         self.entrar(self.professor)
         resposta = self.client.get(reverse('home'), {'repetir': antiga.pk})

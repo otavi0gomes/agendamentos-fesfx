@@ -216,6 +216,9 @@ RESERVA_MAX_DIAS = int(os.environ.get('RESERVA_MAX_DIAS', '60'))
 # Hoje, o horário deixa de aceitar reserva quando começa (true) ou só quando termina (false)
 HORARIO_BLOQUEIA_AO_INICIAR = env_bool('HORARIO_BLOQUEIA_AO_INICIAR', True)
 
+# Página "Horários dos ambientes" (/agenda-publica/): mostra a ocupação sem login
+AGENDA_PUBLICA = env_bool('AGENDA_PUBLICA', True)
+
 # Ambiente que já vem escolhido na nova reserva (código do ambiente)
 AMBIENTE_PADRAO = os.environ.get('AMBIENTE_PADRAO', 'LAB_INFO')
 
@@ -224,4 +227,4 @@ GRUPO_PROFESSORES = 'Professores'
 
 # Versão do sistema (ver CHANGELOG.md). Vai no endereço do CSS/JS para o
 # navegador baixar os arquivos novos a cada versão em vez de usar o cache.
-VERSAO = '2.22.1'
+VERSAO = '2.23.0'

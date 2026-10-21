@@ -147,6 +147,11 @@ class Configuracao(models.Model):
         'domínios aceitos no cadastro', max_length=255, blank=True,
         help_text='Separados por vírgula, ex.: csfx.com.br. Vazio = qualquer e-mail.',
     )
+    agenda_publica = models.BooleanField(
+        'mostrar os horários sem login', default=True,
+        help_text='Página "Horários dos ambientes": qualquer pessoa vê o que está livre ou ocupado '
+                  '(sem turma, aula nem professor). Para reservar, precisa entrar.',
+    )
     atualizado_em = models.DateTimeField(auto_now=True)
     atualizado_por = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
 

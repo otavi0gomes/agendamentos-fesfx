@@ -16,4 +16,5 @@
 {% block links %}
 <a href="{% url 'senha_recuperar' %}">Esqueci minha senha</a>
 <span>Não tem conta? <a href="{% url 'registrar' %}">Registre-se</a></span>
+{% if agenda_publica_ativa %}<a href="{% url 'agenda_publica' %}">Ver horários livres sem entrar</a>{% endif %}
 {% endblock %}

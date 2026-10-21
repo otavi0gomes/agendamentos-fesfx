@@ -10,6 +10,7 @@ Os números marcados com ⚙ podem ser mudados pelo administrador em **Configura
 
 | Papel | Quem dá | O que pode |
 |---|---|---|
+| **Visitante (sem login)** | — | Ver os horários livres e ocupados na página pública (sem nomes). **Não reserva.** |
 | **Aguardando liberação** | A própria pessoa, ao se cadastrar | Entrar no sistema e consultar a Agenda (a grade do dia). **Não reserva.** |
 | **Professor** | Administrador, em Usuários e grupos | Reservar em nome próprio; ver, editar e excluir **as próprias** reservas futuras. Na Agenda, as reservas dos colegas aparecem só como "Reservado". |
 | **Coordenação** | Administrador, em Usuários e grupos | Ver as reservas de todos; editar e excluir qualquer reserva, inclusive as que já aconteceram; ver as Alterações de reservas. |
@@ -65,7 +66,14 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 3. Depois de 5 tentativas erradas, o login fica bloqueado por 15 minutos.
 4. A sessão termina ao fechar o navegador ou depois de 8 horas sem uso.
 
-## 8. Registro de tudo
+## 8. Horários sem login
+
+1. A página **Horários dos ambientes** mostra, para qualquer pessoa, se cada horário está livre, ocupado ou fechado, de hoje até 120 dias à frente.
+2. Ela **não mostra** turma, aula nem professor de nenhuma reserva.
+3. Para reservar é preciso entrar; depois do login, a reserva abre no horário escolhido.
+4. O administrador pode desligar a página em **Configurações** ⚙.
+
+## 9. Registro de tudo
 
 1. Cada reserva criada, alterada, passada para outro professor, excluída ou restaurada fica registrada, com quem fez, quando e o que mudou.
 2. O registro continua mesmo depois que a reserva é excluída e não pode ser apagado pelo sistema.

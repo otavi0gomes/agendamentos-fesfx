@@ -36,6 +36,12 @@
          {% for erro in form.dias_fechados.errors %}<span class="campo-erro">{{ erro }}</span>{% endfor %}
       </fieldset>
 
+      <h2>Página pública</h2>
+      <div class="campo">
+         <label class="caixa-selecao">{{ form.agenda_publica }} {{ form.agenda_publica.label|capfirst }}</label>
+         <span class="campo-ajuda">{{ form.agenda_publica.help_text }} Endereço: <a href="{% url 'agenda_publica' %}">{{ request.scheme }}://{{ request.get_host }}{% url 'agenda_publica' %}</a></span>
+      </div>
+
       <h2>Cadastro</h2>
       {% include 'agendamentos/partials/campo.html' with campo=form.cadastro_dominios %}
    </div>

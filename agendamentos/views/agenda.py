@@ -521,6 +521,23 @@ def disponibilidade(request):
             return resposta
         abrir_modal = True
 
+    grade = montar_grade(request, data)
+    return render(request, 'agendamentos/disponibilidade.html', {
+        **grade,
+        'form': form,
+        'abrir_modal': abrir_modal,
+        'conflitos': getattr(form, 'conflitos', []),
+        'pode_pular_conflitos': getattr(form, 'pode_pular_conflitos', False),
+        'ambiente_preferido': _ambiente_preferido(request.user, grade['todos_ambientes']),
+    })
+
+
+def montar_grade(request, data, so_ocupacao=False):
+    """Linhas (horários) × colunas (ambientes) de um dia, para a Agenda e para a Agenda pública.
+
+    so_ocupacao=True (página sem login): cada célula diz só se está ocupada. Os dados da
+    reserva (turma, aula, professor) nem são carregados, então não há como aparecerem.
+    """
     todos_ambientes = list(Ambiente.objects.filter(ativo=True))
     horarios = list(Horario.objects.filter(ativo=True))
 
@@ -529,21 +546,24 @@ def disponibilidade(request):
     ambiente_escolhido = next((a for a in todos_ambientes if str(a.pk) == escolhido), None)
     ambientes = [ambiente_escolhido] if ambiente_escolhido else todos_ambientes
 
-    ocupados = {
-        (a.ambiente_id, a.horario_id): a
-        for a in Agendamento.objects.filter(data=data, ambiente__in=ambientes).select_related('usuario')
-    }
+    reservas = Agendamento.objects.filter(data=data, ambiente__in=ambientes)
+    if so_ocupacao:
+        ocupados = {par: True for par in reservas.values_list('ambiente_id', 'horario_id')}
+    else:
+        ocupados = {(a.ambiente_id, a.horario_id): a for a in reservas.select_related('usuario')}
     agora = timezone.localtime()
+    bloquear = regras().horario_bloqueia_ao_iniciar
     linhas = []
     for horario in horarios:
-        encerrado = data < agora.date() or (data == agora.date() and horario_passou(horario, agora.time()))
-        linhas.append({
-            'horario': horario,
-            'encerrado': encerrado,
-            'celulas': [{'ambiente': amb, 'agendamento': ocupados.get((amb.pk, horario.pk))} for amb in ambientes],
-        })
+        encerrado = data < agora.date() or (data == agora.date() and horario_passou(horario, agora.time(), bloquear))
+        celulas = []
+        for amb in ambientes:
+            ocupado = ocupados.get((amb.pk, horario.pk))
+            celulas.append({'ambiente': amb, 'ocupado': bool(ocupado),
+                            'agendamento': None if so_ocupacao else ocupado})
+        linhas.append({'horario': horario, 'encerrado': encerrado, 'celulas': celulas})
 
-    return render(request, 'agendamentos/disponibilidade.html', {
+    return {
         'data': data,
         'anterior': data - timedelta(days=1),
         'proximo': data + timedelta(days=1),
@@ -552,13 +572,8 @@ def disponibilidade(request):
         'ambiente_escolhido': ambiente_escolhido,
         'linhas': linhas,
         'turnos': dict(Horario.TURNO_CHOICES),
-        'form': form,
-        'abrir_modal': abrir_modal,
-        'conflitos': getattr(form, 'conflitos', []),
-        'pode_pular_conflitos': getattr(form, 'pode_pular_conflitos', False),
         'fechado': motivo_fechado(data),
-        'ambiente_preferido': _ambiente_preferido(request.user, todos_ambientes),
-    })
+    }
 
 
 @login_required

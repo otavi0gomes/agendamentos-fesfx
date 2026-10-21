@@ -1,5 +1,6 @@
 from django.conf import settings
 
+from .config import regras
 from .permissoes import pode_agendar, pode_ver_todos
 
 
@@ -11,4 +12,6 @@ def permissoes(request):
         'pode_agendar': logado and pode_agendar(usuario),
         'pode_ver_todos': logado and pode_ver_todos(usuario),
         'versao': settings.VERSAO,
+        # Só quem não entrou precisa do link para os horários públicos (consulta lida só se usada)
+        'agenda_publica_ativa': (lambda: regras().agenda_publica) if not logado else False,
     }
