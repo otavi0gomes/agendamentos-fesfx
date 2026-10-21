@@ -1,0 +1,11 @@
+{# Linha do tempo das alterações de uma reserva #}
+<ol class="linha-do-tempo">
+   {% for item in historico %}
+   <li>
+      <span class="etiqueta etiqueta-acao-{{ item.acao }}">{{ item.get_acao_display }}</span>
+      <strong>{{ item.autor_nome }}</strong>
+      <span class="texto-suave">{{ item.quando|date:"d/m/Y H:i" }}</span>
+      {% if item.detalhes %}<div class="campo-ajuda">{{ item.detalhes }}</div>{% endif %}
+   </li>
+   {% endfor %}
+</ol>

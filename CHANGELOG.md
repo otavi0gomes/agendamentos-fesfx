@@ -6,6 +6,12 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.29.0] - 2026-10-21
+
+### Alterado
+- **Editar na própria página**: em Reservas, o "Editar" de cada card abre a reserva numa janela ali mesmo, em vez de ir para outra página. Salvou, a lista se atualiza com a mensagem "Agendamento atualizado"; se faltar algo, o erro aparece na janela, junto do campo. O histórico da reserva fica num item recolhido no fim da janela.
+  - Ctrl+clique (ou se o JavaScript falhar) ainda abre a página de edição, que continua existindo para a Agenda e os links antigos.
+
 ## [2.28.0] - 2026-10-21
 
 ### Alterado

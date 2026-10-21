@@ -272,7 +272,11 @@ def editar_agendamento(request, pk):
     agendamento = get_object_or_404(Agendamento.objects.com_relacionados(), pk=pk)
     if not pode_alterar(request.user, agendamento):
         raise PermissionDenied('Você não tem permissão para editar esta reserva.')
+    # ?parcial=1: a página Reservas pede só o conteúdo da janela de edição
+    parcial = request.GET.get('parcial') == '1'
     if agendamento.ja_passou:
+        if parcial:
+            return JsonResponse({'erro': 'Agendamentos que já aconteceram não podem ser editados.'}, status=409)
         messages.warning(request, 'Agendamentos que já aconteceram não podem ser editados.')
         return redirect('historico')
 
@@ -313,14 +317,23 @@ def editar_agendamento(request, pk):
             else:
                 avisos.avisar_alteracao(salvo.usuario, antes, salvo, request.user)
             messages.success(request, 'Agendamento atualizado.')
+            if parcial:
+                return JsonResponse({'ok': True})
             return redirect(voltar)
-        # Os erros aparecem junto dos campos; aqui só um aviso geral no topo
-        messages.error(request, 'Não foi possível salvar. Confira os campos destacados.')
+        # Os erros aparecem junto dos campos; aqui só um aviso geral no topo (na janela, ele vem nela)
+        if not parcial:
+            messages.error(request, 'Não foi possível salvar. Confira os campos destacados.')
 
-    return render(request, 'agendamentos/editar.html', {
+    contexto = {
         'form': form, 'agendamento': agendamento, 'resumo': resumo, 'voltar': voltar,
         'historico': agendamento.historico.all()[:20],
-    })
+    }
+    if parcial:
+        resposta = render(request, 'agendamentos/partials/editar_janela.html', contexto,
+                          status=400 if request.method == 'POST' else 200)
+        resposta['X-Janela-Editar'] = '1'
+        return resposta
+    return render(request, 'agendamentos/editar.html', contexto)
 
 
 @login_required

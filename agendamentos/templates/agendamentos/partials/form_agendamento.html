@@ -1,7 +1,10 @@
-{# Campos do agendamento. Usado no modal de criação e na página de edição. #}
-{{ form.horarios_por_turno|json_script:"horarios-dados" }}
-{{ form.turmas_por_segmento|json_script:"turmas-dados" }}
-{{ form.relogio|json_script:"relogio-dados" }}
+{# Campos do agendamento. Usado no modal de criação, na janela de edição e na página de edição. #}
+{# prefixo: separa os dados quando há dois formulários na mesma página (ex.: "editar-") #}
+{% with id_horarios=prefixo|default:""|add:"horarios-dados" id_turmas=prefixo|default:""|add:"turmas-dados" id_relogio=prefixo|default:""|add:"relogio-dados" %}
+{{ form.horarios_por_turno|json_script:id_horarios }}
+{{ form.turmas_por_segmento|json_script:id_turmas }}
+{{ form.relogio|json_script:id_relogio }}
+{% endwith %}
 <div class="formulario formulario-2col">
    {% if conflitos %}
    <div class="bloco-conflitos">
@@ -38,7 +41,7 @@
 
    {% include 'agendamentos/partials/campo.html' with campo=form.data %}
    {% include 'agendamentos/partials/campo.html' with campo=form.ambiente %}
-   {% if form.horarios_extras %}{{ form.extras_enviados|json_script:"horarios-extras-iniciais" }}{% endif %}
+   {% if form.horarios_extras %}{% with id_extras=prefixo|default:""|add:"horarios-extras-iniciais" %}{{ form.extras_enviados|json_script:id_extras }}{% endwith %}{% endif %}
    <div class="campo{% if form.horario.errors %} com-erro{% endif %}">
       {# O turno ao lado do rótulo acompanha o horário escolhido (horário principal) #}
       <label for="{{ form.horario.id_for_label }}">{{ form.horario.label }}

@@ -1,0 +1,29 @@
+{# Conteúdo da janela "Editar reserva" da página Reservas (vem pronto do servidor) #}
+<form method="post" action="{% url 'editar_agendamento' agendamento.pk %}?parcial=1" data-form-agendamento data-form-editar
+      data-horarios="editar-horarios-dados" data-turmas="editar-turmas-dados" data-relogio="editar-relogio-dados"
+      data-extras="editar-horarios-extras-iniciais" data-url-ocupados="{% url 'api_horarios_ocupados' %}"
+      data-ignorar="{{ agendamento.pk }}" novalidate>
+   {% csrf_token %}
+   <div class="modal-topo">
+      <h2 id="titulo-editar">Editar reserva</h2>
+      <button type="button" class="fechar" data-fechar-modal aria-label="Fechar">&times;</button>
+   </div>
+   <div class="modal-corpo">
+      <p class="texto-suave">{{ resumo.data|date:"l, d/m/Y"|capfirst }} · {{ resumo.horario }} · {{ resumo.ambiente }}</p>
+      {% if form.errors %}
+      <div class="mensagem mensagem-error" role="alert"><span class="mensagem-texto">Não foi possível salvar. Confira os campos destacados.</span></div>
+      {% endif %}
+      <div class="mensagem mensagem-error" role="alert" data-erro-janela hidden><span class="mensagem-texto"></span></div>
+      {% include 'agendamentos/partials/form_agendamento.html' with professor=resumo.professor prefixo="editar-" %}
+      {% if historico %}
+      <details class="mt historico-janela">
+         <summary>Histórico desta reserva</summary>
+         {% include 'agendamentos/partials/historico_reserva.html' %}
+      </details>
+      {% endif %}
+   </div>
+   <div class="modal-rodape">
+      <button type="button" class="botao" data-fechar-modal>Cancelar</button>
+      <button type="submit" class="botao botao-primario">Salvar alterações</button>
+   </div>
+</form>

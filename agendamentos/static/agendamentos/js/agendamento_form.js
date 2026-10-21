@@ -22,7 +22,7 @@
       var avisoSemHorarios = form.querySelector('[data-sem-horarios]');
 
       // Relógio do servidor (o do computador pode estar errado), andando a partir do carregamento
-      var dadosRelogio = document.getElementById('relogio-dados');
+      var dadosRelogio = document.getElementById(form.dataset.relogio || 'relogio-dados');
       var relogio = dadosRelogio ? JSON.parse(dadosRelogio.textContent) : null;
       var carregadoEm = Date.now();
       // Na edição, o horário que a reserva já tem continua valendo mesmo que tenha passado
@@ -154,7 +154,7 @@
             select.focus();
          });
          // Ao reabrir o formulário com erro, recria as linhas que já tinham sido adicionadas
-         var iniciais = document.getElementById('horarios-extras-iniciais');
+         var iniciais = document.getElementById(form.dataset.extras || 'horarios-extras-iniciais');
          if (iniciais) {
             JSON.parse(iniciais.textContent).forEach(function (id) { adicionarLinha(String(id)); });
          }
@@ -206,7 +206,7 @@
 
       // Turma: linha suave entre os segmentos e o segmento da escolhida ao lado do rótulo
       var turma = form.querySelector('[name=turma]');
-      var dadosTurmas = document.getElementById('turmas-dados');
+      var dadosTurmas = document.getElementById(form.dataset.turmas || 'turmas-dados');
       var indicadorSegmento = form.querySelector('[data-segmento-escolhido]');
       if (turma && dadosTurmas) {
          var segmentos = JSON.parse(dadosTurmas.textContent);
@@ -271,4 +271,6 @@
    }
 
    document.querySelectorAll('form[data-form-agendamento]').forEach(iniciar);
+   // Formulários que chegam depois (janela de edição na página Reservas)
+   window.FormAgendamento = { iniciar: iniciar };
 })();
