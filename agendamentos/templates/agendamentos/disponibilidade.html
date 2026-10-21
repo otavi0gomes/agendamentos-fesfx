@@ -9,6 +9,10 @@
       <h1>Agenda</h1>
       <p>{% if ambiente_escolhido %}{{ ambiente_escolhido.nome }}{% else %}Todos os ambientes{% endif %} em {{ data|date:"l, j \d\e F \d\e Y"|lower }}.{% if pode_agendar and not fechado %} Clique em um horário livre para reservar.{% endif %}{% if not pode_ver_todos %} Reservas de outros professores aparecem só como "Reservado".{% endif %}</p>
    </div>
+   <div class="seletor" role="group" aria-label="Visualização da agenda">
+      <a class="seletor-opcao{% if visao == 'grade' %} ativo{% endif %}" href="{% querystring visao='grade' ambiente=None %}"{% if visao == 'grade' %} aria-current="true"{% endif %} title="Todos os ambientes lado a lado">Grade</a>
+      <a class="seletor-opcao{% if visao == 'classica' %} ativo{% endif %}" href="{% querystring visao='classica' %}"{% if visao == 'classica' %} aria-current="true"{% endif %} title="Como a planilha: um ambiente, os turnos em colunas">Clássica</a>
+   </div>
    <form method="get" class="navegacao-data" aria-label="Escolher data e ambiente"{% if ambiente_preferido %} data-ambiente-preferido="{{ ambiente_preferido }}"{% endif %}>
       <a class="botao" href="{% querystring data=anterior|date:'Y-m-d' %}" aria-label="Dia anterior">‹</a>
       <label class="sr-only" for="data">Data</label>
@@ -17,7 +21,7 @@
       <a class="botao" href="{% querystring data=None %}">Hoje</a>
       <label class="sr-only" for="ambiente">Ambiente</label>
       <select id="ambiente" name="ambiente" data-enviar-ao-mudar>
-         <option value="">Todos os ambientes</option>
+         {% if visao != 'classica' %}<option value="">Todos os ambientes</option>{% endif %}
          {% for amb in todos_ambientes %}
          <option value="{{ amb.pk }}"{% if ambiente_escolhido and amb.pk == ambiente_escolhido.pk %} selected{% endif %}>{{ amb.nome }}</option>
          {% endfor %}
@@ -47,6 +51,9 @@
       <span class="texto-suave" data-dica-selecao hidden>Clique nos horários livres de um mesmo ambiente.</span>
    </div>
    {% endif %}
+   {% if visao == 'classica' %}
+   {% include 'agendamentos/partials/agenda_classica.html' %}
+   {% else %}
    <div class="tabela-rolagem">
       <table class="tabela disponibilidade{% if ambientes|length == 1 %} disponibilidade-um{% endif %}">
          <thead>
@@ -104,6 +111,7 @@
          </tbody>
       </table>
    </div>
+   {% endif %}
    {% else %}
    <div class="vazio">
       <h3>Nenhum ambiente ou horário ativo</h3>

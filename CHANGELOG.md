@@ -6,6 +6,15 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.32.0] - 2026-10-21
+
+### Adicionado
+- **Agenda clássica**: na Agenda, o botão **Grade | Clássica** mostra o dia como a planilha antiga do Google Sheets. É um ambiente por vez (começa no Laboratório), com os turnos em colunas (Matutino, Vespertino e, se ligado, Noturno). Cada horário traz **Ocupado/Livre** e **Prof.**, **Turma** e **Aula**.
+  - Clicar em "Livre" abre a nova reserva já preenchida, e "Selecionar vários horários" também funciona.
+  - Clicar em "Ocupado" de uma reserva sua (ou qualquer uma, para o administrador) abre a edição.
+  - Para o professor, as reservas dos colegas continuam aparecendo só como "Reservado".
+  - A escolha entre Grade e Clássica fica guardada.
+
 ## [2.31.8] - 2026-10-21
 
 ### Alterado

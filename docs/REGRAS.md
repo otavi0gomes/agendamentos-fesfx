@@ -60,6 +60,11 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 2. Dá para ver em **cards** ou em **lista** compacta; a escolha fica guardada. "Carregar mais" traz as próximas 12.
 3. **Ações em lote** (só o administrador): marcar várias reservas e excluir (com "Desfazer") ou passar para outro professor. Só as que ainda vão acontecer mudam de dono; cada professor recebe um e-mail só, com a lista.
 
+### Agenda clássica
+
+1. A Agenda tem duas visões: **Grade** (todos os ambientes lado a lado) e **Clássica** (como a planilha antiga: um ambiente, os turnos em colunas, com Prof., Turma e Aula em cada horário).
+2. As regras são as mesmas nas duas: o professor vê as reservas dos colegas só como "Reservado"; a coordenação e o administrador veem tudo.
+
 ### Ambiente bloqueado (manutenção)
 
 1. Na tela **Dias sem aula**, o administrador pode escolher um **ambiente**: só ele fica fechado no dia (ou período), e os outros continuam abertos.

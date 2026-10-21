@@ -1,0 +1,54 @@
+{# Visão clássica da Agenda: como a planilha antiga (um ambiente, turnos em colunas, Ocupado/Livre com Prof., Turma e Aula) #}
+<div class="agenda-classica">
+   {% for nome, linhas_turno in colunas_classicas %}
+   <section class="classica-coluna" aria-label="{{ nome }}">
+      <h2 class="classica-turno">{{ nome }}</h2>
+      {% for linha in linhas_turno %}{% with celula=linha.celulas.0 %}
+      <div class="classica-bloco{% if celula.agendamento %} classica-ocupado{% elif fechado or celula.bloqueado %} classica-fechado{% elif linha.encerrado %} classica-encerrado{% else %} classica-livre-bloco{% endif %}">
+         <div class="classica-hora">
+            <span>{{ linha.horario.inicio|time:"H:i" }}</span><span class="texto-suave">{{ linha.horario.fim|time:"H:i" }}</span>
+            {% if linha.em_andamento %}<small class="texto-suave">em andamento</small>{% endif %}
+         </div>
+         <div class="classica-dados">
+            {% if celula.agendamento %}
+               {% with a=celula.agendamento %}
+               {% if pode_ver_todos or a.usuario_id == user.id %}
+                  {% if not linha.encerrado and user.is_superuser or not linha.encerrado and a.usuario_id == user.id %}
+                  <a class="classica-status" href="{% url 'editar_agendamento' a.pk %}?voltar={{ request.get_full_path|urlencode }}" title="Alterar esta reserva">Ocupado{% if a.usuario_id == user.id %} · sua{% endif %}</a>
+                  {% else %}
+                  <div class="classica-status">Ocupado{% if a.usuario_id == user.id %} · sua{% endif %}</div>
+                  {% endif %}
+                  <dl>
+                     <dt>Prof.</dt><dd>{{ a.professor }}</dd>
+                     <dt>Turma</dt><dd>{{ a.turma }}</dd>
+                     <dt>Aula</dt><dd>{{ a.aula }}</dd>
+                  </dl>
+               {% else %}
+                  {# Reserva de outra pessoa: o professor só fica sabendo que o horário está ocupado #}
+                  <div class="classica-status">Ocupado</div>
+                  <dl><dt>Prof.</dt><dd>Reservado</dd><dt>Turma</dt><dd>—</dd><dt>Aula</dt><dd>—</dd></dl>
+               {% endif %}
+               {% endwith %}
+            {% elif fechado or celula.bloqueado %}
+               <div class="classica-status"{% if celula.bloqueado %} title="{{ celula.bloqueado }}"{% endif %}>{% if fechado %}Fechado{% else %}Indisponível{% endif %}</div>
+               <dl><dt>Prof.</dt><dd></dd><dt>Turma</dt><dd></dd><dt>Aula</dt><dd></dd></dl>
+            {% elif linha.encerrado %}
+               <div class="classica-status">Encerrado</div>
+               <dl><dt>Prof.</dt><dd></dd><dt>Turma</dt><dd></dd><dt>Aula</dt><dd></dd></dl>
+            {% else %}
+               {% if pode_agendar %}
+               <a class="classica-status classica-livre" href="{% url 'home' %}?novo=1&data={{ data|date:'Y-m-d' }}&ambiente={{ celula.ambiente.pk }}&horario={{ linha.horario.pk }}"
+                  data-reservar data-data="{{ data|date:'Y-m-d' }}" data-ambiente="{{ celula.ambiente.pk }}" data-horario="{{ linha.horario.pk }}"
+                  data-nome-ambiente="{{ celula.ambiente.nome }}" data-rotulo-horario="{{ linha.horario.inicio|time:'H:i' }}"
+                  aria-label="Reservar {{ celula.ambiente.nome }}, {{ linha.horario }}">Livre</a>
+               {% else %}
+               <div class="classica-status classica-livre">Livre</div>
+               {% endif %}
+               <dl><dt>Prof.</dt><dd></dd><dt>Turma</dt><dd></dd><dt>Aula</dt><dd></dd></dl>
+            {% endif %}
+         </div>
+      </div>
+      {% endwith %}{% endfor %}
+   </section>
+   {% endfor %}
+</div>

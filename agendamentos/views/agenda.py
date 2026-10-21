@@ -5,7 +5,7 @@ from datetime import timedelta
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count
 from django.http import JsonResponse
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_GET
 
@@ -41,9 +41,31 @@ def disponibilidade(request):
             return resposta
         abrir_modal = True
 
+    # Grade (todos os ambientes) ou Clássica (como a planilha antiga: um ambiente, turnos em colunas).
+    # A escolha fica guardada; a clássica sempre mostra um ambiente só (começa no padrão).
+    visao = request.GET.get('visao')
+    if visao in ('grade', 'classica'):
+        request.session['visao_agenda'] = visao
+    visao = request.session.get('visao_agenda', 'grade')
+    if visao == 'classica' and request.method == 'GET' and not request.GET.get('ambiente'):
+        padrao = (Ambiente.objects.filter(ativo=True, codigo=regras().ambiente_padrao).first()
+                  or Ambiente.objects.filter(ativo=True).first())
+        if padrao:
+            parametros = request.GET.copy()
+            parametros['ambiente'] = padrao.pk
+            return redirect(f'{request.path}?{parametros.urlencode()}')
+
     grade = montar_grade(request, data)
+    colunas_classicas = []
+    if visao == 'classica':
+        for codigo, nome in Horario.TURNO_CHOICES:
+            linhas_turno = [linha for linha in grade['linhas'] if linha['horario'].turno == codigo]
+            if linhas_turno:
+                colunas_classicas.append((nome, linhas_turno))
     return render(request, 'agendamentos/disponibilidade.html', {
         **grade,
+        'visao': visao,
+        'colunas_classicas': colunas_classicas,
         'form': form,
         'abrir_modal': abrir_modal,
         'conflitos': getattr(form, 'conflitos', []),

@@ -936,3 +936,38 @@ a.card-hoje-livre:hover { transform: translateY(-1px); }
    .busca-linha input[type=search] { flex-basis: 100%; }
    .barra-lote { width: 100%; }
 }
+
+/* ---------- Agenda: visão clássica (como a planilha antiga) ---------- */
+
+.agenda-classica { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1rem; }
+.classica-turno {
+   margin: 0; padding: .55rem; border-radius: var(--raio-pequeno); text-align: center;
+   background: var(--texto); color: var(--superficie); font-size: .9rem; letter-spacing: .06em; text-transform: uppercase;
+}
+.classica-bloco {
+   display: grid; grid-template-columns: 5.5rem 1fr; margin-top: .6rem; overflow: hidden;
+   border: 1px solid var(--borda); border-radius: var(--raio-pequeno); background: var(--superficie);
+}
+.classica-hora {
+   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1rem; padding: .5rem;
+   background: var(--superficie-2); border-right: 1px solid var(--borda);
+   font-weight: 600; font-size: .9rem; font-variant-numeric: tabular-nums; text-align: center;
+}
+.classica-hora small { font-size: .68rem; font-weight: 400; }
+.classica-status {
+   display: block; padding: .35rem .5rem; text-align: center; font-weight: 700; font-size: .88rem;
+   border-bottom: 1px solid var(--borda); color: var(--texto); text-decoration: none;
+}
+.classica-ocupado .classica-status { background: var(--cor-primaria-suave); color: var(--cor-primaria); }
+a.classica-status:hover { filter: brightness(.96); text-decoration: underline; }
+.classica-livre { color: var(--cor-sucesso); }
+a.classica-livre { transition: background .15s ease; }
+a.classica-livre:hover { background: var(--cor-sucesso-suave); text-decoration: none; }
+a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #fff; }
+.classica-dados dl { display: grid; grid-template-columns: 4.2rem 1fr; margin: 0; font-size: .85rem; }
+.classica-dados dt, .classica-dados dd { margin: 0; padding: .28rem .5rem; min-height: 1.9rem; border-bottom: 1px solid var(--borda); }
+.classica-dados dt { font-weight: 600; text-align: right; color: var(--texto-suave); border-right: 1px solid var(--borda); }
+.classica-dados dd { text-align: center; }
+.classica-dados dl > :nth-last-child(-n+2) { border-bottom: 0; }
+.classica-encerrado, .classica-fechado { opacity: .6; }
+.classica-fechado .classica-status { color: var(--cor-perigo); }
