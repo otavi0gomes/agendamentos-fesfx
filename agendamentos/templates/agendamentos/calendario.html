@@ -7,7 +7,7 @@
 <div class="cabecalho-pagina">
    <div>
       <h1>Calendário</h1>
-      <p>Clique em um dia para ver as reservas{% if ver_todos %} de todos os professores{% endif %}.</p>
+      <p>Clique em um dia para ver as reservas{% if ver_todos %} de todos os professores{% endif %}.{% if pode_agendar %} Passe o mouse sobre um dia para reservar nele.{% endif %}</p>
    </div>
    <div class="acoes">{% include 'agendamentos/partials/alternar_todos.html' %}</div>
 </div>
@@ -41,9 +41,12 @@
 </section>
 
 {{ agendamentos_dados|json_script:"agendamentos-dados" }}
+
+{% if pode_agendar %}{% include 'agendamentos/partials/modal_nova_reserva.html' with acao=request.get_full_path %}{% endif %}
 {% endblock %}
 
 {% block scripts %}
 <script src="{% static 'agendamentos/js/regras.js' %}?v={{ versao }}"></script>
+{% if pode_agendar %}<script src="{% static 'agendamentos/js/agendamento_form.js' %}?v={{ versao }}"></script>{% endif %}
 <script src="{% static 'agendamentos/js/calendario.js' %}?v={{ versao }}"></script>
 {% endblock %}

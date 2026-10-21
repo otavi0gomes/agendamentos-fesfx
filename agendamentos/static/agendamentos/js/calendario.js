@@ -18,6 +18,9 @@
    var dados = inicial.dias;
    var semAula = semAulaPorMes[inicial.mes];
    var fechados = inicial.fechados || [];  // dias da semana sem aula (0 = domingo)
+   var reservar = inicial.reservar;         // {hoje, ate}: datas em que a pessoa pode reservar (ou null)
+   var modalReserva = document.getElementById('modal-novo');
+   var formReserva = modalReserva && modalReserva.querySelector('form[data-form-agendamento]');
    var selecionada = null;
    var pedido = 0;
 
@@ -135,12 +138,43 @@
       });
       if (itens.length > 2) td.appendChild(el('span', 'item mais', '+' + (itens.length - 2) + ' mais'));
 
+      if (podeReservarEm(k, fechado)) {
+         // Aparece ao passar o mouse (ou ao chegar pelo teclado); no celular fica sempre visível
+         var botao = el('button', 'reservar-dia', '+ Reservar');
+         botao.type = 'button';
+         botao.setAttribute('aria-label', 'Reservar em ' + dia + ' de ' + MESES[mes]);
+         botao.addEventListener('click', function (evento) {
+            evento.stopPropagation();
+            abrirReserva(k);
+         });
+         botao.addEventListener('keydown', function (evento) { evento.stopPropagation(); });
+         td.appendChild(botao);
+      }
+
       function abrir() { mostrarDetalhes(k, dia, td); }
       td.addEventListener('click', abrir);
       td.addEventListener('keydown', function (e) {
          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); }
       });
       return td;
+   }
+
+   // Dá para reservar nesse dia? (de hoje até o limite de antecedência, e a escola aberta)
+   function podeReservarEm(k, fechado) {
+      if (!reservar || !formReserva || fechado) return false;
+      return k >= reservar.hoje && (!reservar.ate || k <= reservar.ate);
+   }
+
+   function abrirReserva(k) {
+      formReserva.reset();
+      var campoData = formReserva.querySelector('[name=data]');
+      campoData.value = k;
+      // Começa no primeiro horário do dia (o redesenho pula os ocupados e, hoje, os que já passaram)
+      var campoHorario = formReserva.querySelector('[name=horario]');
+      if (campoHorario && campoHorario.options.length) campoHorario.selectedIndex = 0;
+      // A troca de data busca os horários ocupados e apaga os que já passaram hoje
+      campoData.dispatchEvent(new Event('change'));
+      window.Agenda.abrirModal(modalReserva);
    }
 
    function mostrarDetalhes(k, dia, td) {
@@ -170,6 +204,12 @@
          cartao.appendChild(dl);
          lista.appendChild(cartao);
       });
+      if (podeReservarEm(k, Regras.motivoFechado(ano, mes, dia, fechados, semAula))) {
+         var reservarAqui = el('button', 'botao botao-primario botao-pequeno mt', '+ Reservar neste dia');
+         reservarAqui.type = 'button';
+         reservarAqui.addEventListener('click', function () { abrirReserva(k); });
+         lista.appendChild(reservarAqui);
+      }
       detalhes.hidden = false;
       detalhes.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
    }

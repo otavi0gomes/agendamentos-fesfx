@@ -520,6 +520,17 @@ a.celula-editavel::after { content: 'Alterar ›'; display: block; margin-top: .
 .celula-fechada span { color: var(--cor-perigo); border-style: solid; border-color: color-mix(in srgb, var(--cor-perigo) 30%, transparent); background: var(--cor-perigo-suave); font-weight: 600; }
 .calendario td.fechado { background: var(--cor-perigo-suave); }
 .calendario td.fechado .dia { color: var(--cor-perigo); }
+/* "+ Reservar" do dia: aparece ao passar o mouse ou ao focar; em telas de toque fica sempre */
+.calendario td { position: relative; }
+.calendario .reservar-dia {
+   position: absolute; right: .3rem; bottom: .3rem;
+   padding: .15rem .45rem; border-radius: var(--raio-pequeno); border: 1px solid var(--cor-primaria);
+   background: var(--cor-primaria); color: #fff; font: inherit; font-size: .72rem; font-weight: 600; cursor: pointer;
+   opacity: 0; transition: opacity .12s;
+}
+.calendario td:hover .reservar-dia, .calendario td:focus-within .reservar-dia { opacity: 1; }
+.calendario .reservar-dia:hover { background: var(--cor-primaria-forte); }
+@media (hover: none) { .calendario .reservar-dia { opacity: 1; padding: .1rem .35rem; } }
 .calendario .item.item-fechado { background: none; color: var(--cor-perigo); font-weight: 600; }
 .mensagem-fechado { background: var(--cor-perigo-suave); color: var(--cor-perigo); border-color: color-mix(in srgb, var(--cor-perigo) 30%, transparent); }
 .navegacao-data { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }

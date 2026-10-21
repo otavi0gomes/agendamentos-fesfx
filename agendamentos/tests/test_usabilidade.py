@@ -196,3 +196,38 @@ class CelularEAcessibilidadeTest(BaseTestCase):
         self.assertContains(resposta, 'data-recolher-no-celular>')  # sem filtro ativo: recolhe no celular
         resposta = self.client.get(reverse('home'), {'busca': 'x', 'filtrar': '1'})
         self.assertContains(resposta, 'data-filtros-ativos')
+
+
+class ReservarPeloCalendarioTest(BaseTestCase):
+    def test_calendario_traz_a_janela_e_os_limites_para_reservar(self):
+        from django.conf import settings
+        self.entrar(self.professor)
+        resposta = self.client.get(reverse('calendario'))
+        self.assertContains(resposta, 'id="modal-novo"')
+        reservar = resposta.context['agendamentos_dados']['reservar']
+        self.assertEqual(reservar['hoje'], self.hoje.isoformat())
+        self.assertEqual(reservar['ate'], (self.hoje + timedelta(days=settings.RESERVA_MAX_DIAS)).isoformat())
+        self.assertContains(resposta, 'Passe o mouse sobre um dia para reservar')
+
+    def test_administrador_sem_limite_e_sem_permissao_sem_botao(self):
+        self.entrar(self.admin)
+        self.assertIsNone(self.client.get(reverse('calendario')).context['agendamentos_dados']['reservar']['ate'])
+        self.entrar(self.sem_permissao)
+        resposta = self.client.get(reverse('calendario'))
+        self.assertIsNone(resposta.context['agendamentos_dados']['reservar'])
+        self.assertNotContains(resposta, 'id="modal-novo"')
+
+    def test_reservar_pelo_calendario_volta_para_o_mesmo_mes(self):
+        url = reverse('calendario') + f'?mes={self.daqui_5:%Y-%m}'
+        self.entrar(self.professor)
+        resposta = self.client.post(url, self.dados_formulario(aula='Pelo calendário'))
+        self.assertRedirects(resposta, url)
+        self.assertTrue(Agendamento.objects.filter(aula='Pelo calendário').exists())
+
+    def test_erro_reabre_a_janela_no_calendario(self):
+        self.criar_agendamento(horario=self.manha_2, usuario=self.outro_professor)
+        self.entrar(self.professor)
+        resposta = self.client.post(reverse('calendario'), self.dados_formulario())
+        self.assertEqual(resposta.status_code, 200)
+        self.assertTemplateUsed(resposta, 'agendamentos/calendario.html')
+        self.assertTrue(resposta.context['abrir_modal'])

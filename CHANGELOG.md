@@ -6,6 +6,13 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.24.1] - 2026-10-21
+
+### Adicionado
+- **Reservar pelo Calendário**: ao passar o mouse sobre um dia (ou chegar nele pelo teclado), aparece o botão **"+ Reservar"**, que abre a janela de nova reserva ali mesmo, já com a data do dia e no primeiro horário livre. Depois de salvar, volta para o mesmo mês.
+  - Aparece só nos dias em que a pessoa pode reservar: de hoje até o limite de antecedência, com a escola aberta (sem domingos, feriados e recessos).
+  - No celular, onde não existe "passar o mouse", o botão fica sempre visível; o painel de detalhes do dia também tem "+ Reservar neste dia".
+
 ## [2.24.0] - 2026-10-21
 
 **Exige `python manage.py migrate`** (migração 0023, só um campo novo nas configurações).
