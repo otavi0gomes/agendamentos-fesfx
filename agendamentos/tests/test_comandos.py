@@ -74,6 +74,25 @@ class CompletarOcupacaoTest(BaseTestCase):
         self.assertFalse(Agendamento.objects.exists())
 
 
+class MesRealistaTest(BaseTestCase):
+    def test_laboratorio_e_o_mais_usado(self):
+        from datetime import timedelta
+        from ..views.relatorios import ocupacao
+        saida = StringIO()
+        call_command('popular_demo', '--realista', '--semente', '4', stdout=saida)
+        self.assertIn('Criados', saida.getvalue())
+        inicio = self.hoje.replace(day=1)
+        fim = (inicio + timedelta(days=32)).replace(day=1) - timedelta(days=1)
+        total = {l['ambiente'].codigo: l['porcentagem'] for l in ocupacao(inicio, fim)['linhas']}
+        self.assertGreater(total['LAB_INFO'], total['SALA_INVER'])
+        self.assertGreater(total['SALA_INVER'], total['ANFIT'])
+        # Aulas de cada ambiente: palestra é no anfiteatro, não no laboratório
+        self.assertFalse(Agendamento.objects.filter(ambiente=self.lab, aula='Palestra convidada').exists())
+        # Sábado quase vazio
+        sabados = Agendamento.objects.filter(data__week_day=7).count()
+        self.assertLess(sabados, Agendamento.objects.count() * 0.1)
+
+
 class TestarEmailTest(BaseTestCase):
     def test_envia_email_de_teste(self):
         saida = StringIO()

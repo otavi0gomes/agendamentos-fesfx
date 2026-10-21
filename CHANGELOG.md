@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.27.3] - 2026-10-21
+
+### Adicionado
+- Dados de exemplo: `python manage.py popular_demo --realista` enche o mês atual como numa escola de verdade. O laboratório é o mais disputado (cerca de 80% de chance por horário), depois a sala invertida (45%) e o anfiteatro (25%). A manhã tem mais procura que a tarde, a sexta um pouco menos e o sábado quase nada, e os dias mais distantes têm menos reservas. Cada ambiente recebe aulas típicas dele, e alguns professores reservam bem mais que outros.
+
 ## [2.27.2] - 2026-10-21
 
 ### Adicionado
