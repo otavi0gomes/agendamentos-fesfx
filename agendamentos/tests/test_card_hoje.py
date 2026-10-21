@@ -187,3 +187,15 @@ class EmAndamentoTests(BaseTestCase):
             resposta = self.client.get(reverse('disponibilidade'))
         self.assertContains(resposta, 'celula-andamento">em andamento</small>', count=3)  # uma por ambiente
         self.assertContains(resposta, 'linha-andamento')
+
+
+class TrocaDeAmbienteTests(BaseTestCase):
+    def test_troca_nao_reabre_a_nova_reserva(self):
+        self.client.force_login(self.professor)
+        resposta = self.client.get(reverse('home'), {'novo': '1', 'data': self.hoje.isoformat(),
+                                                     'horario': self.manha_1.pk, 'ambiente': self.lab.pk, 'busca': 'x'})
+        card = resposta.context['card_hoje']
+        self.assertEqual(card['manter'], [('busca', 'x')])
+        self.assertNotContains(resposta, 'name="novo"')
+        self.assertNotIn('novo=1', card['endereco'])
+        self.assertIn('busca=x', card['endereco'])

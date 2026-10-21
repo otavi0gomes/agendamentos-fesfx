@@ -1,6 +1,7 @@
 """Página "Reservas" (endereço /): lista, card "Hoje", nova reserva, editar, excluir e desfazer"""
 
 from datetime import datetime, timedelta
+from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -108,6 +109,9 @@ def situacao_do_dia(ambiente, agora=None):
     return {'fechado': None, 'turnos': turnos}
 
 
+PARAMETROS_DA_LISTA = ('busca', 'data_filtro', 'turno_filtro', 'ambiente_filtro', 'segmento_filtro', 'filtrar', 'todos', 'page')
+
+
 def _card_de_hoje(request):
     """Ambiente do card (o padrão das Configurações, ou o escolhido na lista) e a situação de hoje"""
     ambientes = list(Ambiente.objects.filter(ativo=True))
@@ -115,13 +119,15 @@ def _card_de_hoje(request):
     ambiente = (next((a for a in ambientes if str(a.pk) == escolhido), None)
                 or next((a for a in ambientes if a.codigo == regras().ambiente_padrao), None)
                 or (ambientes[0] if ambientes else None))
-    # A troca de ambiente mantém os filtros e a página da lista
-    manter = [(chave, valor) for chave, valor in request.GET.items() if chave != 'ambiente_hoje']
+    # A troca de ambiente mantém só os filtros e a página da lista. O resto (novo=1, repetir=...)
+    # abriria a janela de nova reserva de novo a cada troca.
+    manter = [(chave, valor) for chave, valor in request.GET.items() if chave in PARAMETROS_DA_LISTA]
+    endereco = request.path + ('?' + urlencode(manter + [('ambiente_hoje', ambiente.pk)]) if ambiente else '')
     hoje = timezone.localdate()
     # Turnos em que a pessoa já pediu "Avise-me se liberar"
     avisos = set(InteresseHorario.objects.filter(usuario=request.user, data=hoje, ambiente=ambiente)
                  .values_list('turno', flat=True)) if ambiente else set()
-    return {'ambiente': ambiente, 'ambientes': ambientes, 'manter': manter, 'avisos': avisos,
+    return {'ambiente': ambiente, 'ambientes': ambientes, 'manter': manter, 'endereco': endereco, 'avisos': avisos,
             'data': hoje, **situacao_do_dia(ambiente)}
 
 

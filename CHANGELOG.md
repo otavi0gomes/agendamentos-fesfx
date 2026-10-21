@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.27.4] - 2026-10-21
+
+### Corrigido
+- Card "Hoje": trocar o ambiente na lista reabria a janela de nova reserva quando a página tinha sido aberta por um horário do card (o endereço guardava `novo=1`). Agora a troca mantém só os filtros e a página da lista, e o "Avise-me se liberar" também volta sem reabrir a janela.
+
 ## [2.27.3] - 2026-10-21
 
 ### Adicionado

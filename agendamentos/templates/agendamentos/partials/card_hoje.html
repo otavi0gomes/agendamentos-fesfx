@@ -34,7 +34,7 @@
                <input type="hidden" name="data" value="{{ card.data|date:'Y-m-d' }}">
                <input type="hidden" name="ambiente" value="{{ card.ambiente.pk }}">
                <input type="hidden" name="turno" value="{{ turno.codigo }}">
-               <input type="hidden" name="voltar" value="{{ request.get_full_path }}">
+               <input type="hidden" name="voltar" value="{{ card.endereco }}">
                {% if turno.codigo in card.avisos %}
                <button type="submit" class="botao botao-pequeno" title="Você recebe um e-mail se alguém cancelar">✓ Aviso ligado · cancelar</button>
                {% else %}
