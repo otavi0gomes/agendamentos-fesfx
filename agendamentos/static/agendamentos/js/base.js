@@ -28,6 +28,9 @@
    document.querySelectorAll('[data-alternar-tema]').forEach(function (botao) {
       botao.addEventListener('click', function () {
          var novo = document.documentElement.dataset.tema === 'escuro' ? 'claro' : 'escuro';
+         // As cores mudam aos poucos só durante a troca (no carregamento não há transição)
+         document.documentElement.classList.add('trocando-tema');
+         setTimeout(function () { document.documentElement.classList.remove('trocando-tema'); }, 350);
          try { localStorage.setItem('tema', novo); } catch (e) { /* navegação privada */ }
          aplicarTema(novo);
          document.dispatchEvent(new CustomEvent('tema-alterado', { detail: novo }));
@@ -130,9 +133,17 @@
    });
 
    // ----- Fechar mensagens -----
+   function semAnimacao() {
+      return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+   }
+
    document.addEventListener('click', function (evento) {
       var botao = evento.target.closest('.mensagem-fechar');
-      if (botao) botao.closest('.mensagem').remove();
+      if (!botao) return;
+      var mensagem = botao.closest('.mensagem');
+      if (semAnimacao()) { mensagem.remove(); return; }
+      mensagem.classList.add('saindo');
+      setTimeout(function () { mensagem.remove(); }, 180);
    });
 
    // ----- Janelas modais -----
@@ -140,6 +151,9 @@
 
    function abrirModal(modal) {
       if (!modal) return;
+      // Reabriu enquanto fechava: cancela o fechamento
+      clearTimeout(modal._fechando);
+      modal.classList.remove('fechando');
       ultimoFoco = document.activeElement;
       modal.classList.add('aberto');
       document.body.style.overflow = 'hidden';
@@ -148,11 +162,17 @@
    }
 
    function fecharModal(modal) {
-      if (!modal) return;
-      modal.classList.remove('aberto');
-      document.body.style.overflow = '';
-      if (ultimoFoco) ultimoFoco.focus();
-      modal.dispatchEvent(new CustomEvent('modal-fechado'));
+      if (!modal || !modal.classList.contains('aberto') || modal.classList.contains('fechando')) return;
+      function terminar() {
+         modal.classList.remove('aberto', 'fechando');
+         document.body.style.overflow = '';
+         if (ultimoFoco) ultimoFoco.focus();
+         modal.dispatchEvent(new CustomEvent('modal-fechado'));
+      }
+      if (semAnimacao()) { terminar(); return; }
+      // A janela some com uma animação curta (app.css) antes de fechar de vez
+      modal.classList.add('fechando');
+      modal._fechando = setTimeout(terminar, 160);
    }
 
    document.addEventListener('click', function (evento) {

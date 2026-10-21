@@ -6,6 +6,18 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.30.0] - 2026-10-21
+
+### Alterado
+- **Animações** curtas e discretas:
+  - as janelas (nova reserva, editar, confirmar exclusão) esmaecem o fundo e sobem um pouco ao abrir, e fazem o contrário ao fechar;
+  - as mensagens deslizam ao aparecer e somem suavemente no ×;
+  - os cards de reserva entram em sequência;
+  - os botões mudam de cor suavemente e "afundam" ao clicar;
+  - o menu do usuário, o menu do celular, os filtros e os detalhes do dia surgem ao abrir;
+  - na troca de tema claro/escuro, as cores mudam aos poucos.
+- Quem ativou "reduzir movimento" no computador ou no celular não vê nenhuma animação.
+
 ## [2.29.1] - 2026-10-21
 
 ### Alterado

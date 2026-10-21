@@ -218,9 +218,10 @@ p { margin: 0 0 .75rem; }
    background: var(--superficie);
    color: var(--texto);
    text-decoration: none; cursor: pointer;
-   transition: background .15s, border-color .15s, color .15s;
+   transition: background .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease, transform .1s ease;
    white-space: nowrap;
 }
+.botao:active { transform: scale(.97); }
 .botao:hover { background: var(--superficie-2); }
 .botao:disabled { opacity: .55; cursor: not-allowed; }
 
@@ -769,3 +770,58 @@ fieldset.campo legend { margin-bottom: .35rem; padding: 0; }
 .lista-dados dd { margin: 0; }
 
 .rodape { text-align: center; color: var(--texto-suave); font-size: .8rem; padding: 1.5rem 1rem; }
+
+/* ---------- Animações ----------
+   Curtas e discretas. Quem pede "reduzir movimento" no sistema não vê nenhuma (fim do arquivo). */
+
+@keyframes surgir { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sumir { from { opacity: 1; } to { opacity: 0; } }
+@keyframes janela-entrar { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes janela-sair { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(8px) scale(.98); } }
+@keyframes mensagem-sair { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-4px); } }
+
+/* Janelas: o fundo esmaece e a caixa sobe um pouco; ao fechar, o contrário (base.js espera terminar) */
+.modal.aberto { animation: aparecer .18s ease-out; }
+.modal.aberto .modal-caixa { animation: janela-entrar .24s cubic-bezier(.2, .8, .2, 1); }
+.modal.fechando { animation: sumir .16s ease-in forwards; }
+.modal.fechando .modal-caixa { animation: janela-sair .16s ease-in forwards; }
+
+/* Mensagens deslizam ao aparecer e somem ao fechar no × */
+.mensagem { animation: surgir .25s ease-out; }
+.mensagem.saindo { animation: mensagem-sair .18s ease-in forwards; }
+
+/* Cards de reserva entram em sequência ao carregar a página */
+.lista-agendamentos > .agendamento { animation: surgir .32s ease-out both; }
+.lista-agendamentos > .agendamento:nth-child(2) { animation-delay: .03s; }
+.lista-agendamentos > .agendamento:nth-child(3) { animation-delay: .06s; }
+.lista-agendamentos > .agendamento:nth-child(4) { animation-delay: .09s; }
+.lista-agendamentos > .agendamento:nth-child(5) { animation-delay: .12s; }
+.lista-agendamentos > .agendamento:nth-child(6) { animation-delay: .15s; }
+.lista-agendamentos > .agendamento:nth-child(n+7) { animation-delay: .18s; }
+
+/* Menus, filtros, dica e detalhes do dia surgem ao abrir */
+.menu-usuario-lista:not([hidden]) { animation: surgir .16s ease-out; }
+.menu.aberto { animation: surgir .18s ease-out; }
+.filtros-recolhiveis[open] > :not(summary) { animation: surgir .2s ease-out; }
+#detalhes-dia:not([hidden]) { animation: surgir .22s ease-out; }
+.historico-janela[open] > :not(summary) { animation: surgir .2s ease-out; }
+.dica-primeiro-acesso, .card-hoje { animation: aparecer .3s ease-out; }
+
+/* Horários livres do card Hoje e da Agenda: mudança de cor suave e um leve levantar */
+.card-hoje-livre { transition: background .15s ease, border-color .15s ease, transform .15s ease; }
+a.card-hoje-livre:hover { transform: translateY(-1px); }
+.celula-livre a { transition: background .15s ease, border-color .15s ease, color .15s ease; }
+.seletor-opcao, .menu a { transition: background .15s ease, color .15s ease; }
+
+/* Troca de tema claro/escuro: as cores mudam aos poucos em vez de piscar (classe posta por base.js) */
+.trocando-tema, .trocando-tema *, .trocando-tema *::before, .trocando-tema *::after {
+   transition: background-color .3s ease, color .3s ease, border-color .3s ease, fill .3s ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+   *, *::before, *::after {
+      animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important; scroll-behavior: auto !important;
+   }
+}
