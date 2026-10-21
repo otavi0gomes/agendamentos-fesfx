@@ -453,6 +453,7 @@ select hr { border: 0; border-top: 1px solid var(--separador-turno); margin: .2r
 }
 .agendamento-topo { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
 .agendamento-data { font-weight: 600; }
+.agendamento-hora { white-space: nowrap; }  /* o horário quebra de linha inteiro, nunca no meio */
 .agendamento-titulo { font-weight: 600; font-size: 1rem; }
 .agendamento-dados { display: grid; grid-template-columns: auto 1fr; gap: .15rem .75rem; font-size: .88rem; margin: 0; }
 .agendamento-dados dt { color: var(--texto-suave); }

@@ -115,3 +115,12 @@ class CardNaPaginaTests(BaseTestCase):
         self.client.force_login(self.sem_permissao)
         resposta = self.client.get(reverse('home'))
         self.assertNotContains(resposta, '?novo=1&amp;data=')
+
+
+class CartaoDeReservaTests(BaseTestCase):
+    def test_horario_fica_junto_da_data(self):
+        self.criar_agendamento(data=self.daqui_5, horario=self.manha_2)
+        self.client.force_login(self.professor)
+        resposta = self.client.get(reverse('home'))
+        self.assertContains(resposta, '<span class="agendamento-hora">· 07:50 às 08:40</span>')
+        self.assertNotContains(resposta, '<dt>Horário</dt>')

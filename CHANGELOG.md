@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.25.2] - 2026-10-21
+
+### Alterado
+- Cards da lista de reservas: o **horário aparece junto da data** no topo ("Qua, 21/10/2026 · 10:40 às 11:30"), e a linha "Horário" de baixo saiu. No celular, o horário passa inteiro para a linha de baixo, sem quebrar no meio.
+
 ## [2.25.1] - 2026-10-21
 
 ### Corrigido
