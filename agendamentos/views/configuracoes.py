@@ -47,3 +47,9 @@ def configuracoes(request):
             return redirect('configuracoes')
         exibir_erros_formulario(request, form)
     return render(request, 'agendamentos/configuracoes.html', {'form': form, 'config': config, 'salva': salva})
+
+
+@superusuario_obrigatorio
+def manutencao(request):
+    """Aba "Backup e administração" de Configurações"""
+    return render(request, 'agendamentos/manutencao.html')

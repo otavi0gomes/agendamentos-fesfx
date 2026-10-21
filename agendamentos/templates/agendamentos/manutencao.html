@@ -1,0 +1,34 @@
+{% extends 'agendamentos/base_app.html' %}
+
+{% block titulo %}Backup e administração{% endblock %}
+{% block classe_pagina %}pagina-estreita{% endblock %}
+
+{% block conteudo %}
+<div class="cabecalho-pagina">
+   <div>
+      <h1>Configurações</h1>
+      {% include 'agendamentos/partials/abas_configuracoes.html' with aba='manutencao' %}
+      <p class="mt">Cópia de segurança dos dados e as telas internas do sistema.</p>
+   </div>
+</div>
+
+<section class="cartao" aria-labelledby="titulo-manutencao">
+   <h2 id="titulo-manutencao" class="sr-only">Backup e administração</h2>
+   <ul class="lista-manutencao">
+      <li>
+         <div>
+            <strong>Baixar backup</strong>
+            <span class="campo-ajuda">Cópia dos usuários, turmas, configurações e reservas num arquivo, para guardar fora do servidor.</span>
+         </div>
+         <a class="botao" href="{% url 'baixar_backup' %}">Baixar backup</a>
+      </li>
+      <li>
+         <div>
+            <strong>Administração (avançado)</strong>
+            <span class="campo-ajuda">Telas internas do Django, para ajustes que o sistema não oferece. Use com cuidado.</span>
+         </div>
+         <a class="botao" href="{% url 'admin:index' %}">Abrir administração</a>
+      </li>
+   </ul>
+</section>
+{% endblock %}

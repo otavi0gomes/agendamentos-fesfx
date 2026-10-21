@@ -36,9 +36,11 @@ class MenuUsuarioTest(BaseTestCase):
         # Backup e a administração do Django ficam em Configurações
         for nome in ('admin:index', 'baixar_backup'):
             self.assertNotIn(reverse(nome), do_usuario)
-        configuracoes = self.client.get(reverse('configuracoes'))
-        self.assertContains(configuracoes, reverse('baixar_backup'))
-        self.assertContains(configuracoes, reverse('admin:index'))
+        aba = self.client.get(reverse('manutencao'))
+        self.assertContains(aba, reverse('baixar_backup'))
+        self.assertContains(aba, reverse('admin:index'))
+        # ... e não ficam mais no fim da aba Regras
+        self.assertNotContains(self.client.get(reverse('configuracoes')), f'href="{reverse("baixar_backup")}"')
 
     def test_coordenacao_nao_ve_administracao(self):
         # No admin a coordenação não tem permissão para nada; quem gerencia contas é o administrador

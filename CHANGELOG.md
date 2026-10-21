@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.31.5] - 2026-10-21
+
+### Alterado
+- Configurações ganhou a aba **Backup e administração** (ao lado de Regras e Dias sem aula), com "Baixar backup" e "Abrir administração". O cartão saiu do fim da aba Regras.
+
 ## [2.31.4] - 2026-10-21
 
 ### Alterado

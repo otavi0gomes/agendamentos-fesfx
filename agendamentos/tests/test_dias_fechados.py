@@ -149,3 +149,11 @@ class DiasSemAulaEmConfiguracoesTests(BaseTestCase):
             resposta = self.client.get(reverse(nome))
             self.assertContains(resposta, 'aria-label="Configurações"')
             self.assertContains(resposta, f'href="{reverse("lista_dias_sem_aula")}"')
+
+    def test_aba_backup_so_para_o_administrador(self):
+        from django.urls import reverse
+        self.client.force_login(self.coordenador)
+        self.assertEqual(self.client.get(reverse('manutencao')).status_code, 403)
+        self.client.force_login(self.admin)
+        resposta = self.client.get(reverse('manutencao'))
+        self.assertContains(resposta, 'aria-current="page">Backup e administração')

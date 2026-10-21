@@ -54,6 +54,7 @@ urlpatterns = [
     path('dias-sem-aula/', dias.lista_dias_sem_aula, name='lista_dias_sem_aula'),
     path('dias-sem-aula/<int:pk>/excluir/', dias.excluir_dia_sem_aula, name='excluir_dia_sem_aula'),
     path('configuracoes/', configuracoes.configuracoes, name='configuracoes'),
+    path('configuracoes/backup/', configuracoes.manutencao, name='manutencao'),
     path('backup/', usuarios.baixar_backup, name='baixar_backup'),
 
     path('registrar/', views.registrar, name='registrar'),
