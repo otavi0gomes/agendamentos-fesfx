@@ -18,7 +18,15 @@
       <p>A pessoa recebe por e-mail um link para definir a própria senha.</p>
       {% endif %}
    </div>
-   <a class="botao" href="{% url 'lista_usuarios' %}">← Voltar</a>
+   <div class="acoes">
+      {% if usuario_editado and usuario_editado.is_active and not usuario_editado.is_superuser %}
+      <form method="post" action="{% url 'ver_como' usuario_editado.pk %}">
+         {% csrf_token %}
+         <button type="submit" class="botao" title="Ver o sistema como esta pessoa vê (só visualização)">Ver como esta pessoa</button>
+      </form>
+      {% endif %}
+      <a class="botao" href="{% url 'lista_usuarios' %}">← Voltar</a>
+   </div>
 </div>
 
 <form method="post" class="cartao" novalidate>

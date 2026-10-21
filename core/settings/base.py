@@ -52,6 +52,8 @@ MIDDLEWARE = [
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
+    # Modo "Ver como" do administrador (precisa vir depois do login e das mensagens)
+    'agendamentos.ver_como.VerComoMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
@@ -238,4 +240,4 @@ GRUPO_PROFESSORES = 'Professores'
 
 # Versão do sistema (ver CHANGELOG.md). Vai no endereço do CSS/JS para o
 # navegador baixar os arquivos novos a cada versão em vez de usar o cache.
-VERSAO = '2.26.2'
+VERSAO = '2.27.0'

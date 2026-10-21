@@ -362,6 +362,14 @@ option:disabled { color: var(--texto-suave); }
 .indicador-detalhe { font-size: .82rem; color: var(--texto-suave); }
 .indicador-valor-menor { font-size: 1.15rem; }
 
+/* ---------- Faixa do modo "Ver como" ---------- */
+
+.faixa-ver-como {
+   display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .5rem 1rem;
+   padding: .55rem 1rem; background: var(--cor-aviso-suave); color: var(--cor-aviso);
+   border-bottom: 1px solid color-mix(in srgb, var(--cor-aviso) 30%, transparent); font-size: .88rem; text-align: center;
+}
+
 /* ---------- Dica do primeiro acesso ---------- */
 
 .dica-primeiro-acesso { border-left: 4px solid var(--cor-primaria); }

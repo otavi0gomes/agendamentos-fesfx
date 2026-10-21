@@ -63,6 +63,16 @@
    </div>
 </header>
 
+{% if usuario_real %}
+<div class="faixa-ver-como" role="status">
+   <span>Você está vendo o sistema como <strong>{% firstof user.get_full_name user.email %}</strong> ({{ grupos_vistos }}). Só visualização: nada é salvo.</span>
+   <form method="post" action="{% url 'parar_ver_como' %}">
+      {% csrf_token %}
+      <button type="submit" class="botao botao-pequeno">Voltar a ser administrador</button>
+   </form>
+</div>
+{% endif %}
+
 <main class="pagina {% block classe_pagina %}{% endblock %}" id="conteudo" tabindex="-1">
    {% include 'agendamentos/partials/mensagens.html' %}
    {% block conteudo %}{% endblock %}

@@ -26,6 +26,15 @@ O painel avançado do Django (`/admin/`) continua disponível em **Administraç�
 
 Na migração para a versão 2.0, quem já era professor pela regra antiga (`is_staff`) foi colocado no grupo automaticamente.
 
+## Ver como outra pessoa
+
+O administrador confere o que cada papel enxerga pelo botão **Ver como**, na lista de usuários ou na tela de edição de um usuário:
+
+- o sistema passa a se comportar como aquela pessoa (menus, permissões, "Minhas reservas", páginas fechadas);
+- é **só visualização**: qualquer envio (reservar, editar, excluir, salvar) é recusado com um aviso, para nada ser feito em nome de outra pessoa;
+- não vale para outras contas de administrador nem para contas desativadas;
+- uma faixa no topo mostra o modo, com **Voltar a ser administrador**; "Sair" também encerra.
+
 ## Identificação e login
 
 - Usuários comuns (professores, coordenação, contas aguardando liberação) **não têm nome de usuário**: são identificados pelo **e-mail**. O cadastro pede só nome, e-mail e senha.

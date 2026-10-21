@@ -73,6 +73,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 2. Para entrar: e-mail, senha e um código enviado por e-mail. O navegador pode ser marcado como confiável por 30 dias.
 3. Depois de 5 tentativas erradas, o login fica bloqueado por 15 minutos.
 4. A sessão termina ao fechar o navegador ou depois de 8 horas sem uso.
+5. **Ver como:** o administrador pode ver o sistema como qualquer conta ativa que não seja de administrador (botão **Ver como** em Usuários). É só visualização: nenhum formulário é salvo, e uma faixa no topo lembra o modo. "Voltar a ser administrador" ou "Sair" encerram o modo.
 
 ## 8. Horários sem login
 

@@ -87,6 +87,12 @@
                   </form>
                   {% endif %}
                   <a class="botao botao-pequeno" href="{% url 'editar_usuario' u.pk %}">Editar</a>
+                  {% if u.is_active and not u.is_superuser %}
+                  <form method="post" action="{% url 'ver_como' u.pk %}">
+                     {% csrf_token %}
+                     <button type="submit" class="botao botao-pequeno" title="Ver o sistema como esta pessoa vê (só visualização)">Ver como</button>
+                  </form>
+                  {% endif %}
                </td>
             </tr>
             {% endwith %}

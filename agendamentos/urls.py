@@ -2,7 +2,7 @@ from django.contrib.auth import views as auth_views
 from django.urls import path, reverse_lazy
 
 from . import views
-from .views import avisos, configuracoes, dias, publico, turmas, usuarios
+from .views import avisos, configuracoes, dias, publico, turmas, usuarios, ver_como
 
 senha = 'agendamentos/auth/'
 
@@ -32,6 +32,8 @@ urlpatterns = [
     path('usuarios/<int:pk>/liberar/', usuarios.liberar_usuario, name='liberar_usuario'),
     path('usuarios/<int:pk>/desativar/', usuarios.desativar_usuario, name='desativar_usuario'),
     path('usuarios/<int:pk>/reativar/', usuarios.reativar_usuario, name='reativar_usuario'),
+    path('usuarios/<int:pk>/ver-como/', ver_como.ver_como, name='ver_como'),
+    path('ver-como/sair/', ver_como.parar_ver_como, name='parar_ver_como'),
     path('usuarios/<int:pk>/link-senha/', usuarios.enviar_link_senha, name='enviar_link_senha'),
     path('usuarios/grupos/', usuarios.lista_grupos, name='lista_grupos'),
     path('usuarios/grupos/novo/', usuarios.editar_grupo, name='novo_grupo'),

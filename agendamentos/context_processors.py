@@ -8,7 +8,11 @@ def permissoes(request):
     """Disponibiliza nos templates a versão do sistema e o que o usuário logado pode fazer"""
     usuario = getattr(request, 'user', None)
     logado = bool(usuario and usuario.is_authenticated)
+    real = getattr(request, 'usuario_real', None)
     return {
+        # Modo "Ver como": quem é o administrador de verdade e os grupos da pessoa vista
+        'usuario_real': real,
+        'grupos_vistos': (lambda: ', '.join(usuario.groups.values_list('name', flat=True)) or 'sem grupo') if real else '',
         'pode_agendar': logado and pode_agendar(usuario),
         'pode_ver_todos': logado and pode_ver_todos(usuario),
         'versao': settings.VERSAO,

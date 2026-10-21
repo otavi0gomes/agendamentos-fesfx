@@ -6,6 +6,14 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.27.0] - 2026-10-21
+
+### Adicionado
+- **Ver como**: o administrador vê o sistema como outra pessoa, para conferir o que cada papel enxerga. O botão fica na lista de **Usuários** e na tela de edição de cada um.
+  - Uma faixa no topo avisa o modo, com **Voltar a ser administrador**.
+  - É só visualização: reservar, editar, excluir ou salvar qualquer coisa é recusado com um aviso.
+  - Não vale para outras contas de administrador nem para contas desativadas.
+
 ## [2.26.2] - 2026-10-21
 
 ### Alterado
