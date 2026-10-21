@@ -363,6 +363,12 @@ option:disabled { color: var(--texto-suave); }
 .indicador-detalhe { font-size: .82rem; color: var(--texto-suave); }
 .indicador-valor-menor { font-size: 1.15rem; }
 
+/* ---------- Meu perfil: cartão "Senha" com o botão ---------- */
+
+.cartao-senha { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.cartao-senha h2 { margin: 0 0 .2rem; }
+.cartao-senha p { margin: 0; }
+
 /* ---------- Faixa do modo "Ver como" ---------- */
 
 .faixa-ver-como {

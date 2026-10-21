@@ -210,3 +210,17 @@ class PerfilTest(BaseTestCase):
         self.assertEqual(self.client.get(reverse('home')).status_code, 200)
         self.professor.refresh_from_db()
         self.assertTrue(self.professor.check_password(nova))
+
+
+class SenhaNoPerfilTests(BaseTestCase):
+    def test_perfil_mostra_botao_e_a_janela_fechada(self):
+        self.client.force_login(self.professor)
+        resposta = self.client.get(reverse('perfil'))
+        self.assertContains(resposta, 'data-abrir-modal="modal-senha"')
+        self.assertContains(resposta, 'class="modal" id="modal-senha"')
+
+    def test_senha_errada_volta_com_a_janela_aberta(self):
+        self.client.force_login(self.professor)
+        resposta = self.client.post(reverse('perfil'), {'acao': 'senha', 'old_password': 'errada',
+                                                        'new_password1': 'Nova-senha-123', 'new_password2': 'Nova-senha-123'})
+        self.assertContains(resposta, 'class="modal aberto" id="modal-senha"')

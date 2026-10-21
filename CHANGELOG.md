@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.31.2] - 2026-10-21
+
+### Alterado
+- Meu perfil: os campos de senha saíram da página. Agora há um cartão "Senha" com o botão **Alterar senha**, que abre uma janela com os campos. Se a senha atual estiver errada ou as novas não baterem, a janela volta aberta com o erro.
+
 ## [2.31.1] - 2026-10-21
 
 ### Alterado
