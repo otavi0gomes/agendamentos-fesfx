@@ -232,6 +232,10 @@ p { margin: 0 0 .75rem; }
 .botao-perigo:hover { filter: brightness(.92); background: var(--cor-perigo); }
 
 .botao-texto { border-color: transparent; background: transparent; }
+/* Botão do tema claro/escuro: ícone na cor principal (azul) */
+[data-alternar-tema] { color: var(--cor-primaria); display: inline-flex; align-items: center; justify-content: center; }
+[data-alternar-tema]:hover { background: var(--cor-primaria-suave); }
+[data-alternar-tema] svg { display: block; }
 
 /* Seletor de duas opções (Meus | Todos) */
 .seletor {

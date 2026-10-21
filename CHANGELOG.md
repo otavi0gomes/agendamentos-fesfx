@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.23.3] - 2026-10-21
+
+### Alterado
+- O botão do tema claro/escuro usa **ícones desenhados na cor azul do sistema** (lua no tema claro, sol no escuro) em vez de emojis amarelos, que também mudavam de desenho de um computador para outro.
+
 ## [2.23.2] - 2026-10-21
 
 ### Alterado

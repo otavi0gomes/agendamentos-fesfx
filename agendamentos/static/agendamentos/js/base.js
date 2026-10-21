@@ -7,11 +7,21 @@
       try { return localStorage.getItem('tema'); } catch (e) { return null; }
    }
 
+   // Ícones desenhados com a cor do texto do botão (azul da paleta), em vez de emojis
+   var ICONE_LUA = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">' +
+      '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" ' +
+      'stroke-width="2" stroke-linejoin="round"/></svg>';
+   var ICONE_SOL = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">' +
+      '<circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/>' +
+      '<path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" ' +
+      'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
    function aplicarTema(tema) {
       document.documentElement.dataset.tema = tema;
       document.querySelectorAll('[data-alternar-tema]').forEach(function (botao) {
-         botao.textContent = tema === 'escuro' ? '☀️' : '🌙';
+         botao.innerHTML = tema === 'escuro' ? ICONE_SOL : ICONE_LUA;
          botao.setAttribute('aria-label', tema === 'escuro' ? 'Usar tema claro' : 'Usar tema escuro');
+         botao.title = tema === 'escuro' ? 'Usar tema claro' : 'Usar tema escuro';
       });
    }
 
