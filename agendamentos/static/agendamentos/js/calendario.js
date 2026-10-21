@@ -125,34 +125,47 @@
       if (itens.length) td.classList.add('tem-itens');
       if (fechado) td.classList.add('fechado');
 
+      // Dia em que dá para reservar: o quadro inteiro abre a nova reserva; as reservas
+      // listadas nele (e o "+N mais") abrem os detalhes. Nos outros dias, o quadro abre os detalhes.
+      var reservavel = podeReservarEm(k, fechado);
+      function detalhes() { mostrarDetalhes(k, dia, td); }
+
       td.appendChild(el('div', 'dia', String(dia)));
       if (fechado) {
          var aviso = el('span', 'item item-fechado', fechado);
          aviso.title = fechado;
          td.appendChild(aviso);
       }
+      function itemDoDia(classe, texto, titulo) {
+         if (!reservavel) {
+            var span = el('span', classe, texto);
+            if (titulo) span.title = titulo;
+            return span;
+         }
+         var botaoItem = el('button', classe + ' item-botao', texto);
+         botaoItem.type = 'button';
+         botaoItem.title = (titulo ? titulo + ' — ' : '') + 'ver as reservas do dia';
+         botaoItem.addEventListener('click', function (evento) { evento.stopPropagation(); detalhes(); });
+         botaoItem.addEventListener('keydown', function (evento) { evento.stopPropagation(); });
+         return botaoItem;
+      }
       itens.slice(0, 2).forEach(function (item) {
-         var span = el('span', 'item', item.horario.slice(0, 5) + ' ' + item.turma);
-         span.title = item.horario + ' · ' + item.turma + ' · ' + item.ambiente;
-         td.appendChild(span);
+         td.appendChild(itemDoDia('item', item.horario.slice(0, 5) + ' ' + item.turma,
+            item.horario + ' · ' + item.turma + ' · ' + item.ambiente));
       });
-      if (itens.length > 2) td.appendChild(el('span', 'item mais', '+' + (itens.length - 2) + ' mais'));
+      if (itens.length > 2) td.appendChild(itemDoDia('item mais', '+' + (itens.length - 2) + ' mais'));
 
-      if (podeReservarEm(k, fechado)) {
-         // Aparece ao passar o mouse (ou ao chegar pelo teclado); no celular fica sempre visível
-         var botao = el('button', 'reservar-dia', '+');
-         botao.type = 'button';
-         botao.title = 'Reservar neste dia';
-         botao.setAttribute('aria-label', 'Reservar em ' + dia + ' de ' + MESES[mes]);
-         botao.addEventListener('click', function (evento) {
-            evento.stopPropagation();
-            abrirReserva(k);
-         });
-         botao.addEventListener('keydown', function (evento) { evento.stopPropagation(); });
-         td.appendChild(botao);
+      if (reservavel) {
+         td.classList.add('reservavel');
+         td.title = 'Reservar neste dia';
+         td.setAttribute('aria-label', 'Reservar em ' + dia + ' de ' + MESES[mes] + ' (' + itens.length + ' reserva(s) no dia)');
+         // O "+" só indica: quem recebe o clique é o quadro do dia
+         var sinal = el('span', 'reservar-dia', '+');
+         sinal.setAttribute('aria-hidden', 'true');
+         td.appendChild(sinal);
       }
 
-      function abrir() { mostrarDetalhes(k, dia, td); }
+      function abrir() { if (reservavel) abrirReserva(k); else detalhes(); }
       td.addEventListener('click', abrir);
       td.addEventListener('keydown', function (e) {
          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); }

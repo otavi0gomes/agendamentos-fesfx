@@ -523,15 +523,17 @@ a.celula-editavel::after { content: 'Alterar ›'; display: block; margin-top: .
 /* "+ Reservar" do dia: aparece ao passar o mouse ou ao focar; em telas de toque fica sempre */
 .calendario td { position: relative; }
 .calendario .reservar-dia {
-   position: absolute; right: .3rem; bottom: .3rem;
-   width: 1.6rem; height: 1.6rem; padding: 0; border-radius: 50%; border: 1px solid var(--cor-primaria);
-   display: flex; align-items: center; justify-content: center;
-   background: var(--cor-primaria); color: #fff; font: inherit; font-size: 1.1rem; font-weight: 600; line-height: 1;
-   cursor: pointer; opacity: 0; transition: opacity .12s;
+   position: absolute; right: .35rem; bottom: .15rem; pointer-events: none;
+   color: var(--cor-primaria); font-size: 1.5rem; font-weight: 500; line-height: 1;
+   opacity: 0; transition: opacity .12s;
 }
-.calendario td:hover .reservar-dia, .calendario td:focus-within .reservar-dia { opacity: 1; }
-.calendario .reservar-dia:hover { background: var(--cor-primaria-forte); }
-@media (hover: none) { .calendario .reservar-dia { opacity: 1; } }
+.calendario td.reservavel { cursor: pointer; }
+.calendario td.reservavel:hover .reservar-dia, .calendario td.reservavel:focus .reservar-dia { opacity: 1; }
+.calendario td.reservavel:hover { background: var(--cor-primaria-suave); }
+@media (hover: none) { .calendario .reservar-dia { opacity: .8; } }
+/* Reservas listadas num dia reservável: botões que abrem os detalhes, com a mesma cara das etiquetas */
+.calendario .item-botao { width: 100%; border: 0; font: inherit; font-size: .72rem; text-align: left; cursor: pointer; }
+.calendario .item-botao:hover { filter: brightness(.95); text-decoration: underline; }
 .calendario .item.item-fechado { background: none; color: var(--cor-perigo); font-weight: 600; }
 .mensagem-fechado { background: var(--cor-perigo-suave); color: var(--cor-perigo); border-color: color-mix(in srgb, var(--cor-perigo) 30%, transparent); }
 .navegacao-data { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }

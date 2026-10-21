@@ -7,7 +7,7 @@
 <div class="cabecalho-pagina">
    <div>
       <h1>Calendário</h1>
-      <p>Clique em um dia para ver as reservas{% if ver_todos %} de todos os professores{% endif %}.{% if pode_agendar %} Passe o mouse sobre um dia e clique em + para reservar nele.{% endif %}</p>
+      <p>{% if not pode_agendar %}Clique em um dia para ver as reservas{% if ver_todos %} de todos os professores{% endif %}.{% endif %}{% if pode_agendar %} Clique num dia para reservar nele; clique numa reserva do dia para ver os detalhes.{% endif %}</p>
    </div>
    <div class="acoes">{% include 'agendamentos/partials/alternar_todos.html' %}</div>
 </div>

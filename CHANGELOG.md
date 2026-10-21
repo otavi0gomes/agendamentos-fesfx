@@ -6,6 +6,12 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.24.3] - 2026-10-21
+
+### Alterado
+- Calendário: nos dias em que dá para reservar, **o quadro inteiro do dia abre a nova reserva**. O "+" ficou **sem fundo** (só o sinal em azul, no canto) e serve só de indicação; o dia ganha um fundo azul suave ao passar o mouse.
+- As reservas listadas num dia (e o "+N mais") abrem os detalhes do dia. Em dias passados ou fechados, o quadro continua abrindo os detalhes.
+
 ## [2.24.2] - 2026-10-21
 
 ### Alterado
