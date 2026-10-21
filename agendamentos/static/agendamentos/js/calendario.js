@@ -140,8 +140,9 @@
 
       if (podeReservarEm(k, fechado)) {
          // Aparece ao passar o mouse (ou ao chegar pelo teclado); no celular fica sempre visível
-         var botao = el('button', 'reservar-dia', '+ Reservar');
+         var botao = el('button', 'reservar-dia', '+');
          botao.type = 'button';
+         botao.title = 'Reservar neste dia';
          botao.setAttribute('aria-label', 'Reservar em ' + dia + ' de ' + MESES[mes]);
          botao.addEventListener('click', function (evento) {
             evento.stopPropagation();

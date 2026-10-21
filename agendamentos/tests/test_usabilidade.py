@@ -207,7 +207,7 @@ class ReservarPeloCalendarioTest(BaseTestCase):
         reservar = resposta.context['agendamentos_dados']['reservar']
         self.assertEqual(reservar['hoje'], self.hoje.isoformat())
         self.assertEqual(reservar['ate'], (self.hoje + timedelta(days=settings.RESERVA_MAX_DIAS)).isoformat())
-        self.assertContains(resposta, 'Passe o mouse sobre um dia para reservar')
+        self.assertContains(resposta, 'Passe o mouse sobre um dia e clique em + para reservar')
 
     def test_administrador_sem_limite_e_sem_permissao_sem_botao(self):
         self.entrar(self.admin)

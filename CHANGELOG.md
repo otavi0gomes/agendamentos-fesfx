@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.24.2] - 2026-10-21
+
+### Alterado
+- No Calendário, o botão de reservar do dia virou um **"+" redondo**, sem texto. A dica ao passar o mouse diz "Reservar neste dia", e leitores de tela continuam ouvindo "Reservar em 23 de Outubro".
+
 ## [2.24.1] - 2026-10-21
 
 ### Adicionado
