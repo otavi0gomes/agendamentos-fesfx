@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.31.1] - 2026-10-21
+
+### Alterado
+- Card Hoje: o "Avise-me se liberar" foi para o rodapé de cada ambiente, no canto direito, ao lado de "Ver na agenda". Com mais de um turno cheio, cada botão diz o turno.
+
 ## [2.31.0] - 2026-10-21
 
 ### Alterado (página Reservas)

@@ -393,7 +393,12 @@ option:disabled { color: var(--texto-suave); }
 }
 .card-hoje-ambiente { margin: 0; font-size: .92rem; font-weight: 600; }
 .card-hoje-coluna .card-hoje-turno { font-size: .84rem; }
-.card-hoje-ver-agenda { margin-top: auto; padding-top: .5rem; font-size: .8rem; }
+.card-hoje-coluna-rodape {
+   margin-top: auto; padding-top: .6rem; display: flex; align-items: center; justify-content: space-between;
+   flex-wrap: wrap; gap: .4rem;
+}
+.card-hoje-coluna-rodape .card-hoje-avise { margin-left: auto; }
+.card-hoje-ver-agenda { font-size: .8rem; }
 .card-hoje-proximo { display: inline-block; white-space: normal; text-align: left; line-height: 1.4; }
 .card-hoje-proximo strong { font-variant-numeric: tabular-nums; }
 .card-hoje-proximo small { color: var(--texto-suave); font-weight: 400; }

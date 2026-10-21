@@ -211,3 +211,15 @@ class VoltaDoAviseMeTests(BaseTestCase):
         endereco = resposta.context['card_hoje']['endereco']
         self.assertNotIn('novo=1', endereco)
         self.assertIn('busca=x', endereco)
+
+
+class AviseMeNoRodapeTests(BaseTestCase):
+    def test_botao_fica_no_rodape_da_coluna(self):
+        from ..models import Horario
+        for h in Horario.objects.filter(ativo=True, turno=Horario.MATUTINO):
+            self.criar_agendamento(data=self.hoje, horario=h)
+        self.client.force_login(self.outro_professor)
+        html = self.client.get(reverse('home')).content.decode()
+        rodape = html.split('card-hoje-coluna-rodape')[1].split('</div>')[0]
+        self.assertIn('Ver na agenda', rodape)
+        self.assertIn('Avise-me se liberar', rodape)

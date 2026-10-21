@@ -142,7 +142,8 @@ def _card_de_hoje(request):
     horarios = list(horarios_em_uso())
     for ambiente in ambientes:
         situacao = situacao_do_dia(ambiente, horarios=horarios)
-        colunas.append({'ambiente': ambiente, 'avisos': avisos.get(ambiente.pk, set()), **situacao})
+        colunas.append({'ambiente': ambiente, 'avisos': avisos.get(ambiente.pk, set()), **situacao,
+                        'cheios': sum(1 for t in situacao['turnos'] if t['situacao'] == 'cheio')})
         for turno in situacao['turnos']:
             if turno['livres'] and (proximo is None or turno['livres'][0].inicio < proximo['horario'].inicio):
                 horario = turno['livres'][0]

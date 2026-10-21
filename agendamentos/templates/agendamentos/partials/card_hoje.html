@@ -35,20 +35,6 @@
                <span class="etiqueta etiqueta-{{ turno.codigo }}">{{ turno.nome }}</span>
                {% if turno.situacao == 'cheio' %}
                   <span class="card-hoje-aviso">Sem horários disponíveis no turno ({{ turno.nome }})</span>
-                  {% if pode_agendar %}
-                  <form method="post" action="{% url 'avisar_quando_liberar' %}" class="card-hoje-avise">
-                     {% csrf_token %}
-                     <input type="hidden" name="data" value="{{ card.data|date:'Y-m-d' }}">
-                     <input type="hidden" name="ambiente" value="{{ coluna.ambiente.pk }}">
-                     <input type="hidden" name="turno" value="{{ turno.codigo }}">
-                     <input type="hidden" name="voltar" value="{{ card.endereco }}">
-                     {% if turno.codigo in coluna.avisos %}
-                     <button type="submit" class="botao botao-pequeno" title="Você recebe um e-mail se alguém cancelar">✓ Aviso ligado · cancelar</button>
-                     {% else %}
-                     <button type="submit" class="botao botao-pequeno" title="Recebe um e-mail se alguém cancelar uma reserva neste turno">Avise-me se liberar</button>
-                     {% endif %}
-                  </form>
-                  {% endif %}
                {% elif turno.situacao == 'encerrado' %}
                   <span class="texto-suave">Turno encerrado por hoje</span>
                {% else %}
@@ -69,7 +55,26 @@
             {% endfor %}
          </ul>
          {% endif %}
-         <a class="card-hoje-ver-agenda" href="{% url 'disponibilidade' %}?ambiente={{ coluna.ambiente.pk }}">Ver na agenda</a>
+         {# Rodapé: "Ver na agenda" à esquerda e, com turno cheio, o "Avise-me se liberar" à direita #}
+         <div class="card-hoje-coluna-rodape">
+            <a class="card-hoje-ver-agenda" href="{% url 'disponibilidade' %}?ambiente={{ coluna.ambiente.pk }}">Ver na agenda</a>
+            {% if pode_agendar and not coluna.fechado %}
+            {% for turno in coluna.turnos %}{% if turno.situacao == 'cheio' %}
+            <form method="post" action="{% url 'avisar_quando_liberar' %}" class="card-hoje-avise">
+               {% csrf_token %}
+               <input type="hidden" name="data" value="{{ card.data|date:'Y-m-d' }}">
+               <input type="hidden" name="ambiente" value="{{ coluna.ambiente.pk }}">
+               <input type="hidden" name="turno" value="{{ turno.codigo }}">
+               <input type="hidden" name="voltar" value="{{ card.endereco }}">
+               {% if turno.codigo in coluna.avisos %}
+               <button type="submit" class="botao botao-pequeno" title="Você recebe um e-mail se alguém cancelar no turno {{ turno.nome|lower }}">✓ Aviso ligado · cancelar{% if coluna.cheios > 1 %} ({{ turno.nome }}){% endif %}</button>
+               {% else %}
+               <button type="submit" class="botao botao-pequeno" title="Recebe um e-mail se alguém cancelar uma reserva no turno {{ turno.nome|lower }}">Avise-me se liberar{% if coluna.cheios > 1 %} ({{ turno.nome }}){% endif %}</button>
+               {% endif %}
+            </form>
+            {% endif %}{% endfor %}
+            {% endif %}
+         </div>
       </div>
       {% endfor %}
    </div>
