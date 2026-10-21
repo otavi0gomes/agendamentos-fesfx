@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.27.2] - 2026-10-21
+
+### Adicionado
+- Dados de exemplo: `python manage.py popular_demo --ocupacao 70` completa o mês atual até 70% (ou a porcentagem pedida) dos horários de aula em cada ambiente e turno, pela mesma conta da Ocupação em Relatórios. Rodar de novo não passa do alvo, e `--limpar` apaga tudo.
+
 ## [2.27.1] - 2026-10-21
 
 ### Alterado

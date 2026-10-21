@@ -2,6 +2,7 @@
 
     python manage.py popular_demo                  80 reservas (3 semanas para trás e 3 para frente)
     python manage.py popular_demo --quantidade 120 outro total
+    python manage.py popular_demo --ocupacao 70    completa o mês atual até 70% dos horários de aula
     python manage.py popular_demo --limpar         apaga tudo o que este comando criou
 
 Usa as turmas ativas do ano, os horários em uso (sem a noite, se estiver desligada) e só os
@@ -12,6 +13,7 @@ Tudo fica ligado a usuários com e-mail começando por "demo_", sem senha utiliz
 entra com eles). --limpar apaga esses usuários e as reservas deles.
 """
 
+import math
 import random
 import uuid
 from datetime import timedelta
@@ -59,10 +61,15 @@ class Command(BaseCommand):
         parser.add_argument('--limpar', action='store_true', help='Apaga os dados criados por este comando')
         parser.add_argument('--quantidade', type=int, default=80, help='Total de reservas (padrão: 80)')
         parser.add_argument('--semente', type=int, help='Semente do sorteio, para repetir os mesmos dados')
+        parser.add_argument('--ocupacao', type=int, metavar='PORCENTAGEM',
+                            help='Completa o mês atual até essa ocupação em cada ambiente e turno (conta de Relatórios)')
 
     def handle(self, *args, **opcoes):
         if opcoes['limpar']:
             self.limpar()
+            return
+        if opcoes['ocupacao'] is not None:
+            self.completar_mes(opcoes['ocupacao'], random.Random(opcoes['semente']))
             return
         if User.objects.filter(username__startswith=PREFIXO).exists():
             self.stdout.write(self.style.WARNING(
@@ -81,6 +88,65 @@ class Command(BaseCommand):
             f'Removidos {total} professores de demonstração e {reservas} agendamentos.'
         ))
 
+    def professores(self, grupo):
+        """Os professores de demonstração (cria os que faltarem)"""
+        professores = []
+        for username, nome, sobrenome in PROFESSORES:
+            email = f'{username}@exemplo.invalid'
+            # Como todo usuário comum, o login interno é o próprio e-mail
+            usuario, criado = User.objects.get_or_create(
+                username=email, defaults={'first_name': nome, 'last_name': sobrenome, 'email': email})
+            if criado:
+                usuario.set_unusable_password()
+                usuario.save()
+                usuario.groups.add(grupo)
+            professores.append(usuario)
+        return professores
+
+    @transaction.atomic
+    def completar_mes(self, porcentagem, sorteio):
+        """Enche o mês atual até a porcentagem pedida em cada ambiente e turno, com a conta de Relatórios"""
+        from ...views.relatorios import ocupacao
+
+        if not 0 < porcentagem <= 100:
+            self.stderr.write('Informe uma porcentagem entre 1 e 100.')
+            return
+        hoje = timezone.localdate()
+        inicio = hoje.replace(day=1)
+        fim = (inicio + timedelta(days=32)).replace(day=1) - timedelta(days=1)
+        professores = self.professores(Group.objects.get(name=settings.GRUPO_PROFESSORES))
+        turmas = list(Turma.objects.filter(ativo=True, ano=hoje.year))
+        horarios = list(horarios_em_uso())
+        sem_aula = dias_sem_aula(inicio, fim)
+        dias = [inicio + timedelta(days=n) for n in range((fim - inicio).days + 1)]
+        dias = [d for d in dias if not esta_fechado(d, sem_aula)]  # a mesma conta de Relatórios (sábado conta)
+        bloqueados = ambientes_bloqueados(inicio, fim)
+        ocupados = set(Agendamento.objects.filter(data__gte=inicio, data__lte=fim)
+                       .values_list('data', 'ambiente_id', 'horario_id'))
+
+        novas = []
+        for ambiente in Ambiente.objects.filter(ativo=True):
+            for turno in sorted({h.turno for h in horarios}):
+                vagas = [(d, h) for d in dias for h in horarios
+                         if h.turno == turno and (d, ambiente.pk) not in bloqueados]
+                usados = sum(1 for d, h in vagas if (d, ambiente.pk, h.pk) in ocupados)
+                faltam = math.ceil(len(vagas) * porcentagem / 100) - usados
+                livres = [(d, h) for d, h in vagas if (d, ambiente.pk, h.pk) not in ocupados]
+                for data, horario in sorteio.sample(livres, max(0, min(faltam, len(livres)))):
+                    professor = sorteio.choice(professores)
+                    novas.append(Agendamento(
+                        usuario=professor, professor=professor.get_full_name(), data=data, ambiente=ambiente,
+                        horario=horario, turma=sorteio.choice(turmas), aula=sorteio.choice(AULAS),
+                    ))
+        Agendamento.objects.bulk_create(novas, batch_size=200)
+
+        resultado = ocupacao(inicio, fim)
+        self.stdout.write(self.style.SUCCESS(f'Criados {len(novas)} agendamentos em {inicio:%m/%Y}.'))
+        for linha in resultado['linhas']:
+            turnos = ', '.join(f'{nome} {c["porcentagem"]}%' for (_, nome), c in zip(resultado['turnos'], linha['celulas']))
+            self.stdout.write(f'  {linha["ambiente"].nome}: {linha["porcentagem"]}% ({turnos})')
+        self.stdout.write('Para remover: python manage.py popular_demo --limpar')
+
     @transaction.atomic
     def popular(self, quantidade, sorteio):
         hoje = timezone.localdate()
@@ -92,15 +158,7 @@ class Command(BaseCommand):
             self.stderr.write('Cadastre ambientes, horários e as turmas do ano antes (python manage.py migrate).')
             return
 
-        professores = []
-        for username, nome, sobrenome in PROFESSORES:
-            email = f'{username}@exemplo.invalid'
-            # Como todo usuário comum, o login interno é o próprio e-mail
-            usuario = User(username=email, first_name=nome, last_name=sobrenome, email=email)
-            usuario.set_unusable_password()
-            usuario.save()
-            usuario.groups.add(grupo)
-            professores.append(usuario)
+        professores = self.professores(grupo)
 
         # Só dias de aula de segunda a sexta (sem domingos, feriados e recessos)
         inicio, fim = hoje - timedelta(days=21), hoje + timedelta(days=21)

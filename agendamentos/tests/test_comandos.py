@@ -52,6 +52,28 @@ class PopularDemoTest(BaseTestCase):
         self.assertFalse(Agendamento.objects.filter(usuario__username__startswith='demo_', ambiente=self.lab).exists())
 
 
+class CompletarOcupacaoTest(BaseTestCase):
+    def rodar(self, *args):
+        saida = StringIO()
+        call_command('popular_demo', *args, stdout=saida)
+        return saida.getvalue()
+
+    def test_enche_o_mes_ate_a_porcentagem(self):
+        from datetime import timedelta
+        from ..views.relatorios import ocupacao
+        self.assertIn('Criados', self.rodar('--ocupacao', '70', '--semente', '3'))
+        inicio = self.hoje.replace(day=1)
+        fim = (inicio + timedelta(days=32)).replace(day=1) - timedelta(days=1)
+        for linha in ocupacao(inicio, fim)['linhas']:
+            for celula in linha['celulas']:
+                self.assertIn(celula['porcentagem'], (70, 71))
+        # Rodar de novo não passa do alvo
+        self.assertIn('Criados 0 agendamentos', self.rodar('--ocupacao', '70'))
+        # Tudo fica com os professores de demonstração: --limpar apaga
+        self.rodar('--limpar')
+        self.assertFalse(Agendamento.objects.exists())
+
+
 class TestarEmailTest(BaseTestCase):
     def test_envia_email_de_teste(self):
         saida = StringIO()
