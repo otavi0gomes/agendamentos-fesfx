@@ -369,7 +369,7 @@ option:disabled { color: var(--texto-suave); }
 .card-hoje-ambiente select { padding: .3rem .5rem; font-size: .85rem; }
 .card-hoje-turnos { list-style: none; margin: .75rem 0 0; padding: 0; display: grid; gap: .5rem; }
 .card-hoje-turno { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem .6rem; font-size: .9rem; }
-.card-hoje-turno .etiqueta { min-width: 5.5rem; text-align: center; }
+.card-hoje-turno .etiqueta { min-width: 5.5rem; justify-content: center; }
 .card-hoje-rotulo { color: var(--texto-suave); }
 .card-hoje-horarios { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
 .card-hoje-livre {

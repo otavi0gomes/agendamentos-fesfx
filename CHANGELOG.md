@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.25.1] - 2026-10-21
+
+### Corrigido
+- Card "Hoje" da página Reservas: o nome do turno (Matutino, Vespertino, Noturno) fica centralizado na etiqueta.
+
 ## [2.25.0] - 2026-10-21
 
 ### Adicionado
