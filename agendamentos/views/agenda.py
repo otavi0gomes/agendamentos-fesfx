@@ -177,6 +177,67 @@ def _criar(request, form, destino='home'):
     return redirect(destino)
 
 
+# Card "Hoje no ambiente" da página Reservas
+POUCOS_OCUPADOS = 2      # até quantos horários ocupados no turno ainda mostra todos os livres
+ALGUNS_LIVRES = 3        # quantos livres mostra quando o turno já está mais cheio
+
+
+def situacao_do_dia(ambiente, agora=None):
+    """Como está o dia de hoje no ambiente, turno por turno.
+
+    Devolve {'fechado': motivo ou None, 'turnos': [...]}. Cada turno traz 'situacao':
+    'livres' (até 2 ocupados: todos os livres), 'alguns' (mais de 2: alguns livres),
+    'cheio' (nenhum livre) ou 'encerrado' (os horários do turno já passaram hoje).
+    """
+    agora = agora or timezone.localtime()
+    hoje = agora.date()
+    fechado = motivo_fechado(hoje)
+    if fechado or ambiente is None:
+        return {'fechado': fechado, 'turnos': []}
+
+    ocupados = set(Agendamento.objects.filter(data=hoje, ambiente=ambiente).values_list('horario_id', flat=True))
+    bloquear = regras().horario_bloqueia_ao_iniciar
+    nomes = dict(Horario.TURNO_CHOICES)
+    grupos = {}
+    for horario in horarios_em_uso():
+        grupos.setdefault(horario.turno, []).append(horario)
+
+    turnos = []
+    for codigo, _nome in Horario.TURNO_CHOICES:
+        horarios = grupos.get(codigo)
+        if not horarios:
+            continue  # turno sem horários (ex.: noite desligada)
+        ocupados_turno = sum(1 for h in horarios if h.pk in ocupados)
+        por_vir = [h for h in horarios if not horario_passou(h, agora.time(), bloquear)]
+        livres = [h for h in por_vir if h.pk not in ocupados]
+        if not por_vir:
+            situacao = 'encerrado'
+        elif not livres:
+            situacao = 'cheio'
+        else:
+            situacao = 'livres' if ocupados_turno <= POUCOS_OCUPADOS else 'alguns'
+        mostrar = livres if situacao == 'livres' else livres[:ALGUNS_LIVRES]
+        turnos.append({
+            'codigo': codigo, 'nome': nomes[codigo], 'situacao': situacao,
+            'livres': mostrar, 'mais_livres': len(livres) - len(mostrar),
+            'ocupados': ocupados_turno, 'total': len(horarios),
+        })
+    return {'fechado': None, 'turnos': turnos}
+
+
+def _card_de_hoje(request):
+    """Ambiente do card (o padrão das Configurações, ou o escolhido na lista) e a situação de hoje"""
+    ambientes = list(Ambiente.objects.filter(ativo=True))
+    escolhido = request.GET.get('ambiente_hoje', '')
+    ambiente = (next((a for a in ambientes if str(a.pk) == escolhido), None)
+                or next((a for a in ambientes if a.codigo == regras().ambiente_padrao), None)
+                or (ambientes[0] if ambientes else None))
+    # A troca de ambiente mantém os filtros e a página da lista
+    manter = [(chave, valor) for chave, valor in request.GET.items() if chave != 'ambiente_hoje']
+    return {'ambiente': ambiente, 'ambientes': ambientes, 'manter': manter,
+            'data': timezone.localdate(), **situacao_do_dia(ambiente)}
+
+
 @login_required
 def home_agendamento(request):
     """Página "Reservas" (endereço /): próximos agendamentos, filtros e criação de reserva"""
@@ -246,6 +307,7 @@ def home_agendamento(request):
         'ambientes': Ambiente.objects.all(),
         'segmentos': Segmento.objects.all(),
         'turnos': Horario.TURNO_CHOICES,
+        'card_hoje': _card_de_hoje(request),
     }
     return render(request, 'agendamentos/home.html', contexto)
 

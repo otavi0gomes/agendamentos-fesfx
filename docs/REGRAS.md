@@ -74,6 +74,18 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 3. Para reservar é preciso entrar; depois do login, a reserva abre no horário escolhido.
 4. O administrador pode desligar a página em **Configurações** ⚙.
 
+### Card "Hoje" na página Reservas
+
+1. Mostra os horários de hoje no **ambiente padrão** das Configurações (o Laboratório de Informática); dá para trocar de ambiente na lista do card.
+2. Para cada turno:
+   - **até 2 horários ocupados**: "Horários disponíveis hoje", com todos os livres;
+   - **mais de 2 ocupados**: "Alguns horários disponíveis hoje", com até 3 livres e "e mais N";
+   - **nenhum livre**: "Sem horários disponíveis no turno (Matutino/Vespertino/Noturno)";
+   - **todos os horários já passaram**: "Turno encerrado por hoje".
+3. Horário que já passou não conta como livre (segue a regra "bloquear ao iniciar" das Configurações). O turno da noite só aparece se estiver ligado.
+4. Em domingo, feriado ou recesso, o card diz que a escola está fechada.
+5. Quem pode reservar clica no horário livre e a nova reserva abre já preenchida.
+
 ## 9. Registro de tudo
 
 1. Cada reserva criada, alterada, passada para outro professor, excluída ou restaurada fica registrada, com quem fez, quando e o que mudou.

@@ -101,6 +101,13 @@
       });
    }
 
+   // ----- Listas que já atualizam a página ao trocar (ex.: ambiente na Agenda e no card de hoje) -----
+   document.querySelectorAll('[data-enviar-ao-mudar]').forEach(function (campo) {
+      campo.addEventListener('change', function () {
+         if (campo.form) campo.form.submit();
+      });
+   });
+
    // ----- "Voltar" das páginas de erro: volta no histórico quando houver de onde voltar -----
    document.querySelectorAll('[data-voltar]').forEach(function (link) {
       link.addEventListener('click', function (evento) {

@@ -1,0 +1,48 @@
+{# Card "Hoje no ambiente": horários livres de hoje por turno, no ambiente padrão (ou no escolhido) #}
+<section class="cartao mt card-hoje" aria-labelledby="card-hoje-titulo">
+   <div class="card-hoje-topo">
+      <h2 id="card-hoje-titulo">Hoje{% if card.ambiente %} · {{ card.ambiente.nome }}{% endif %}</h2>
+      {% if card.ambientes|length > 1 %}
+      <form method="get" class="card-hoje-ambiente">
+         {% for chave, valor in card.manter %}<input type="hidden" name="{{ chave }}" value="{{ valor }}">{% endfor %}
+         <label class="sr-only" for="ambiente-hoje">Ambiente</label>
+         <select id="ambiente-hoje" name="ambiente_hoje" data-enviar-ao-mudar>
+            {% for a in card.ambientes %}<option value="{{ a.pk }}"{% if a == card.ambiente %} selected{% endif %}>{{ a.nome }}</option>{% endfor %}
+         </select>
+         <noscript><button type="submit" class="botao botao-pequeno">Ver</button></noscript>
+      </form>
+      {% endif %}
+   </div>
+
+   {% if card.fechado %}
+      <p class="texto-suave">Fechado hoje. {{ card.fechado }}</p>
+   {% elif not card.turnos %}
+      <p class="texto-suave">Nenhum horário cadastrado.</p>
+   {% else %}
+   <ul class="card-hoje-turnos">
+      {% for turno in card.turnos %}
+      <li class="card-hoje-turno" data-situacao="{{ turno.situacao }}">
+         <span class="etiqueta etiqueta-{{ turno.codigo }}">{{ turno.nome }}</span>
+         {% if turno.situacao == 'cheio' %}
+            <span class="card-hoje-aviso">Sem horários disponíveis no turno ({{ turno.nome }})</span>
+         {% elif turno.situacao == 'encerrado' %}
+            <span class="texto-suave">Turno encerrado por hoje</span>
+         {% else %}
+            <span class="card-hoje-rotulo">{% if turno.situacao == 'livres' %}Horários disponíveis hoje:{% else %}Alguns horários disponíveis hoje:{% endif %}</span>
+            <span class="card-hoje-horarios">
+            {% for h in turno.livres %}
+               {% if pode_agendar %}
+               <a class="card-hoje-livre" href="{% url 'home' %}?novo=1&amp;data={{ card.data|date:'Y-m-d' }}&amp;horario={{ h.pk }}&amp;ambiente={{ card.ambiente.pk }}" title="Reservar {{ h }} no {{ card.ambiente.nome }}">{{ h.inicio|time:"H:i" }}</a>
+               {% else %}
+               <span class="card-hoje-livre">{{ h.inicio|time:"H:i" }}</span>
+               {% endif %}
+            {% endfor %}
+            {% if turno.mais_livres %}<span class="texto-suave">e mais {{ turno.mais_livres }}</span>{% endif %}
+            </span>
+         {% endif %}
+      </li>
+      {% endfor %}
+   </ul>
+   {% endif %}
+   <p class="card-hoje-rodape"><a href="{% url 'disponibilidade' %}{% if card.ambiente %}?ambiente={{ card.ambiente.pk }}{% endif %}">Ver a agenda completa</a></p>
+</section>

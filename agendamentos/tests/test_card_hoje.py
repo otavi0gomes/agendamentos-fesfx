@@ -1,0 +1,117 @@
+"""Card "Hoje no ambiente" da página Reservas: horários livres de hoje por turno"""
+from datetime import datetime
+
+from django.urls import reverse
+from django.utils import timezone
+
+from ..models import Horario
+from ..views.agenda import situacao_do_dia
+from .base import BaseTestCase
+
+# Uma segunda-feira (a escola abre) e um domingo (fechado)
+SEGUNDA_CEDO = timezone.make_aware(datetime(2026, 10, 19, 6, 0))
+DOMINGO = timezone.make_aware(datetime(2026, 10, 18, 9, 0))
+
+
+class SituacaoDoDiaTests(BaseTestCase):
+    def setUp(self):
+        self.dia = SEGUNDA_CEDO.date()
+        self.manha = list(Horario.objects.filter(ativo=True, turno=Horario.MATUTINO))
+
+    def turno(self, situacao, codigo=Horario.MATUTINO):
+        return next(t for t in situacao['turnos'] if t['codigo'] == codigo)
+
+    def reservar(self, horarios, ambiente=None):
+        for h in horarios:
+            self.criar_agendamento(data=self.dia, horario=h, ambiente=ambiente or self.lab)
+
+    def test_sem_reservas_mostra_todos_os_livres(self):
+        manha = self.turno(situacao_do_dia(self.lab, SEGUNDA_CEDO))
+        self.assertEqual(manha['situacao'], 'livres')
+        self.assertEqual(manha['livres'], self.manha)
+        self.assertEqual(manha['mais_livres'], 0)
+
+    def test_ate_dois_ocupados_ainda_mostra_todos_os_livres(self):
+        self.reservar(self.manha[:2])
+        manha = self.turno(situacao_do_dia(self.lab, SEGUNDA_CEDO))
+        self.assertEqual(manha['situacao'], 'livres')
+        self.assertEqual(manha['livres'], self.manha[2:])
+
+    def test_mais_de_dois_ocupados_mostra_alguns(self):
+        self.reservar(self.manha[:3])
+        manha = self.turno(situacao_do_dia(self.lab, SEGUNDA_CEDO))
+        self.assertEqual(manha['situacao'], 'alguns')
+        self.assertEqual(manha['livres'], self.manha[3:6])
+        self.assertEqual(manha['mais_livres'], max(0, len(self.manha) - 6))
+
+    def test_todos_ocupados_fica_sem_horarios(self):
+        self.reservar(self.manha)
+        manha = self.turno(situacao_do_dia(self.lab, SEGUNDA_CEDO))
+        self.assertEqual(manha['situacao'], 'cheio')
+        self.assertEqual(manha['livres'], [])
+
+    def test_reservas_de_outro_ambiente_nao_contam(self):
+        self.reservar(self.manha, ambiente=self.sala)
+        self.assertEqual(self.turno(situacao_do_dia(self.lab, SEGUNDA_CEDO))['situacao'], 'livres')
+
+    def test_horarios_que_ja_passaram_nao_aparecem(self):
+        meio_da_manha = timezone.make_aware(datetime(2026, 10, 19, 7, 30))
+        manha = self.turno(situacao_do_dia(self.lab, meio_da_manha))
+        self.assertNotIn(self.manha_1, manha['livres'])
+        self.assertIn(self.manha_2, manha['livres'])
+
+    def test_resto_do_turno_ocupado_fica_sem_horarios(self):
+        # O primeiro horário passou vago; os que faltam estão todos reservados
+        self.reservar(self.manha[1:])
+        meio_da_manha = timezone.make_aware(datetime(2026, 10, 19, 7, 30))
+        self.assertEqual(self.turno(situacao_do_dia(self.lab, meio_da_manha))['situacao'], 'cheio')
+
+    def test_turno_que_acabou_fica_encerrado(self):
+        tarde = timezone.make_aware(datetime(2026, 10, 19, 14, 0))
+        self.assertEqual(self.turno(situacao_do_dia(self.lab, tarde))['situacao'], 'encerrado')
+
+    def test_domingo_fechado(self):
+        situacao = situacao_do_dia(self.lab, DOMINGO)
+        self.assertTrue(situacao['fechado'])
+        self.assertEqual(situacao['turnos'], [])
+
+    def test_noite_desligada_some_do_card(self):
+        from ..models import Configuracao
+        Configuracao.objects.create(pk=1, noturno_ativo=False)
+        codigos = [t['codigo'] for t in situacao_do_dia(self.lab, SEGUNDA_CEDO)['turnos']]
+        self.assertNotIn(Horario.NOTURNO, codigos)
+        self.assertIn(Horario.MATUTINO, codigos)
+
+
+class CardNaPaginaTests(BaseTestCase):
+    def test_card_comeca_no_laboratorio(self):
+        self.client.force_login(self.professor)
+        resposta = self.client.get(reverse('home'))
+        self.assertContains(resposta, 'id="card-hoje-titulo"')
+        self.assertEqual(resposta.context['card_hoje']['ambiente'], self.lab)
+
+    def test_troca_de_ambiente_e_mantem_filtros(self):
+        self.client.force_login(self.professor)
+        resposta = self.client.get(reverse('home'), {'ambiente_hoje': self.sala.pk, 'busca': 'python'})
+        card = resposta.context['card_hoje']
+        self.assertEqual(card['ambiente'], self.sala)
+        self.assertIn(('busca', 'python'), card['manter'])
+        self.assertContains(resposta, 'name="busca" value="python"')
+
+    def test_ambiente_invalido_volta_ao_padrao(self):
+        self.client.force_login(self.professor)
+        resposta = self.client.get(reverse('home'), {'ambiente_hoje': 'xyz'})
+        self.assertEqual(resposta.context['card_hoje']['ambiente'], self.lab)
+
+    def test_horario_livre_leva_para_a_nova_reserva(self):
+        self.client.force_login(self.professor)
+        resposta = self.client.get(reverse('home'))
+        card = resposta.context['card_hoje']
+        livres = [h for t in card['turnos'] for h in t['livres']]
+        if livres:  # hoje pode ser domingo ou já tarde da noite
+            self.assertContains(resposta, f'horario={livres[0].pk}&amp;ambiente={self.lab.pk}')
+
+    def test_sem_permissao_ve_horarios_sem_link(self):
+        self.client.force_login(self.sem_permissao)
+        resposta = self.client.get(reverse('home'))
+        self.assertNotContains(resposta, '?novo=1&amp;data=')

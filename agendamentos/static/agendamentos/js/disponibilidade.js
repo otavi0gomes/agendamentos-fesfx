@@ -4,12 +4,6 @@
 // e a reserva sai com todos eles de uma vez.
 (function () {
    'use strict';
-   document.querySelectorAll('[data-enviar-ao-mudar]').forEach(function (campo) {
-      campo.addEventListener('change', function () {
-         if (campo.form) campo.form.submit();
-      });
-   });
-
    // No celular, a grade com todos os ambientes não cabe: sem um ambiente escolhido,
    // abre direto no que a pessoa mais usa ("Todos os ambientes" continua disponível)
    var navegacao = document.querySelector('[data-ambiente-preferido]');

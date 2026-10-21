@@ -6,6 +6,19 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.25.0] - 2026-10-21
+
+### Adicionado
+- Página **Reservas**: card **"Hoje · Laboratório de Informática"** com os horários de hoje, turno por turno. Começa no ambiente padrão das Configurações e tem uma lista para trocar de ambiente (os filtros da página continuam valendo).
+  - Até 2 horários ocupados no turno: "Horários disponíveis hoje", com todos os livres.
+  - Mais de 2 ocupados: "Alguns horários disponíveis hoje", com até 3 livres e "e mais N".
+  - Nenhum livre: "Sem horários disponíveis no turno (Matutino)" (ou Vespertino/Noturno).
+  - Turno que já acabou: "Turno encerrado por hoje". Em domingo ou feriado: "Fechado hoje".
+  - Clicar num horário livre abre a nova reserva já com a data, o ambiente e o horário. Tem também o link "Ver a agenda completa".
+
+### Alterado
+- Listas que atualizam a página ao trocar de opção agora funcionam em qualquer tela (o código saiu da Agenda e foi para o arquivo comum).
+
 ## [2.24.3] - 2026-10-21
 
 ### Alterado

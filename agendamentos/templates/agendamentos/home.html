@@ -64,6 +64,8 @@
    </div>
 </section>
 
+{% include 'agendamentos/partials/card_hoje.html' with card=card_hoje %}
+
 <details class="cartao mt filtros-recolhiveis" open data-recolher-no-celular{% if filtros_ativos %} data-filtros-ativos{% endif %}>
    <summary>Filtros{% if filtros_ativos %} (ativos){% endif %}</summary>
    <form method="get" class="filtros filtros-5" aria-label="Filtrar agendamentos">
