@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.23.4] - 2026-10-21
+
+### Alterado
+- No tema escuro, o **logo FESFX fica branco e sem a caixa branca** que aparecia atrás dele (topo das telas, login, cadastro, páginas de erro e horários públicos). No tema claro continua azul, sobre fundo transparente.
+
 ## [2.23.3] - 2026-10-21
 
 ### Alterado

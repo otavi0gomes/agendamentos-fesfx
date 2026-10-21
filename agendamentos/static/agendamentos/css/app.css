@@ -106,9 +106,9 @@ p { margin: 0 0 .75rem; }
    flex-shrink: 0;
 }
 .marca img { height: 36px; width: auto; }
-/* O logo é azul sobre transparente: no tema escuro ganha um fundo claro */
+/* O logo é azul sobre fundo transparente; no tema escuro fica branco (sem caixa de fundo) */
 :root[data-tema="escuro"] .marca img,
-:root[data-tema="escuro"] .acesso-marca img { background: #fff; border-radius: 6px; padding: 3px 6px; }
+:root[data-tema="escuro"] .acesso-marca img { filter: brightness(0) invert(1); }
 .icone { width: 1.15rem; height: 1.15rem; display: block; }
 .marca span { font-size: .95rem; }
 
