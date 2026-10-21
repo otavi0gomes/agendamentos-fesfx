@@ -8,7 +8,7 @@ from django.utils import timezone
 
 from datetime import timedelta
 
-from .config import regras
+from .config import horarios_em_uso, regras
 from .dias import horario_passou, motivo_fechado
 from .models import Agendamento, Ambiente, Horario, Segmento, Turma
 from .usuarios import nome_exibicao, normalizar_email, separar_nome, sincronizar_username
@@ -227,7 +227,7 @@ class AgendamentoForm(forms.ModelForm):
       self.usuario = usuario
 
       ambientes = Ambiente.objects.filter(ativo=True)
-      horarios = Horario.objects.filter(ativo=True)
+      horarios = horarios_em_uso()  # sem os da noite, se o turno estiver desligado
       # Turmas ativas do ano letivo atual em diante (as de anos anteriores ficam só no histórico)
       turmas = Turma.objects.filter(ativo=True, ano__gte=timezone.localdate().year)
       # Ao editar, mantém visível um ambiente/horário/turma que tenha sido desativado depois

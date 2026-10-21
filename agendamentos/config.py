@@ -1,7 +1,7 @@
 """Regras do sistema ajustáveis pela tela "Configurações" (só administrador).
 
 Enquanto ninguém salvar a tela, valem os valores do .env (RESERVA_MAX_DIAS,
-HORARIO_BLOQUEIA_AO_INICIAR, DIAS_FECHADOS, AMBIENTE_PADRAO, CADASTRO_DOMINIOS, AGENDA_PUBLICA).
+HORARIO_BLOQUEIA_AO_INICIAR, DIAS_FECHADOS, AMBIENTE_PADRAO, CADASTRO_DOMINIOS, AGENDA_PUBLICA, NOTURNO_ATIVO).
 Depois de salva, vale o que está no banco.
 
 Para não consultar o banco a cada uso, as regras ficam em memória por até
@@ -23,6 +23,7 @@ class Regras:
     ambiente_padrao: str             # código do ambiente que já vem escolhido
     cadastro_dominios: tuple         # domínios aceitos no cadastro (vazio = qualquer)
     agenda_publica: bool             # página de horários sem login ligada
+    noturno_ativo: bool              # horários do turno da noite aparecem para reservar
 
 
 _memoria = {'linha': None, 'expira': 0.0}
@@ -36,6 +37,7 @@ def regras_do_env():
         ambiente_padrao=settings.AMBIENTE_PADRAO,
         cadastro_dominios=tuple(settings.CADASTRO_DOMINIOS),
         agenda_publica=settings.AGENDA_PUBLICA,
+        noturno_ativo=settings.NOTURNO_ATIVO,
     )
 
 
@@ -67,4 +69,14 @@ def regras():
         ambiente_padrao=linha.ambiente_padrao.codigo if linha.ambiente_padrao else settings.AMBIENTE_PADRAO,
         cadastro_dominios=linha.lista_dominios(),
         agenda_publica=linha.agenda_publica,
+        noturno_ativo=linha.noturno_ativo,
     )
+
+
+def horarios_em_uso():
+    """Horários ativos que podem ser reservados agora (sem os da noite, se o turno estiver desligado)"""
+    from .models import Horario
+    horarios = Horario.objects.filter(ativo=True)
+    if not regras().noturno_ativo:
+        horarios = horarios.exclude(turno=Horario.NOTURNO)
+    return horarios

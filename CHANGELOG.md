@@ -6,6 +6,15 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.24.0] - 2026-10-21
+
+**Exige `python manage.py migrate`** (migração 0023, só um campo novo nas configurações).
+
+### Adicionado
+- **Turno da noite liga e desliga** em **Configurações** ("Turno da noite disponível") ou com `NOTURNO_ATIVO` no `.env`. Desligado, os horários da noite somem da nova reserva, da Agenda e da página pública de horários, e o sistema recusa reservas nesses horários mesmo por endereço montado à mão.
+  - As reservas da noite que já existem continuam valendo, aparecem em Reservas e podem ser editadas.
+  - Ao desligar, o sistema avisa quantas reservas futuras da noite existem.
+
 ## [2.23.4] - 2026-10-21
 
 ### Alterado

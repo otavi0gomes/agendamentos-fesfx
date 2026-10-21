@@ -147,6 +147,11 @@ class Configuracao(models.Model):
         'domínios aceitos no cadastro', max_length=255, blank=True,
         help_text='Separados por vírgula, ex.: csfx.com.br. Vazio = qualquer e-mail.',
     )
+    noturno_ativo = models.BooleanField(
+        'turno da noite disponível', default=True,
+        help_text='Desmarcado: os horários da noite somem da nova reserva, da Agenda e da página pública. '
+                  'As reservas da noite que já existem continuam valendo.',
+    )
     agenda_publica = models.BooleanField(
         'mostrar os horários sem login', default=True,
         help_text='Página "Horários dos ambientes": qualquer pessoa vê o que está livre ou ocupado '

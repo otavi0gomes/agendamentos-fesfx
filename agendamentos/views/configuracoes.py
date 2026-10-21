@@ -3,9 +3,9 @@
 from django.contrib import messages
 from django.shortcuts import redirect, render
 
-from ..config import regras_do_env
+from ..config import regras, regras_do_env
 from ..forms_config import ConfiguracaoForm
-from ..models import Ambiente, Configuracao
+from ..models import Agendamento, Ambiente, Configuracao, Horario
 from ..utils import exibir_erros_formulario
 from .usuarios import superusuario_obrigatorio
 
@@ -23,6 +23,7 @@ def _configuracao_atual():
         ambiente_padrao=Ambiente.objects.filter(codigo=env.ambiente_padrao).first(),
         cadastro_dominios=', '.join(env.cadastro_dominios),
         agenda_publica=env.agenda_publica,
+        noturno_ativo=env.noturno_ativo,
     ), False
 
 
@@ -32,10 +33,16 @@ def configuracoes(request):
     form = ConfiguracaoForm(request.POST or None, instance=config)
     if request.method == 'POST':
         if form.is_valid():
+            noturno_antes = regras().noturno_ativo
             config = form.save(commit=False)
             config.atualizado_por = request.user
             config.save()
             messages.success(request, 'Configurações salvas. Já valem para as próximas reservas.')
+            if noturno_antes and not config.noturno_ativo:
+                noite = Agendamento.objects.futuros().filter(horario__turno=Horario.NOTURNO).count()
+                if noite:
+                    messages.warning(request, f'Turno da noite desligado. Já existem {noite} reserva(s) futuras à noite: '
+                                              'elas continuam valendo e aparecem em Reservas.')
             return redirect('configuracoes')
         exibir_erros_formulario(request, form)
     return render(request, 'agendamentos/configuracoes.html', {'form': form, 'config': config, 'salva': salva})

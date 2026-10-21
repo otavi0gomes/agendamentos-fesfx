@@ -11,7 +11,7 @@ from .base import BaseTestCase
 
 
 def dados(**campos):
-    base = {'reserva_max_dias': 60, 'horario_bloqueia_ao_iniciar': 'on', 'dias_fechados': ['6'],
+    base = {'reserva_max_dias': 60, 'horario_bloqueia_ao_iniciar': 'on', 'dias_fechados': ['6'], 'noturno_ativo': '',
             'ambiente_padrao': '', 'cadastro_dominios': ''}
     base.update(campos)
     return base
@@ -103,3 +103,55 @@ class MemoriaDasConfiguracoesTest(BaseTestCase):
         Configuracao(reserva_max_dias=7).save()
         self.assertEqual(regras().reserva_max_dias, 7)  # salvar limpou a memória
         esquecer()
+
+
+class TurnoNoturnoTest(BaseTestCase):
+    def desligar(self):
+        Configuracao(noturno_ativo=False).save()
+
+    def turnos_do_formulario(self, **kw):
+        form = AgendamentoForm(usuario=self.professor, **kw)
+        return [g['codigo'] for g in form.horarios_por_turno()], form
+
+    def test_ligado_mostra_a_noite(self):
+        turnos, _ = self.turnos_do_formulario()
+        self.assertIn('NOTURNO', turnos)
+
+    def test_desligado_some_da_reserva_da_agenda_e_da_pagina_publica(self):
+        self.desligar()
+        turnos, _ = self.turnos_do_formulario()
+        self.assertEqual(turnos, ['MATUTINO', 'VESPERTINO'])
+        form = AgendamentoForm(data=self.dados_formulario(horario=self.noite_1.pk), usuario=self.professor)
+        self.assertIn('horario', form.errors)  # nem com o endereço montado à mão
+        self.entrar(self.professor)
+        grade = self.client.get(reverse('disponibilidade'), {'data': self.daqui_5.isoformat()})
+        self.assertNotIn(self.noite_1, [l['horario'] for l in grade.context['linhas']])
+        self.assertNotContains(grade, 'Noturno</span>')
+        self.client.logout()
+        publica = self.client.get(reverse('agenda_publica'), {'data': self.daqui_5.isoformat()})
+        self.assertNotIn(self.noite_1, [l['horario'] for l in publica.context['linhas']])
+
+    def test_reserva_da_noite_que_ja_existe_continua_e_pode_ser_editada(self):
+        reserva = self.criar_agendamento(horario=self.noite_1, aula='Aula da noite')
+        self.desligar()
+        self.entrar(self.professor)
+        self.assertContains(self.client.get(reverse('home')), 'Aula da noite')
+        turnos, _ = self.turnos_do_formulario(instance=reserva)
+        self.assertIn('NOTURNO', turnos)
+        dados = self.dados_formulario(horario=self.noite_1.pk, turma=reserva.turma.pk, aula='Aula da noite editada')
+        self.assertTrue(AgendamentoForm(data=dados, instance=reserva, usuario=self.professor).is_valid())
+
+    def test_desligar_avisa_das_reservas_da_noite(self):
+        self.criar_agendamento(horario=self.noite_1)
+        self.entrar(self.admin)
+        resposta = self.client.post(reverse('configuracoes'), dados(), follow=True)  # noturno desmarcado
+        self.assertFalse(regras().noturno_ativo)
+        self.assertContains(resposta, 'Já existem 1 reserva(s) futuras à noite')
+        resposta = self.client.post(reverse('configuracoes'), dados(noturno_ativo='on'), follow=True)
+        self.assertTrue(regras().noturno_ativo)
+        self.assertNotContains(resposta, 'futuras à noite')
+
+    @override_settings(NOTURNO_ATIVO=False)
+    def test_pode_vir_desligado_pelo_env(self):
+        turnos, _ = self.turnos_do_formulario()
+        self.assertNotIn('NOTURNO', turnos)

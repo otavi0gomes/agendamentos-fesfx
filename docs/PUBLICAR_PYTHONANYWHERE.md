@@ -216,7 +216,7 @@ pip install -r requirements.txt && python manage.py migrate && python manage.py 
 
 ### Atualizar da 2.10 (ou anterior) para a 2.20 ou mais nova
 
-Esta atualização tem **9 migrações**, e três delas mexem nos dados. Siga na ordem e não pule o backup.
+Esta atualização tem **10 migrações**, e três delas mexem nos dados. Siga na ordem e não pule o backup.
 
 | Migração | O que faz |
 |---|---|
@@ -229,6 +229,7 @@ Esta atualização tem **9 migrações**, e três delas mexem nos dados. Siga na
 | 0020 | Tabela da tela Configurações |
 | 0021 | Histórico de alterações das reservas |
 | 0022 | Liga/desliga da página de horários sem login |
+| 0023 | Liga/desliga do turno da noite |
 
 **1. Backup do banco** (no Bash do PythonAnywhere):
 
@@ -238,10 +239,10 @@ cd ~/agendamentos && workon agendamentos && python -c "import sqlite3; o=sqlite3
 
 O arquivo `backup-antes-2.20.sqlite3` precisa aparecer na listagem, com tamanho maior que zero.
 
-**2. Código novo.** Na aba **Files**, envie `agendamentos-v2.23.4.zip` para a pasta `publicar`. Depois, no Bash:
+**2. Código novo.** Na aba **Files**, envie `agendamentos-v2.24.0.zip` para a pasta `publicar`. Depois, no Bash:
 
 ```bash
-cd ~ && unzip -o -q publicar/agendamentos-v2.23.4.zip
+cd ~ && unzip -o -q publicar/agendamentos-v2.24.0.zip
 ```
 
 O `-o` sobrescreve os arquivos do sistema; o `.env` e o `db.sqlite3` não estão no pacote e continuam como estão.
@@ -252,7 +253,7 @@ O `-o` sobrescreve os arquivos do sistema; o `.env` e o `db.sqlite3` não estão
 cd ~/agendamentos && workon agendamentos && pip install -r requirements.txt && python manage.py migrate && python manage.py collectstatic --noinput
 ```
 
-No fim do `migrate` devem aparecer as linhas `Applying agendamentos.0014...` até `0022... OK`, sem erro.
+No fim do `migrate` devem aparecer as linhas `Applying agendamentos.0014...` até `0023... OK`, sem erro.
 
 **4. Conferir antes de abrir para todos:**
 

@@ -26,11 +26,12 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 1. **Não existe reserva dupla:** o mesmo ambiente, na mesma data e no mesmo horário, só pode ter uma reserva.
 2. **Não se reserva no passado.** Para hoje, o horário deixa de aceitar reserva **quando a aula começa** ⚙ (pode ser mudado para "quando a aula termina").
 3. **Até quando:** professores e coordenação reservam até **60 dias à frente** ⚙. O administrador não tem limite.
-4. **Dias sem aula:** não há reserva aos **domingos** ⚙ nem nos dias marcados em **Dias sem aula** (feriados, recessos e férias).
-5. **Turma:** precisa estar ativa e ser do **ano letivo da data** da reserva (a turma "71" de 2026 não serve para uma data de 2027). O segmento (EF I, EF II, EM, Outros) vem da turma.
-6. **Vários horários no mesmo dia:** dá para reservar vários horários do mesmo ambiente de uma vez. Se algum já estiver ocupado, o sistema mostra quais e deixa criar só os livres.
-7. **Reservas que se repetem** (só o administrador): diárias ou semanais, até 365 vezes. Dias sem aula são pulados e não contam. Se alguma data estiver ocupada, o sistema lista e pergunta se deve criar só as livres. A série é gravada inteira ou nada.
-8. **Em nome de outro professor** (só o administrador): a reserva fica com o professor escolhido, que recebe um e-mail.
+4. **Turno da noite:** pode ser desligado ⚙. Desligado, ninguém reserva à noite; as reservas da noite já feitas continuam valendo.
+5. **Dias sem aula:** não há reserva aos **domingos** ⚙ nem nos dias marcados em **Dias sem aula** (feriados, recessos e férias).
+6. **Turma:** precisa estar ativa e ser do **ano letivo da data** da reserva (a turma "71" de 2026 não serve para uma data de 2027). O segmento (EF I, EF II, EM, Outros) vem da turma.
+7. **Vários horários no mesmo dia:** dá para reservar vários horários do mesmo ambiente de uma vez. Se algum já estiver ocupado, o sistema mostra quais e deixa criar só os livres.
+8. **Reservas que se repetem** (só o administrador): diárias ou semanais, até 365 vezes. Dias sem aula são pulados e não contam. Se alguma data estiver ocupada, o sistema lista e pergunta se deve criar só as livres. A série é gravada inteira ou nada.
+9. **Em nome de outro professor** (só o administrador): a reserva fica com o professor escolhido, que recebe um e-mail.
 
 ## 3. Alterar uma reserva
 

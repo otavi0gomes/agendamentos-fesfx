@@ -25,6 +25,10 @@
          <label class="caixa-selecao">{{ form.horario_bloqueia_ao_iniciar }} {{ form.horario_bloqueia_ao_iniciar.label|capfirst }}</label>
          <span class="campo-ajuda">{{ form.horario_bloqueia_ao_iniciar.help_text }}</span>
       </div>
+      <div class="campo">
+         <label class="caixa-selecao">{{ form.noturno_ativo }} {{ form.noturno_ativo.label|capfirst }}</label>
+         <span class="campo-ajuda">{{ form.noturno_ativo.help_text }}</span>
+      </div>
       {% include 'agendamentos/partials/campo.html' with campo=form.ambiente_padrao %}
 
       <fieldset class="campo">

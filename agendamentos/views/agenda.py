@@ -14,7 +14,7 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET, require_POST
 
-from ..config import regras
+from ..config import horarios_em_uso, regras
 from ..dias import dias_fechados_js, dias_sem_aula, horario_passou, motivo_fechado, proximo_dia_aberto
 from ..forms import AgendamentoForm
 from ..models import Agendamento, Ambiente, HistoricoReserva, Horario, Segmento
@@ -539,7 +539,7 @@ def montar_grade(request, data, so_ocupacao=False):
     reserva (turma, aula, professor) nem são carregados, então não há como aparecerem.
     """
     todos_ambientes = list(Ambiente.objects.filter(ativo=True))
-    horarios = list(Horario.objects.filter(ativo=True))
+    horarios = list(horarios_em_uso())
 
     # No celular a grade com todos os ambientes não cabe: dá para ver um ambiente só
     escolhido = request.GET.get('ambiente', '')
