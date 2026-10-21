@@ -23,11 +23,16 @@ def _email_em_uso(email, exceto=None):
 
 
 class RegistroForm(UserCreationForm):
-   """Cadastro de usuário comum: só nome, e-mail e senha (o e-mail é o login)"""
+   """Cadastro de usuário comum: nome, sobrenome, e-mail e senha (o e-mail é o login)"""
    nome = forms.CharField(
       max_length=150,
       label='Nome',
-      widget=forms.TextInput(attrs={'placeholder': 'Seu nome completo', 'autocomplete': 'name'}),
+      widget=forms.TextInput(attrs={'placeholder': 'Seu nome', 'autocomplete': 'given-name'}),
+   )
+   sobrenome = forms.CharField(
+      max_length=150,
+      label='Sobrenome',
+      widget=forms.TextInput(attrs={'placeholder': 'Seu sobrenome', 'autocomplete': 'family-name'}),
    )
    email = forms.EmailField(
       label='E-mail',
@@ -42,7 +47,7 @@ class RegistroForm(UserCreationForm):
       model = User
       fields = ('email',)
 
-   field_order = ('nome', 'email', 'password1', 'password2')
+   field_order = ('nome', 'sobrenome', 'email', 'password1', 'password2')
 
    def __init__(self, *args, **kwargs):
       super().__init__(*args, **kwargs)
@@ -66,7 +71,8 @@ class RegistroForm(UserCreationForm):
    def _post_clean(self):
       # Preenche nome e login interno antes da validação da senha, que compara a
       # senha com os dados da pessoa (ex.: não pode ser parecida com o nome)
-      self.instance.first_name, self.instance.last_name = separar_nome(self.cleaned_data.get('nome'))
+      self.instance.first_name = ' '.join((self.cleaned_data.get('nome') or '').split())
+      self.instance.last_name = ' '.join((self.cleaned_data.get('sobrenome') or '').split())
       super()._post_clean()
       sincronizar_username(self.instance)
 

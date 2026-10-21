@@ -61,7 +61,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 
 ## 7. Contas e acesso
 
-1. O cadastro só vale depois de confirmar o e-mail com um código (válido por 1 hora). O cadastro pode ser limitado a e-mails da escola ⚙.
+1. O cadastro pede nome, sobrenome, e-mail e senha, e só vale depois de confirmar o e-mail com um código (válido por 1 hora). O cadastro pode ser limitado a e-mails da escola ⚙.
 2. Para entrar: e-mail, senha e um código enviado por e-mail. O navegador pode ser marcado como confiável por 30 dias.
 3. Depois de 5 tentativas erradas, o login fica bloqueado por 15 minutos.
 4. A sessão termina ao fechar o navegador ou depois de 8 horas sem uso.

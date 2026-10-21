@@ -12,7 +12,7 @@ from .base import SENHA, BaseTestCase
 class RegistroTest(BaseTestCase):
     def registrar(self, **campos):
         dados = {
-            'nome': 'Novo Professor', 'email': 'Novo@Example.com',
+            'nome': 'Novo', 'sobrenome': 'Professor', 'email': 'Novo@Example.com',
             'password1': 'SenhaForte#2026', 'password2': 'SenhaForte#2026',
         }
         dados.update(campos)
@@ -21,10 +21,30 @@ class RegistroTest(BaseTestCase):
     def mensagens(self, resposta):
         return [str(m) for m in resposta.context['messages']]
 
-    def test_cadastro_pede_so_nome_email_e_senha(self):
+    def test_cadastro_pede_nome_sobrenome_email_e_senha(self):
         campos = list(self.client.get(reverse('registrar')).context['form'].fields)
-        self.assertEqual(campos, ['nome', 'email', 'password1', 'password2'])
-        self.assertNotContains(self.client.get(reverse('registrar')), 'Nome de usuário')
+        self.assertEqual(campos, ['nome', 'sobrenome', 'email', 'password1', 'password2'])
+        resposta = self.client.get(reverse('registrar'))
+        self.assertNotContains(resposta, 'Nome de usuário')
+        self.assertContains(resposta, 'autocomplete="given-name"')
+        self.assertContains(resposta, 'autocomplete="family-name"')
+
+    def test_nome_e_sobrenome_vao_separados_para_a_conta(self):
+        from django.contrib.auth.models import User
+        self.client.post(reverse('registrar'), {
+            'nome': '  Maria  Clara ', 'sobrenome': 'de  Souza', 'email': 'maria@example.com',
+            'password1': 'SenhaForte#2026', 'password2': 'SenhaForte#2026',
+        })
+        conta = User.objects.get(email='maria@example.com')
+        self.assertEqual((conta.first_name, conta.last_name), ('Maria Clara', 'de Souza'))
+
+    def test_sobrenome_e_obrigatorio(self):
+        resposta = self.client.post(reverse('registrar'), {
+            'nome': 'Maria', 'sobrenome': '', 'email': 'maria@example.com',
+            'password1': 'SenhaForte#2026', 'password2': 'SenhaForte#2026',
+        }, follow=True)
+        self.assertIn('sobrenome', resposta.context['form'].errors)
+        self.assertContains(resposta, 'O campo sobrenome é obrigatório.')
 
     def test_registro_usa_email_como_login(self):
         self.assertRedirects(self.registrar(), reverse('confirmar_cadastro'))

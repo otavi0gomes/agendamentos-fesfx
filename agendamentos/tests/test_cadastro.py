@@ -22,7 +22,7 @@ class CadastroComConfirmacaoTest(BaseTestCase):
 
     def cadastrar(self, email='nova@example.com', nome='Nova Pessoa', senha=SENHA_NOVA):
         return self.client.post(reverse('registrar'), {
-            'nome': nome, 'email': email, 'password1': senha, 'password2': senha,
+            'nome': nome.split()[0], 'sobrenome': ' '.join(nome.split()[1:]) or 'Teste', 'email': email, 'password1': senha, 'password2': senha,
         })
 
     def logado(self):

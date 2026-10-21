@@ -27,7 +27,7 @@ class CadastroBordasTest(BaseTestCase):
 
     def cadastrar(self, email='nova@example.com'):
         return self.client.post(reverse('registrar'), {
-            'nome': 'Nova Pessoa', 'email': email, 'password1': SENHA_NOVA, 'password2': SENHA_NOVA,
+            'nome': 'Nova', 'sobrenome': 'Pessoa', 'email': email, 'password1': SENHA_NOVA, 'password2': SENHA_NOVA,
         }, follow=True)
 
     def vencer(self, chave):

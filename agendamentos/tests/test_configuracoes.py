@@ -66,7 +66,7 @@ class TelaConfiguracoesTest(BaseTestCase):
         self.assertIn('10 dias à frente', AgendamentoForm(data=longe, usuario=self.professor).errors['data'][0])
         # Cadastro restrito aos domínios
         self.client.post(reverse('configuracoes'), dados(cadastro_dominios='csfx.com.br'))
-        form = RegistroForm(data={'nome': 'X', 'email': 'x@gmail.com', 'password1': 'Senha#Forte1', 'password2': 'Senha#Forte1'})
+        form = RegistroForm(data={'nome': 'X', 'sobrenome': 'Y', 'email': 'x@gmail.com', 'password1': 'Senha#Forte1', 'password2': 'Senha#Forte1'})
         self.assertIn('email', form.errors)
 
     def test_zero_dias_e_sem_limite(self):

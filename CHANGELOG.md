@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.23.2] - 2026-10-21
+
+### Alterado
+- **Criar conta** pede **Nome** e **Sobrenome** em campos separados, lado a lado (no celular, um embaixo do outro), em vez de um único "Nome". Os dois são obrigatórios e o navegador já sugere o preenchimento.
+
 ## [2.23.1] - 2026-10-21
 
 ### Alterado

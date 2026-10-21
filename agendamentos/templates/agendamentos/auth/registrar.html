@@ -7,7 +7,10 @@
 {% block conteudo %}
 <form method="post" class="formulario" novalidate>
    {% csrf_token %}
-   {% include 'agendamentos/partials/campo.html' with campo=form.nome %}
+   <div class="formulario formulario-2col">
+      {% include 'agendamentos/partials/campo.html' with campo=form.nome %}
+      {% include 'agendamentos/partials/campo.html' with campo=form.sobrenome %}
+   </div>
    {% include 'agendamentos/partials/campo.html' with campo=form.email %}
    {% include 'agendamentos/partials/campo.html' with campo=form.password1 %}
    {% include 'agendamentos/partials/campo.html' with campo=form.password2 %}
