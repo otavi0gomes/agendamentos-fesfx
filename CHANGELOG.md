@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.26.1] - 2026-10-21
+
+### Alterado
+- Com "bloquear o horário quando a aula começa" desligado em Configurações, o horário de hoje cuja aula já começou continua aceitando reserva até terminar, mas agora aparece **"em andamento"** (em laranja) no card Hoje, na Agenda e na página sem login.
+
 ## [2.26.0] - 2026-10-21
 
 ### Adicionado

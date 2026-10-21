@@ -386,6 +386,9 @@ option:disabled { color: var(--texto-suave); }
 a.card-hoje-livre:hover, a.card-hoje-livre:focus-visible { background: var(--cor-sucesso-suave); border-style: solid; }
 .card-hoje-aviso { color: var(--cor-perigo); font-weight: 500; }
 .card-hoje-avise { display: inline; }
+/* Horário cuja aula já começou, mas ainda aceita reserva (bloqueio no início desligado) */
+.card-hoje-andamento { border-color: var(--cor-aviso); color: var(--cor-aviso); }
+.card-hoje-andamento small { font-weight: 500; font-size: .72rem; }
 .card-hoje-rodape { margin: .75rem 0 0; font-size: .85rem; }
 
 /* ---------- Ocupação dos ambientes (Relatórios) ---------- */
@@ -411,6 +414,7 @@ a.card-hoje-livre:hover, a.card-hoje-livre:focus-visible { background: var(--cor
 :root[data-tema="escuro"] .etiqueta-VESPERTINO { background: #123528; color: #6fd7ad; }
 :root[data-tema="escuro"] .etiqueta-NOTURNO { background: #2a2350; color: #b8a8f5; }
 .etiqueta-neutra { background: var(--superficie-2); color: var(--texto-suave); }
+.etiqueta-andamento { background: var(--cor-aviso-suave); color: var(--cor-aviso); margin-left: .35rem; }
 .etiqueta-turno { margin-left: .4rem; font-size: .7rem; padding: .05rem .5rem; vertical-align: middle; }
 .etiqueta-turno[hidden] { display: none; }
 /* Listas de horário e de turma. Nos navegadores que permitem (Chrome/Edge recentes), a lista

@@ -10,7 +10,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET
 
 from ..config import horarios_em_uso, regras
-from ..dias import horario_passou, motivo_ambiente_bloqueado, motivo_fechado
+from ..dias import em_andamento, horario_passou, motivo_ambiente_bloqueado, motivo_fechado
 from ..forms import AgendamentoForm
 from ..models import Agendamento, Ambiente, DiaSemAula, Horario
 
@@ -80,12 +80,13 @@ def montar_grade(request, data, so_ocupacao=False):
     linhas = []
     for horario in horarios:
         encerrado = data < agora.date() or (data == agora.date() and horario_passou(horario, agora.time(), bloquear))
+        andamento = not encerrado and data == agora.date() and em_andamento(horario, agora.time())
         celulas = []
         for amb in ambientes:
             ocupado = ocupados.get((amb.pk, horario.pk))
             celulas.append({'ambiente': amb, 'ocupado': bool(ocupado), 'bloqueado': bloqueios.get(amb.pk),
                             'agendamento': None if so_ocupacao else ocupado})
-        linhas.append({'horario': horario, 'encerrado': encerrado, 'celulas': celulas})
+        linhas.append({'horario': horario, 'encerrado': encerrado, 'em_andamento': andamento, 'celulas': celulas})
 
     return {
         'data': data,

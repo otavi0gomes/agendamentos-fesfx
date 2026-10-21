@@ -15,7 +15,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from ..config import horarios_em_uso, regras
-from ..dias import horario_passou, motivo_ambiente_bloqueado, motivo_fechado, proximo_dia_aberto
+from ..dias import em_andamento, horario_passou, motivo_ambiente_bloqueado, motivo_fechado, proximo_dia_aberto
 from ..forms import AgendamentoForm
 from ..models import Agendamento, Ambiente, HistoricoReserva, Horario, InteresseHorario, Segmento
 from ..permissoes import pode_agendar, pode_alterar, pode_excluir
@@ -102,6 +102,8 @@ def situacao_do_dia(ambiente, agora=None):
             'codigo': codigo, 'nome': nomes[codigo], 'situacao': situacao,
             'livres': mostrar, 'mais_livres': len(livres) - len(mostrar),
             'ocupados': ocupados_turno, 'total': len(horarios),
+            # Livres cuja aula já começou (só acontece com o bloqueio no início desligado)
+            'em_andamento': {h.pk for h in mostrar if em_andamento(h, agora.time())},
         })
     return {'fechado': None, 'turnos': turnos}
 

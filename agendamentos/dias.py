@@ -77,6 +77,14 @@ def horario_passou(horario, agora, bloquear_ao_iniciar=None):
     return limite <= agora
 
 
+def em_andamento(horario, agora):
+    """A aula desse horário já começou e ainda não terminou (agora é a hora do dia de hoje).
+
+    Com "bloquear o horário quando a aula começa" desligado, ele ainda aceita reserva até o fim.
+    """
+    return horario.inicio <= agora < horario.fim
+
+
 def dias_fechados_js():
     """Os dias da semana fechados na numeração do JavaScript (0 = domingo)"""
     return sorted((dia + 1) % 7 for dia in regras().dias_fechados)

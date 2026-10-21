@@ -157,3 +157,33 @@ class InterfaceReservasTests(BaseTestCase):
         self.assertEqual(len(dados['icons']), 2)
         self.client.force_login(self.professor)
         self.assertContains(self.client.get(reverse('home')), 'rel="manifest"')
+
+
+class EmAndamentoTests(BaseTestCase):
+    """Com o bloqueio no início desligado, o horário que já começou continua livre, marcado "em andamento" """
+
+    def setUp(self):
+        from ..models import Configuracao
+        Configuracao.objects.create(pk=1, horario_bloqueia_ao_iniciar=False)
+        self.as_7_30 = timezone.make_aware(datetime(2026, 10, 19, 7, 30))  # segunda, aula das 07:00 em andamento
+
+    def test_card_marca_o_horario_que_ja_comecou(self):
+        manha = next(t for t in situacao_do_dia(self.lab, self.as_7_30)['turnos'] if t['codigo'] == Horario.MATUTINO)
+        self.assertIn(self.manha_1, manha['livres'])
+        self.assertEqual(manha['em_andamento'], {self.manha_1.pk})
+
+    def test_com_bloqueio_no_inicio_ele_some(self):
+        from ..models import Configuracao
+        Configuracao.objects.filter(pk=1).update(horario_bloqueia_ao_iniciar=True)
+        manha = next(t for t in situacao_do_dia(self.lab, self.as_7_30)['turnos'] if t['codigo'] == Horario.MATUTINO)
+        self.assertNotIn(self.manha_1, manha['livres'])
+        self.assertEqual(manha['em_andamento'], set())
+
+    def test_agenda_mostra_em_andamento(self):
+        from unittest import mock
+        hoje_7_30 = timezone.make_aware(datetime.combine(timezone.localdate(), self.manha_1.inicio)) + timezone.timedelta(minutes=30)
+        self.client.force_login(self.professor)
+        with mock.patch('django.utils.timezone.now', return_value=hoje_7_30):
+            resposta = self.client.get(reverse('disponibilidade'))
+        self.assertContains(resposta, 'etiqueta-andamento', count=1)
+        self.assertContains(resposta, 'linha-andamento')

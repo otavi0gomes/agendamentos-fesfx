@@ -89,7 +89,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
    - **mais de 2 ocupados**: "Alguns horários disponíveis hoje", com até 3 livres e "e mais N";
    - **nenhum livre**: "Sem horários disponíveis no turno (Matutino/Vespertino/Noturno)";
    - **todos os horários já passaram**: "Turno encerrado por hoje".
-3. Horário que já passou não conta como livre (segue a regra "bloquear ao iniciar" das Configurações). O turno da noite só aparece se estiver ligado.
+3. Horário que já passou não conta como livre (segue a regra "bloquear ao iniciar" das Configurações). Com essa regra desligada, o horário cuja aula já começou continua livre até terminar, marcado "em andamento" (também na Agenda). O turno da noite só aparece se estiver ligado.
 4. Em domingo, feriado ou recesso, o card diz que a escola está fechada.
 5. Quem pode reservar clica no horário livre e a nova reserva abre já preenchida.
 

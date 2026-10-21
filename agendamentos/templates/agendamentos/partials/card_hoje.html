@@ -49,9 +49,13 @@
             <span class="card-hoje-horarios">
             {% for h in turno.livres %}
                {% if pode_agendar %}
-               <a class="card-hoje-livre" href="{% url 'home' %}?novo=1&amp;data={{ card.data|date:'Y-m-d' }}&amp;horario={{ h.pk }}&amp;ambiente={{ card.ambiente.pk }}" title="Reservar {{ h }} no {{ card.ambiente.nome }}">{{ h.inicio|time:"H:i" }}</a>
+               {% if h.pk in turno.em_andamento %}
+               <a class="card-hoje-livre card-hoje-andamento" href="{% url 'home' %}?novo=1&amp;data={{ card.data|date:'Y-m-d' }}&amp;horario={{ h.pk }}&amp;ambiente={{ card.ambiente.pk }}" title="Aula já começou ({{ h }}); ainda dá para reservar até {{ h.fim|time:'H:i' }}">{{ h.inicio|time:"H:i" }} <small>em andamento</small></a>
                {% else %}
-               <span class="card-hoje-livre">{{ h.inicio|time:"H:i" }}</span>
+               <a class="card-hoje-livre" href="{% url 'home' %}?novo=1&amp;data={{ card.data|date:'Y-m-d' }}&amp;horario={{ h.pk }}&amp;ambiente={{ card.ambiente.pk }}" title="Reservar {{ h }} no {{ card.ambiente.nome }}">{{ h.inicio|time:"H:i" }}</a>
+               {% endif %}
+               {% else %}
+               <span class="card-hoje-livre{% if h.pk in turno.em_andamento %} card-hoje-andamento{% endif %}">{{ h.inicio|time:"H:i" }}{% if h.pk in turno.em_andamento %} <small>em andamento</small>{% endif %}</span>
                {% endif %}
             {% endfor %}
             {% if turno.mais_livres %}<span class="texto-suave">e mais {{ turno.mais_livres }}</span>{% endif %}
