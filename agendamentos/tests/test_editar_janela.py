@@ -54,3 +54,13 @@ class EditarNaJanelaTests(BaseTestCase):
         self.assertContains(resposta, 'data-editar-na-pagina')
         self.assertContains(resposta, 'id="modal-editar"')
         self.assertContains(resposta, 'js/editar_janela.js')
+
+
+class LixeiraTests(BaseTestCase):
+    def test_excluir_do_card_e_uma_lixeira_com_nome(self):
+        self.criar_agendamento()
+        self.client.force_login(self.professor)
+        resposta = self.client.get(reverse('home'))
+        self.assertContains(resposta, 'aria-label="Excluir reserva"')
+        card = resposta.content.decode().split('<article class="agendamento')[1].split('</article>')[0]
+        self.assertNotIn('>Excluir</button>', card)  # no card é só o ícone (a confirmação continua com texto)

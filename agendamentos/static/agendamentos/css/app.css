@@ -521,7 +521,8 @@ select hr { border: 0; border-top: 1px solid var(--separador-turno); margin: .2r
 .agendamento-acoes .botao { padding: .3rem .6rem; font-size: .82rem; }
 .agendamento-acoes .botao-icone { padding: .3rem .45rem; display: inline-flex; align-items: center; }
 /* Excluir fica sozinho à esquerda, só em texto vermelho */
-.agendamento-acoes .botao-excluir { order: -1; margin-right: auto; color: var(--cor-perigo); padding-left: .2rem; }
+/* Lixeira sozinha à esquerda, em vermelho, longe dos outros botões */
+.agendamento-acoes .botao-excluir { order: -1; margin-right: auto; color: var(--cor-perigo); border-color: transparent; background: transparent; }
 .agendamento-acoes .botao-excluir:hover { background: var(--cor-perigo-suave); border-color: var(--cor-perigo); }
 
 .vazio { text-align: center; padding: 2.5rem 1rem; color: var(--texto-suave); }

@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.29.1] - 2026-10-21
+
+### Alterado
+- Cards de Próximas reservas: o "Excluir" virou um **ícone de lixeira** em vermelho, à esquerda (com a dica e o nome "Excluir reserva" para leitores de tela). A confirmação antes de excluir continua igual.
+
 ## [2.29.0] - 2026-10-21
 
 ### Alterado
