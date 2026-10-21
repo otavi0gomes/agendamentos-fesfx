@@ -124,3 +124,6 @@ class CartaoDeReservaTests(BaseTestCase):
         resposta = self.client.get(reverse('home'))
         self.assertContains(resposta, '<span class="agendamento-hora">· 07:50 às 08:40</span>')
         self.assertNotContains(resposta, '<dt>Horário</dt>')
+        # Só dia e mês no topo; o ano completo fica na dica ao passar o mouse
+        self.assertContains(resposta, f'{self.daqui_5:%d/%m} <span class="agendamento-hora">')
+        self.assertNotContains(resposta, f'{self.daqui_5:%d/%m/%Y} <span')

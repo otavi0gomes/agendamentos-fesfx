@@ -1,6 +1,6 @@
 <article class="agendamento">
    <div class="agendamento-topo">
-      <span class="agendamento-data">{{ agendamento.data|date:"D, d/m/Y" }} <span class="agendamento-hora">· {{ agendamento.horario }}</span></span>
+      <span class="agendamento-data" title="{{ agendamento.data|date:'d/m/Y' }}">{{ agendamento.data|date:"D, d/m" }} <span class="agendamento-hora">· {{ agendamento.horario }}</span></span>
       <span class="etiqueta etiqueta-{{ agendamento.horario.turno }}">{{ agendamento.get_turno_display }}</span>
    </div>
    <div class="agendamento-titulo">{{ agendamento.aula }}</div>

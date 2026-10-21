@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.25.3] - 2026-10-21
+
+### Alterado
+- Cards da lista de reservas: a data mostra só **dia e mês** ("Qua, 21/10 · 10:40 às 11:30"). A data completa, com o ano, aparece ao passar o mouse.
+
 ## [2.25.2] - 2026-10-21
 
 ### Alterado
