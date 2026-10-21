@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.32.2] - 2026-10-21
+
+### Alterado
+- Agenda: a reserva da própria pessoa diz **"Você"** no lugar de "Sua reserva" (Grade) e **"Ocupado · você"** no lugar de "Ocupado · sua" (Clássica).
+
 ## [2.32.1] - 2026-10-21
 
 ### Alterado

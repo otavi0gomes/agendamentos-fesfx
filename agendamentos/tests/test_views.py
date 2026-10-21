@@ -347,7 +347,7 @@ class DisponibilidadeTest(BaseTestCase):
         resposta = self.client.get(reverse('disponibilidade'), {'data': self.daqui_5.isoformat()})
         self.assertContains(resposta, f'href="{url_editar}?voltar=')
         self.assertContains(resposta, 'celula-editavel celula-minha')
-        self.assertContains(resposta, 'Sua reserva')
+        self.assertContains(resposta, 'Você')
 
     def test_professor_troca_o_horario_pela_grade_e_volta_para_ela(self):
         agendamento = self.criar_agendamento(horario=self.manha_1)

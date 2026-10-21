@@ -44,3 +44,11 @@ class AgendaClassicaTests(BaseTestCase):
         self.assertContains(resposta, 'classica-ocupado classica-minha')
         resposta = self.client.get(reverse('disponibilidade'), {'visao': 'grade', 'data': self.daqui_5.isoformat()})
         self.assertContains(resposta, 'celula-minha')
+
+    def test_reserva_propria_diz_voce(self):
+        self.criar_agendamento(data=self.daqui_5, horario=self.manha_1)
+        resposta = self.abrir(self.professor, visao='classica', ambiente=self.lab.pk, data=self.daqui_5.isoformat())
+        self.assertContains(resposta, 'Ocupado · você')
+        self.assertNotContains(resposta, '· sua')
+        resposta = self.client.get(reverse('disponibilidade'), {'visao': 'grade', 'data': self.daqui_5.isoformat()})
+        self.assertNotContains(resposta, 'Sua reserva')
