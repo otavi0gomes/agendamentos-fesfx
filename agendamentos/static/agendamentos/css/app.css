@@ -412,7 +412,8 @@ option:disabled { color: var(--texto-suave); }
    flex-wrap: wrap; gap: .4rem;
 }
 .card-hoje-coluna-rodape .card-hoje-avise { margin-left: auto; }
-.card-hoje-ver-agenda { font-size: .8rem; }
+.card-hoje-coluna-rodape .botao { padding: .3rem .55rem; font-size: .8rem; }
+.card-hoje-ver-agenda { font-size: .82rem; }
 .card-hoje-proximo { display: inline-block; white-space: normal; text-align: left; line-height: 1.4; }
 .card-hoje-proximo strong { font-variant-numeric: tabular-nums; }
 .card-hoje-proximo small { color: var(--texto-suave); font-weight: 400; }

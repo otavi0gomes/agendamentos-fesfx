@@ -221,5 +221,13 @@ class AviseMeNoRodapeTests(BaseTestCase):
         self.client.force_login(self.outro_professor)
         html = self.client.get(reverse('home')).content.decode()
         rodape = html.split('card-hoje-coluna-rodape')[1].split('</div>')[0]
-        self.assertIn('Ver na agenda', rodape)
+        self.assertIn('Ver agenda', rodape)
         self.assertIn('Avise-me se liberar', rodape)
+
+
+class VerNaAgendaTests(BaseTestCase):
+    def test_ver_na_agenda_e_um_botao(self):
+        self.client.force_login(self.professor)
+        resposta = self.client.get(reverse('home'))
+        self.assertContains(resposta, f'class="botao botao-pequeno card-hoje-ver-agenda" href="{reverse("disponibilidade")}?ambiente={self.lab.pk}"')
+        self.assertContains(resposta, '>Ver agenda</a>')

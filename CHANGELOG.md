@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.31.6] - 2026-10-21
+
+### Alterado
+- Card Hoje: o link "Ver na agenda" de cada ambiente virou o botão **Ver agenda**, do mesmo tamanho do "Avise-me se liberar", e os dois cabem numa linha.
+
 ## [2.31.5] - 2026-10-21
 
 ### Alterado

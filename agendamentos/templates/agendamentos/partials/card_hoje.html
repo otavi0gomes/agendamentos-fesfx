@@ -57,7 +57,7 @@
          {% endif %}
          {# Rodapé: "Ver na agenda" à esquerda e, com turno cheio, o "Avise-me se liberar" à direita #}
          <div class="card-hoje-coluna-rodape">
-            <a class="card-hoje-ver-agenda" href="{% url 'disponibilidade' %}?ambiente={{ coluna.ambiente.pk }}">Ver na agenda</a>
+            <a class="botao botao-pequeno card-hoje-ver-agenda" href="{% url 'disponibilidade' %}?ambiente={{ coluna.ambiente.pk }}" title="Ver o {{ coluna.ambiente.nome }} na Agenda">Ver agenda</a>
             {% if pode_agendar and not coluna.fechado %}
             {% for turno in coluna.turnos %}{% if turno.situacao == 'cheio' %}
             <form method="post" action="{% url 'avisar_quando_liberar' %}" class="card-hoje-avise">
