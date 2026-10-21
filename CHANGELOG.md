@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.31.3] - 2026-10-21
+
+### Alterado
+- "Baixar backup" e "Administração (avançado)" saíram do menu do usuário (e o backup, da tela Usuários) e foram para **Configurações**, num cartão "Backup e administração" com uma explicação de cada um.
+
 ## [2.31.2] - 2026-10-21
 
 ### Alterado

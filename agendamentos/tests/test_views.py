@@ -31,8 +31,14 @@ class MenuUsuarioTest(BaseTestCase):
     def test_administracao_fica_no_menu_do_usuario_do_admin(self):
         principal, do_usuario = self.partes(self.admin)
         self.assertNotIn('Administração', principal)
-        for nome in ('admin:index', 'lista_usuarios', 'baixar_backup', 'perfil', 'logout'):
+        for nome in ('lista_usuarios', 'configuracoes', 'perfil', 'logout'):
             self.assertIn(reverse(nome), do_usuario)
+        # Backup e a administração do Django ficam em Configurações
+        for nome in ('admin:index', 'baixar_backup'):
+            self.assertNotIn(reverse(nome), do_usuario)
+        configuracoes = self.client.get(reverse('configuracoes'))
+        self.assertContains(configuracoes, reverse('baixar_backup'))
+        self.assertContains(configuracoes, reverse('admin:index'))
 
     def test_coordenacao_nao_ve_administracao(self):
         # No admin a coordenação não tem permissão para nada; quem gerencia contas é o administrador

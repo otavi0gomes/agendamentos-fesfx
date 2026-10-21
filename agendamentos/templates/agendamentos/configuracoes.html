@@ -57,4 +57,24 @@
       <button type="submit" class="botao botao-primario">Salvar configurações</button>
    </div>
 </form>
+
+<section class="cartao mt" aria-labelledby="titulo-manutencao">
+   <h2 id="titulo-manutencao">Backup e administração</h2>
+   <ul class="lista-manutencao">
+      <li>
+         <div>
+            <strong>Baixar backup</strong>
+            <span class="campo-ajuda">Cópia dos usuários, turmas, configurações e reservas num arquivo, para guardar fora do servidor.</span>
+         </div>
+         <a class="botao" href="{% url 'baixar_backup' %}">Baixar backup</a>
+      </li>
+      <li>
+         <div>
+            <strong>Administração (avançado)</strong>
+            <span class="campo-ajuda">Telas internas do Django, para ajustes que o sistema não oferece. Use com cuidado.</span>
+         </div>
+         <a class="botao" href="{% url 'admin:index' %}">Abrir administração</a>
+      </li>
+   </ul>
+</section>
 {% endblock %}
