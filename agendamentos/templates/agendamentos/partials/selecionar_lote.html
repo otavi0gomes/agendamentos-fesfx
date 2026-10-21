@@ -1,0 +1,8 @@
+{# Caixa para marcar a reserva nas ações em lote (só o administrador). Numa série agrupada, marca a série toda. #}
+{% if user.is_superuser %}
+<label class="selecionar-lote" title="Marcar para ações em lote">
+   <input type="checkbox" name="ids" form="form-lote" data-lote-caixa
+          value="{% if agendamento.serie_ids %}{{ agendamento.serie_ids|join:',' }}{% else %}{{ agendamento.pk }}{% endif %}">
+   <span class="sr-only">Marcar {{ agendamento.aula }}, {{ agendamento.data|date:"d/m" }} {{ agendamento.horario.inicio|time:"H:i" }}{% if agendamento.serie_ids %} (série inteira){% endif %}</span>
+</label>
+{% endif %}

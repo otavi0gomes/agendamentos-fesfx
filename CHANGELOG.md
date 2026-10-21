@@ -6,6 +6,20 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.31.0] - 2026-10-21
+
+### Alterado (página Reservas)
+- **Lista separada por dia**: "Hoje · quarta-feira, 21/10 · 6 reservas", "Amanhã" e assim por diante; o card não repete mais a data.
+- **Séries agrupadas**: uma reserva semanal ou diária aparece uma vez só, na próxima data, com "Toda segunda-feira · 6 vezes" e "ver datas".
+- **Cards ou Lista**: botão para alternar para uma lista compacta, uma linha por reserva. A escolha fica guardada.
+- **Carregar mais** no fim da lista, com "Mostrando 12 de 113", no lugar da troca de página.
+- **Busca sempre à vista** ("atalho: /") e **filtros rápidos** de um clique: Hoje, Esta semana e um por ambiente; o resto em "Mais filtros".
+- **Números do topo clicáveis**: "Próximos 7 dias" filtra a semana, "Futuras" volta para a lista toda, "Próxima aula" abre a reserva. O professor vê **"Este mês"**, com quantas vezes usou o ambiente mais reservado.
+- **Card Hoje com os três ambientes lado a lado** e o **próximo horário livre** em qualquer ambiente, que abre a reserva.
+- **Topo mais limpo**: "Exportar PDF", "Repetir a última reserva" e "Minhas reservas no calendário" ficam no botão **⋯ Mais**.
+- **Ações em lote** (administrador): marcar várias reservas e excluir (com Desfazer) ou passar para outro professor de uma vez.
+- **Atalhos de teclado**: **N** abre a nova reserva e **/** vai para a busca.
+
 ## [2.30.0] - 2026-10-21
 
 ### Alterado

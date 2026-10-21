@@ -98,6 +98,21 @@ def avisar_transferencia(antigo, agendamento, autor):
     )
 
 
+def avisar_transferencia_lote(antigo, agendamentos, novo, autor):
+    """Várias reservas de uma pessoa passaram para outro professor de uma vez: um e-mail só"""
+    if antigo.pk == autor.pk:
+        return
+    lista = '\n'.join(f'- {descrever(a)}' for a in agendamentos)
+    _enviar(
+        antigo,
+        'Suas reservas passaram para outro professor' if len(agendamentos) > 1 else 'Sua reserva passou para outro professor',
+        f'Olá{", " + antigo.first_name if antigo.first_name else ""}!\n\n'
+        f'{nome_exibicao(autor)} passou {"estas reservas" if len(agendamentos) > 1 else "esta reserva"} '
+        f'para {nome_exibicao(novo)}:\n\n{lista}\n\n'
+        'Elas não aparecem mais nas suas reservas. Se tiver dúvidas, fale com a coordenação.\n',
+    )
+
+
 def avisar_restauracao(agendamentos, autor):
     """Quem excluiu a reserva de outra pessoa clicou em "Desfazer": avisa o dono que ela voltou"""
     por_dono = defaultdict(list)

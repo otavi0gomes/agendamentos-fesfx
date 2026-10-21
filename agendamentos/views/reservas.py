@@ -9,6 +9,7 @@ from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError
 from django.db.models import Count, Q
 from django.http import JsonResponse
+from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -24,7 +25,7 @@ from ..services import avisos, historico
 from ..usuarios import nome_exibicao
 from ..utils import requisicao_ajax
 
-from .comum import _aplicar_filtros, _criar, _escopo, _paginar, _parse_data, _voltar_seguro
+from .comum import _aplicar_filtros, _criar, _escopo, _parse_data, _voltar_seguro
 
 
 def _proxima_semana(data):
@@ -64,7 +65,7 @@ POUCOS_OCUPADOS = 2      # até quantos horários ocupados no turno ainda mostra
 ALGUNS_LIVRES = 3        # quantos livres mostra quando o turno já está mais cheio
 
 
-def situacao_do_dia(ambiente, agora=None):
+def situacao_do_dia(ambiente, agora=None, horarios=None):
     """Como está o dia de hoje no ambiente, turno por turno.
 
     Devolve {'fechado': motivo ou None, 'turnos': [...]}. Cada turno traz 'situacao':
@@ -81,7 +82,7 @@ def situacao_do_dia(ambiente, agora=None):
     bloquear = regras().horario_bloqueia_ao_iniciar
     nomes = dict(Horario.TURNO_CHOICES)
     grupos = {}
-    for horario in horarios_em_uso():
+    for horario in horarios if horarios is not None else horarios_em_uso():
         grupos.setdefault(horario.turno, []).append(horario)
 
     turnos = []
@@ -109,26 +110,118 @@ def situacao_do_dia(ambiente, agora=None):
     return {'fechado': None, 'turnos': turnos}
 
 
-PARAMETROS_DA_LISTA = ('busca', 'data_filtro', 'turno_filtro', 'ambiente_filtro', 'segmento_filtro', 'filtrar', 'todos', 'page')
+# Parâmetros da lista que os links da página repetem (filtros, página e modo de exibição).
+# O resto (novo=1, repetir=...) abriria a janela de nova reserva de novo.
+PARAMETROS_DA_LISTA = ('busca', 'data_filtro', 'turno_filtro', 'ambiente_filtro', 'segmento_filtro', 'periodo',
+                       'filtrar', 'todos', 'page', 'visao')
+POR_PAGINA = 12
+
+
+def _parametros_da_lista(request):
+    return [(chave, valor) for chave, valor in request.GET.items() if chave in PARAMETROS_DA_LISTA and valor]
+
+
+def _endereco(request, trocar=None, tirar=()):
+    """O endereço da página com os parâmetros da lista, trocando ou tirando alguns (sempre volta à página 1)"""
+    trocar = trocar or {}
+    pares = [(c, v) for c, v in _parametros_da_lista(request) if c not in trocar and c not in tirar and c != 'page']
+    pares += [(c, v) for c, v in trocar.items() if v not in (None, '')]
+    return request.path + ('?' + urlencode(pares) if pares else '')
 
 
 def _card_de_hoje(request):
-    """Ambiente do card (o padrão das Configurações, ou o escolhido na lista) e a situação de hoje"""
-    ambientes = list(Ambiente.objects.filter(ativo=True))
-    escolhido = request.GET.get('ambiente_hoje', '')
-    ambiente = (next((a for a in ambientes if str(a.pk) == escolhido), None)
-                or next((a for a in ambientes if a.codigo == regras().ambiente_padrao), None)
-                or (ambientes[0] if ambientes else None))
-    # A troca de ambiente mantém só os filtros e a página da lista. O resto (novo=1, repetir=...)
-    # abriria a janela de nova reserva de novo a cada troca.
-    manter = [(chave, valor) for chave, valor in request.GET.items() if chave in PARAMETROS_DA_LISTA]
-    endereco = request.path + ('?' + urlencode(manter + [('ambiente_hoje', ambiente.pk)]) if ambiente else '')
+    """Os ambientes lado a lado (o padrão das Configurações primeiro), cada um com seus turnos de hoje,
+    e o próximo horário livre em qualquer ambiente"""
+    ambientes = sorted(Ambiente.objects.filter(ativo=True), key=lambda a: (a.codigo != regras().ambiente_padrao, a.nome))
     hoje = timezone.localdate()
-    # Turnos em que a pessoa já pediu "Avise-me se liberar"
-    avisos = set(InteresseHorario.objects.filter(usuario=request.user, data=hoje, ambiente=ambiente)
-                 .values_list('turno', flat=True)) if ambiente else set()
-    return {'ambiente': ambiente, 'ambientes': ambientes, 'manter': manter, 'endereco': endereco, 'avisos': avisos,
-            'data': hoje, **situacao_do_dia(ambiente)}
+    # Turnos em que a pessoa já pediu "Avise-me se liberar", por ambiente
+    avisos = {}
+    for amb, turno in InteresseHorario.objects.filter(usuario=request.user, data=hoje).values_list('ambiente_id', 'turno'):
+        avisos.setdefault(amb, set()).add(turno)
+    colunas, proximo = [], None
+    horarios = list(horarios_em_uso())
+    for ambiente in ambientes:
+        situacao = situacao_do_dia(ambiente, horarios=horarios)
+        colunas.append({'ambiente': ambiente, 'avisos': avisos.get(ambiente.pk, set()), **situacao})
+        for turno in situacao['turnos']:
+            if turno['livres'] and (proximo is None or turno['livres'][0].inicio < proximo['horario'].inicio):
+                horario = turno['livres'][0]
+                proximo = {'ambiente': ambiente, 'horario': horario, 'em_andamento': horario.pk in turno['em_andamento']}
+    return {
+        'data': hoje, 'colunas': colunas, 'proximo_livre': proximo,
+        'fechado': colunas[0]['fechado'] if colunas and all(c['fechado'] for c in colunas) else None,
+        # Para o "Avise-me" voltar à mesma lista, sem reabrir janelas
+        'endereco': _endereco(request),
+    }
+
+
+def _itens_da_lista(agendamentos):
+    """As reservas na ordem do dia, com cada série recorrente mostrada uma vez só (na próxima data).
+
+    A primeira de cada série ganha serie_datas (as datas que aparecem na lista) e serie_ids; o número
+    de reservas de cada dia vai em total_no_dia, para o título do dia.
+    """
+    itens, series, por_dia = [], {}, {}
+    for agendamento in agendamentos.order_by('data', 'horario__inicio', 'ambiente__nome'):
+        recorrente = agendamento.serie and agendamento.recorrencia != Agendamento.NENHUMA
+        if recorrente and agendamento.serie in series:
+            primeira = series[agendamento.serie]
+            primeira.serie_datas.append(agendamento.data)
+            primeira.serie_ids.append(agendamento.pk)
+            continue
+        if recorrente:
+            agendamento.serie_datas, agendamento.serie_ids = [agendamento.data], [agendamento.pk]
+            series[agendamento.serie] = agendamento
+        itens.append(agendamento)
+        por_dia[agendamento.data] = por_dia.get(agendamento.data, 0) + 1
+    for item in itens:
+        item.total_no_dia = por_dia[item.data]
+    return itens
+
+
+def _filtros_rapidos(request, filtros):
+    """Botões de um clique acima da lista: Hoje, Esta semana e um por ambiente (clicar de novo desliga)"""
+    hoje = timezone.localdate().isoformat()
+    rapidos = [
+        {'rotulo': 'Hoje', 'ativo': filtros['data'] == hoje,
+         'url': _endereco(request, tirar=('data_filtro', 'periodo') if filtros['data'] == hoje else ('periodo',),
+                          trocar={} if filtros['data'] == hoje else {'data_filtro': hoje})},
+        {'rotulo': 'Esta semana', 'ativo': filtros['periodo'] == 'semana',
+         'url': _endereco(request, tirar=('periodo', 'data_filtro') if filtros['periodo'] == 'semana' else ('data_filtro',),
+                          trocar={} if filtros['periodo'] == 'semana' else {'periodo': 'semana'})},
+    ]
+    for ambiente in Ambiente.objects.filter(ativo=True):
+        ativo = filtros['ambiente'] == ambiente.codigo
+        rapidos.append({'rotulo': ambiente.nome, 'ativo': ativo,
+                        'url': _endereco(request, tirar=('ambiente_filtro',)) if ativo
+                        else _endereco(request, trocar={'ambiente_filtro': ambiente.codigo})})
+    return rapidos
+
+
+def _numeros(request, base, ver_todos):
+    """Os números do topo. A coordenação vê os da escola; o professor, o próprio uso no mês."""
+    hoje = timezone.localdate()
+    futuros = base.futuros()
+    numeros = futuros.aggregate(
+        total_futuros=Count('pk'),
+        total_hoje=Count('pk', filter=Q(data=hoje)),
+        total_semana=Count('pk', filter=Q(data__lte=hoje + timedelta(days=6))),
+    )
+    if not ver_todos:
+        inicio = hoje.replace(day=1)
+        do_mes = base.filter(data__gte=inicio, data__lt=(inicio + timedelta(days=32)).replace(day=1))
+        por_ambiente = list(do_mes.values('ambiente__nome').annotate(n=Count('pk')).order_by('-n'))
+        numeros['total_mes'] = sum(item['n'] for item in por_ambiente)
+        numeros['mais_usado_mes'] = por_ambiente[0] if por_ambiente else None
+    return numeros
+
+
+def _visao(request):
+    """Cards ou lista compacta. A escolha fica guardada na sessão."""
+    escolhida = request.GET.get('visao')
+    if escolhida in ('cards', 'lista'):
+        request.session['visao_reservas'] = escolhida
+    return request.session.get('visao_reservas', 'cards')
 
 
 @login_required
@@ -166,7 +259,7 @@ def home_agendamento(request):
 
     base, ver_todos = _escopo(request)
     if request.GET.get('filtrar') == '1' and not any(
-        request.GET.get(c, '').strip() for c in ('busca', 'data_filtro', 'turno_filtro', 'ambiente_filtro', 'segmento_filtro')
+        request.GET.get(c, '').strip() for c in ('busca', 'data_filtro', 'turno_filtro', 'ambiente_filtro', 'segmento_filtro', 'periodo')
     ):
         messages.warning(request, 'Preencha ao menos um campo para filtrar.')
 
@@ -178,29 +271,48 @@ def home_agendamento(request):
 
     hoje = timezone.localdate()
     futuros = base.futuros()
-    # Os três números do resumo saem de uma consulta só
-    totais = futuros.aggregate(
-        total_futuros=Count('pk'),
-        total_hoje=Count('pk', filter=Q(data=hoje)),
-        total_semana=Count('pk', filter=Q(data__lte=hoje + timedelta(days=7))),
-    )
+    pagina = Paginator(_itens_da_lista(agendamentos), POR_PAGINA).get_page(request.GET.get('page'))
+    contexto_lista = {
+        'agendamentos': pagina, 'visao': _visao(request), 'hoje': hoje, 'amanha': hoje + timedelta(days=1),
+        'ver_todos': ver_todos,
+        'proxima_pagina': (_endereco(request) + ('&' if '?' in _endereco(request) else '?') + f'page={pagina.next_page_number()}')
+        if pagina.has_next() else '',
+    }
+    # "Carregar mais": só os itens da próxima página, para o script juntar à lista
+    if request.GET.get('parcial') == 'lista':
+        resposta = render(request, 'agendamentos/partials/lista_reservas.html', contexto_lista)
+        resposta['X-Lista-Parcial'] = '1'
+        return resposta
+
+    proxima = futuros.first()
     contexto = {
+        **contexto_lista,
         'form': form,
         'abrir_modal': abrir_modal,
         'conflitos': getattr(form, 'conflitos', []),
         'pode_pular_conflitos': getattr(form, 'pode_pular_conflitos', False),
-        'agendamentos': _paginar(request, agendamentos),
+        'proxima': proxima,
+        'proxima_editavel': proxima is not None and pode_alterar(request.user, proxima),
         'proximos': futuros.filter(data__lte=hoje + timedelta(days=1))[:5],
         'ultima_reserva': (Agendamento.objects.filter(usuario=request.user).com_relacionados()
                            .order_by('-criado_em', '-pk').first() if pode_agendar(request.user) else None),
-        **totais,
+        **_numeros(request, base, ver_todos),
         'filtros': filtros,
         'filtros_ativos': filtros_ativos,
-        'ver_todos': ver_todos,
+        'filtros_rapidos': _filtros_rapidos(request, filtros),
+        'endereco_cards': _endereco(request, trocar={'visao': 'cards'}),
+        'endereco_lista': _endereco(request, trocar={'visao': 'lista'}),
+        'endereco_semana': _endereco(request, trocar={'periodo': 'semana'}, tirar=('data_filtro',)),
+        'endereco_mes': _endereco(request, trocar={'periodo': 'mes'}, tirar=('data_filtro',)),
+        'limpar_filtros': _endereco(request, tirar=('busca', 'data_filtro', 'turno_filtro', 'ambiente_filtro',
+                                                    'segmento_filtro', 'periodo', 'filtrar')),
+        'parametros_lista': [(c, v) for c, v in _parametros_da_lista(request) if c in ('todos', 'visao')],
         'ambientes': Ambiente.objects.all(),
         'segmentos': Segmento.objects.all(),
         'turnos': Horario.TURNO_CHOICES,
         'card_hoje': _card_de_hoje(request),
+        # Ações em lote (só o administrador): para quem dá para passar as reservas
+        'professores_lote': _professores_para_lote() if request.user.is_superuser else [],
     }
     return render(request, 'agendamentos/home.html', contexto)
 
@@ -373,3 +485,56 @@ def deletar_agendamento(request, pk):
         'agendamento': agendamento,
         'total_serie': restantes_serie.distinct().count(),
     })
+
+
+def _professores_para_lote():
+    from django.contrib.auth.models import User
+    from django.conf import settings
+    return list(User.objects.filter(is_active=True).filter(
+        Q(is_superuser=True) | Q(groups__name=settings.GRUPO_PROFESSORES)).distinct().order_by('first_name', 'last_name', 'email'))
+
+
+@login_required
+@require_POST
+def acoes_em_lote(request):
+    """Administrador: excluir várias reservas de uma vez ou passá-las para outro professor"""
+    if not request.user.is_superuser:
+        raise PermissionDenied('Só o administrador faz ações em lote.')
+    ids = {int(n) for valor in request.POST.getlist('ids') for n in valor.split(',') if n.strip().isdigit()}
+    reservas = list(Agendamento.objects.com_relacionados().filter(pk__in=ids))
+    voltar = _voltar_seguro(request, 'home')
+    if not reservas:
+        messages.warning(request, 'Nenhuma reserva selecionada.')
+        return redirect(voltar)
+
+    acao = request.POST.get('acao')
+    if acao == 'excluir':
+        _guardar_para_desfazer(request, reservas)
+        historico.registrar(reservas, HistoricoReserva.EXCLUIDA, request.user, 'Exclusão em lote')
+        Agendamento.objects.filter(pk__in=[r.pk for r in reservas]).delete()
+        avisos.avisar_exclusao(reservas, request.user)
+        messages.success(request, f'{len(reservas)} reserva(s) excluída(s).', extra_tags='desfazer')
+    elif acao == 'transferir':
+        novo = next((u for u in _professores_para_lote() if str(u.pk) == request.POST.get('para')), None)
+        if novo is None:
+            messages.error(request, 'Escolha para qual professor passar as reservas.')
+            return redirect(voltar)
+        # Só as que ainda vão acontecer mudam de dono; as passadas ficam no histórico como estão
+        mudam = [r for r in reservas if not r.ja_passou and r.usuario_id != novo.pk]
+        antigos = {}
+        for reserva in mudam:
+            antigos.setdefault(reserva.usuario, []).append(reserva)
+            reserva.usuario, reserva.professor = novo, nome_exibicao(novo)
+        Agendamento.objects.bulk_update(mudam, ['usuario', 'professor'])
+        if mudam:
+            historico.registrar(mudam, HistoricoReserva.TRANSFERIDA, request.user, f'Passada para {nome_exibicao(novo)} (em lote)')
+            avisos.avisar_criacao(novo, mudam, request.user)
+            for antigo, lista in antigos.items():
+                if antigo is not None:
+                    avisos.avisar_transferencia_lote(antigo, lista, novo, request.user)
+        puladas = len(reservas) - len(mudam)
+        messages.success(request, f'{len(mudam)} reserva(s) passada(s) para {nome_exibicao(novo)}.'
+                         + (f' {puladas} ficaram como estavam (já passaram ou já eram dele).' if puladas else ''))
+    else:
+        messages.error(request, 'Ação desconhecida.')
+    return redirect(voltar)

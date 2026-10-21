@@ -1,22 +1,26 @@
-{# Card de uma reserva (lista da página Reservas). O Calendário monta um parecido em JavaScript. #}
+{# Card de uma reserva (lista da página Reservas, dentro do dia). O Calendário monta um parecido em JavaScript. #}
 <article class="agendamento agendamento-{{ agendamento.horario.turno }}{% if agendamento.ja_passou %} agendamento-passou{% endif %}">
    <div class="agendamento-quando">
-      <div class="agendamento-dia" aria-hidden="true">
-         <span class="agendamento-dia-numero">{{ agendamento.data|date:"d" }}</span>
-         <span class="agendamento-dia-mes">{{ agendamento.data|date:"M" }}</span>
-      </div>
+      {% include 'agendamentos/partials/selecionar_lote.html' %}
       <div class="agendamento-quando-texto" title="{{ agendamento.data|date:'l, d/m/Y'|capfirst }}">
-         <span class="agendamento-data">{% if agendamento.eh_hoje %}<strong class="agendamento-hoje">Hoje</strong>{% elif agendamento.eh_amanha %}<strong class="agendamento-hoje">Amanhã</strong>{% else %}{{ agendamento.data|date:"l"|capfirst }}{% endif %}<span class="sr-only">, {{ agendamento.data|date:"d/m" }}</span></span>
+         <span class="sr-only">{{ agendamento.data|date:"l, d/m"|capfirst }}, </span>
          <span class="agendamento-hora">{{ agendamento.horario.inicio|time:"H:i" }} – {{ agendamento.horario.fim|time:"H:i" }}</span>
       </div>
       <span class="etiqueta etiqueta-{{ agendamento.horario.turno }}">{{ agendamento.get_turno_display }}</span>
    </div>
-   <h3 class="agendamento-titulo">{{ agendamento.aula }}</h3>
+   <h4 class="agendamento-titulo">{{ agendamento.aula }}</h4>
    <ul class="agendamento-info">
       <li><span class="sr-only">Ambiente:</span><svg class="agendamento-icone" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>{{ agendamento.ambiente.nome }}</li>
       <li><span class="sr-only">Turma:</span><svg class="agendamento-icone" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4a3 3 0 0 1 0 6M21 20c0-2.6-1.6-4.8-4-5.6"/></svg><span class="etiqueta etiqueta-cor-{{ agendamento.turma.segmento.cor }}">{{ agendamento.turma }}</span><span class="texto-suave">{{ agendamento.get_segmento_display }}</span></li>
       {% if ver_todos or agendamento.usuario_id != user.id %}<li><span class="sr-only">Professor:</span><svg class="agendamento-icone" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>{{ agendamento.professor }}</li>{% endif %}
-      {% if agendamento.serie %}<li class="texto-suave"><span class="sr-only">Grupo:</span><svg class="agendamento-icone" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>{% if agendamento.recorrencia == 'NENHUMA' %}Vários horários{% else %}{{ agendamento.get_recorrencia_display }}{% endif %}</li>{% endif %}
+      {% if agendamento.serie_datas|length > 1 %}
+      <li class="agendamento-serie"><span class="sr-only">Série:</span><svg class="agendamento-icone" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg><span>{% with dia_semana=agendamento.data|date:"w" %}{% if agendamento.recorrencia == 'DIARIA' %}Todos os dias{% elif dia_semana == "0" or dia_semana == "6" %}Todo {{ agendamento.data|date:"l"|lower }}{% else %}Toda {{ agendamento.data|date:"l"|lower }}{% endif %}{% endwith %} · {{ agendamento.serie_datas|length }} vezes</span>
+         <details class="agendamento-serie-datas">
+            <summary>ver datas</summary>
+            <span>{% for data in agendamento.serie_datas %}{{ data|date:"d/m" }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+         </details>
+      </li>
+      {% elif agendamento.serie %}<li class="texto-suave"><span class="sr-only">Grupo:</span><svg class="agendamento-icone" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>{% if agendamento.recorrencia == 'NENHUMA' %}Vários horários{% else %}{{ agendamento.get_recorrencia_display }}{% endif %}</li>{% endif %}
    </ul>
    <div class="agendamento-acoes">
       {% if agendamento.ja_passou %}

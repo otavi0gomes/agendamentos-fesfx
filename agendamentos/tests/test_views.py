@@ -122,7 +122,7 @@ class HomeTest(BaseTestCase):
     def test_professor_nao_usa_todos(self):
         self.entrar(self.professor)
         self.assertNotIn(self.de_outro, self.listar(todos='1'))
-        self.assertNotContains(self.client.get(reverse('home')), 'class="seletor"')
+        self.assertNotContains(self.client.get(reverse('home')), 'aria-label="Agendamentos exibidos"')
 
     def test_atalho_da_disponibilidade_preenche_formulario(self):
         self.entrar(self.professor)
@@ -426,7 +426,7 @@ class ResumoDaAgendaTest(BaseTestCase):
         self.assertEqual(resposta.context['total_futuros'], 2 + hoje_conta)
         self.assertEqual(resposta.context['total_hoje'], hoje_conta)
         self.assertEqual(resposta.context['total_semana'], 1 + hoje_conta)
-        # Uma contagem para a paginação e uma para os três números do resumo
+        # Uma contagem para os números do resumo e uma para o uso do mês (a lista já vem pronta)
         contagens = [c['sql'] for c in consultas.captured_queries if 'COUNT(' in c['sql'].upper()]
         self.assertEqual(len(contagens), 2)
 

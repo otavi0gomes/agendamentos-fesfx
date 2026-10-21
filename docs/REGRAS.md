@@ -54,6 +54,12 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 2. Feriados, recessos e férias são marcados pelo administrador em **Dias sem aula**, um dia ou um período.
 3. Ao marcar um dia que já tem reservas, o sistema **avisa, mas não cancela** essas reservas (ver "Para decidir").
 
+### Lista de reservas
+
+1. A lista é separada por dia ("Hoje", "Amanhã", depois o dia da semana). Uma série que se repete (semanal ou diária) aparece uma vez só, na próxima data, com "Toda segunda · 6 vezes" e as datas.
+2. Dá para ver em **cards** ou em **lista** compacta; a escolha fica guardada. "Carregar mais" traz as próximas 12.
+3. **Ações em lote** (só o administrador): marcar várias reservas e excluir (com "Desfazer") ou passar para outro professor. Só as que ainda vão acontecer mudam de dono; cada professor recebe um e-mail só, com a lista.
+
 ### Ambiente bloqueado (manutenção)
 
 1. Na tela **Dias sem aula**, o administrador pode escolher um **ambiente**: só ele fica fechado no dia (ou período), e os outros continuam abertos.
@@ -84,7 +90,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 
 ### Card "Hoje" na página Reservas
 
-1. Mostra os horários de hoje no **ambiente padrão** das Configurações (o Laboratório de Informática); dá para trocar de ambiente na lista do card.
+1. Mostra os horários de hoje em **todos os ambientes, lado a lado**, começando pelo ambiente padrão das Configurações (o Laboratório de Informática). No topo, o **próximo horário livre** em qualquer ambiente, que abre a reserva com um clique.
 2. Para cada turno:
    - **até 2 horários ocupados**: "Horários disponíveis hoje", com todos os livres;
    - **mais de 2 ocupados**: "Alguns horários disponíveis hoje", com até 3 livres e "e mais N";

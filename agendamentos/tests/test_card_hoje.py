@@ -84,32 +84,34 @@ class SituacaoDoDiaTests(BaseTestCase):
 
 
 class CardNaPaginaTests(BaseTestCase):
-    def test_card_comeca_no_laboratorio(self):
+    def colunas(self, resposta):
+        return {c['ambiente']: c for c in resposta.context['card_hoje']['colunas']}
+
+    def test_ambientes_lado_a_lado_com_o_padrao_primeiro(self):
         self.client.force_login(self.professor)
         resposta = self.client.get(reverse('home'))
-        self.assertContains(resposta, 'id="card-hoje-titulo"')
-        self.assertEqual(resposta.context['card_hoje']['ambiente'], self.lab)
-
-    def test_troca_de_ambiente_e_mantem_filtros(self):
-        self.client.force_login(self.professor)
-        resposta = self.client.get(reverse('home'), {'ambiente_hoje': self.sala.pk, 'busca': 'python'})
         card = resposta.context['card_hoje']
-        self.assertEqual(card['ambiente'], self.sala)
-        self.assertIn(('busca', 'python'), card['manter'])
-        self.assertContains(resposta, 'name="busca" value="python"')
-
-    def test_ambiente_invalido_volta_ao_padrao(self):
-        self.client.force_login(self.professor)
-        resposta = self.client.get(reverse('home'), {'ambiente_hoje': 'xyz'})
-        self.assertEqual(resposta.context['card_hoje']['ambiente'], self.lab)
+        self.assertEqual(card['colunas'][0]['ambiente'], self.lab)
+        self.assertEqual(set(self.colunas(resposta)), {self.lab, self.sala, self.anfiteatro})
+        self.assertContains(resposta, 'class="card-hoje-colunas"')
 
     def test_horario_livre_leva_para_a_nova_reserva(self):
         self.client.force_login(self.professor)
         resposta = self.client.get(reverse('home'))
-        card = resposta.context['card_hoje']
-        livres = [h for t in card['turnos'] for h in t['livres']]
-        if livres:  # hoje pode ser domingo ou já tarde da noite
-            self.assertContains(resposta, f'horario={livres[0].pk}&amp;ambiente={self.lab.pk}')
+        for coluna in resposta.context['card_hoje']['colunas']:
+            livres = [h for t in coluna['turnos'] for h in t['livres']]
+            if livres:  # hoje pode já estar no fim do dia
+                self.assertContains(resposta, f'horario={livres[0].pk}&amp;ambiente={coluna["ambiente"].pk}')
+
+    def test_proximo_livre_e_o_mais_cedo_entre_os_ambientes(self):
+        from ..models import Horario
+        primeiro = Horario.objects.filter(ativo=True).order_by('inicio').first()
+        self.criar_agendamento(data=self.hoje, horario=primeiro, ambiente=self.lab)
+        self.client.force_login(self.professor)
+        proximo = self.client.get(reverse('home')).context['card_hoje']['proximo_livre']
+        # O relógio dos testes está às 06:30: o primeiro horário ainda está livre na sala e no anfiteatro
+        self.assertEqual(proximo['horario'], primeiro)
+        self.assertNotEqual(proximo['ambiente'], self.lab)
 
     def test_sem_permissao_ve_horarios_sem_link(self):
         self.client.force_login(self.sem_permissao)
@@ -117,23 +119,20 @@ class CardNaPaginaTests(BaseTestCase):
         self.assertNotContains(resposta, '?novo=1&amp;data=')
 
 
+
 class CartaoDeReservaTests(BaseTestCase):
-    def test_horario_fica_junto_da_data(self):
+    def test_lista_separada_por_dia_com_o_horario(self):
         self.criar_agendamento(data=self.daqui_5, horario=self.manha_2)
         self.client.force_login(self.professor)
         resposta = self.client.get(reverse('home'))
-        html = resposta.content.decode()
-        # Dia e mês no bloco da data, e o horário logo ao lado (sem o ano)
-        self.assertIn(f'<span class="agendamento-dia-numero">{self.daqui_5:%d}</span>', html)
-        self.assertIn('<span class="agendamento-hora">07:50 – 08:40</span>', html)
-        self.assertNotIn(f'{self.daqui_5:%d/%m/%Y}</span>', html.split('agendamento-acoes')[0].split('agendamento-quando')[-1])
+        self.assertContains(resposta, f'data-dia="{self.daqui_5:%Y-%m-%d}"')
+        self.assertContains(resposta, '<span class="agendamento-hora">07:50 – 08:40</span>')
         self.assertNotContains(resposta, '<dt>Horário</dt>')
 
-    def test_hoje_e_amanha_aparecem_por_extenso(self):
-        from datetime import timedelta
+    def test_hoje_e_amanha_aparecem_no_titulo_do_dia(self):
         self.criar_agendamento(data=self.hoje, horario=self.tarde_1)
         self.client.force_login(self.professor)
-        self.assertContains(self.client.get(reverse('home')), '<strong class="agendamento-hoje">Hoje</strong>')
+        self.assertContains(self.client.get(reverse('home')), '<span class="dia-destaque">Hoje</span>')
 
     def test_cor_do_turno_e_do_segmento(self):
         self.criar_agendamento(horario=self.tarde_1, turma=self.turma_ef2)
@@ -148,7 +147,7 @@ class BotaoAgendaCompletaTests(BaseTestCase):
     def test_ver_a_agenda_completa_e_um_botao(self):
         self.client.force_login(self.professor)
         resposta = self.client.get(reverse('home'))
-        self.assertContains(resposta, f'class="botao botao-pequeno" href="{reverse("disponibilidade")}?ambiente={self.lab.pk}"')
+        self.assertContains(resposta, f'class="botao botao-pequeno" href="{reverse("disponibilidade")}"')
 
 
 class InterfaceReservasTests(BaseTestCase):
@@ -204,13 +203,11 @@ class EmAndamentoTests(BaseTestCase):
         self.assertContains(resposta, 'linha-andamento')
 
 
-class TrocaDeAmbienteTests(BaseTestCase):
-    def test_troca_nao_reabre_a_nova_reserva(self):
+class VoltaDoAviseMeTests(BaseTestCase):
+    def test_avise_me_volta_sem_reabrir_a_nova_reserva(self):
         self.client.force_login(self.professor)
         resposta = self.client.get(reverse('home'), {'novo': '1', 'data': self.hoje.isoformat(),
                                                      'horario': self.manha_1.pk, 'ambiente': self.lab.pk, 'busca': 'x'})
-        card = resposta.context['card_hoje']
-        self.assertEqual(card['manter'], [('busca', 'x')])
-        self.assertNotContains(resposta, 'name="novo"')
-        self.assertNotIn('novo=1', card['endereco'])
-        self.assertIn('busca=x', card['endereco'])
+        endereco = resposta.context['card_hoje']['endereco']
+        self.assertNotIn('novo=1', endereco)
+        self.assertIn('busca=x', endereco)

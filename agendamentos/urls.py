@@ -18,6 +18,7 @@ urlpatterns = [
     path('agendamento/<int:pk>/editar/', views.editar_agendamento, name='editar_agendamento'),
     path('agendamento/<int:pk>/deletar/', views.deletar_agendamento, name='deletar_agendamento'),
     path('agendamento/desfazer/', views.desfazer_exclusao, name='desfazer_exclusao'),
+    path('reservas/lote/', views.acoes_em_lote, name='acoes_em_lote'),
     path('alteracoes/', views.historico_alteracoes, name='historico_alteracoes'),
     path('agendamento/<int:pk>/calendario.ics', avisos.convite_calendario, name='convite_calendario'),
     path('minhas-reservas.ics', avisos.convite_calendario, name='convite_minhas_reservas'),

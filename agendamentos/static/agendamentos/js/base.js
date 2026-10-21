@@ -111,6 +111,20 @@
       });
    });
 
+   // ----- Menu "Mais" (details): fecha ao clicar fora ou com Esc -----
+   document.addEventListener('click', function (evento) {
+      document.querySelectorAll('[data-menu-mais][open]').forEach(function (menu) {
+         if (!menu.contains(evento.target)) menu.open = false;
+      });
+   });
+   document.addEventListener('keydown', function (evento) {
+      if (evento.key !== 'Escape') return;
+      document.querySelectorAll('[data-menu-mais][open]').forEach(function (menu) {
+         menu.open = false;
+         menu.querySelector('summary').focus();
+      });
+   });
+
    // ----- Dicas que aparecem uma vez só (ex.: "Como reservar" no primeiro acesso) -----
    document.querySelectorAll('[data-dica-unica]').forEach(function (dica) {
       var chave = 'dica-vista-' + dica.dataset.dicaUnica;

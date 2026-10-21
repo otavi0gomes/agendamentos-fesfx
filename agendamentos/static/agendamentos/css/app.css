@@ -382,10 +382,21 @@ option:disabled { color: var(--texto-suave); }
 .card-hoje-topo { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
 .card-hoje-topo h2 { margin: 0; font-size: 1.05rem; }
 .card-hoje-total { font-size: .82rem; }
-.card-hoje-ambiente select { padding: .3rem .5rem; font-size: .85rem; }
-.card-hoje-turnos { list-style: none; margin: .75rem 0 0; padding: 0; display: grid; gap: .5rem; }
+.card-hoje-turnos { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: .55rem; }
 .card-hoje-turno { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem .6rem; font-size: .9rem; }
 .card-hoje-turno .etiqueta { min-width: 5.5rem; justify-content: center; }
+/* Os ambientes lado a lado (um embaixo do outro no celular) */
+.card-hoje-colunas { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .75rem; margin-top: .85rem; }
+.card-hoje-coluna {
+   border: 1px solid var(--borda); border-radius: var(--raio-pequeno); padding: .75rem .85rem;
+   display: flex; flex-direction: column; gap: .2rem; background: var(--superficie);
+}
+.card-hoje-ambiente { margin: 0; font-size: .92rem; font-weight: 600; }
+.card-hoje-coluna .card-hoje-turno { font-size: .84rem; }
+.card-hoje-ver-agenda { margin-top: auto; padding-top: .5rem; font-size: .8rem; }
+.card-hoje-proximo { display: inline-block; white-space: normal; text-align: left; line-height: 1.4; }
+.card-hoje-proximo strong { font-variant-numeric: tabular-nums; }
+.card-hoje-proximo small { color: var(--texto-suave); font-weight: 400; }
 .card-hoje-rotulo { color: var(--texto-suave); }
 .card-hoje-horarios { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
 .card-hoje-livre {
@@ -824,4 +835,80 @@ a.card-hoje-livre:hover { transform: translateY(-1px); }
       animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
       transition-duration: .01ms !important; scroll-behavior: auto !important;
    }
+}
+
+/* ---------- Página Reservas: menu "Mais", busca, filtros rápidos, dias, lista compacta e lote ---------- */
+
+.menu-mais { position: relative; }
+.menu-mais > summary { list-style: none; cursor: pointer; }
+.menu-mais > summary::-webkit-details-marker { display: none; }
+.menu-mais-lista {
+   position: absolute; right: 0; top: calc(100% + .35rem); z-index: 20; min-width: 15rem;
+   display: flex; flex-direction: column; padding: .35rem; background: var(--superficie);
+   border: 1px solid var(--borda); border-radius: var(--raio-pequeno); box-shadow: var(--sombra);
+}
+.menu-mais[open] .menu-mais-lista { animation: surgir .16s ease-out; }
+.menu-mais-lista a { padding: .5rem .65rem; border-radius: 6px; color: var(--texto); text-decoration: none; font-size: .9rem; white-space: nowrap; }
+.menu-mais-lista a:hover, .menu-mais-lista a:focus-visible { background: var(--superficie-2); }
+
+.indicador-link { text-decoration: none; color: inherit; transition: box-shadow .15s ease, transform .15s ease, border-color .15s ease; }
+.indicador-link:hover, .indicador-link:focus-visible { border-color: var(--cor-primaria); transform: translateY(-1px); }
+
+.busca-reservas { display: grid; gap: .65rem; }
+.busca-linha { display: flex; gap: .5rem; }
+.busca-linha input[type=search] { flex: 1; min-width: 0; }
+.filtros-rapidos { display: flex; flex-wrap: wrap; gap: .4rem; }
+.chip {
+   display: inline-flex; align-items: center; gap: .3rem; padding: .3rem .75rem; border-radius: 999px;
+   border: 1px solid var(--borda); background: var(--superficie); color: var(--texto); text-decoration: none; font-size: .84rem;
+   transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+.chip:hover { border-color: var(--cor-primaria); color: var(--cor-primaria); }
+.chip.ativo { background: var(--cor-primaria); border-color: var(--cor-primaria); color: #fff; }
+.mais-filtros > summary { font-size: .88rem; color: var(--texto-suave); }
+.mais-filtros[open] > summary { margin-bottom: .5rem; }
+
+.lista-topo { flex-wrap: wrap; }
+.lista-topo-acoes { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.dia-reservas + .dia-reservas { margin-top: 1.25rem; }
+.dia-titulo {
+   display: flex; align-items: baseline; gap: .5rem; flex-wrap: wrap;
+   margin: 0 0 .6rem; padding-bottom: .4rem; border-bottom: 1px solid var(--borda); font-size: .98rem;
+}
+.dia-destaque { color: var(--cor-primaria); }
+.dia-total { font-size: .8rem; font-weight: 400; }
+.carregar-mais { display: flex; justify-content: center; margin-top: 1.25rem; }
+
+.agendamento-serie { flex-wrap: wrap; }
+.agendamento-serie-datas { width: 100%; padding-left: 1.6rem; font-size: .8rem; color: var(--texto-suave); }
+.agendamento-serie-datas summary { cursor: pointer; color: var(--cor-primaria); width: max-content; }
+
+/* Lista compacta: uma linha por reserva, com a cor do turno à esquerda */
+.tabela-reservas td { padding: .5rem .6rem; vertical-align: middle; }
+.tabela-reservas tr { border-left: 3px solid transparent; }
+.tabela-reservas .linha-MATUTINO { border-left-color: #e0a100; }
+.tabela-reservas .linha-VESPERTINO { border-left-color: #1f9d74; }
+.tabela-reservas .linha-NOTURNO { border-left-color: #6d55c7; }
+.tabela-reservas tr:hover td { background: var(--superficie-2); }
+.coluna-hora { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.coluna-marcar { width: 2rem; }
+.coluna-aula { min-width: 12rem; }
+
+/* Caixa de marcar (lote) e a barra que aparece embaixo */
+.selecionar-lote { display: inline-flex; align-items: center; cursor: pointer; }
+.selecionar-lote input { width: 1.05rem; height: 1.05rem; accent-color: var(--cor-primaria); cursor: pointer; }
+.barra-lote {
+   position: sticky; bottom: 1rem; z-index: 30; margin: 1rem auto 0; width: max-content; max-width: 100%;
+   display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; padding: .6rem .9rem;
+   background: var(--superficie); border: 1px solid var(--cor-primaria); border-radius: var(--raio); box-shadow: var(--sombra);
+   animation: surgir .2s ease-out;
+}
+.barra-lote[hidden] { display: none; }
+.barra-lote-separador { width: 1px; align-self: stretch; background: var(--borda); }
+.barra-lote-select { padding: .3rem .5rem; font-size: .85rem; max-width: 14rem; }
+
+@media (max-width: 640px) {
+   .busca-linha { flex-wrap: wrap; }
+   .busca-linha input[type=search] { flex-basis: 100%; }
+   .barra-lote { width: 100%; }
 }

@@ -1,12 +1,13 @@
 """Funções usadas por várias telas: o que cada pessoa vê, filtros, paginação e criação de reserva"""
 
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.shortcuts import redirect
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 
 from ..models import Agendamento, Ambiente, HistoricoReserva, Horario
@@ -53,6 +54,7 @@ def _aplicar_filtros(request, queryset):
         'turno': request.GET.get('turno_filtro', '').strip(),
         'ambiente': request.GET.get('ambiente_filtro', '').strip(),
         'segmento': request.GET.get('segmento_filtro', '').strip(),
+        'periodo': request.GET.get('periodo', '').strip(),
     }
 
     if filtros['busca']:
@@ -90,6 +92,16 @@ def _aplicar_filtros(request, queryset):
         queryset = queryset.filter(turma__segmento_id=filtros['segmento'])
     else:
         filtros['segmento'] = ''
+
+    # Período: semana = de hoje até 6 dias à frente; mês = o mês atual inteiro
+    hoje = timezone.localdate()
+    if filtros['periodo'] == 'semana':
+        queryset = queryset.filter(data__gte=hoje, data__lte=hoje + timedelta(days=6))
+    elif filtros['periodo'] == 'mes':
+        inicio = hoje.replace(day=1)
+        queryset = queryset.filter(data__gte=inicio, data__lt=(inicio + timedelta(days=32)).replace(day=1))
+    else:
+        filtros['periodo'] = ''
 
     return queryset, filtros
 

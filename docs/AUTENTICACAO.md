@@ -26,6 +26,10 @@ O painel avançado do Django (`/admin/`) continua disponível em **Administraç�
 
 Na migração para a versão 2.0, quem já era professor pela regra antiga (`is_staff`) foi colocado no grupo automaticamente.
 
+## Ações em lote
+
+Na página Reservas, o administrador marca várias reservas (numa série agrupada, a série inteira) e escolhe **Excluir** ou **Passar** para outro professor. Tudo fica no histórico de alterações, os professores recebem um e-mail com a lista, e a exclusão pode ser desfeita por alguns minutos.
+
 ## Ver como outra pessoa
 
 O administrador confere o que cada papel enxerga pelo botão **Ver como**, na lista de usuários ou na tela de edição de um usuário:

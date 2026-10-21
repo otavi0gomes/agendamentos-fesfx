@@ -1,0 +1,24 @@
+{# Reservas da página, separadas por dia. Também é o pedaço que o "Carregar mais" junta à lista. #}
+{% regroup agendamentos.object_list by data as dias %}
+{% for dia in dias %}
+<section class="dia-reservas" data-dia="{{ dia.grouper|date:'Y-m-d' }}">
+   <h3 class="dia-titulo">
+      {% if dia.grouper == hoje %}<span class="dia-destaque">Hoje</span> · {% elif dia.grouper == amanha %}<span class="dia-destaque">Amanhã</span> · {% endif %}{{ dia.grouper|date:"l, d/m"|capfirst }}
+      <span class="texto-suave dia-total">{{ dia.list.0.total_no_dia }} reserva{{ dia.list.0.total_no_dia|pluralize }}</span>
+   </h3>
+   {% if visao == 'lista' %}
+   <div class="tabela-rolagem">
+      <table class="tabela tabela-reservas">
+         <tbody data-itens>
+            {% for agendamento in dia.list %}{% include 'agendamentos/partials/linha_reserva.html' %}{% endfor %}
+         </tbody>
+      </table>
+   </div>
+   {% else %}
+   <div class="lista-agendamentos" data-itens>
+      {% for agendamento in dia.list %}{% include 'agendamentos/partials/cartao_agendamento.html' %}{% endfor %}
+   </div>
+   {% endif %}
+</section>
+{% endfor %}
+<span hidden data-proxima-pagina="{{ proxima_pagina }}"></span>

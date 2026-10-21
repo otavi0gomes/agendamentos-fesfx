@@ -247,10 +247,10 @@ cd ~/agendamentos && workon agendamentos && python -c "import sqlite3; o=sqlite3
 
 O arquivo `backup-antes-2.20.sqlite3` precisa aparecer na listagem, com tamanho maior que zero.
 
-**2. Código novo.** Na aba **Files**, envie `agendamentos-v2.30.0.zip` para a pasta `publicar`. Depois, no Bash:
+**2. Código novo.** Na aba **Files**, envie `agendamentos-v2.31.0.zip` para a pasta `publicar`. Depois, no Bash:
 
 ```bash
-cd ~ && unzip -o -q publicar/agendamentos-v2.30.0.zip
+cd ~ && unzip -o -q publicar/agendamentos-v2.31.0.zip
 ```
 
 O `-o` sobrescreve os arquivos do sistema; o `.env` e o `db.sqlite3` não estão no pacote e continuam como estão.
@@ -281,10 +281,10 @@ Devem aparecer **56 turmas ativas** e o mesmo número de reservas que havia ante
 **Se algo der errado**, volte ao estado anterior: copie o backup por cima do banco, descompacte o `.zip` da versão antiga e clique em **Reload**.
 
 ```bash
-cd ~/agendamentos && cp backup-antes-2.20.sqlite3 db.sqlite3 && cd ~ && unzip -o -q publicar/agendamentos-v2.30.0.zip
+cd ~/agendamentos && cp backup-antes-2.20.sqlite3 db.sqlite3 && cd ~ && unzip -o -q publicar/agendamentos-v2.31.0.zip
 ```
 
-(Troque `agendamentos-v2.30.0.zip` pelo pacote que estava publicado antes.)
+(Troque `agendamentos-v2.31.0.zip` pelo pacote que estava publicado antes.)
 
 ### Tarefa diária: backup, lembretes e limpeza
 

@@ -11,14 +11,20 @@
    </div>
    <div class="acoes">
       {% include 'agendamentos/partials/alternar_todos.html' %}
-      <a class="botao" href="{% url 'exportar_pdf' %}{% if pode_ver_todos %}?todos={{ ver_todos|yesno:'1,0' }}{% endif %}">Exportar PDF</a>
+      {# Ações menos usadas ficam no "Mais"; em destaque só a nova reserva #}
+      <details class="menu-mais" data-menu-mais>
+         <summary class="botao" aria-label="Mais ações">⋯ Mais</summary>
+         <div class="menu-mais-lista">
+            <a href="{% url 'exportar_pdf' %}{% if pode_ver_todos %}?todos={{ ver_todos|yesno:'1,0' }}{% endif %}">Exportar PDF</a>
+            {% if pode_agendar and ultima_reserva %}
+            <a href="{% url 'home' %}?repetir={{ ultima_reserva.pk }}"
+               title="Mesma reserva na próxima semana: {{ ultima_reserva.turma }}, {{ ultima_reserva.ambiente.nome }}, {{ ultima_reserva.data|date:'l'|lower }} {{ ultima_reserva.horario.inicio|time:'H:i' }}">↻ Repetir a última reserva</a>
+            {% endif %}
+            {% if pode_agendar %}<a href="{% url 'convite_minhas_reservas' %}">Minhas reservas no calendário (.ics)</a>{% endif %}
+         </div>
+      </details>
       {% if pode_agendar %}
-         {% if ultima_reserva %}
-         <a class="botao" href="{% url 'home' %}?repetir={{ ultima_reserva.pk }}"
-            title="Mesma reserva na próxima semana: {{ ultima_reserva.turma }}, {{ ultima_reserva.ambiente.nome }}, {{ ultima_reserva.data|date:'l'|lower }} {{ ultima_reserva.horario.inicio|time:'H:i' }}">
-            ↻ Repetir última</a>
-         {% endif %}
-         <button type="button" class="botao botao-primario" data-abrir-modal="modal-novo">+ Nova reserva</button>
+      <button type="button" class="botao botao-primario" data-abrir-modal="modal-novo" title="Atalho: tecla N">+ Nova reserva</button>
       {% endif %}
    </div>
 </div>
@@ -34,29 +40,40 @@
 </div>
 {% endif %}
 
+{# Números do topo: clicar filtra a lista (ou abre a próxima aula) #}
 <section class="grade grade-4" aria-label="Resumo">
-   <div class="cartao indicador">
+   <a class="cartao indicador indicador-link" href="{{ endereco_semana }}" title="Ver as reservas dos próximos 7 dias">
       <span class="indicador-rotulo">Próximos 7 dias</span>
       <span class="indicador-valor">{{ total_semana }}</span>
       <span class="indicador-detalhe">incluindo hoje</span>
-   </div>
-   <div class="cartao indicador">
+   </a>
+   {% if ver_todos %}
+   <a class="cartao indicador indicador-link" href="{% url 'home' %}{% if pode_ver_todos %}?todos=1{% endif %}" title="Ver todas as próximas reservas">
       <span class="indicador-rotulo">Futuras</span>
       <span class="indicador-valor">{{ total_futuros }}</span>
       <span class="indicador-detalhe">no total</span>
-   </div>
+   </a>
+   {% else %}
+   <a class="cartao indicador indicador-link" href="{{ endereco_mes }}" title="Ver as suas reservas deste mês">
+      <span class="indicador-rotulo">Este mês</span>
+      <span class="indicador-valor">{{ total_mes }}</span>
+      <span class="indicador-detalhe">{% if mais_usado_mes %}{{ mais_usado_mes.n }} no {{ mais_usado_mes.ambiente__nome }}{% else %}nenhuma reserva ainda{% endif %}</span>
+   </a>
+   {% endif %}
+   {% if proxima %}
+   <a class="cartao indicador indicador-link" href="{% if proxima_editavel %}{% url 'editar_agendamento' proxima.pk %}{% else %}{% url 'disponibilidade' %}?data={{ proxima.data|date:'Y-m-d' }}{% endif %}"
+      {% if proxima_editavel %}data-editar-na-pagina{% endif %} title="{% if proxima_editavel %}Abrir esta reserva{% else %}Ver na Agenda{% endif %}">
+      <span class="indicador-rotulo">Próxima aula</span>
+      <span class="indicador-valor indicador-valor-menor">{% if proxima.eh_hoje %}Hoje{% elif proxima.eh_amanha %}Amanhã{% else %}{{ proxima.data|date:"d/m" }}{% endif %} · {{ proxima.horario.inicio|time:"H:i" }}</span>
+      <span class="indicador-detalhe">{{ proxima.ambiente.nome }} · {{ proxima.turma }}</span>
+   </a>
+   {% else %}
    <div class="cartao indicador">
       <span class="indicador-rotulo">Próxima aula</span>
-      {% with proxima=proximos.0 %}
-      {% if proxima %}
-         <span class="indicador-valor indicador-valor-menor">{{ proxima.data|date:"d/m" }} · {{ proxima.horario.inicio|time:"H:i" }}</span>
-         <span class="indicador-detalhe">{{ proxima.ambiente.nome }} · {{ proxima.turma }}</span>
-      {% else %}
-         <span class="indicador-valor indicador-valor-menor">—</span>
-         <span class="indicador-detalhe">nada hoje nem amanhã</span>
-      {% endif %}
-      {% endwith %}
+      <span class="indicador-valor indicador-valor-menor">—</span>
+      <span class="indicador-detalhe">nenhuma reserva futura</span>
    </div>
+   {% endif %}
 </section>
 
 {% if pode_agendar and not ultima_reserva %}
@@ -73,66 +90,86 @@
 
 {% include 'agendamentos/partials/card_hoje.html' with card=card_hoje %}
 
-<details class="cartao mt filtros-recolhiveis"{% if filtros_ativos %} open data-filtros-ativos{% endif %}>
-   <summary>Filtros{% if filtros_ativos %} (ativos){% endif %}</summary>
-   <form method="get" class="filtros filtros-5" aria-label="Filtrar agendamentos">
-      <input type="hidden" name="filtrar" value="1">
-      {% if pode_ver_todos %}<input type="hidden" name="todos" value="{{ ver_todos|yesno:'1,0' }}">{% endif %}
-      <div class="campo">
-         <label for="busca">Buscar</label>
-         <input type="search" id="busca" name="busca" value="{{ filtros.busca }}" placeholder="Turma, aula, professor, ambiente ou segmento">
+{# Busca sempre à vista, filtros rápidos de um clique e o resto em "Mais filtros" #}
+<form method="get" class="cartao mt busca-reservas" aria-label="Buscar e filtrar reservas">
+   {% for chave, valor in parametros_lista %}<input type="hidden" name="{{ chave }}" value="{{ valor }}">{% endfor %}
+   {% if filtros.periodo %}<input type="hidden" name="periodo" value="{{ filtros.periodo }}">{% endif %}
+   <div class="busca-linha">
+      <label class="sr-only" for="busca">Buscar</label>
+      <input type="search" id="busca" name="busca" value="{{ filtros.busca }}" placeholder="Buscar turma, aula, professor ou ambiente (atalho: /)">
+      <button type="submit" class="botao botao-primario">Buscar</button>
+      {% if filtros_ativos %}<a class="botao" href="{{ limpar_filtros }}">Limpar</a>{% endif %}
+   </div>
+   <div class="filtros-rapidos" aria-label="Filtros rápidos">
+      {% for rapido in filtros_rapidos %}
+      <a class="chip{% if rapido.ativo %} ativo{% endif %}" href="{{ rapido.url }}"{% if rapido.ativo %} aria-current="true" title="Tirar este filtro"{% endif %}>{{ rapido.rotulo }}{% if rapido.ativo %} <span aria-hidden="true">×</span>{% endif %}</a>
+      {% endfor %}
+   </div>
+   <details class="filtros-recolhiveis mais-filtros"{% if filtros.turno or filtros.segmento %} open{% endif %}>
+      <summary>Mais filtros</summary>
+      <div class="filtros filtros-5">
+         <div class="campo">
+            <label for="data_filtro">Data</label>
+            <input type="date" id="data_filtro" name="data_filtro" value="{{ filtros.data }}">
+         </div>
+         <div class="campo">
+            <label for="turno_filtro">Turno</label>
+            <select id="turno_filtro" name="turno_filtro">
+               <option value="">Todos</option>
+               {% for valor, rotulo in turnos %}
+               <option value="{{ valor }}" {% if filtros.turno == valor %}selected{% endif %}>{{ rotulo }}</option>
+               {% endfor %}
+            </select>
+         </div>
+         <div class="campo">
+            <label for="ambiente_filtro">Ambiente</label>
+            <select id="ambiente_filtro" name="ambiente_filtro">
+               <option value="">Todos</option>
+               {% for ambiente in ambientes %}
+               <option value="{{ ambiente.codigo }}" {% if filtros.ambiente == ambiente.codigo %}selected{% endif %}>{{ ambiente.nome }}</option>
+               {% endfor %}
+            </select>
+         </div>
+         <div class="campo">
+            <label for="segmento_filtro">Segmento</label>
+            <select id="segmento_filtro" name="segmento_filtro">
+               <option value="">Todos</option>
+               {% for segmento in segmentos %}
+               <option value="{{ segmento.pk }}" {% if filtros.segmento == segmento.pk|stringformat:'d' %}selected{% endif %}>{{ segmento.nome }}</option>
+               {% endfor %}
+            </select>
+         </div>
+         <div class="acoes"><button type="submit" name="filtrar" value="1" class="botao">Aplicar filtros</button></div>
       </div>
-      <div class="campo">
-         <label for="data_filtro">Data</label>
-         <input type="date" id="data_filtro" name="data_filtro" value="{{ filtros.data }}">
-      </div>
-      <div class="campo">
-         <label for="turno_filtro">Turno</label>
-         <select id="turno_filtro" name="turno_filtro">
-            <option value="">Todos</option>
-            {% for valor, rotulo in turnos %}
-            <option value="{{ valor }}" {% if filtros.turno == valor %}selected{% endif %}>{{ rotulo }}</option>
-            {% endfor %}
-         </select>
-      </div>
-      <div class="campo">
-         <label for="ambiente_filtro">Ambiente</label>
-         <select id="ambiente_filtro" name="ambiente_filtro">
-            <option value="">Todos</option>
-            {% for ambiente in ambientes %}
-            <option value="{{ ambiente.codigo }}" {% if filtros.ambiente == ambiente.codigo %}selected{% endif %}>{{ ambiente.nome }}</option>
-            {% endfor %}
-         </select>
-      </div>
-      <div class="campo">
-         <label for="segmento_filtro">Segmento</label>
-         <select id="segmento_filtro" name="segmento_filtro">
-            <option value="">Todos</option>
-            {% for segmento in segmentos %}
-            <option value="{{ segmento.pk }}" {% if filtros.segmento == segmento.pk|stringformat:'d' %}selected{% endif %}>{{ segmento.nome }}</option>
-            {% endfor %}
-         </select>
-      </div>
-      <div class="acoes">
-         <button type="submit" class="botao botao-primario">Filtrar</button>
-         {% if filtros_ativos %}<a class="botao" href="{% url 'home' %}{% if pode_ver_todos %}?todos={{ ver_todos|yesno:'1,0' }}{% endif %}">Limpar</a>{% endif %}
-      </div>
-   </form>
-</details>
+   </details>
+</form>
 
-<section class="cartao mt">
-   <div class="cartao-titulo">
-      <h2>{% if filtros_ativos %}Resultados da busca{% else %}Próximas reservas{% endif %}</h2>
-      {% if filtros_ativos %}<span class="texto-suave">inclui reservas que já passaram</span>{% endif %}
+<section class="cartao mt" aria-labelledby="titulo-lista">
+   <div class="cartao-titulo lista-topo">
+      <div>
+         <h2 id="titulo-lista">{% if filtros_ativos %}Resultados{% else %}Próximas reservas{% endif %}</h2>
+         {% if filtros_ativos %}<span class="texto-suave">inclui reservas que já passaram</span>{% endif %}
+      </div>
+      <div class="lista-topo-acoes">
+         {% if agendamentos.paginator.count %}
+         <span class="texto-suave" data-contador>Mostrando <span data-mostrando>{% if agendamentos.number > 1 %}{{ agendamentos.start_index }}–{% endif %}{{ agendamentos.end_index }}</span> de {{ agendamentos.paginator.count }}</span>
+         {% endif %}
+         <div class="seletor" role="group" aria-label="Exibição da lista">
+            <a class="seletor-opcao{% if visao == 'cards' %} ativo{% endif %}" href="{{ endereco_cards }}"{% if visao == 'cards' %} aria-current="true"{% endif %}>Cards</a>
+            <a class="seletor-opcao{% if visao == 'lista' %} ativo{% endif %}" href="{{ endereco_lista }}"{% if visao == 'lista' %} aria-current="true"{% endif %}>Lista</a>
+         </div>
+      </div>
    </div>
 
-   {% if agendamentos %}
-      <div class="lista-agendamentos">
-         {% for agendamento in agendamentos %}
-            {% include 'agendamentos/partials/cartao_agendamento.html' %}
-         {% endfor %}
+   {% if agendamentos.paginator.count %}
+      <div data-lista-reservas>
+         {% include 'agendamentos/partials/lista_reservas.html' %}
       </div>
-      {% include 'agendamentos/partials/paginacao.html' with pagina=agendamentos %}
+      {% if agendamentos.has_next %}
+      <div class="carregar-mais">
+         <a class="botao" href="{{ proxima_pagina }}" data-carregar-mais>Carregar mais</a>
+      </div>
+      {% endif %}
    {% else %}
       <div class="vazio">
          <div class="vazio-icone" aria-hidden="true">📭</div>
@@ -146,6 +183,37 @@
       </div>
    {% endif %}
 </section>
+
+{% if user.is_superuser %}
+{# Ações em lote: aparece quando há reservas marcadas #}
+<form method="post" action="{% url 'acoes_em_lote' %}" id="form-lote" class="barra-lote" data-barra-lote hidden>
+   {% csrf_token %}
+   <input type="hidden" name="voltar" value="{{ card_hoje.endereco }}">
+   <input type="hidden" name="acao" value="" data-lote-acao>
+   <strong data-lote-contagem>0 selecionadas</strong>
+   <button type="button" class="botao botao-pequeno" data-lote-limpar>Limpar seleção</button>
+   <span class="barra-lote-separador" aria-hidden="true"></span>
+   <button type="button" class="botao botao-pequeno botao-perigo" data-lote="excluir">Excluir</button>
+   <label class="sr-only" for="lote-para">Passar para</label>
+   <select id="lote-para" name="para" class="barra-lote-select">
+      {% for pessoa in professores_lote %}<option value="{{ pessoa.pk }}">{% firstof pessoa.get_full_name pessoa.email %}</option>{% endfor %}
+   </select>
+   <button type="button" class="botao botao-pequeno botao-primario" data-lote="transferir">Passar</button>
+</form>
+<div class="modal" id="modal-lote" role="dialog" aria-modal="true" aria-labelledby="titulo-lote">
+   <div class="modal-caixa pequena">
+      <div class="modal-topo">
+         <h2 id="titulo-lote">Confirmar</h2>
+         <button type="button" class="fechar" data-fechar-modal aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-corpo"><p data-lote-texto></p></div>
+      <div class="modal-rodape">
+         <button type="button" class="botao" data-fechar-modal>Cancelar</button>
+         <button type="button" class="botao botao-primario" data-lote-confirmar>Confirmar</button>
+      </div>
+   </div>
+</div>
+{% endif %}
 
 {% if pode_agendar %}{% url 'home' as acao_reserva %}{% include 'agendamentos/partials/modal_nova_reserva.html' with acao=acao_reserva %}{% endif %}
 
@@ -162,4 +230,5 @@
 <script src="{% static 'agendamentos/js/agendamento_form.js' %}?v={{ versao }}"></script>
 <script src="{% static 'agendamentos/js/excluir.js' %}?v={{ versao }}"></script>
 <script src="{% static 'agendamentos/js/editar_janela.js' %}?v={{ versao }}"></script>
+<script src="{% static 'agendamentos/js/reservas.js' %}?v={{ versao }}"></script>
 {% endblock %}

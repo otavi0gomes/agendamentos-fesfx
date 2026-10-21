@@ -71,7 +71,7 @@ class RepetirReservaTest(BaseTestCase):
         self.entrar(self.professor)
         resposta = self.client.get(reverse('home'))
         self.assertContains(resposta, f'?repetir={reserva.pk}', count=2)  # "Repetir última" e o do cartão
-        self.assertContains(resposta, '↻ Repetir última')
+        self.assertContains(resposta, '↻ Repetir a última reserva')  # no menu "Mais"
 
 
 class SugestoesNoErroTest(BaseTestCase):
@@ -193,10 +193,11 @@ class CelularEAcessibilidadeTest(BaseTestCase):
         resposta = self.client.get(reverse('home'))
         self.assertContains(resposta, 'href="#conteudo">Pular para o conteúdo</a>')
         self.assertContains(resposta, 'id="conteudo"')
-        # Sem filtro ativo os filtros começam recolhidos (no computador também); com filtro, abertos
-        self.assertContains(resposta, '<details class="cartao mt filtros-recolhiveis">')
-        resposta = self.client.get(reverse('home'), {'busca': 'x', 'filtrar': '1'})
-        self.assertContains(resposta, 'open data-filtros-ativos')
+        # A busca fica sempre à vista; os outros filtros começam recolhidos e abrem quando estão em uso
+        self.assertContains(resposta, 'id="busca"')
+        self.assertContains(resposta, '<details class="filtros-recolhiveis mais-filtros">')
+        resposta = self.client.get(reverse('home'), {'turno_filtro': 'MATUTINO', 'filtrar': '1'})
+        self.assertContains(resposta, '<details class="filtros-recolhiveis mais-filtros" open>')
 
 
 class ReservarPeloCalendarioTest(BaseTestCase):
