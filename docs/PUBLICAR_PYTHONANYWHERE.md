@@ -274,17 +274,18 @@ Devem aparecer **56 turmas ativas** e o mesmo número de reservas que havia ante
 **5.** Clique em **Reload** na aba Web e entre como administrador. Todos vão precisar entrar de novo, porque a sessão agora termina ao fechar o navegador.
 
 **6. Depois de publicar**, no menu do usuário:
-- **Dias sem aula**: marque os feriados e recessos do ano.
+- **Configurações → Regras**: confira a antecedência, os dias da semana sem aula, o ambiente padrão, o turno da noite e o lembrete na véspera. O que for salvo ali vale no lugar do `.env`.
+- **Configurações → Dias sem aula**: marque os feriados e recessos do ano.
 - **Turmas e segmentos**: confira a lista; ajuste nomes e cores se quiser.
-- **Configurações**: confira a antecedência, os dias sem aula da semana e o ambiente padrão. O que for salvo ali vale no lugar do `.env`.
+- Crie a **tarefa diária** (backup e lembretes; veja "Tarefa diária" abaixo) e acrescente `SITE_URL`, `ADMINS` e `BACKUP_PASTA` ao `.env`.
 
 **Se algo der errado**, volte ao estado anterior: copie o backup por cima do banco, descompacte o `.zip` da versão antiga e clique em **Reload**.
 
 ```bash
-cd ~/agendamentos && cp backup-antes-2.20.sqlite3 db.sqlite3 && cd ~ && unzip -o -q publicar/agendamentos-v2.32.2.zip
+cd ~/agendamentos && cp backup-antes-2.20.sqlite3 db.sqlite3 && cd ~ && unzip -o -q publicar/PACOTE-ANTERIOR.zip
 ```
 
-(Troque `agendamentos-v2.32.2.zip` pelo pacote que estava publicado antes.)
+(Troque `PACOTE-ANTERIOR.zip` pelo nome do pacote que estava publicado antes, por exemplo `agendamentos-v2.10.0.zip`.)
 
 ### Tarefa diária: backup, lembretes e limpeza
 
