@@ -654,6 +654,8 @@ a.celula-editavel::after { content: 'Alterar ›'; display: block; margin-top: .
 .mensagem-fechado { background: var(--cor-perigo-suave); color: var(--cor-perigo); border-color: color-mix(in srgb, var(--cor-perigo) 30%, transparent); }
 .navegacao-data { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
 .navegacao-data input { width: auto; }
+/* A lista de ambientes fica na mesma linha, à direita de "Hoje" (no celular, desce se não couber) */
+.navegacao-data select { width: auto; min-width: 12rem; max-width: 100%; }
 
 /* ---------- Calendário ---------- */
 

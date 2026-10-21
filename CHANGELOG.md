@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.31.8] - 2026-10-21
+
+### Alterado
+- Agenda (e a página sem login): a lista "Todos os ambientes" fica na mesma linha da data, à direita de "Hoje". No celular, desce para a linha de baixo quando não cabe.
+
 ## [2.31.7] - 2026-10-21
 
 ### Alterado
