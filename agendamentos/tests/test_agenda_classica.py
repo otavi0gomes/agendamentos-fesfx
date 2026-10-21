@@ -37,3 +37,10 @@ class AgendaClassicaTests(BaseTestCase):
     def test_sem_comentario_aparecendo_na_pagina(self):
         resposta = self.abrir(self.professor, visao='classica', ambiente=self.lab.pk)
         self.assertNotContains(resposta, '{#')
+
+    def test_reserva_propria_marcada_nas_duas_visoes(self):
+        self.criar_agendamento(data=self.daqui_5, horario=self.manha_1)
+        resposta = self.abrir(self.professor, visao='classica', ambiente=self.lab.pk, data=self.daqui_5.isoformat())
+        self.assertContains(resposta, 'classica-ocupado classica-minha')
+        resposta = self.client.get(reverse('disponibilidade'), {'visao': 'grade', 'data': self.daqui_5.isoformat()})
+        self.assertContains(resposta, 'celula-minha')

@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.32.1] - 2026-10-21
+
+### Alterado
+- Agenda: as reservas da própria pessoa ficam em **negrito**, para achar rápido. Na Grade, a célula "Sua reserva"; na Clássica, o bloco "Ocupado · sua", com Prof., Turma e Aula em negrito e borda azul.
+
 ## [2.32.0] - 2026-10-21
 
 ### Adicionado
