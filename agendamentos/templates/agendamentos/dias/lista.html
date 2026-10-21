@@ -1,12 +1,15 @@
 {% extends 'agendamentos/base_app.html' %}
 
 {% block titulo %}Dias sem aula{% endblock %}
+{% block classe_pagina %}pagina-estreita{% endblock %}
 
 {% block conteudo %}
 <div class="cabecalho-pagina">
    <div>
-      <h1>Dias sem aula</h1>
-      <p>Feriados, recessos e férias. Nesses dias a Agenda e o Calendário mostram "Fechado" e ninguém reserva. Os domingos já são fechados.
+      <h1>Configurações</h1>
+      {% include 'agendamentos/partials/abas_configuracoes.html' with aba='dias' %}
+      <h2 class="mt">Dias sem aula</h2>
+      <p>Feriados, recessos e férias. Nesses dias a Agenda e o Calendário mostram "Fechado" e ninguém reserva. Os dias da semana sempre fechados (como o domingo) ficam na aba Regras.
          Escolha um ambiente para bloquear só ele, por exemplo o laboratório em manutenção.</p>
    </div>
 </div>
@@ -17,8 +20,8 @@
       {% csrf_token %}
       {% include 'agendamentos/partials/campo.html' with campo=form.inicio %}
       {% include 'agendamentos/partials/campo.html' with campo=form.fim %}
-      {% include 'agendamentos/partials/campo.html' with campo=form.descricao %}
-      {% include 'agendamentos/partials/campo.html' with campo=form.ambiente %}
+      {% include 'agendamentos/partials/campo.html' with campo=form.descricao largo=True %}
+      {% include 'agendamentos/partials/campo.html' with campo=form.ambiente largo=True %}
       <div class="acoes"><button type="submit" class="botao botao-primario">Marcar sem aula</button></div>
    </form>
 </section>

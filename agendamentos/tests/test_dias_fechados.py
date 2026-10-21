@@ -137,3 +137,15 @@ class TelaDiasSemAulaTest(BaseTestCase):
         self.client.post(reverse('excluir_dia_sem_aula', args=[dia.pk]))
         self.assertFalse(DiaSemAula.objects.exists())
         self.assertTrue(AgendamentoForm(data=self.dados_formulario(), usuario=self.professor).is_valid())
+
+
+class DiasSemAulaEmConfiguracoesTests(BaseTestCase):
+    def test_fica_nas_abas_de_configuracoes_e_sai_do_menu(self):
+        from django.urls import reverse
+        self.client.force_login(self.admin)
+        menu = self.client.get(reverse('home')).content.decode().split('id="menu-usuario-lista"')[1].split('</form>')[0]
+        self.assertNotIn(reverse('lista_dias_sem_aula'), menu)
+        for nome in ('configuracoes', 'lista_dias_sem_aula'):
+            resposta = self.client.get(reverse(nome))
+            self.assertContains(resposta, 'aria-label="Configurações"')
+            self.assertContains(resposta, f'href="{reverse("lista_dias_sem_aula")}"')

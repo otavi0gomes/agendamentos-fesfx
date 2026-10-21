@@ -47,8 +47,7 @@
                {% if user.is_superuser %}
                <a href="{% url 'lista_usuarios' %}" class="{% if nome == 'lista_usuarios' or nome == 'editar_usuario' or nome == 'novo_usuario' or nome == 'lista_grupos' %}ativo{% endif %}">Usuários e grupos</a>
                <a href="{% url 'lista_turmas' %}" class="{% if nome == 'lista_turmas' or nome == 'nova_turma' or nome == 'editar_turma' or nome == 'lista_segmentos' or nome == 'novo_segmento' or nome == 'editar_segmento' %}ativo{% endif %}">Turmas e segmentos</a>
-               <a href="{% url 'lista_dias_sem_aula' %}" class="{% if nome == 'lista_dias_sem_aula' %}ativo{% endif %}">Dias sem aula</a>
-               <a href="{% url 'configuracoes' %}" class="{% if nome == 'configuracoes' %}ativo{% endif %}">Configurações</a>
+               <a href="{% url 'configuracoes' %}" class="{% if nome == 'configuracoes' or nome == 'lista_dias_sem_aula' %}ativo{% endif %}">Configurações</a>
                {% endif %}
                <form method="post" action="{% url 'logout' %}">
                   {% csrf_token %}

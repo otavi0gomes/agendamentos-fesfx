@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.31.4] - 2026-10-21
+
+### Alterado
+- **Dias sem aula** agora fica dentro de **Configurações**, numa aba ao lado de "Regras" (como Usuários e Grupos). O item saiu do menu do usuário; o endereço continua o mesmo. O formulário de marcar dias foi reorganizado em duas colunas.
+
 ## [2.31.3] - 2026-10-21
 
 ### Alterado

@@ -7,7 +7,8 @@
 <div class="cabecalho-pagina">
    <div>
       <h1>Configurações</h1>
-      <p>Regras de reserva que valem para todos. Mudanças aqui já contam nas próximas reservas; as reservas já feitas não mudam.</p>
+      {% include 'agendamentos/partials/abas_configuracoes.html' with aba='regras' %}
+      <p class="mt">Regras de reserva que valem para todos. Mudanças aqui já contam nas próximas reservas; as reservas já feitas não mudam.</p>
       {% if salva %}
       <p class="texto-suave">Última alteração: {{ config.atualizado_em|date:"d/m/Y H:i" }}{% if config.atualizado_por %} por {% firstof config.atualizado_por.get_full_name config.atualizado_por.email %}{% endif %}.</p>
       {% else %}
