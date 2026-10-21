@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.25.4] - 2026-10-21
+
+### Alterado
+- Card "Hoje" da página Reservas: "Ver a agenda completa" virou um **botão**, em vez de link em texto.
+
 ## [2.25.3] - 2026-10-21
 
 ### Alterado

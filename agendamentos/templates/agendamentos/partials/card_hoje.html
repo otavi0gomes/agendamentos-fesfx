@@ -44,5 +44,5 @@
       {% endfor %}
    </ul>
    {% endif %}
-   <p class="card-hoje-rodape"><a href="{% url 'disponibilidade' %}{% if card.ambiente %}?ambiente={{ card.ambiente.pk }}{% endif %}">Ver a agenda completa</a></p>
+   <p class="card-hoje-rodape"><a class="botao botao-pequeno" href="{% url 'disponibilidade' %}{% if card.ambiente %}?ambiente={{ card.ambiente.pk }}{% endif %}">Ver a agenda completa</a></p>
 </section>

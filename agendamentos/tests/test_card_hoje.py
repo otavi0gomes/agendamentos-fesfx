@@ -127,3 +127,10 @@ class CartaoDeReservaTests(BaseTestCase):
         # Só dia e mês no topo; o ano completo fica na dica ao passar o mouse
         self.assertContains(resposta, f'{self.daqui_5:%d/%m} <span class="agendamento-hora">')
         self.assertNotContains(resposta, f'{self.daqui_5:%d/%m/%Y} <span')
+
+
+class BotaoAgendaCompletaTests(BaseTestCase):
+    def test_ver_a_agenda_completa_e_um_botao(self):
+        self.client.force_login(self.professor)
+        resposta = self.client.get(reverse('home'))
+        self.assertContains(resposta, f'class="botao botao-pequeno" href="{reverse("disponibilidade")}?ambiente={self.lab.pk}"')
