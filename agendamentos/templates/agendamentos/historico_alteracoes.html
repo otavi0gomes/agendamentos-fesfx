@@ -1,11 +1,18 @@
 {% extends 'agendamentos/base_app.html' %}
 
 {% block titulo %}Alterações de reservas{% endblock %}
+{% block classe_pagina %}pagina-estreita{% endblock %}
 
 {% block conteudo %}
 <div class="cabecalho-pagina">
    <div>
+      {% if user.is_superuser %}
+      <h1>Configurações</h1>
+      {% include 'agendamentos/partials/abas_configuracoes.html' with aba='alteracoes' %}
+      <h2 class="mt">Alterações de reservas</h2>
+      {% else %}
       <h1>Alterações de reservas</h1>
+      {% endif %}
       <p>Quem criou, alterou, passou para outro professor, excluiu ou restaurou cada reserva. Fica guardado mesmo depois que a reserva é excluída.</p>
    </div>
 </div>

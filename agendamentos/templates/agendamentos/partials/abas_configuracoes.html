@@ -1,6 +1,7 @@
-{# Abas da área Configurações: regras, dias sem aula e backup/administração #}
+{# Abas da área Configurações (só o administrador): regras, dias sem aula, alterações de reservas e backup #}
 <nav class="seletor mt" aria-label="Configurações">
    <a class="seletor-opcao{% if aba == 'regras' %} ativo{% endif %}" href="{% url 'configuracoes' %}"{% if aba == 'regras' %} aria-current="page"{% endif %}>Regras</a>
    <a class="seletor-opcao{% if aba == 'dias' %} ativo{% endif %}" href="{% url 'lista_dias_sem_aula' %}"{% if aba == 'dias' %} aria-current="page"{% endif %}>Dias sem aula</a>
+   <a class="seletor-opcao{% if aba == 'alteracoes' %} ativo{% endif %}" href="{% url 'historico_alteracoes' %}"{% if aba == 'alteracoes' %} aria-current="page"{% endif %}>Alterações de reservas</a>
    <a class="seletor-opcao{% if aba == 'manutencao' %} ativo{% endif %}" href="{% url 'manutencao' %}"{% if aba == 'manutencao' %} aria-current="page"{% endif %}>Backup e administração</a>
 </nav>

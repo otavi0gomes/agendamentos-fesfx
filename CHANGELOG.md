@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.31.7] - 2026-10-21
+
+### Alterado
+- **Alterações de reservas** virou uma aba de **Configurações** para o administrador (Regras · Dias sem aula · Alterações de reservas · Backup e administração) e saiu do menu dele. A coordenação, que não tem Configurações, continua com o item no menu.
+
 ## [2.31.6] - 2026-10-21
 
 ### Alterado

@@ -86,3 +86,21 @@ class HistoricoDeAlteracoesTest(BaseTestCase):
         self.assertEqual(HistoricoReserva.objects.get().detalhes, 'Pelo painel avançado')
         linha = HistoricoReserva.objects.get()
         self.assertEqual(self.client.get(reverse('admin:agendamentos_historicoreserva_delete', args=[linha.pk])).status_code, 403)
+
+
+class AlteracoesEmConfiguracoesTests(BaseTestCase):
+    def menu(self):
+        html = self.client.get(reverse('home')).content.decode()
+        return html.split('id="menu-usuario-lista"')[1].split('</form>')[0]
+
+    def test_administrador_ve_como_aba_de_configuracoes(self):
+        self.client.force_login(self.admin)
+        self.assertNotIn(reverse('historico_alteracoes'), self.menu())
+        resposta = self.client.get(reverse('historico_alteracoes'))
+        self.assertContains(resposta, 'aria-current="page">Alterações de reservas')
+        self.assertContains(self.client.get(reverse('configuracoes')), f'href="{reverse("historico_alteracoes")}"')
+
+    def test_coordenacao_continua_com_o_item_no_menu(self):
+        self.client.force_login(self.coordenador)
+        self.assertIn(reverse('historico_alteracoes'), self.menu())
+        self.assertNotContains(self.client.get(reverse('historico_alteracoes')), 'aria-label="Configurações"')
