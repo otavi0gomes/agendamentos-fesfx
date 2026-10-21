@@ -11,10 +11,21 @@
    {% include 'agendamentos/partials/campo.html' with campo=form.password %}
    <button type="submit" class="botao botao-primario botao-largo">Entrar</button>
 </form>
+{% if agenda_publica_ativa %}
+{# Consultar os horários livres não exige conta #}
+<div class="divisor-ou" aria-hidden="true">ou</div>
+<a class="botao botao-secundario botao-largo botao-com-icone" href="{% url 'agenda_publica' %}">
+   <svg class="icone" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+   </svg>
+   <span>Ver horários</span>
+</a>
+<p class="campo-ajuda texto-centro">Veja o que está livre sem precisar entrar.</p>
+{% endif %}
 {% endblock %}
 
 {% block links %}
 <a href="{% url 'senha_recuperar' %}">Esqueci minha senha</a>
 <span>Não tem conta? <a href="{% url 'registrar' %}">Registre-se</a></span>
-{% if agenda_publica_ativa %}<a href="{% url 'agenda_publica' %}">Ver horários livres sem entrar</a>{% endif %}
 {% endblock %}

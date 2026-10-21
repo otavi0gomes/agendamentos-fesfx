@@ -74,7 +74,10 @@ class AgendaPublicaTest(BaseTestCase):
         Configuracao.objects.update(agenda_publica=True)
 
     def test_link_na_tela_de_login(self):
-        self.assertContains(self.client.get(reverse('login')), 'Ver horários livres sem entrar')
+        resposta = self.client.get(reverse('login'))
+        self.assertContains(resposta, 'Ver horários')
+        self.assertContains(resposta, f'class="botao botao-secundario botao-largo botao-com-icone" href="{reverse("agenda_publica")}"')
+        self.assertContains(resposta, '<svg class="icone"')
 
     def test_poucas_consultas(self):
         from django.db import connection

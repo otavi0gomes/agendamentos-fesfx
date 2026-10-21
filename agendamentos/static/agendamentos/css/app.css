@@ -249,6 +249,14 @@ p { margin: 0 0 .75rem; }
 .botao-pequeno { padding: .35rem .7rem; font-size: .85rem; }
 .botao-icone { padding: .45rem .6rem; }
 .botao-largo { width: 100%; }
+/* Botão secundário com ícone (ex.: "Ver horários" na tela de login) */
+.botao-secundario { background: var(--superficie); border-color: var(--cor-primaria); color: var(--cor-primaria); font-weight: 600; }
+.botao-secundario:hover { background: var(--cor-primaria-suave); }
+.botao-com-icone { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; text-decoration: none; }
+.botao-com-icone .icone { flex: none; }
+.divisor-ou { display: flex; align-items: center; gap: .75rem; margin: 1rem 0; color: var(--texto-suave); font-size: .85rem; }
+.divisor-ou::before, .divisor-ou::after { content: ''; flex: 1; border-top: 1px solid var(--borda); }
+.texto-centro { display: block; text-align: center; margin-top: .4rem; }
 
 /* ---------- Formulários ---------- */
 

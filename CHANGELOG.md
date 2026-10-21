@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.23.1] - 2026-10-21
+
+### Alterado
+- Na tela de login, o acesso aos horários sem login virou um **botão "Ver horários" com ícone de relógio**, de largura inteira, logo abaixo do "Entrar" (antes era um link pequeno no rodapé).
+
 ## [2.23.0] - 2026-10-21
 
 **Exige `python manage.py migrate`** (migração 0022, só um campo novo nas configurações).
@@ -13,7 +18,7 @@ antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 ### Adicionado
 - **Horários dos ambientes sem login** (`/agenda-publica/`): qualquer pessoa vê, dia a dia e por ambiente, o que está **Livre**, **Ocupado** ou **Fechado**. Não aparece turma, aula nem professor (a página nem carrega esses dados). Mostra de hoje até 120 dias à frente.
   - Clicar em "Livre" leva ao login; depois de entrar (com o código por e-mail), a pessoa cai na Agenda no mesmo dia e ambiente, com a janela de reserva já aberta no horário clicado.
-  - Link "Ver horários livres sem entrar" na tela de login.
+  - Botão "Ver horários" na tela de login.
   - Liga e desliga em **Configurações** ("Mostrar os horários sem login") ou com `AGENDA_PUBLICA` no `.env`. A página não aparece em buscadores (`noindex`).
 
 ### Corrigido
