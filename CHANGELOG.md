@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.26.2] - 2026-10-21
+
+### Alterado
+- Agenda e página sem login: o "em andamento" saiu da coluna do horário e virou um texto pequeno, em cinza, embaixo de "Livre". No card Hoje, o "em andamento" também ficou em cinza.
+
 ## [2.26.1] - 2026-10-21
 
 ### Alterado

@@ -185,5 +185,5 @@ class EmAndamentoTests(BaseTestCase):
         self.client.force_login(self.professor)
         with mock.patch('django.utils.timezone.now', return_value=hoje_7_30):
             resposta = self.client.get(reverse('disponibilidade'))
-        self.assertContains(resposta, 'etiqueta-andamento', count=1)
+        self.assertContains(resposta, 'celula-andamento">em andamento</small>', count=3)  # uma por ambiente
         self.assertContains(resposta, 'linha-andamento')
