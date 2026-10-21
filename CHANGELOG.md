@@ -6,6 +6,16 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.28.0] - 2026-10-21
+
+### Alterado
+- **Cards de Próximas reservas** com novo visual:
+  - data em bloco (dia e mês), com "Hoje", "Amanhã" ou o dia da semana e o horário em destaque ao lado;
+  - borda na cor do turno (manhã amarela, tarde verde, noite roxa);
+  - ícones para ambiente, turma e professor, no lugar dos rótulos;
+  - turma na cor do segmento;
+  - botões num rodapé de uma linha só: "Excluir" em texto vermelho à esquerda, "Calendário" virou um ícone, e Editar e Repetir ficam à direita.
+
 ## [2.27.4] - 2026-10-21
 
 ### Corrigido

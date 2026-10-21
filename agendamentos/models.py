@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
@@ -340,6 +340,14 @@ class Agendamento(models.Model):
     @property
     def fim(self):
         return timezone.make_aware(datetime.combine(self.data, self.horario.fim))
+
+    @property
+    def eh_hoje(self):
+        return self.data == timezone.localdate()
+
+    @property
+    def eh_amanha(self):
+        return self.data == timezone.localdate() + timedelta(days=1)
 
     @property
     def ja_passou(self):

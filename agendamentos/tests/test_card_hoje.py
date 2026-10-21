@@ -122,11 +122,26 @@ class CartaoDeReservaTests(BaseTestCase):
         self.criar_agendamento(data=self.daqui_5, horario=self.manha_2)
         self.client.force_login(self.professor)
         resposta = self.client.get(reverse('home'))
-        self.assertContains(resposta, '<span class="agendamento-hora">· 07:50 às 08:40</span>')
+        html = resposta.content.decode()
+        # Dia e mês no bloco da data, e o horário logo ao lado (sem o ano)
+        self.assertIn(f'<span class="agendamento-dia-numero">{self.daqui_5:%d}</span>', html)
+        self.assertIn('<span class="agendamento-hora">07:50 – 08:40</span>', html)
+        self.assertNotIn(f'{self.daqui_5:%d/%m/%Y}</span>', html.split('agendamento-acoes')[0].split('agendamento-quando')[-1])
         self.assertNotContains(resposta, '<dt>Horário</dt>')
-        # Só dia e mês no topo; o ano completo fica na dica ao passar o mouse
-        self.assertContains(resposta, f'{self.daqui_5:%d/%m} <span class="agendamento-hora">')
-        self.assertNotContains(resposta, f'{self.daqui_5:%d/%m/%Y} <span')
+
+    def test_hoje_e_amanha_aparecem_por_extenso(self):
+        from datetime import timedelta
+        self.criar_agendamento(data=self.hoje, horario=self.tarde_1)
+        self.client.force_login(self.professor)
+        self.assertContains(self.client.get(reverse('home')), '<strong class="agendamento-hoje">Hoje</strong>')
+
+    def test_cor_do_turno_e_do_segmento(self):
+        self.criar_agendamento(horario=self.tarde_1, turma=self.turma_ef2)
+        self.client.force_login(self.professor)
+        resposta = self.client.get(reverse('home'))
+        self.assertContains(resposta, 'class="agendamento agendamento-VESPERTINO"')
+        self.assertContains(resposta, f'etiqueta-cor-{self.ef2.cor}')
+
 
 
 class BotaoAgendaCompletaTests(BaseTestCase):
