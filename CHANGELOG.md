@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.33.1] - 2026-10-22
+
+### Alterado
+- Agenda (Grade): a célula de cada reserva mostra a **aula** numa terceira linha, menor e em cinza, abaixo da turma e do professor. Vale para quem já vê os detalhes (coordenação, administrador e o próprio professor); para o professor, as reservas dos colegas continuam como "Reservado".
+
 ## [2.33.0] - 2026-10-22
 
 ### Regras decididas com a coordenação (docs/REGRAS.md)

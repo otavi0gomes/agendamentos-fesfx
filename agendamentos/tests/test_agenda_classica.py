@@ -52,3 +52,12 @@ class AgendaClassicaTests(BaseTestCase):
         self.assertNotContains(resposta, '· sua')
         resposta = self.client.get(reverse('disponibilidade'), {'visao': 'grade', 'data': self.daqui_5.isoformat()})
         self.assertNotContains(resposta, 'Sua reserva')
+
+    def test_grade_mostra_a_aula_na_terceira_linha(self):
+        self.criar_agendamento(data=self.daqui_5, horario=self.manha_1, aula='Robótica', usuario=self.outro_professor, professor='Bruno')
+        self.client.force_login(self.coordenador)
+        resposta = self.client.get(reverse('disponibilidade'), {'visao': 'grade', 'data': self.daqui_5.isoformat()})
+        self.assertContains(resposta, '<span class="celula-aula">Robótica</span>')
+        self.client.force_login(self.professor)  # o professor vê só "Reservado" nas dos colegas
+        resposta = self.client.get(reverse('disponibilidade'), {'visao': 'grade', 'data': self.daqui_5.isoformat()})
+        self.assertNotContains(resposta, '<span class="celula-aula">Robótica</span>')

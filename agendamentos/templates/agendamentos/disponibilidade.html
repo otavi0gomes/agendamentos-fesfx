@@ -81,11 +81,13 @@
                            aria-label="Alterar reserva de {{ celula.agendamento.turma }}, {{ celula.ambiente.nome }}, {{ linha.horario }}">
                            <strong>{{ celula.agendamento.turma }}</strong>
                            {% if celula.agendamento.usuario_id == user.id %}Você{% else %}{{ celula.agendamento.professor }}{% endif %}
+                           <span class="celula-aula">{{ celula.agendamento.aula }}</span>
                         </a>
                         {% elif pode_ver_todos or celula.agendamento.usuario_id == user.id %}
                         <div class="celula-ocupada{% if celula.agendamento.usuario_id == user.id %} celula-minha{% endif %}">
                            <strong>{{ celula.agendamento.turma }}</strong>
                            {% if celula.agendamento.usuario_id == user.id %}Você{% else %}{{ celula.agendamento.professor }}{% endif %}
+                           <span class="celula-aula">{{ celula.agendamento.aula }}</span>
                         </div>
                         {% else %}
                         {# Reserva de outra pessoa: o professor só fica sabendo que o horário está ocupado #}
