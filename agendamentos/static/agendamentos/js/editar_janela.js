@@ -5,13 +5,8 @@
    'use strict';
    var modal = document.getElementById('modal-editar');
    var caixa = modal && modal.querySelector('[data-conteudo-editar]');
-   if (!caixa || !window.FormAgendamento) return;
-
-   function comParcial(url) {
-      var endereco = new URL(url, window.location.href);
-      endereco.searchParams.set('parcial', '1');
-      return endereco;
-   }
+   var L = window.ReservasLogica;
+   if (!caixa || !window.FormAgendamento || !L) return;
 
    function mostrar(html) {
       caixa.innerHTML = html;
@@ -30,7 +25,7 @@
 
    function abrir(link) {
       var destino = link.href;
-      fetch(comParcial(destino), { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+      fetch(L.comParametro(destino, window.location.href, 'parcial', '1'), { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
          .then(function (r) {
             if (r.headers.get('X-Janela-Editar') !== '1') throw new Error('sem janela');
             return r.text();
@@ -52,11 +47,12 @@
          headers: { 'X-Requested-With': 'XMLHttpRequest' },
       })
          .then(function (r) {
-            if (r.headers.get('X-Janela-Editar') === '1') {
+            var janela = r.headers.get('X-Janela-Editar');
+            if (L.respostaDaJanela(janela, null) === 'mostrar-erros') {
                return r.text().then(function (html) { mostrar(html); });  // erro nos campos
             }
             return r.json().then(function (dados) {
-               if (dados.ok) { window.location.reload(); return; }
+               if (L.respostaDaJanela(janela, dados) === 'recarregar') { window.location.reload(); return; }
                erroNaJanela(dados.erro || 'Não foi possível salvar.');
             });
          })

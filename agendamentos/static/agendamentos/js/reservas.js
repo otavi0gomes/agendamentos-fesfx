@@ -1,21 +1,19 @@
 // Página Reservas: "Carregar mais", ações em lote (administrador) e atalhos de teclado.
+// As decisões ficam em reservas_logica.js (testadas com node --test); aqui só a ligação com a página.
 (function () {
    'use strict';
+   var L = window.ReservasLogica;
+   if (!L) return;
 
    // ----- Carregar mais: busca a próxima página e junta à lista (o mesmo dia continua no mesmo grupo) -----
    var lista = document.querySelector('[data-lista-reservas]');
    var botaoMais = document.querySelector('[data-carregar-mais]');
    var mostrando = document.querySelector('[data-mostrando]');
 
-   function contarItens() {
-      return lista.querySelectorAll('[data-itens] > *').length;
-   }
-
    if (lista && botaoMais) {
       botaoMais.addEventListener('click', function (evento) {
          evento.preventDefault();
-         var endereco = new URL(botaoMais.href, window.location.href);
-         endereco.searchParams.set('parcial', 'lista');
+         var endereco = L.comParametro(botaoMais.getAttribute('href'), window.location.href, 'parcial', 'lista');
          botaoMais.setAttribute('aria-busy', 'true');
          botaoMais.textContent = 'Carregando…';
          fetch(endereco, { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
@@ -26,22 +24,18 @@
             .then(function (html) {
                var pedaco = document.createElement('div');
                pedaco.innerHTML = html;
-               pedaco.querySelectorAll('.dia-reservas').forEach(function (dia) {
-                  var existente = lista.querySelector('.dia-reservas[data-dia="' + dia.dataset.dia + '"]');
-                  if (existente) {
-                     // Dia que já estava na lista: os itens novos entram nele
-                     var destino = existente.querySelector('[data-itens]');
-                     dia.querySelectorAll('[data-itens] > *').forEach(function (item) { destino.appendChild(item); });
-                  } else {
-                     lista.appendChild(dia);
-                  }
+               var novos = Array.prototype.slice.call(pedaco.querySelectorAll('.dia-reservas'));
+               var naTela = Array.prototype.map.call(lista.querySelectorAll('.dia-reservas'), function (d) { return d.dataset.dia; });
+               L.planoDeJuncao(naTela, novos.map(function (d) { return d.dataset.dia; })).forEach(function (passo, i) {
+                  if (passo.acao === 'acrescentar') { lista.appendChild(novos[i]); return; }
+                  var destino = lista.querySelector('.dia-reservas[data-dia="' + passo.dia + '"] [data-itens]');
+                  novos[i].querySelectorAll('[data-itens] > *').forEach(function (item) { destino.appendChild(item); });
                });
                var proxima = pedaco.querySelector('[data-proxima-pagina]');
                var urlProxima = proxima && proxima.dataset.proximaPagina;
-               if (mostrando) mostrando.textContent = contarItens();
+               if (mostrando) mostrando.textContent = lista.querySelectorAll('[data-itens] > *').length;
                if (urlProxima) {
-                  var seguinte = new URL(urlProxima, window.location.href);
-                  botaoMais.href = seguinte.pathname + seguinte.search;
+                  botaoMais.setAttribute('href', urlProxima);
                   botaoMais.textContent = 'Carregar mais';
                   botaoMais.removeAttribute('aria-busy');
                } else {
@@ -63,14 +57,12 @@
       var marcadas = function () {
          return Array.prototype.slice.call(document.querySelectorAll('[data-lote-caixa]:checked'));
       };
-      // Uma série agrupada conta todas as reservas dela
-      var totalReservas = function () {
-         return marcadas().reduce(function (soma, caixa) { return soma + caixa.value.split(',').length; }, 0);
+      var total = function () {
+         return L.totalReservas(marcadas().map(function (caixa) { return caixa.value; }));
       };
       var atualizar = function () {
-         var total = totalReservas();
-         barra.hidden = total === 0;
-         contagem.textContent = total + (total === 1 ? ' reserva marcada' : ' reservas marcadas');
+         barra.hidden = total() === 0;
+         contagem.textContent = L.textoContagem(total());
       };
       document.addEventListener('change', function (evento) {
          if (evento.target.matches('[data-lote-caixa]')) atualizar();
@@ -81,12 +73,9 @@
       });
       barra.querySelectorAll('[data-lote]').forEach(function (botao) {
          botao.addEventListener('click', function () {
-            var total = totalReservas();
             var nome = para.options[para.selectedIndex] ? para.options[para.selectedIndex].text : '';
             campoAcao.value = botao.dataset.lote;
-            modalLote.querySelector('[data-lote-texto]').textContent = botao.dataset.lote === 'excluir'
-               ? 'Excluir ' + total + (total === 1 ? ' reserva? ' : ' reservas? ') + 'Os professores recebem um aviso, e dá para desfazer por alguns minutos.'
-               : 'Passar ' + total + (total === 1 ? ' reserva' : ' reservas') + ' para ' + nome + '? As que já aconteceram ficam como estão.';
+            modalLote.querySelector('[data-lote-texto]').textContent = L.textoConfirmacao(botao.dataset.lote, total(), nome);
             window.Agenda.abrirModal(modalLote);
          });
       });
@@ -96,14 +85,15 @@
 
    // ----- Atalhos: N abre a nova reserva, / vai para a busca -----
    document.addEventListener('keydown', function (evento) {
-      if (evento.ctrlKey || evento.metaKey || evento.altKey) return;
-      var alvo = evento.target;
-      var digitando = alvo.closest('input, textarea, select, [contenteditable]');
-      if (digitando || document.querySelector('.modal.aberto')) return;
-      if (evento.key === '/') {
+      var acao = L.acaoDoAtalho({
+         key: evento.key, ctrl: evento.ctrlKey, meta: evento.metaKey, alt: evento.altKey,
+         digitando: !!evento.target.closest('input, textarea, select, [contenteditable]'),
+         modalAberto: !!document.querySelector('.modal.aberto'),
+      });
+      if (acao === 'busca') {
          var busca = document.getElementById('busca');
          if (busca) { evento.preventDefault(); busca.focus(); busca.select(); }
-      } else if (evento.key === 'n' || evento.key === 'N') {
+      } else if (acao === 'nova') {
          var nova = document.getElementById('modal-novo');
          if (nova) { evento.preventDefault(); window.Agenda.abrirModal(nova); }
       }

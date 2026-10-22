@@ -156,28 +156,39 @@ def _card_de_hoje(request):
     }
 
 
-def _itens_da_lista(agendamentos):
-    """As reservas na ordem do dia, com cada série recorrente mostrada uma vez só (na próxima data).
+def _pagina_da_lista(request, agendamentos):
+    """A página da lista, com cada série recorrente mostrada uma vez só (na próxima data).
 
-    A primeira de cada série ganha serie_datas (as datas que aparecem na lista) e serie_ids; o número
-    de reservas de cada dia vai em total_no_dia, para o título do dia.
+    Para não carregar milhares de reservas inteiras, primeiro lê só número, data e série de cada uma
+    (leve), agrupa e pagina; depois carrega por completo só as reservas da página.
+    A primeira de cada série ganha serie_datas e serie_ids; o número de reservas de cada dia vai em
+    total_no_dia, para o título do dia.
     """
-    itens, series, por_dia = [], {}, {}
-    for agendamento in agendamentos.order_by('data', 'horario__inicio', 'ambiente__nome'):
-        recorrente = agendamento.serie and agendamento.recorrencia != Agendamento.NENHUMA
-        if recorrente and agendamento.serie in series:
-            primeira = series[agendamento.serie]
-            primeira.serie_datas.append(agendamento.data)
-            primeira.serie_ids.append(agendamento.pk)
+    entradas, series, por_dia = [], {}, {}
+    leves = agendamentos.order_by('data', 'horario__inicio', 'ambiente__nome').values_list('pk', 'data', 'serie', 'recorrencia')
+    for pk, data, serie, recorrencia in leves:
+        recorrente = bool(serie) and recorrencia != Agendamento.NENHUMA
+        if recorrente and serie in series:
+            series[serie]['datas'].append(data)
+            series[serie]['ids'].append(pk)
             continue
+        entrada = {'pk': pk, 'data': data, 'datas': [data], 'ids': [pk], 'recorrente': recorrente}
         if recorrente:
-            agendamento.serie_datas, agendamento.serie_ids = [agendamento.data], [agendamento.pk]
-            series[agendamento.serie] = agendamento
+            series[serie] = entrada
+        entradas.append(entrada)
+        por_dia[data] = por_dia.get(data, 0) + 1
+
+    pagina = Paginator(entradas, POR_PAGINA).get_page(request.GET.get('page'))
+    completas = Agendamento.objects.com_relacionados().in_bulk([e['pk'] for e in pagina.object_list])
+    itens = []
+    for entrada in pagina.object_list:
+        agendamento = completas[entrada['pk']]
+        if entrada['recorrente']:
+            agendamento.serie_datas, agendamento.serie_ids = entrada['datas'], entrada['ids']
+        agendamento.total_no_dia = por_dia[entrada['data']]
         itens.append(agendamento)
-        por_dia[agendamento.data] = por_dia.get(agendamento.data, 0) + 1
-    for item in itens:
-        item.total_no_dia = por_dia[item.data]
-    return itens
+    pagina.object_list = itens
+    return pagina
 
 
 def _filtros_rapidos(request, filtros):
@@ -272,7 +283,7 @@ def home_agendamento(request):
 
     hoje = timezone.localdate()
     futuros = base.futuros()
-    pagina = Paginator(_itens_da_lista(agendamentos), POR_PAGINA).get_page(request.GET.get('page'))
+    pagina = _pagina_da_lista(request, agendamentos)
     contexto_lista = {
         'agendamentos': pagina, 'visao': _visao(request), 'hoje': hoje, 'amanha': hoje + timedelta(days=1),
         'ver_todos': ver_todos,

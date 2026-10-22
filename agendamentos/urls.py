@@ -2,7 +2,7 @@ from django.contrib.auth import views as auth_views
 from django.urls import path, reverse_lazy
 
 from . import views
-from .views import avisos, configuracoes, dias, publico, turmas, usuarios, ver_como
+from .views import avisos, configuracoes, dias, painel, publico, turmas, usuarios, ver_como
 
 senha = 'agendamentos/auth/'
 
@@ -11,10 +11,12 @@ urlpatterns = [
     path('agenda-publica/', publico.agenda_publica, name='agenda_publica'),
     path('manifest.json', publico.manifesto, name='manifesto'),
     path('disponibilidade/', views.disponibilidade, name='disponibilidade'),
+    path('painel/', painel.painel, name='painel'),
     path('calendario/', views.calendario, name='calendario'),
     path('historico/', views.historico_agendamentos, name='historico'),
     path('relatorios/', views.relatorios, name='relatorios'),
     path('exportar-pdf/', views.exportar_pdf, name='exportar_pdf'),
+    path('exportar-csv/', views.exportar_csv, name='exportar_csv'),
     path('agendamento/<int:pk>/editar/', views.editar_agendamento, name='editar_agendamento'),
     path('agendamento/<int:pk>/deletar/', views.deletar_agendamento, name='deletar_agendamento'),
     path('agendamento/desfazer/', views.desfazer_exclusao, name='desfazer_exclusao'),
@@ -22,6 +24,7 @@ urlpatterns = [
     path('alteracoes/', views.historico_alteracoes, name='historico_alteracoes'),
     path('agendamento/<int:pk>/calendario.ics', avisos.convite_calendario, name='convite_calendario'),
     path('minhas-reservas.ics', avisos.convite_calendario, name='convite_minhas_reservas'),
+    path('calendario/assinatura/<str:token>.ics', avisos.calendario_assinatura, name='calendario_assinatura'),
     path('avisar-quando-liberar/', avisos.avisar_quando_liberar, name='avisar_quando_liberar'),
     path('api/horarios-ocupados/', views.api_horarios_ocupados, name='api_horarios_ocupados'),
     path('api/calendario/', views.api_calendario, name='api_calendario'),
@@ -55,6 +58,9 @@ urlpatterns = [
     path('dias-sem-aula/<int:pk>/excluir/', dias.excluir_dia_sem_aula, name='excluir_dia_sem_aula'),
     path('configuracoes/', configuracoes.configuracoes, name='configuracoes'),
     path('configuracoes/backup/', configuracoes.manutencao, name='manutencao'),
+    path('configuracoes/ambientes/', configuracoes.lista_ambientes, name='lista_ambientes'),
+    path('configuracoes/ambientes/<int:pk>/', configuracoes.lista_ambientes, name='editar_ambiente'),
+    path('configuracoes/ambientes/<int:pk>/situacao/', configuracoes.alternar_ambiente, name='alternar_ambiente'),
     path('backup/', usuarios.baixar_backup, name='baixar_backup'),
 
     path('registrar/', views.registrar, name='registrar'),

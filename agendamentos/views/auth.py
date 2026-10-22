@@ -1,3 +1,4 @@
+import secrets
 from datetime import datetime, timedelta
 
 from django.conf import settings
@@ -13,6 +14,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from ..forms import LoginForm, PerfilForm
+from ..models import PerfilUsuario
 from ..services import mfa, seguranca
 from . import cadastro
 from ..usuarios import nome_exibicao
@@ -168,6 +170,21 @@ def perfil_usuario(request):
             messages.success(request, 'Perfil atualizado.')
             return redirect('perfil')
         exibir_erros_formulario(request, form)
+    elif acao == 'avisos':
+        perfil = PerfilUsuario.de(request.user)
+        perfil.receber_lembrete = request.POST.get('receber_lembrete') == 'on'
+        perfil.receber_avisos = request.POST.get('receber_avisos') == 'on'
+        perfil.save(update_fields=['receber_lembrete', 'receber_avisos'])
+        messages.success(request, 'Preferências de e-mail salvas.')
+        return redirect('perfil')
+    elif acao in ('calendario_novo', 'calendario_desligar'):
+        perfil = PerfilUsuario.de(request.user)
+        # Um link novo invalida o anterior (se alguém tiver o antigo, ele para de funcionar)
+        perfil.token_calendario = secrets.token_urlsafe(32) if acao == 'calendario_novo' else ''
+        perfil.save(update_fields=['token_calendario'])
+        messages.success(request, 'Link do calendário criado. Copie e cole no Google Agenda ou no Outlook.'
+                         if acao == 'calendario_novo' else 'Link do calendário desligado.')
+        return redirect('perfil')
     elif acao == 'senha':
         if form_senha.is_valid():
             usuario = form_senha.save()
@@ -176,4 +193,9 @@ def perfil_usuario(request):
             return redirect('perfil')
         exibir_erros_formulario(request, form_senha)
 
-    return render(request, 'agendamentos/perfil.html', {'form': form, 'form_senha': form_senha})
+    perfil = PerfilUsuario.de(request.user)
+    link_calendario = (request.build_absolute_uri(reverse('calendario_assinatura', args=[perfil.token_calendario]))
+                       if perfil.token_calendario else '')
+    return render(request, 'agendamentos/perfil.html', {
+        'form': form, 'form_senha': form_senha, 'perfil': perfil, 'link_calendario': link_calendario,
+    })

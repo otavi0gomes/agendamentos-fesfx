@@ -122,8 +122,14 @@ class TelaDiasSemAulaTest(BaseTestCase):
         datas = list(DiaSemAula.objects.values_list('data', flat=True))
         self.assertEqual(len(datas), 7)  # 8 dias, menos o domingo
         self.assertNotIn(segunda + timedelta(days=6), datas)
-        self.assertContains(resposta, 'já existem 1 reserva(s)')
-        self.assertTrue(Agendamento.objects.exists())  # a reserva não foi apagada
+        # Decisão da coordenação: as reservas do período são canceladas e o professor recebe um e-mail
+        from django.core import mail
+        from ..models import HistoricoReserva
+        self.assertContains(resposta, '1 reserva(s) desses dias foram canceladas')
+        self.assertFalse(Agendamento.objects.exists())
+        self.assertIn('dia sem aula', mail.outbox[0].subject)
+        self.assertIn('Recesso', mail.outbox[0].body)
+        self.assertTrue(HistoricoReserva.objects.filter(acao=HistoricoReserva.EXCLUIDA, detalhes__icontains='Recesso').exists())
 
     def test_periodo_invertido_e_recusado(self):
         resposta = self.client.post(reverse('lista_dias_sem_aula'), {

@@ -6,6 +6,29 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.33.0] - 2026-10-22
+
+### Regras decididas com a coordenação (docs/REGRAS.md)
+- A **coordenação reserva** sempre, mesmo sem estar no grupo Professores.
+- Marcar um **dia sem aula** (ou bloquear um ambiente) num dia com reservas **cancela** essas reservas, com histórico, e avisa cada professor por e-mail.
+- As **séries** do administrador vão no máximo até o fim do ano letivo (31/12).
+- Ficam como estão: sem limite por professor, sem aprovação de ambiente, sem prazo para cancelar, "Desfazer" por 10 minutos e professores vendo só "Reservado".
+
+### Adicionado
+- **Configurações → Ambientes**: criar um ambiente novo, renomear, desativar e reativar, sem a administração avançada.
+- **Aviso de turma ou professor em dois lugares**: se a turma (ou o professor) já estiver em outro ambiente no mesmo horário, a reserva pede "Reservar mesmo assim".
+- **Meu perfil → Avisos por e-mail**: ligar ou desligar o lembrete da véspera e os e-mails quando outra pessoa mexe nas suas reservas.
+- **Meu perfil → Calendário**: link de assinatura para o Google Agenda ou o Outlook, que se atualiza sozinho. Dá para gerar um novo (o antigo para de funcionar) ou desligar.
+- **Painel para a TV** (`/painel/`, link "Modo TV" na Agenda): o dia em todos os ambientes, letras grandes, relógio, horário atual em destaque, atualiza a cada minuto e tem tela cheia.
+- **Exportar planilha (CSV)** em Relatórios e no "Mais" da página Reservas, com os mesmos filtros do PDF.
+
+### Alterado
+- A lista de reservas carrega por completo só as reservas da página, e não mais todas, o que fica rápido mesmo com anos de uso.
+- A lógica do "Carregar mais", das ações em lote, dos atalhos e da janela de edição foi para `reservas_logica.js`, com testes (`tests_js/reservas.test.js`).
+
+### Para publicar
+- Migração **0025** (só campos novos, sem mexer nos dados).
+
 ## [2.32.5] - 2026-10-22
 
 ### Alterado

@@ -136,6 +136,22 @@
       });
    });
 
+   // ----- Botão "Copiar" (ex.: endereço do calendário em Meu perfil) -----
+   document.addEventListener('click', function (evento) {
+      var botao = evento.target.closest('[data-copiar]');
+      if (!botao) return;
+      var campo = document.getElementById(botao.dataset.copiar);
+      if (!campo) return;
+      campo.select();
+      var pronto = function () {
+         var texto = botao.textContent;
+         botao.textContent = 'Copiado!';
+         setTimeout(function () { botao.textContent = texto; }, 1500);
+      };
+      if (navigator.clipboard) navigator.clipboard.writeText(campo.value).then(pronto, function () { document.execCommand('copy'); pronto(); });
+      else { document.execCommand('copy'); pronto(); }
+   });
+
    // ----- "Voltar" das páginas de erro: volta no histórico quando houver de onde voltar -----
    document.querySelectorAll('[data-voltar]').forEach(function (link) {
       link.addEventListener('click', function (evento) {

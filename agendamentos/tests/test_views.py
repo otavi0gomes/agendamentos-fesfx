@@ -374,8 +374,9 @@ class DisponibilidadeTest(BaseTestCase):
         resposta = self.client.get(reverse('disponibilidade'),
                                    {'data': self.daqui_5.isoformat(), 'ambiente': self.sala.pk})
         self.assertEqual(resposta.context['ambientes'], [self.sala])
-        self.assertContains(resposta, 'TURMA-SALA9')
-        self.assertNotContains(resposta, 'TURMA-LAB9')
+        grade = resposta.content.decode().split('<table')[1].split('</table>')[0]
+        self.assertIn('TURMA-SALA9', grade)
+        self.assertNotIn('TURMA-LAB9', grade)  # fora da grade (a lista de turmas da nova reserva pode ter o nome)
         self.assertContains(resposta, 'disponibilidade-um')
         # As setas de dia mantêm o ambiente escolhido
         self.assertContains(resposta, f'ambiente={self.sala.pk}')

@@ -16,6 +16,7 @@
          <summary class="botao" aria-label="Mais ações">⋯ Mais</summary>
          <div class="menu-mais-lista">
             <a href="{% url 'exportar_pdf' %}{% if pode_ver_todos %}?todos={{ ver_todos|yesno:'1,0' }}{% endif %}">Exportar PDF</a>
+            <a href="{% url 'exportar_csv' %}{% if pode_ver_todos %}?todos={{ ver_todos|yesno:'1,0' }}{% endif %}">Exportar planilha (CSV)</a>
             {% if pode_agendar and ultima_reserva %}
             <a href="{% url 'home' %}?repetir={{ ultima_reserva.pk }}"
                title="Mesma reserva na próxima semana: {{ ultima_reserva.turma }}, {{ ultima_reserva.ambiente.nome }}, {{ ultima_reserva.data|date:'l'|lower }} {{ ultima_reserva.horario.inicio|time:'H:i' }}">↻ Repetir a última reserva</a>
@@ -229,6 +230,7 @@
 <script src="{% static 'agendamentos/js/regras.js' %}?v={{ versao }}"></script>
 <script src="{% static 'agendamentos/js/agendamento_form.js' %}?v={{ versao }}"></script>
 <script src="{% static 'agendamentos/js/excluir.js' %}?v={{ versao }}"></script>
+<script src="{% static 'agendamentos/js/reservas_logica.js' %}?v={{ versao }}"></script>
 <script src="{% static 'agendamentos/js/editar_janela.js' %}?v={{ versao }}"></script>
 <script src="{% static 'agendamentos/js/reservas.js' %}?v={{ versao }}"></script>
 {% endblock %}

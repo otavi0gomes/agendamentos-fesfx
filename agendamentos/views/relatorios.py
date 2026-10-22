@@ -152,3 +152,24 @@ def exportar_pdf(request):
     resposta = HttpResponse(conteudo, content_type='application/pdf')
     resposta['Content-Disposition'] = f'attachment; filename="{nome}"'
     return resposta
+
+
+@login_required
+def exportar_csv(request):
+    """Planilha (CSV) com os mesmos filtros do PDF; abre no Google Sheets e no Excel"""
+    import csv
+    base, ver_todos = _escopo(request)
+    form = FiltroPeriodoForm(request.GET or None)
+    agendamentos = form.aplicar(base) if _filtro_ativo(form) else base.futuros()
+    resposta = HttpResponse(content_type='text/csv; charset=utf-8')
+    resposta['Content-Disposition'] = f'attachment; filename="reservas-{timezone.localdate():%Y-%m-%d}.csv"'
+    resposta.write('\ufeff')  # o Excel reconhece os acentos
+    escritor = csv.writer(resposta, delimiter=';')
+    escritor.writerow(['Data', 'Dia', 'Início', 'Fim', 'Turno', 'Ambiente', 'Turma', 'Segmento', 'Aula', 'Professor'])
+    for a in agendamentos.order_by('data', 'horario__inicio', 'ambiente__nome'):
+        escritor.writerow([
+            a.data.strftime('%d/%m/%Y'), DIAS_SEMANA[a.data.weekday()], a.horario.inicio.strftime('%H:%M'),
+            a.horario.fim.strftime('%H:%M'), a.get_turno_display(), a.ambiente.nome, a.turma.nome,
+            a.get_segmento_display(), a.aula, a.professor,
+        ])
+    return resposta

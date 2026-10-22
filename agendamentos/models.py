@@ -204,6 +204,17 @@ class PerfilUsuario(models.Model):
         default=True,
         help_text='Contas criadas pelo cadastro só entram depois de confirmar o e-mail com um código',
     )
+    # Preferências de e-mail (tela Meu perfil)
+    receber_lembrete = models.BooleanField(
+        'lembrete na véspera', default=True,
+        help_text='E-mail na véspera com as reservas do próximo dia de aula.',
+    )
+    receber_avisos = models.BooleanField(
+        'avisos de alteração', default=True,
+        help_text='E-mail quando outra pessoa cria, altera, passa ou exclui uma reserva sua.',
+    )
+    # Calendário por assinatura: endereço secreto que o Google Agenda ou o Outlook acompanham
+    token_calendario = models.CharField(max_length=43, blank=True, db_index=True, editable=False)
 
     class Meta:
         verbose_name = 'perfil de usuário'

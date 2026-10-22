@@ -11,6 +11,7 @@
    </div>
    <div class="acoes">
       {% include 'agendamentos/partials/alternar_todos.html' %}
+      <a class="botao" href="{% url 'exportar_csv' %}{% if query_pdf %}?{{ query_pdf }}{% endif %}" title="Planilha para o Google Sheets ou o Excel">Exportar planilha</a>
       <a class="botao botao-primario" href="{% url 'exportar_pdf' %}{% if query_pdf %}?{{ query_pdf }}{% endif %}">Exportar PDF</a>
    </div>
 </div>

@@ -44,3 +44,41 @@ class ConfiguracaoForm(forms.ModelForm):
         if commit:
             config.save()
         return config
+
+
+class AmbienteForm(forms.ModelForm):
+    """Novo ambiente ou edição (o código é criado a partir do nome e não muda depois)"""
+
+    class Meta:
+        model = Ambiente
+        fields = ('nome', 'capacidade', 'descricao')
+        labels = {'nome': 'Nome', 'capacidade': 'Capacidade (lugares)', 'descricao': 'Descrição'}
+        widgets = {
+            'nome': forms.TextInput(attrs={'placeholder': 'Ex.: Laboratório de Informática 2'}),
+            'descricao': forms.Textarea(attrs={'rows': 2, 'placeholder': 'Opcional: equipamentos, observações...'}),
+        }
+
+    def clean_nome(self):
+        nome = ' '.join(self.cleaned_data['nome'].split())
+        repetido = Ambiente.objects.filter(nome__iexact=nome).exclude(pk=self.instance.pk)
+        if repetido.exists():
+            raise forms.ValidationError('Já existe um ambiente com esse nome.')
+        return nome
+
+    def save(self, commit=True):
+        ambiente = super().save(commit=False)
+        if not ambiente.codigo:
+            ambiente.codigo = codigo_livre(ambiente.nome)
+        if commit:
+            ambiente.save()
+        return ambiente
+
+
+def codigo_livre(nome):
+    """Código curto e único a partir do nome, ex.: "Laboratório 2" -> LABORATORIO_2"""
+    from django.utils.text import slugify
+    base = (slugify(nome).replace('-', '_').upper() or 'AMBIENTE')[:16]
+    codigo, n = base, 2
+    while Ambiente.objects.filter(codigo=codigo).exists():
+        codigo, n = f'{base}_{n}', n + 1
+    return codigo

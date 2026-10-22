@@ -2,8 +2,8 @@ from django.conf import settings
 
 
 def pode_agendar(usuario):
-    """Superusuários e membros do grupo Professores podem criar agendamentos"""
-    if usuario.is_superuser:
+    """Administrador, coordenação (staff) e membros do grupo Professores criam reservas"""
+    if usuario.is_superuser or usuario.is_staff:
         return True
     return usuario.groups.filter(name=settings.GRUPO_PROFESSORES).exists()
 

@@ -57,3 +57,20 @@ def avisar_quando_liberar(request):
         interesse.delete()
         messages.info(request, 'Aviso cancelado.')
     return redirect(voltar)
+
+
+def calendario_assinatura(request, token):
+    """Calendário que o Google Agenda ou o Outlook acompanham: as reservas da pessoa (30 dias para trás
+    e todas as futuras). Não pede login; quem tem o endereço vê as reservas, por isso ele é longo e
+    pode ser trocado em Meu perfil."""
+    from ..models import PerfilUsuario
+    perfil = PerfilUsuario.objects.select_related('usuario').filter(token_calendario=token).first() if token else None
+    if perfil is None or not perfil.usuario.is_active:
+        raise Http404
+    desde = timezone.localdate() - timezone.timedelta(days=30)
+    reservas = (Agendamento.objects.com_relacionados().filter(usuario=perfil.usuario, data__gte=desde)
+                .order_by('data', 'horario__inicio')[:1000])
+    resposta = HttpResponse(gerar_ics(reservas, nome='Reservas CSFX'), content_type=TIPO)
+    resposta['Content-Disposition'] = 'inline; filename="reservas-csfx.ics"'
+    resposta['Cache-Control'] = 'no-cache'
+    return resposta

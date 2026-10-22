@@ -12,11 +12,11 @@ from .auth import (
     verificar_codigo,
 )
 from .cadastro import confirmar_cadastro, confirmar_troca_email, reenviar_confirmacao, registrar
-from .relatorios import exportar_pdf, relatorios
+from .relatorios import exportar_csv, exportar_pdf, relatorios
 
 __all__ = [
     'acoes_em_lote', 'api_calendario', 'api_horarios_ocupados', 'calendario', 'deletar_agendamento', 'desfazer_exclusao', 'disponibilidade', 'editar_agendamento',
     'historico_agendamentos', 'historico_alteracoes', 'home_agendamento', 'fazer_login', 'fazer_logout', 'perfil_usuario',
-    'registrar', 'exportar_pdf', 'relatorios', 'verificar_codigo', 'reenviar_codigo', 'cancelar_verificacao',
+    'registrar', 'exportar_csv', 'exportar_pdf', 'relatorios', 'verificar_codigo', 'reenviar_codigo', 'cancelar_verificacao',
     'confirmar_cadastro', 'reenviar_confirmacao', 'confirmar_troca_email',
 ]

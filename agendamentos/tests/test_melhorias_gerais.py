@@ -1,0 +1,181 @@
+"""Regras decididas com a coordenação, Ambientes, aviso de turma/professor em dois lugares, preferências
+de e-mail, calendário por assinatura, painel da TV, exportar CSV e a lista de reservas mais leve"""
+from datetime import timedelta
+from io import StringIO
+
+from django.core import mail
+from django.core.management import call_command
+from django.urls import reverse
+
+from ..models import Agendamento, Ambiente, PerfilUsuario
+from .base import BaseTestCase
+
+
+class DecisoesTests(BaseTestCase):
+    def test_coordenacao_reserva_sem_estar_em_professores(self):
+        self.client.force_login(self.coordenador)
+        self.client.post(reverse('home'), self.dados_formulario())
+        self.assertTrue(Agendamento.objects.filter(usuario=self.coordenador).exists())
+
+    def test_serie_do_administrador_para_no_fim_do_ano(self):
+        from datetime import date
+        self.client.force_login(self.admin)
+        inicio = date(self.hoje.year, 12, 1)
+        while inicio.weekday() != 1:  # uma terça
+            inicio += timedelta(days=1)
+        resposta = self.client.post(reverse('home'), self.dados_formulario(
+            data=inicio.isoformat(), recorrencia='SEMANAL', quantidade=8))
+        self.assertContains(resposta, 'passaria do fim do ano letivo')
+        self.assertFalse(Agendamento.objects.exists())
+
+
+class AmbientesTests(BaseTestCase):
+    def test_criar_editar_desativar_e_reativar(self):
+        self.client.force_login(self.admin)
+        self.client.post(reverse('lista_ambientes'), {'nome': 'Laboratório 2', 'capacidade': 30})
+        novo = Ambiente.objects.get(nome='Laboratório 2')
+        self.assertEqual(novo.codigo, 'LABORATORIO_2')
+        self.client.post(reverse('editar_ambiente', args=[novo.pk]), {'nome': 'Laboratório de Robótica', 'capacidade': 25})
+        novo.refresh_from_db()
+        self.assertEqual((novo.nome, novo.codigo), ('Laboratório de Robótica', 'LABORATORIO_2'))
+        self.client.post(reverse('alternar_ambiente', args=[novo.pk]))
+        novo.refresh_from_db()
+        self.assertFalse(novo.ativo)
+        self.client.post(reverse('alternar_ambiente', args=[novo.pk]))
+        novo.refresh_from_db()
+        self.assertTrue(novo.ativo)
+
+    def test_nome_repetido_e_recusado(self):
+        self.client.force_login(self.admin)
+        self.client.post(reverse('lista_ambientes'), {'nome': 'laboratório de informática'})
+        self.assertEqual(Ambiente.objects.filter(nome__iexact='laboratório de informática').count(), 1)
+
+    def test_so_o_administrador(self):
+        self.client.force_login(self.coordenador)
+        self.assertEqual(self.client.get(reverse('lista_ambientes')).status_code, 403)
+
+
+class SimultaneoTests(BaseTestCase):
+    def test_mesma_turma_em_outro_ambiente_pede_confirmacao(self):
+        self.criar_agendamento(ambiente=self.sala, horario=self.manha_2, turma=self.turma_ef2, usuario=self.outro_professor)
+        self.client.force_login(self.professor)
+        resposta = self.client.post(reverse('home'), self.dados_formulario())
+        self.assertContains(resposta, 'Reservar mesmo assim')
+        self.assertContains(resposta, f'a turma {self.turma_ef2}')
+        self.assertEqual(Agendamento.objects.count(), 1)
+        self.client.post(reverse('home'), self.dados_formulario(confirmar_simultaneo='on'))
+        self.assertEqual(Agendamento.objects.count(), 2)
+
+    def test_mesmo_professor_em_outro_ambiente_pede_confirmacao(self):
+        self.criar_agendamento(ambiente=self.sala, horario=self.manha_2, turma='9Z')
+        self.client.force_login(self.professor)
+        resposta = self.client.post(reverse('home'), self.dados_formulario())
+        self.assertContains(resposta, 'Reservar mesmo assim')
+
+    def test_outro_horario_nao_avisa(self):
+        self.criar_agendamento(ambiente=self.sala, horario=self.manha_1, turma=self.turma_ef2)
+        self.client.force_login(self.professor)
+        self.client.post(reverse('home'), self.dados_formulario())
+        self.assertEqual(Agendamento.objects.count(), 2)
+
+
+class PreferenciasTests(BaseTestCase):
+    def test_salvar_preferencias_no_perfil(self):
+        self.client.force_login(self.professor)
+        self.client.post(reverse('perfil'), {'acao': 'avisos', 'receber_lembrete': 'on'})
+        perfil = PerfilUsuario.de(self.professor)
+        self.assertTrue(perfil.receber_lembrete)
+        self.assertFalse(perfil.receber_avisos)
+
+    def test_sem_avisos_nao_recebe_exclusao_feita_por_outro(self):
+        PerfilUsuario.objects.update_or_create(usuario=self.professor, defaults={'receber_avisos': False})
+        reserva = self.criar_agendamento()
+        self.client.force_login(self.coordenador)
+        self.client.post(reverse('deletar_agendamento', args=[reserva.pk]))
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_sem_lembrete_nao_recebe_na_vespera(self):
+        from ..dias import proximo_dia_aberto
+        PerfilUsuario.objects.update_or_create(usuario=self.professor, defaults={'receber_lembrete': False})
+        self.criar_agendamento(data=proximo_dia_aberto(self.hoje + timedelta(days=1)))
+        call_command('tarefas_diarias', '--sem-backup', stdout=StringIO())
+        self.assertEqual(len(mail.outbox), 0)
+
+
+class CalendarioAssinaturaTests(BaseTestCase):
+    def test_criar_link_e_assinar(self):
+        self.criar_agendamento(aula='Robótica')
+        self.client.force_login(self.professor)
+        self.client.post(reverse('perfil'), {'acao': 'calendario_novo'})
+        token = PerfilUsuario.de(self.professor).token_calendario
+        self.assertGreater(len(token), 30)
+        self.assertContains(self.client.get(reverse('perfil')), token)
+        self.client.logout()
+        resposta = self.client.get(reverse('calendario_assinatura', args=[token]))
+        self.assertEqual(resposta['Content-Type'], 'text/calendar; charset=utf-8')
+        ics = resposta.content.decode()
+        self.assertIn('X-WR-CALNAME:Reservas CSFX', ics)
+        self.assertIn('Robótica', ics)
+
+    def test_link_novo_invalida_o_antigo_e_desligar(self):
+        self.client.force_login(self.professor)
+        self.client.post(reverse('perfil'), {'acao': 'calendario_novo'})
+        antigo = PerfilUsuario.de(self.professor).token_calendario
+        self.client.post(reverse('perfil'), {'acao': 'calendario_novo'})
+        self.assertEqual(self.client.get(reverse('calendario_assinatura', args=[antigo])).status_code, 404)
+        self.client.post(reverse('perfil'), {'acao': 'calendario_desligar'})
+        self.assertEqual(PerfilUsuario.de(self.professor).token_calendario, '')
+
+    def test_endereco_inventado_nao_existe(self):
+        self.assertEqual(self.client.get(reverse('calendario_assinatura', args=['nada'])).status_code, 404)
+
+
+class PainelTests(BaseTestCase):
+    def test_coordenacao_ve_turma_e_professor(self):
+        self.criar_agendamento(data=self.hoje, horario=self.tarde_1, turma='7Q')
+        self.client.force_login(self.coordenador)
+        resposta = self.client.get(reverse('painel'))
+        self.assertContains(resposta, 'class="painel-grade"')
+        self.assertContains(resposta, '7Q')
+        self.assertContains(resposta, 'js/painel.js')
+
+    def test_professor_ve_so_ocupado(self):
+        self.criar_agendamento(data=self.hoje, horario=self.tarde_1, turma='7Q', usuario=self.outro_professor)
+        self.client.force_login(self.professor)
+        resposta = self.client.get(reverse('painel'))
+        self.assertNotContains(resposta, '7Q')
+        self.assertContains(resposta, '<strong>Ocupado</strong>')
+
+    def test_precisa_entrar(self):
+        self.assertEqual(self.client.get(reverse('painel')).status_code, 302)
+
+
+class CsvTests(BaseTestCase):
+    def test_exporta_com_ponto_e_virgula_e_acentos(self):
+        self.criar_agendamento(aula='Educação física')
+        self.client.force_login(self.professor)
+        resposta = self.client.get(reverse('exportar_csv'))
+        self.assertIn('attachment', resposta['Content-Disposition'])
+        texto = resposta.content.decode('utf-8')
+        self.assertTrue(texto.startswith('﻿Data;Dia;Início'))
+        self.assertIn('Educação física', texto)
+
+
+class ListaLeveTests(BaseTestCase):
+    def test_carrega_por_completo_so_a_pagina(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+        for n in range(30):
+            self.criar_agendamento(data=self.hoje + timedelta(days=1 + n // 3 * 7 % 50),
+                                   horario=[self.manha_1, self.manha_2, self.manha_3][n % 3],
+                                   ambiente=[self.lab, self.sala, self.anfiteatro][(n // 3) % 3]) if not Agendamento.objects.filter(
+                data=self.hoje + timedelta(days=1 + n // 3 * 7 % 50), horario=[self.manha_1, self.manha_2, self.manha_3][n % 3],
+                ambiente=[self.lab, self.sala, self.anfiteatro][(n // 3) % 3]).exists() else None
+        self.client.force_login(self.professor)
+        with CaptureQueriesContext(connection) as consultas:
+            resposta = self.client.get(reverse('home'))
+        self.assertEqual(len(resposta.context['agendamentos']), 12)
+        completas = [c['sql'] for c in consultas.captured_queries
+                     if 'FROM "agendamentos_agendamento"' in c['sql'] and '"agendamentos_agendamento"."aula"' in c['sql']
+                     and 'IN (' in c['sql']]
+        self.assertEqual(len(completas), 1)  # só as 12 da página vêm inteiras

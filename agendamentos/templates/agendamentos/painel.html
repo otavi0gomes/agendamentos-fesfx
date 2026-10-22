@@ -1,0 +1,59 @@
+{% extends 'agendamentos/base.html' %}
+{% load static %}
+
+{% block titulo %}Painel{% endblock %}
+{% block classe_body %}pagina-painel{% endblock %}
+
+{% block corpo %}
+<main class="painel" id="conteudo">
+   <header class="painel-topo">
+      <img src="{% static 'agendamentos/images/logo fsfx.png' %}" alt="FSFX" class="painel-logo">
+      <div class="painel-dia">
+         <strong>{{ data|date:"l"|capfirst }}</strong>
+         <span>{{ data|date:"j \d\e F \d\e Y" }}</span>
+      </div>
+      <span class="painel-relogio" id="relogio" aria-label="Hora atual"></span>
+      <button type="button" class="botao botao-pequeno painel-tela-cheia" data-tela-cheia>Tela cheia</button>
+   </header>
+
+   {% if fechado %}
+   <p class="painel-fechado">Fechado hoje. {{ fechado }}</p>
+   {% else %}
+   <table class="painel-grade">
+      <thead>
+         <tr><th scope="col">Horário</th>{% for ambiente in ambientes %}<th scope="col">{{ ambiente.nome }}</th>{% endfor %}</tr>
+      </thead>
+      <tbody>
+         {% for linha in linhas %}
+         {% ifchanged linha.horario.turno %}
+         <tr class="painel-turno"><th colspan="{{ ambientes|length|add:1 }}">{{ linha.horario.get_turno_display }}</th></tr>
+         {% endifchanged %}
+         <tr class="{% if linha.encerrado %}painel-passou{% elif linha.horario.pk == horario_agora %}painel-agora{% endif %}">
+            <th scope="row">{{ linha.horario.inicio|time:"H:i" }}<span>{{ linha.horario.fim|time:"H:i" }}</span></th>
+            {% for celula in linha.celulas %}
+            <td>
+               {% if celula.ocupado %}
+                  <div class="painel-ocupado">
+                     {% if celula.agendamento %}<strong>{{ celula.agendamento.turma }}</strong><span>{{ celula.agendamento.professor }}</span>{% else %}<strong>Ocupado</strong>{% endif %}
+                  </div>
+               {% elif celula.bloqueado %}
+                  <div class="painel-indisponivel">Indisponível</div>
+               {% elif linha.encerrado %}
+                  <div class="painel-vazio">—</div>
+               {% else %}
+                  <div class="painel-livre">Livre</div>
+               {% endif %}
+            </td>
+            {% endfor %}
+         </tr>
+         {% endfor %}
+      </tbody>
+   </table>
+   {% endif %}
+   <p class="painel-rodape">Atualiza sozinho a cada minuto · Sistema de Agendamentos CSFX</p>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'agendamentos/js/painel.js' %}?v={{ versao }}"></script>
+{% endblock %}

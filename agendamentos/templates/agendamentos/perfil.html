@@ -35,6 +35,43 @@
    </div>
 </form>
 
+<form method="post" class="cartao" aria-labelledby="titulo-avisos">
+   {% csrf_token %}
+   <input type="hidden" name="acao" value="avisos">
+   <h2 id="titulo-avisos">Avisos por e-mail</h2>
+   <div class="formulario">
+      <div class="campo">
+         <label class="caixa-selecao"><input type="checkbox" name="receber_lembrete"{% if perfil.receber_lembrete %} checked{% endif %}> Lembrete na véspera</label>
+         <span class="campo-ajuda">E-mail no fim da tarde com as suas reservas do próximo dia de aula.</span>
+      </div>
+      <div class="campo">
+         <label class="caixa-selecao"><input type="checkbox" name="receber_avisos"{% if perfil.receber_avisos %} checked{% endif %}> Quando outra pessoa mexer nas minhas reservas</label>
+         <span class="campo-ajuda">Criar em seu nome, alterar, passar para outro professor ou excluir. Cancelamentos por dia sem aula e o "Avise-me" chegam sempre.</span>
+      </div>
+   </div>
+   <div class="acoes mt"><button type="submit" class="botao botao-primario">Salvar preferências</button></div>
+</form>
+
+<section class="cartao" aria-labelledby="titulo-calendario">
+   <h2 id="titulo-calendario">Calendário no celular ou no computador</h2>
+   {% if link_calendario %}
+   <p class="texto-suave">Cole este endereço no Google Agenda (<em>Outras agendas → + → Do URL</em>) ou no Outlook (<em>Adicionar calendário → Da Internet</em>). As suas reservas aparecem lá e se atualizam sozinhas.</p>
+   <div class="copiar-link">
+      <label class="sr-only" for="link-calendario">Endereço do calendário</label>
+      <input type="text" id="link-calendario" value="{{ link_calendario }}" readonly>
+      <button type="button" class="botao" data-copiar="link-calendario">Copiar</button>
+   </div>
+   <p class="campo-ajuda mt">Quem tiver o endereço vê as suas reservas. Se ele vazar, gere um novo: o antigo para de funcionar.</p>
+   <div class="acoes mt">
+      <form method="post">{% csrf_token %}<input type="hidden" name="acao" value="calendario_novo"><button type="submit" class="botao botao-pequeno">Gerar um link novo</button></form>
+      <form method="post">{% csrf_token %}<input type="hidden" name="acao" value="calendario_desligar"><button type="submit" class="botao botao-pequeno">Desligar</button></form>
+   </div>
+   {% else %}
+   <p class="texto-suave">Assine o calendário das suas reservas no Google Agenda ou no Outlook: ele se atualiza sozinho quando você reserva, altera ou cancela.</p>
+   <form method="post" class="acoes mt">{% csrf_token %}<input type="hidden" name="acao" value="calendario_novo"><button type="submit" class="botao botao-primario">Criar link de assinatura</button></form>
+   {% endif %}
+</section>
+
 <section class="cartao cartao-senha" aria-labelledby="titulo-senha">
    <div>
       <h2 id="titulo-senha">Senha</h2>

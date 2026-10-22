@@ -211,6 +211,8 @@ class AgendamentoForm(forms.ModelForm):
    ignorar_conflitos = forms.BooleanField(
       required=False, widget=forms.HiddenInput,
    )
+   # A mesma turma (ou o mesmo professor) já está em outro ambiente no mesmo horário: confirmar
+   confirmar_simultaneo = forms.BooleanField(required=False, label='Reservar mesmo assim')
 
    class Meta:
       model = Agendamento
@@ -414,15 +416,28 @@ class AgendamentoForm(forms.ModelForm):
          if motivo:
             self.add_error('ambiente', f'{motivo} Escolha outro ambiente ou outro dia.')
 
+      # Série (só o administrador cria): no máximo até o fim do ano letivo da primeira data
+      if data and cleaned_data['recorrencia'] != Agendamento.NENHUMA and cleaned_data['quantidade'] > 1:
+         from .services.recorrencia import gerar_datas
+         datas = gerar_datas(data, cleaned_data['recorrencia'], cleaned_data['quantidade'],
+                             cleaned_data.get('pular_fim_de_semana', False))
+         no_ano = sum(1 for d in datas if d.year == data.year)
+         if no_ano < len(datas):
+            self.add_error('quantidade', f'A série passaria do fim do ano letivo (31/12/{data.year}). '
+                                         f'Use no máximo {no_ano} repetiç{"ão" if no_ano == 1 else "ões"}.')
+
       # A turma precisa ser do ano letivo da reserva
       turma = cleaned_data.get('turma')
       if turma and data and (not self.instance.pk or turma.pk != self.instance.turma_id or data != self.instance.data):
          if turma.ano != data.year:
             self.add_error('turma', f'A turma {turma.nome} é do ano letivo {turma.ano}. Escolha uma turma de {data.year}.')
 
+      if not self.errors:
+         self.verificar_simultaneo(cleaned_data)
+
       # Conflito de um agendamento único; com vários horários ou datas o serviço lista todos os conflitos
       data, ambiente = cleaned_data.get('data'), cleaned_data.get('ambiente')
-      if data and ambiente and horario and cleaned_data['quantidade'] == 1 and len(cleaned_data['horarios']) == 1:
+      if data and ambiente and horario and cleaned_data.get('quantidade', 1) == 1 and len(cleaned_data['horarios']) == 1:
          conflito = Agendamento.objects.filter(data=data, ambiente=ambiente, horario=horario)
          if self.instance.pk:
             conflito = conflito.exclude(pk=self.instance.pk)
@@ -433,6 +448,45 @@ class AgendamentoForm(forms.ModelForm):
                f'{ambiente} já está reservado em {data:%d/%m/%Y}, das {horario}. Escolha outro horário ou ambiente.'
             )
       return cleaned_data
+
+   def verificar_simultaneo(self, dados):
+      """Avisa se a turma ou o professor da reserva já está em outro ambiente no mesmo dia e horário.
+
+      Não impede: às vezes é de propósito (turma dividida). Pede "Reservar mesmo assim".
+      Na edição, só confere se a data, o horário, o ambiente ou a turma mudaram.
+      """
+      self.pede_confirmar_simultaneo = False
+      data, ambiente, turma = dados.get('data'), dados.get('ambiente'), dados.get('turma')
+      horarios = dados.get('horarios') or []
+      if not (data and ambiente and turma and horarios) or dados.get('confirmar_simultaneo'):
+         return
+      instancia = self.instance
+      if instancia.pk and (data, ambiente.pk, turma.pk, horarios[0].pk) == (
+            instancia.data, instancia.ambiente_id, instancia.turma_id, instancia.horario_id):
+         return
+      datas = [data]
+      if dados.get('recorrencia', Agendamento.NENHUMA) != Agendamento.NENHUMA and dados.get('quantidade', 1) > 1:
+         from .services.recorrencia import gerar_datas
+         datas = gerar_datas(data, dados['recorrencia'], dados['quantidade'], dados.get('pular_fim_de_semana', False))
+      dono = dados.get('para') or (instancia.usuario if instancia.pk else None) or self.usuario
+      filtro = Q(turma=turma)
+      if dono is not None:
+         filtro |= Q(usuario=dono)
+      outros = (Agendamento.objects.filter(data__in=datas, horario__in=horarios).exclude(ambiente=ambiente)
+                .filter(filtro).select_related('ambiente', 'horario', 'turma'))
+      if instancia.pk:
+         outros = outros.exclude(pk=instancia.pk)
+      outros = list(outros[:4])
+      if not outros:
+         return
+      linhas = []
+      for outro in outros[:3]:
+         quem = f'a turma {outro.turma}' if outro.turma_id == turma.pk else outro.professor
+         linhas.append(f'{quem} já está no {outro.ambiente.nome} em {outro.data:%d/%m}, {outro.horario.inicio:%H:%M}')
+      mais = ' e outras' if len(outros) > 3 else ''
+      self.pede_confirmar_simultaneo = True
+      self.add_error(None, 'Atenção: ' + '; '.join(linhas) + mais + '. Confira se não é engano; '
+                           'se for de propósito, marque "Reservar mesmo assim".')
 
    # Conflitos de data/ambiente/horário já são verificados em clean() com uma
    # mensagem clara; a validação automática da constraint repetiria o erro

@@ -7,7 +7,8 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from ..forms_turmas import DiasSemAulaForm
-from ..models import Agendamento, DiaSemAula
+from ..models import Agendamento, DiaSemAula, HistoricoReserva
+from ..services import avisos, historico
 from ..utils import exibir_erros_formulario
 from .usuarios import superusuario_obrigatorio
 
@@ -27,13 +28,18 @@ def lista_dias_sem_aula(request):
                          else f'{ambiente.nome} bloqueado no dia.')
             else:
                 texto = f'{len(datas)} dias marcados sem aula.' if len(datas) > 1 else 'Dia marcado sem aula.'
-            reservas = Agendamento.objects.filter(data__in=datas)
+            # As reservas desses dias são canceladas (fica o histórico) e cada professor recebe um e-mail
+            reservas = Agendamento.objects.com_relacionados().filter(data__in=datas)
             if ambiente:
                 reservas = reservas.filter(ambiente=ambiente)
-            reservas = reservas.count()
+            reservas = list(reservas)
             if reservas:
-                messages.warning(request, f'{texto} Atenção: já existem {reservas} reserva(s) nesses dias. '
-                                          'Elas não foram apagadas; confira e avise os professores.')
+                motivo = form.cleaned_data['descricao']
+                historico.registrar(reservas, HistoricoReserva.EXCLUIDA, request.user, f'Dia sem aula: {motivo}')
+                Agendamento.objects.filter(pk__in=[r.pk for r in reservas]).delete()
+                avisos.avisar_cancelamento_dia_sem_aula(reservas, motivo)
+                messages.warning(request, f'{texto} {len(reservas)} reserva(s) desses dias foram canceladas, '
+                                          'e os professores receberam um e-mail.')
             else:
                 messages.success(request, texto)
             return redirect('lista_dias_sem_aula')

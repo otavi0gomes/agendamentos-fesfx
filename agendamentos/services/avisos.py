@@ -15,8 +15,18 @@ def descrever(agendamento):
             f'({agendamento.turma}, {agendamento.aula})')
 
 
-def _enviar(destinatario, assunto, corpo, anexos=None):
+def quer_avisos(usuario):
+    """A pessoa quer e-mail quando outra pessoa mexe nas reservas dela? (Meu perfil; sem perfil, sim)"""
+    from ..models import PerfilUsuario
+    preferencia = PerfilUsuario.objects.filter(usuario=usuario).values_list('receber_avisos', flat=True).first()
+    return preferencia is not False
+
+
+def _enviar(destinatario, assunto, corpo, anexos=None, sempre=False):
+    """sempre=True: sai mesmo para quem desligou os avisos (pedido pela própria pessoa ou reserva cancelada)"""
     if not destinatario.email or not destinatario.is_active:
+        return
+    if not sempre and not quer_avisos(destinatario):
         return
     enviar_depois(assunto, corpo, [destinatario.email], anexos)
 
@@ -33,6 +43,9 @@ def avisar_lembrete(dono, agendamentos):
     """Véspera: as reservas do próximo dia de aula, com o convite. Envia na hora (roda na tarefa diária)."""
     if not dono.email or not dono.is_active or not agendamentos:
         return False
+    from ..models import PerfilUsuario
+    if PerfilUsuario.objects.filter(usuario=dono, receber_lembrete=False).exists():
+        return False  # desligou o lembrete em Meu perfil
     dia = agendamentos[0].data
     lista = '\n'.join(f'- {a.horario} — {a.ambiente.nome} ({a.turma}, {a.aula})' for a in agendamentos)
     endereco = link(reverse('home'))
@@ -55,6 +68,7 @@ def avisar_liberacao(interessado, data, ambiente, horario):
         f'Você pediu para ser avisado: ficou livre {data:%d/%m/%Y}, {horario} no {ambiente.nome}.\n\n'
         'Quem reservar primeiro fica com o horário.'
         + (f' Reserve aqui: {endereco}\n' if endereco else ' Entre no sistema para reservar.\n'),
+        sempre=True,  # foi a própria pessoa que pediu o aviso
     )
 
 
@@ -111,6 +125,26 @@ def avisar_transferencia_lote(antigo, agendamentos, novo, autor):
         f'para {nome_exibicao(novo)}:\n\n{lista}\n\n'
         'Elas não aparecem mais nas suas reservas. Se tiver dúvidas, fale com a coordenação.\n',
     )
+
+
+def avisar_cancelamento_dia_sem_aula(agendamentos, motivo):
+    """O dia (ou o ambiente) ficou sem aula: um e-mail por professor com as reservas canceladas.
+    Sai mesmo para quem desligou os avisos no perfil, porque a reserva deixou de existir."""
+    por_dono = defaultdict(list)
+    for agendamento in agendamentos:
+        if agendamento.usuario_id:
+            por_dono[agendamento.usuario].append(descrever(agendamento))
+    for dono, linhas in por_dono.items():
+        lista = '\n'.join(f'- {linha}' for linha in linhas)
+        _enviar(
+            dono,
+            'Reserva cancelada: dia sem aula' if len(linhas) == 1 else f'{len(linhas)} reservas canceladas: dia sem aula',
+            f'Olá{", " + dono.first_name if dono.first_name else ""}!\n\n'
+            f'{"Esta reserva foi cancelada" if len(linhas) == 1 else "Estas reservas foram canceladas"} '
+            f'porque o dia ficou sem aula ({motivo}):\n\n{lista}\n\n'
+            'Se precisar, faça uma nova reserva em outra data.\n',
+            sempre=True,
+        )
 
 
 def avisar_restauracao(agendamentos, autor):

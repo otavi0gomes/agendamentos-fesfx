@@ -13,10 +13,10 @@ Os números marcados com ⚙ podem ser mudados pelo administrador em **Configura
 | **Visitante (sem login)** | — | Ver os horários livres e ocupados na página pública (sem nomes). **Não reserva.** |
 | **Aguardando liberação** | A própria pessoa, ao se cadastrar | Entrar no sistema e consultar a Agenda (a grade do dia). **Não reserva.** |
 | **Professor** | Administrador, em Usuários e grupos | Reservar em nome próprio; ver, editar e excluir **as próprias** reservas futuras. Na Agenda, as reservas dos colegas aparecem só como "Reservado". |
-| **Coordenação** | Administrador, em Usuários e grupos | Ver as reservas de todos; editar e excluir qualquer reserva, inclusive as que já aconteceram; ver as Alterações de reservas. |
+| **Coordenação** | Administrador, em Usuários e grupos | Reservar em nome próprio; ver as reservas de todos; editar e excluir qualquer reserva, inclusive as que já aconteceram; ver as Alterações de reservas. |
 | **Administrador** | Quem instala o sistema | Tudo o que a coordenação faz, e mais: reservar em nome de um professor, criar reservas que se repetem, reservar sem limite de data, trocar o professor de uma reserva, e cuidar de usuários, turmas, dias sem aula, configurações e backup. |
 
-- A coordenação só cria reservas se também estiver no grupo **Professores** (ver "Para decidir").
+- A coordenação reserva sempre, mesmo sem estar no grupo **Professores** (decidido em 22/10/2026).
 - Uma conta desativada não entra mais, mas as reservas e o histórico dela continuam.
 
 ## 2. Fazer uma reserva
@@ -52,7 +52,16 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 
 1. Domingo é sempre fechado ⚙.
 2. Feriados, recessos e férias são marcados pelo administrador em **Dias sem aula**, um dia ou um período.
-3. Ao marcar um dia que já tem reservas, o sistema **avisa, mas não cancela** essas reservas (ver "Para decidir").
+3. Ao marcar um dia (ou um ambiente) sem aula que já tem reservas, essas reservas são **canceladas**: ficam no histórico como excluídas ("Dia sem aula: motivo") e cada professor recebe um e-mail com a lista (decidido em 22/10/2026).
+
+### Mesma turma ou mesmo professor em dois lugares
+
+1. Se a turma da reserva (ou o professor dela) já estiver em **outro ambiente no mesmo dia e horário**, o sistema avisa e pede "Reservar mesmo assim". Às vezes é de propósito (turma dividida); por isso não é proibido.
+2. Na edição, só confere se a data, o horário, o ambiente ou a turma mudaram.
+
+### Séries
+
+1. Só o administrador cria reservas que se repetem, sem o limite de antecedência dos professores, mas **no máximo até o fim do ano letivo** (31/12) da primeira data (decidido em 22/10/2026).
 
 ### Lista de reservas
 
@@ -145,11 +154,11 @@ Perguntas que o sistema ainda não responde, ou responde de um jeito que talvez 
 
 | Pergunta | Decisão | Quem decidiu | Data |
 |---|---|---|---|
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
-| 4 | | | |
-| 5 | | | |
-| 6 | | | |
-| 7 | | | |
-| 8 | | | |
+| 1 | Sim, a coordenação reserva sempre (sem precisar estar em Professores) | Coordenação | 22/10/2026 |
+| 2 | Cancelar as reservas do dia e avisar cada professor por e-mail | Coordenação | 22/10/2026 |
+| 3 | Sim, mas no máximo até o fim do ano letivo (31/12) | Coordenação | 22/10/2026 |
+| 4 | Não: sem limite por professor | Coordenação | 22/10/2026 |
+| 5 | Nenhum ambiente exige aprovação | Coordenação | 22/10/2026 |
+| 6 | Sem prazo mínimo para cancelar | Coordenação | 22/10/2026 |
+| 7 | Sim, 10 minutos | Coordenação | 22/10/2026 |
+| 8 | Continuam vendo só "Reservado" | Coordenação | 22/10/2026 |

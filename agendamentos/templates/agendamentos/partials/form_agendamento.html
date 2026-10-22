@@ -22,6 +22,12 @@
    {% for erro in form.non_field_errors %}
    <div class="bloco-conflitos">{{ erro }}</div>
    {% endfor %}
+   {% if form.pede_confirmar_simultaneo %}
+   <label class="caixa-selecao bloco-confirmar">
+      <input type="checkbox" name="confirmar_simultaneo" value="on">
+      Reservar mesmo assim
+   </label>
+   {% endif %}
 
    {% if form.sugestoes.horarios or form.sugestoes.ambientes %}
    {# Alternativas livres para resolver o problema acima com um clique #}

@@ -9,6 +9,7 @@
       <h1>Agenda</h1>
       <p>{% if ambiente_escolhido %}{{ ambiente_escolhido.nome }}{% else %}Todos os ambientes{% endif %} em {{ data|date:"l, j \d\e F \d\e Y"|lower }}.{% if pode_agendar and not fechado %} Clique em um horário livre para reservar.{% endif %}{% if not pode_ver_todos %} Reservas de outros professores aparecem só como "Reservado".{% endif %}</p>
    </div>
+   <a class="link-pilula link-painel" href="{% url 'painel' %}" title="O dia de hoje em tela cheia, para a TV da sala dos professores">Modo TV</a>
    <div class="seletor" role="group" aria-label="Visualização da agenda">
       <a class="seletor-opcao{% if visao == 'grade' %} ativo{% endif %}" href="{% querystring visao='grade' ambiente=None %}"{% if visao == 'grade' %} aria-current="true"{% endif %} title="Todos os ambientes lado a lado">Grade</a>
       <a class="seletor-opcao{% if visao == 'classica' %} ativo{% endif %}" href="{% querystring visao='classica' %}"{% if visao == 'classica' %} aria-current="true"{% endif %} title="Como a planilha: um ambiente, os turnos em colunas">Clássica</a>
