@@ -6,6 +6,12 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.35.1] - 2026-10-22
+
+### Adicionado
+- **Modo TV (Painel): botão "← Voltar"** ao lado de "Tela cheia", que leva de volta à Agenda normal e sai da tela cheia.
+- O topo do painel (data, hora e botões) fica fixo, então os botões continuam à vista depois que a tela rola até o horário de agora.
+
 ## [2.35.0] - 2026-10-22
 
 ### Adicionado

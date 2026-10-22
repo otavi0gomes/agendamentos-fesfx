@@ -13,7 +13,10 @@
          <span>{{ data|date:"j \d\e F \d\e Y" }}</span>
       </div>
       <span class="painel-relogio" id="relogio" aria-label="Hora atual"></span>
-      <button type="button" class="botao botao-pequeno painel-tela-cheia" data-tela-cheia>Tela cheia</button>
+      <div class="painel-acoes">
+         <a class="botao botao-pequeno" href="{% url 'disponibilidade' %}" data-sair-painel title="Voltar para a Agenda normal">← Voltar</a>
+         <button type="button" class="botao botao-pequeno painel-tela-cheia" data-tela-cheia>Tela cheia</button>
+      </div>
    </header>
 
    {% if fechado %}

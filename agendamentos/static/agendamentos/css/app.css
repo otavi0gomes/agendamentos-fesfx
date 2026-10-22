@@ -1015,7 +1015,10 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
 
 .pagina-painel { background: var(--fundo); }
 .painel { padding: 1.5rem 2rem; max-width: none; }
-.painel-topo { display: flex; align-items: center; gap: 1.5rem; margin-bottom: 1.25rem; }
+.painel-topo {
+   display: flex; align-items: center; gap: 1.5rem; margin: -1.5rem -2rem 1.25rem; padding: 1rem 2rem;
+   position: sticky; top: 0; z-index: 5; background: var(--fundo); border-bottom: 1px solid var(--borda);
+}
 .painel-logo { height: 2.6rem; }
 :root[data-tema="escuro"] .painel-logo { filter: brightness(0) invert(1); }
 .painel-dia { display: flex; flex-direction: column; line-height: 1.2; }
@@ -1023,6 +1026,7 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
 .painel-dia span { color: var(--texto-suave); font-size: 1.05rem; }
 .painel-relogio { margin-left: auto; font-size: 3rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .painel-tela-cheia { align-self: center; }
+.painel-acoes { display: flex; gap: .5rem; align-self: center; }
 .painel-fechado { font-size: 1.6rem; text-align: center; margin-top: 4rem; color: var(--cor-perigo); }
 .painel-grade { width: 100%; border-collapse: separate; border-spacing: .35rem; table-layout: fixed; font-size: 1.15rem; }
 .painel-grade thead th { padding: .6rem; background: var(--texto); color: var(--superficie); border-radius: var(--raio-pequeno); font-size: 1.1rem; }

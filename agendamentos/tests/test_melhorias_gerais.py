@@ -179,3 +179,10 @@ class ListaLeveTests(BaseTestCase):
                      if 'FROM "agendamentos_agendamento"' in c['sql'] and '"agendamentos_agendamento"."aula"' in c['sql']
                      and 'IN (' in c['sql']]
         self.assertEqual(len(completas), 1)  # só as 12 da página vêm inteiras
+
+
+class PainelVoltarTests(BaseTestCase):
+    def test_painel_tem_botao_de_voltar_para_a_agenda(self):
+        self.client.force_login(self.professor)
+        resposta = self.client.get(reverse('painel'))
+        self.assertContains(resposta, f'href="{reverse("disponibilidade")}" data-sair-painel')
