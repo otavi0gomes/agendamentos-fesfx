@@ -961,7 +961,8 @@ a.card-hoje-livre:hover { transform: translateY(-1px); }
 }
 .barra-lote[hidden] { display: none; }
 .barra-lote-separador { width: 1px; align-self: stretch; background: var(--borda); }
-.barra-lote-select { padding: .3rem .5rem; font-size: .85rem; max-width: 14rem; }
+.barra-lote-grupo { display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap; font-size: .85rem; color: var(--texto-suave); }
+.barra-lote-select { width: auto; padding: .3rem .5rem; font-size: .85rem; max-width: 14rem; }
 
 @media (max-width: 640px) {
    .busca-linha { flex-wrap: wrap; }

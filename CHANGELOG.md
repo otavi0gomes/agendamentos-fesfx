@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.35.2] - 2026-10-22
+
+### Corrigido
+- **Barra de reservas marcadas** (Reservas, administrador): o botão "Passar" caía para a linha de baixo. Agora "Passar para", a lista de professores e o botão ficam juntos, numa linha só.
+
 ## [2.35.1] - 2026-10-22
 
 ### Adicionado

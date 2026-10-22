@@ -186,3 +186,11 @@ class PainelVoltarTests(BaseTestCase):
         self.client.force_login(self.professor)
         resposta = self.client.get(reverse('painel'))
         self.assertContains(resposta, f'href="{reverse("disponibilidade")}" data-sair-painel')
+
+
+class BarraLoteTests(BaseTestCase):
+    def test_passar_para_fica_junto_da_lista_e_do_botao(self):
+        self.client.force_login(self.admin)
+        resposta = self.client.get(reverse('home'))
+        self.assertContains(resposta, '<span class="barra-lote-grupo">')
+        self.assertContains(resposta, '<label for="lote-para">Passar para</label>')
