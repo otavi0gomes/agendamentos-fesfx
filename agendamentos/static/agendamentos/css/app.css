@@ -1136,3 +1136,12 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
    .painel-ocupado strong { font-size: .85rem; }
    .painel-ocupado span { font-size: .7rem; }
 }
+/* Reservas: Meus/Todos, Nova reserva e o menu de três pontos sempre na mesma linha */
+.acoes-reservas { flex-wrap: nowrap; align-items: stretch; }
+.acoes-reservas .menu-mais { display: flex; }
+.acoes-reservas .menu-mais > summary { display: flex; align-items: center; padding: 0 .6rem; }
+@media (max-width: 350px) { .texto-nova-reserva { display: none; } }
+@media (max-width: 640px) {
+   .acoes-reservas { gap: .4rem; }
+   .acoes-reservas > .botao-primario { padding-left: .75rem; padding-right: .75rem; white-space: nowrap; }
+}

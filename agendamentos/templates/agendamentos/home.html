@@ -9,11 +9,14 @@
       <h1>{% if ver_todos %}Reservas da escola{% else %}Minhas reservas{% endif %}</h1>
       <p>Reserve laboratórios, salas e o anfiteatro por turno e horário.</p>
    </div>
-   <div class="acoes">
+   <div class="acoes acoes-reservas">
       {% include 'agendamentos/partials/alternar_todos.html' %}
-      {# Ações menos usadas ficam no "Mais"; em destaque só a nova reserva #}
+      {% if pode_agendar %}
+      <button type="button" class="botao botao-primario" data-abrir-modal="modal-novo" title="Atalho: tecla N">+ Nova<span class="texto-nova-reserva"> reserva</span></button>
+      {% endif %}
+      {# Ações menos usadas ficam no menu de três pontos, no fim da linha #}
       <details class="menu-mais" data-menu-mais>
-         <summary class="botao" aria-label="Mais ações">⋯ Mais</summary>
+         <summary class="botao botao-icone" aria-label="Mais ações" title="Mais ações"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></summary>
          <div class="menu-mais-lista">
             <a href="{% url 'exportar_pdf' %}{% if pode_ver_todos %}?todos={{ ver_todos|yesno:'1,0' }}{% endif %}">Exportar PDF</a>
             <a href="{% url 'exportar_csv' %}{% if pode_ver_todos %}?todos={{ ver_todos|yesno:'1,0' }}{% endif %}">Exportar planilha (CSV)</a>
@@ -24,9 +27,6 @@
             {% if pode_agendar %}<a href="{% url 'convite_minhas_reservas' %}">Minhas reservas no calendário (.ics)</a>{% endif %}
          </div>
       </details>
-      {% if pode_agendar %}
-      <button type="button" class="botao botao-primario" data-abrir-modal="modal-novo" title="Atalho: tecla N">+ Nova reserva</button>
-      {% endif %}
    </div>
 </div>
 

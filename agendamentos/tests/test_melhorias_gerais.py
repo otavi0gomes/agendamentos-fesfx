@@ -210,3 +210,10 @@ class CelularTests(BaseTestCase):
         js = (pasta / 'js' / 'base.js').read_text(encoding='utf-8')
         self.assertIn('.tabela-empilhada td[data-rotulo]::before', css)
         self.assertIn("tabela.classList.add('tabela-empilhada')", js)
+
+    def test_reservas_tem_nova_reserva_e_menu_de_tres_pontos_na_mesma_linha(self):
+        self.client.force_login(self.professor)
+        resposta = self.client.get(reverse('home'))
+        self.assertContains(resposta, '<div class="acoes acoes-reservas">')
+        self.assertContains(resposta, 'aria-label="Mais ações" title="Mais ações"><svg')
+        self.assertNotContains(resposta, '⋯ Mais')

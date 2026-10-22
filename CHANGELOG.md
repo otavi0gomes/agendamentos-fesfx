@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.36.1] - 2026-10-22
+
+### Melhorado
+- **Reservas:** "Meus/Todos", "+ Nova reserva" e o menu de ações ficam sempre na mesma linha, também no celular. O botão "⋯ Mais" virou só o ícone de três pontos (com a dica "Mais ações"), no fim da linha. Em telas muito estreitas o botão aparece como "+ Nova".
+
 ## [2.36.0] - 2026-10-22
 
 ### Melhorado (celular)
