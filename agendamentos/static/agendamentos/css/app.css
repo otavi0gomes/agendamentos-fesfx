@@ -1040,3 +1040,5 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
 .painel-agora th { color: var(--cor-primaria); }
 .painel-agora td > div { box-shadow: 0 0 0 3px var(--cor-primaria); }
 .painel-rodape { margin-top: 1rem; text-align: center; color: var(--texto-suave); font-size: .85rem; }
+/* Histórico: período, ambiente, turno, segmento e professor numa grade que se ajusta */
+.filtros.filtros-historico { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }

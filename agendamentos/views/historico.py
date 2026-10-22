@@ -1,14 +1,18 @@
 """Histórico das reservas e a página Alterações de reservas"""
 
+from datetime import timedelta
+
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied
 from django.db.models import Q
 from django.shortcuts import render
+from django.utils import timezone
 
-from ..models import HistoricoReserva
+from ..models import Ambiente, HistoricoReserva, Horario, Segmento
 from ..permissoes import pode_ver_todos
 
-from .comum import _escopo, _paginar
+from .comum import _aplicar_filtros, _escopo, _paginar, _parse_data
 
 
 @login_required
@@ -33,9 +37,63 @@ def historico_alteracoes(request):
 
 @login_required
 def historico_agendamentos(request):
+    """Reservas que já aconteceram, com filtros (busca, período, ambiente, turno, segmento e professor)"""
     base, ver_todos = _escopo(request)
-    agendamentos = base.passados().order_by('-data', '-horario__inicio')
+    passados = base.passados()
+    agendamentos, filtros = _aplicar_filtros(request, passados)
+
+    # Período De/Até
+    inicio, fim = _parse_data(request.GET.get('de')), _parse_data(request.GET.get('ate'))
+    if inicio:
+        agendamentos = agendamentos.filter(data__gte=inicio)
+    if fim:
+        agendamentos = agendamentos.filter(data__lte=fim)
+    filtros['de'] = inicio.isoformat() if inicio else ''
+    filtros['ate'] = fim.isoformat() if fim else ''
+
+    # Professor: só para quem vê o histórico de todos
+    professores = []
+    filtros['professor'] = ''
+    if ver_todos:
+        professores = list(User.objects.filter(agendamentos__in=passados).distinct().order_by('first_name', 'last_name'))
+        escolhido = request.GET.get('professor', '')
+        if escolhido.isdigit() and any(str(p.pk) == escolhido for p in professores):
+            agendamentos = agendamentos.filter(usuario_id=escolhido)
+            filtros['professor'] = escolhido
+
+    agendamentos = agendamentos.order_by('-data', '-horario__inicio')
     return render(request, 'agendamentos/historico.html', {
         'agendamentos': _paginar(request, agendamentos, 15),
         'ver_todos': ver_todos,
+        'filtros': filtros,
+        'filtros_ativos': any(v for c, v in filtros.items() if c != 'periodo'),
+        'atalhos': _atalhos_de_periodo(request, inicio, fim),
+        'ambientes': Ambiente.objects.all(),
+        'segmentos': Segmento.objects.all(),
+        'turnos': Horario.TURNO_CHOICES,
+        'professores': professores,
     })
+
+
+def _atalhos_de_periodo(request, inicio, fim):
+    """Botões de um clique: últimos 7 dias, este mês e mês passado (clicar de novo desliga)"""
+    hoje = timezone.localdate()
+    primeiro = hoje.replace(day=1)
+    ultimo_passado = primeiro - timedelta(days=1)
+    opcoes = [
+        ('Últimos 7 dias', hoje - timedelta(days=7), hoje),
+        ('Este mês', primeiro, hoje),
+        ('Mês passado', ultimo_passado.replace(day=1), ultimo_passado),
+    ]
+    atalhos = []
+    for rotulo, de, ate in opcoes:
+        ativo = (inicio, fim) == (de, ate)
+        parametros = request.GET.copy()
+        parametros.pop('page', None)
+        if ativo:
+            parametros.pop('de', None)
+            parametros.pop('ate', None)
+        else:
+            parametros['de'], parametros['ate'] = de.isoformat(), ate.isoformat()
+        atalhos.append({'rotulo': rotulo, 'ativo': ativo, 'url': '?' + parametros.urlencode()})
+    return atalhos

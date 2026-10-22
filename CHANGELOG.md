@@ -6,6 +6,16 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.34.0] - 2026-10-22
+
+### Adicionado
+- **Filtros no Histórico**:
+  - busca por turma, aula, professor ou ambiente;
+  - período De/Até, com atalhos de um clique ("Últimos 7 dias", "Este mês" e "Mês passado");
+  - ambiente, turno e segmento;
+  - professor (só para a coordenação e o administrador).
+- A página mostra quantas reservas foram encontradas e tem o botão "Limpar".
+
 ## [2.33.2] - 2026-10-22
 
 ### Corrigido

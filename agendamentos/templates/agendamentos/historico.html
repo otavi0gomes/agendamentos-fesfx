@@ -11,7 +11,66 @@
    <div class="acoes">{% include 'agendamentos/partials/alternar_todos.html' %}</div>
 </div>
 
-<section class="cartao">
+<form method="get" class="cartao busca-reservas" aria-label="Filtrar o histórico">
+   {% if pode_ver_todos %}<input type="hidden" name="todos" value="{{ ver_todos|yesno:'1,0' }}">{% endif %}
+   <div class="busca-linha">
+      <label class="sr-only" for="busca">Buscar</label>
+      <input type="search" id="busca" name="busca" value="{{ filtros.busca }}" placeholder="Buscar turma, aula, professor ou ambiente">
+      <button type="submit" class="botao botao-primario">Filtrar</button>
+      {% if filtros_ativos %}<a class="botao" href="{% url 'historico' %}{% if pode_ver_todos %}?todos={{ ver_todos|yesno:'1,0' }}{% endif %}">Limpar</a>{% endif %}
+   </div>
+   <div class="filtros-rapidos" aria-label="Períodos">
+      {% for atalho in atalhos %}
+      <a class="chip{% if atalho.ativo %} ativo{% endif %}" href="{{ atalho.url }}"{% if atalho.ativo %} aria-current="true" title="Tirar este filtro"{% endif %}>{{ atalho.rotulo }}{% if atalho.ativo %} <span aria-hidden="true">×</span>{% endif %}</a>
+      {% endfor %}
+   </div>
+   <div class="filtros filtros-historico">
+      <div class="campo">
+         <label for="de">De</label>
+         <input type="date" id="de" name="de" value="{{ filtros.de }}">
+      </div>
+      <div class="campo">
+         <label for="ate">Até</label>
+         <input type="date" id="ate" name="ate" value="{{ filtros.ate }}">
+      </div>
+      <div class="campo">
+         <label for="ambiente_filtro">Ambiente</label>
+         <select id="ambiente_filtro" name="ambiente_filtro">
+            <option value="">Todos</option>
+            {% for ambiente in ambientes %}<option value="{{ ambiente.codigo }}"{% if filtros.ambiente == ambiente.codigo %} selected{% endif %}>{{ ambiente.nome }}</option>{% endfor %}
+         </select>
+      </div>
+      <div class="campo">
+         <label for="turno_filtro">Turno</label>
+         <select id="turno_filtro" name="turno_filtro">
+            <option value="">Todos</option>
+            {% for valor, rotulo in turnos %}<option value="{{ valor }}"{% if filtros.turno == valor %} selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+         </select>
+      </div>
+      <div class="campo">
+         <label for="segmento_filtro">Segmento</label>
+         <select id="segmento_filtro" name="segmento_filtro">
+            <option value="">Todos</option>
+            {% for segmento in segmentos %}<option value="{{ segmento.pk }}"{% if filtros.segmento == segmento.pk|stringformat:'d' %} selected{% endif %}>{{ segmento.nome }}</option>{% endfor %}
+         </select>
+      </div>
+      {% if ver_todos %}
+      <div class="campo">
+         <label for="professor">Professor</label>
+         <select id="professor" name="professor">
+            <option value="">Todos</option>
+            {% for pessoa in professores %}<option value="{{ pessoa.pk }}"{% if filtros.professor == pessoa.pk|stringformat:'d' %} selected{% endif %}>{% firstof pessoa.get_full_name pessoa.email %}</option>{% endfor %}
+         </select>
+      </div>
+      {% endif %}
+   </div>
+</form>
+
+<section class="cartao mt">
+   <div class="cartao-titulo">
+      <h2>{% if filtros_ativos %}Resultados{% else %}Todas as reservas que já aconteceram{% endif %}</h2>
+      <span class="texto-suave">{{ agendamentos.paginator.count }} reserva{{ agendamentos.paginator.count|pluralize }}</span>
+   </div>
    {% if agendamentos %}
    <div class="tabela-rolagem">
       <table class="tabela">
@@ -45,8 +104,13 @@
    {% else %}
    <div class="vazio">
       <div class="vazio-icone" aria-hidden="true">🗂️</div>
+      {% if filtros_ativos %}
+      <h3>Nada encontrado</h3>
+      <p>Nenhuma reserva corresponde aos filtros. Ajuste a busca ou clique em "Limpar".</p>
+      {% else %}
       <h3>Nenhuma reserva no histórico</h3>
       <p>As reservas aparecem aqui depois que o horário da aula termina.</p>
+      {% endif %}
    </div>
    {% endif %}
 </section>
