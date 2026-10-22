@@ -225,3 +225,12 @@ class CardEnxutoTests(BaseTestCase):
         self.assertContains(resposta, f'class="link-pilula card-hoje-ver-agenda" href="{reverse("disponibilidade")}?ambiente={self.lab.pk}"')
         self.assertContains(resposta, 'Agenda completa')
         self.assertNotContains(resposta, 'Horários disponíveis hoje:</span><span')  # rótulo só para leitores de tela
+
+
+class EstiloEmAndamentoTests(BaseTestCase):
+    def test_estilo_do_em_andamento_existe(self):
+        """O "em andamento" da Agenda depende desta regra do CSS para ficar embaixo de "Livre" """
+        from pathlib import Path
+        from django.conf import settings
+        css = (Path(settings.BASE_DIR) / 'agendamentos' / 'static' / 'agendamentos' / 'css' / 'app.css').read_text(encoding='utf-8')
+        self.assertIn('.celula-andamento { display: block;', css)

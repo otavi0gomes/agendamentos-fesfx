@@ -612,6 +612,8 @@ select hr { border: 0; border-top: 1px solid var(--separador-turno); margin: .2r
    border: 1px dashed var(--borda); color: var(--cor-sucesso); text-decoration: none; font-weight: 500; font-size: .85rem;
 }
 .celula-livre a:hover { background: var(--cor-sucesso-suave); border-style: solid; border-color: var(--cor-sucesso); }
+/* Agenda: "em andamento" em cinza, embaixo de "Livre" */
+.celula-andamento { display: block; margin-top: .1rem; font-size: .7rem; font-weight: 400; color: var(--texto-suave); line-height: 1.2; }
 .celula-ocupada {
    background: var(--cor-primaria-suave); border-radius: var(--raio-pequeno);
    padding: .45rem .6rem; font-size: .85rem; line-height: 1.35;

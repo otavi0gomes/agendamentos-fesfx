@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.33.2] - 2026-10-22
+
+### Corrigido
+- Agenda: o horário livre com a aula já começada voltou a mostrar "em andamento" embaixo de "Livre", pequeno e em cinza. Desde a 2.32.3 aparecia colado ("Livreem andamento"), porque o estilo tinha saído junto com a limpeza do card Hoje.
+
 ## [2.33.1] - 2026-10-22
 
 ### Alterado
