@@ -913,10 +913,12 @@ a.card-hoje-livre:hover { transform: translateY(-1px); }
 
 .lista-topo { flex-wrap: wrap; }
 .lista-topo-acoes { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
-.dia-reservas + .dia-reservas { margin-top: 1.25rem; }
+/* Espaço entre os dias (o primeiro fica colado ao título da lista) */
+.dia-reservas { margin-top: 2.25rem; }
+.dia-reservas:first-child { margin-top: 0; }
 .dia-titulo {
    display: flex; align-items: baseline; gap: .5rem; flex-wrap: wrap;
-   margin: 0 0 .6rem; padding-bottom: .4rem; border-bottom: 1px solid var(--borda); font-size: .98rem;
+   margin: 0 0 .85rem; padding-bottom: .5rem; border-bottom: 1px solid var(--borda); font-size: .98rem;
 }
 .dia-destaque { color: var(--cor-primaria); }
 .dia-total { font-size: .8rem; font-weight: 400; }
@@ -927,15 +929,22 @@ a.card-hoje-livre:hover { transform: translateY(-1px); }
 .agendamento-serie-datas summary { cursor: pointer; color: var(--cor-primaria); width: max-content; }
 
 /* Lista compacta: uma linha por reserva, com a cor do turno à esquerda */
-.tabela-reservas td { padding: .5rem .6rem; vertical-align: middle; }
+/* Colunas com largura fixa: os dias ficam alinhados uns com os outros */
+.tabela-reservas { table-layout: fixed; min-width: 760px; }
+.tabela-reservas td { padding: .7rem .75rem; vertical-align: middle; overflow-wrap: anywhere; }
+.tabela-reservas .coluna-marcar { width: 2.6rem; }
+.tabela-reservas .coluna-hora { width: 7.5rem; }
+.tabela-reservas .coluna-ambiente { width: 15.5rem; }
+.tabela-reservas .coluna-turma { width: 6.5rem; }
+.tabela-reservas .coluna-professor { width: 10.5rem; }
+.tabela-reservas .celula-acoes { width: 8.5rem; }
 .tabela-reservas tr { border-left: 3px solid transparent; }
 .tabela-reservas .linha-MATUTINO { border-left-color: #e0a100; }
 .tabela-reservas .linha-VESPERTINO { border-left-color: #1f9d74; }
 .tabela-reservas .linha-NOTURNO { border-left-color: #6d55c7; }
 .tabela-reservas tr:hover td { background: var(--superficie-2); }
 .coluna-hora { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.coluna-marcar { width: 2rem; }
-.coluna-aula { min-width: 12rem; }
+
 
 /* Caixa de marcar (lote) e a barra que aparece embaixo */
 .selecionar-lote { display: inline-flex; align-items: center; cursor: pointer; }

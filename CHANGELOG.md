@@ -6,6 +6,12 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.32.5] - 2026-10-22
+
+### Alterado
+- Página Reservas: mais espaço entre os dias ("Amanhã · sexta-feira…" não cola mais na lista de cima) e nas linhas da visão em lista.
+- Visão em lista: as colunas têm largura fixa, então ficam alinhadas de um dia para o outro.
+
 ## [2.32.4] - 2026-10-22
 
 ### Alterado
