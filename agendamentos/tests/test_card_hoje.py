@@ -222,6 +222,6 @@ class CardEnxutoTests(BaseTestCase):
     def test_links_para_a_agenda(self):
         self.client.force_login(self.professor)
         resposta = self.client.get(reverse('home'))
-        self.assertContains(resposta, f'class="card-hoje-ver-agenda" href="{reverse("disponibilidade")}?ambiente={self.lab.pk}"')
-        self.assertContains(resposta, 'ver a agenda completa')
+        self.assertContains(resposta, f'class="link-pilula card-hoje-ver-agenda" href="{reverse("disponibilidade")}?ambiente={self.lab.pk}"')
+        self.assertContains(resposta, 'Agenda completa')
         self.assertNotContains(resposta, 'Horários disponíveis hoje:</span><span')  # rótulo só para leitores de tela

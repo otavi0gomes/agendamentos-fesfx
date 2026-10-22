@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.32.4] - 2026-10-22
+
+### Alterado
+- Card Hoje: os links viraram rótulos arredondados. "Agenda ›" em cada ambiente e "Agenda completa ›" no topo têm uma setinha e fundo azul claro ao passar o mouse; "Avise-me" tem contorno azul e sininho, e fica verde quando o aviso está ligado.
+
 ## [2.32.3] - 2026-10-22
 
 ### Alterado

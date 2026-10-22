@@ -4,8 +4,10 @@
       <div>
          <h2 id="card-hoje-titulo">Hoje</h2>
          <span class="texto-suave card-hoje-total">{% if total_hoje %}{{ total_hoje }} reserva{{ total_hoje|pluralize }} {% if ver_todos %}na escola{% else %}sua{{ total_hoje|pluralize }}{% endif %} ainda hoje{% else %}Nenhuma reserva {% if ver_todos %}na escola{% else %}sua{% endif %} ainda hoje{% endif %}
-            · <a href="{% url 'disponibilidade' %}">ver a agenda completa</a></span>
+</span>
       </div>
+      <div class="card-hoje-topo-acoes">
+      <a class="link-pilula" href="{% url 'disponibilidade' %}">Agenda completa<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></a>
       {% with p=card.proximo_livre %}
       {% if p and pode_agendar %}
       <a class="botao botao-pequeno card-hoje-proximo" href="{% url 'home' %}?novo=1&amp;data={{ card.data|date:'Y-m-d' }}&amp;horario={{ p.horario.pk }}&amp;ambiente={{ p.ambiente.pk }}"
@@ -16,6 +18,7 @@
       <span class="texto-suave">Sem horários livres hoje</span>
       {% endif %}
       {% endwith %}
+      </div>
    </div>
 
    {% if card.fechado %}
@@ -26,7 +29,7 @@
       <div class="card-hoje-coluna">
          <div class="card-hoje-coluna-topo">
             <h3 class="card-hoje-ambiente">{{ coluna.ambiente.nome }}</h3>
-            <a class="card-hoje-ver-agenda" href="{% url 'disponibilidade' %}?ambiente={{ coluna.ambiente.pk }}" title="Ver o {{ coluna.ambiente.nome }} na Agenda">Agenda →</a>
+            <a class="link-pilula card-hoje-ver-agenda" href="{% url 'disponibilidade' %}?ambiente={{ coluna.ambiente.pk }}" title="Ver o {{ coluna.ambiente.nome }} na Agenda">Agenda<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></a>
          </div>
          {% if coluna.fechado %}
             <p class="texto-suave card-hoje-fechado">{{ coluna.fechado }}</p>

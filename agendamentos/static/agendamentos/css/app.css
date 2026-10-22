@@ -405,8 +405,16 @@ option:disabled { color: var(--texto-suave); }
 .card-hoje-coluna { padding: .7rem .85rem; border-radius: var(--raio-pequeno); background: var(--superficie-2); }
 .card-hoje-coluna-topo { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; margin-bottom: .45rem; }
 .card-hoje-ambiente { margin: 0; font-size: .92rem; font-weight: 600; }
-.card-hoje-ver-agenda { font-size: .78rem; white-space: nowrap; text-decoration: none; color: var(--cor-primaria); }
-.card-hoje-ver-agenda:hover { text-decoration: underline; }
+.card-hoje-topo-acoes { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+/* Links pequenos do card ("Agenda", "Agenda completa"): rótulo arredondado com setinha */
+.link-pilula {
+   display: inline-flex; align-items: center; gap: .2rem; padding: .18rem .55rem; border-radius: 999px;
+   font-size: .78rem; font-weight: 500; white-space: nowrap; text-decoration: none; color: var(--cor-primaria);
+   transition: background .15s ease, color .15s ease;
+}
+.link-pilula:hover, .link-pilula:focus-visible { background: var(--cor-primaria-suave); }
+.link-pilula svg { transition: transform .15s ease; }
+.link-pilula:hover svg { transform: translateX(2px); }
 .card-hoje-fechado { margin: 0; font-size: .84rem; }
 
 /* Uma linha por turno: o nome à esquerda, os horários (ou o aviso) à direita */
@@ -433,11 +441,14 @@ a.card-hoje-livre:hover, a.card-hoje-livre:focus-visible { background: var(--cor
 .card-hoje-aviso { color: var(--cor-perigo); font-weight: 500; }
 .card-hoje-avise { display: inline; }
 .link-avise {
-   display: inline-flex; align-items: center; gap: .25rem; padding: 0; border: 0; background: none; cursor: pointer;
-   font: inherit; font-size: .78rem; color: var(--cor-primaria);
+   display: inline-flex; align-items: center; gap: .25rem; padding: .1rem .5rem; cursor: pointer;
+   border: 1px solid color-mix(in srgb, var(--cor-primaria) 35%, transparent); border-radius: 999px;
+   background: var(--superficie); font: inherit; font-size: .76rem; font-weight: 500; color: var(--cor-primaria);
+   transition: background .15s ease, border-color .15s ease;
 }
-.link-avise:hover { text-decoration: underline; }
-.link-avise.ligado { color: var(--cor-sucesso); }
+.link-avise:hover, .link-avise:focus-visible { background: var(--cor-primaria-suave); border-color: var(--cor-primaria); }
+.link-avise.ligado { color: var(--cor-sucesso); border-color: color-mix(in srgb, var(--cor-sucesso) 40%, transparent); }
+.link-avise.ligado:hover { background: var(--cor-sucesso-suave); border-color: var(--cor-sucesso); }
 
 /* ---------- Ocupação dos ambientes (Relatórios) ---------- */
 
