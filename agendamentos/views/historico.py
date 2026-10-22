@@ -5,12 +5,13 @@ from datetime import timedelta
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied
+from django.http import Http404
 from django.db.models import Q
 from django.shortcuts import render
 from django.utils import timezone
 
-from ..models import Ambiente, HistoricoReserva, Horario, Segmento
-from ..permissoes import pode_ver_todos
+from ..models import Agendamento, Ambiente, HistoricoReserva, Horario, Segmento
+from ..permissoes import pode_alterar, pode_ver_todos
 
 from .comum import _aplicar_filtros, _escopo, _paginar, _parse_data
 
@@ -97,3 +98,24 @@ def _atalhos_de_periodo(request, inicio, fim):
             parametros['de'], parametros['ate'] = de.isoformat(), ate.isoformat()
         atalhos.append({'rotulo': rotulo, 'ativo': ativo, 'url': '?' + parametros.urlencode()})
     return atalhos
+
+
+@login_required
+def historico_da_reserva(request, numero):
+    """Resumo e histórico de uma reserva pelo número interno, mesmo depois de excluída.
+
+    O dono vê o histórico das próprias reservas; a coordenação e o administrador, de todas
+    (inclusive das excluídas, que não têm mais dono para conferir)."""
+    reserva = Agendamento.objects.com_relacionados().filter(pk=numero).first()
+    linhas = list(HistoricoReserva.objects.filter(Q(numero_reserva=numero) | Q(agendamento_id=numero))
+                  .order_by('-quando', '-pk'))
+    if reserva is None and not linhas:
+        raise Http404
+    if not (pode_ver_todos(request.user) or (reserva is not None and pode_alterar(request.user, reserva))):
+        raise PermissionDenied('Você só vê o histórico das suas reservas.')
+    contexto = {'numero': numero, 'reserva': reserva, 'historico': linhas}
+    if request.GET.get('parcial') == '1':
+        resposta = render(request, 'agendamentos/partials/historico_reserva_janela.html', contexto)
+        resposta['X-Janela-Historico'] = '1'
+        return resposta
+    return render(request, 'agendamentos/historico_reserva.html', contexto)

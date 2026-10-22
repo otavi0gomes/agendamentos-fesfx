@@ -1,0 +1,2 @@
+{# Número interno da reserva; clicar mostra o histórico dela. Uso: include com numero=agendamento.pk #}
+<a class="numero-reserva" href="{% url 'historico_da_reserva' numero %}" data-historico-reserva title="Ver o histórico da reserva #{{ numero }}">#{{ numero }}</a>

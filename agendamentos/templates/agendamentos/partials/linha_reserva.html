@@ -3,6 +3,7 @@
    {% if user.is_superuser %}<td class="coluna-marcar">{% include 'agendamentos/partials/selecionar_lote.html' %}</td>{% endif %}
    <td class="coluna-hora"><strong>{{ agendamento.horario.inicio|time:"H:i" }}</strong><span class="texto-suave">–{{ agendamento.horario.fim|time:"H:i" }}</span></td>
    <td class="coluna-aula">
+      {% include 'agendamentos/partials/numero_reserva.html' with numero=agendamento.pk %}
       <strong>{{ agendamento.aula }}</strong>
       {% if agendamento.serie_datas|length > 1 %}<span class="texto-suave" title="{% for data in agendamento.serie_datas %}{{ data|date:'d/m' }}{% if not forloop.last %}, {% endif %}{% endfor %}"> · série, {{ agendamento.serie_datas|length }} vezes</span>{% endif %}
    </td>

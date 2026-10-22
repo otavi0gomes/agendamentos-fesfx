@@ -3,6 +3,7 @@ from django.urls import path, reverse_lazy
 
 from . import views
 from .views import avisos, configuracoes, dias, painel, publico, turmas, usuarios, ver_como
+from .views import historico as historico_views
 
 senha = 'agendamentos/auth/'
 
@@ -22,6 +23,7 @@ urlpatterns = [
     path('agendamento/desfazer/', views.desfazer_exclusao, name='desfazer_exclusao'),
     path('reservas/lote/', views.acoes_em_lote, name='acoes_em_lote'),
     path('alteracoes/', views.historico_alteracoes, name='historico_alteracoes'),
+    path('reserva/<int:numero>/historico/', historico_views.historico_da_reserva, name='historico_da_reserva'),
     path('agendamento/<int:pk>/calendario.ics', avisos.convite_calendario, name='convite_calendario'),
     path('minhas-reservas.ics', avisos.convite_calendario, name='convite_minhas_reservas'),
     path('calendario/assinatura/<str:token>.ics', avisos.calendario_assinatura, name='calendario_assinatura'),

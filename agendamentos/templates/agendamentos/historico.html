@@ -76,6 +76,7 @@
       <table class="tabela">
          <thead>
             <tr>
+               <th scope="col">Nº</th>
                <th scope="col">Data</th>
                <th scope="col">Horário</th>
                <th scope="col">Turno</th>
@@ -88,6 +89,7 @@
          <tbody>
             {% for agendamento in agendamentos %}
             <tr>
+               <td>{% include 'agendamentos/partials/numero_reserva.html' with numero=agendamento.pk %}</td>
                <td>{{ agendamento.data|date:"d/m/Y" }}</td>
                <td>{{ agendamento.horario }}</td>
                <td><span class="etiqueta etiqueta-{{ agendamento.horario.turno }}">{{ agendamento.get_turno_display }}</span></td>

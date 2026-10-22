@@ -343,6 +343,7 @@ def _guardar_para_desfazer(request, agendamentos):
     itens = []
     for a in agendamentos:
         item = {campo: getattr(a, campo) for campo in _CAMPOS_RESERVA}
+        item['id'] = a.pk  # ao desfazer, a reserva volta com o mesmo número
         item['data'] = a.data.isoformat()
         item['serie'] = str(a.serie) if a.serie else None
         itens.append(item)

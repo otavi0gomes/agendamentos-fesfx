@@ -8,7 +8,7 @@
 <div class="cabecalho-pagina">
    <div>
       <h1>Editar reserva</h1>
-      <p>{{ resumo.data|date:"l, d/m/Y"|capfirst }} · {{ resumo.horario }} · {{ resumo.ambiente }}</p>
+      <p>{% include 'agendamentos/partials/numero_reserva.html' with numero=agendamento.pk %} · {{ resumo.data|date:"l, d/m/Y"|capfirst }} · {{ resumo.horario }} · {{ resumo.ambiente }}</p>
    </div>
    <a class="botao" href="{{ voltar }}">← Voltar</a>
 </div>

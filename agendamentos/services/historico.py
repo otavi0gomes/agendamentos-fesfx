@@ -38,7 +38,7 @@ def registrar(agendamentos, acao, autor, detalhes=''):
     """Uma linha por reserva. autor pode ser None (ex.: comando do servidor)."""
     HistoricoReserva.objects.bulk_create([
         HistoricoReserva(
-            agendamento=a, acao=acao, reserva=descrever(a), detalhes=detalhes[:1000],
+            agendamento=a, numero_reserva=a.pk, acao=acao, reserva=descrever(a), detalhes=detalhes[:1000],
             autor=autor if autor and autor.pk else None,
             autor_nome=nome_exibicao(autor) if autor and autor.pk else 'Sistema',
         )

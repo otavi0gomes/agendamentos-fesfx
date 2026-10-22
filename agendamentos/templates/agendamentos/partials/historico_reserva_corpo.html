@@ -1,0 +1,19 @@
+{# Resumo e linha do tempo de uma reserva (janela e página "Histórico da reserva") #}
+{% if reserva %}
+<dl class="lista-dados">
+   <dt>Quando</dt><dd>{{ reserva.data|date:"l, d/m/Y"|capfirst }} · {{ reserva.horario }}</dd>
+   <dt>Ambiente</dt><dd>{{ reserva.ambiente.nome }}</dd>
+   <dt>Turma</dt><dd>{{ reserva.turma }} · {{ reserva.get_segmento_display }}</dd>
+   <dt>Aula</dt><dd>{{ reserva.aula }}</dd>
+   <dt>Professor</dt><dd>{{ reserva.professor }}</dd>
+   <dt>Criada em</dt><dd>{{ reserva.criado_em|date:"d/m/Y \à\s H:i" }}</dd>
+</dl>
+{% else %}
+<p class="mensagem mensagem-warning"><span class="mensagem-texto">Esta reserva foi excluída. Era: {{ historico.0.reserva }}</span></p>
+{% endif %}
+<h3 class="mt">Histórico</h3>
+{% if historico %}
+{% include 'agendamentos/partials/historico_reserva.html' %}
+{% else %}
+<p class="texto-suave">Nenhuma alteração registrada (a reserva é de antes do histórico existir ou nunca mudou).</p>
+{% endif %}

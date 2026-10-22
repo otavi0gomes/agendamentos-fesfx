@@ -6,6 +6,7 @@
          <span class="sr-only">{{ agendamento.data|date:"l, d/m"|capfirst }}, </span>
          <span class="agendamento-hora">{{ agendamento.horario.inicio|time:"H:i" }} – {{ agendamento.horario.fim|time:"H:i" }}</span>
       </div>
+      {% include 'agendamentos/partials/numero_reserva.html' with numero=agendamento.pk %}
       <span class="etiqueta etiqueta-{{ agendamento.horario.turno }}">{{ agendamento.get_turno_display }}</span>
    </div>
    <h4 class="agendamento-titulo">{{ agendamento.aula }}</h4>

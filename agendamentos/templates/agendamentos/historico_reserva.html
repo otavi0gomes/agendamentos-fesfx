@@ -1,0 +1,14 @@
+{% extends 'agendamentos/base_app.html' %}
+
+{% block titulo %}Reserva #{{ numero }}{% endblock %}
+{% block classe_pagina %}pagina-estreita{% endblock %}
+
+{% block conteudo %}
+<div class="cabecalho-pagina">
+   <div><h1>Reserva #{{ numero }}</h1></div>
+   <a class="botao" href="{% url 'home' %}" data-voltar>← Voltar</a>
+</div>
+<section class="cartao">
+   {% include 'agendamentos/partials/historico_reserva_corpo.html' %}
+</section>
+{% endblock %}

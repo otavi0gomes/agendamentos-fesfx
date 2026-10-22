@@ -48,7 +48,7 @@
                <td>{{ item.quando|date:"d/m/Y H:i" }}</td>
                <td><span class="etiqueta etiqueta-acao-{{ item.acao }}">{{ item.get_acao_display }}</span></td>
                <td>{{ item.autor_nome }}</td>
-               <td>{% if item.agendamento_id %}<a href="{% url 'editar_agendamento' item.agendamento_id %}">{{ item.reserva }}</a>{% else %}{{ item.reserva }}{% endif %}</td>
+               <td>{% if item.numero_reserva or item.agendamento_id %}{% firstof item.numero_reserva item.agendamento_id as numero %}{% include 'agendamentos/partials/numero_reserva.html' with numero=numero %} {% endif %}{{ item.reserva }}</td>
                <td>{{ item.detalhes|default:"—" }}</td>
             </tr>
             {% endfor %}

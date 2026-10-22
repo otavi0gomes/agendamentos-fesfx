@@ -133,6 +133,8 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 
 ## 9. Registro de tudo
 
+0. Cada reserva tem um **número interno** (o do banco de dados), mostrado como **#245**. Clicar no número mostra o resumo e todo o histórico dela. O número continua no histórico depois que a reserva é excluída, e o "Desfazer" devolve a reserva com o mesmo número. O dono vê o histórico das próprias reservas; a coordenação e o administrador, de todas, inclusive das excluídas.
+
 1. Cada reserva criada, alterada, passada para outro professor, excluída ou restaurada fica registrada, com quem fez, quando e o que mudou.
 2. O registro continua mesmo depois que a reserva é excluída e não pode ser apagado pelo sistema.
 3. A coordenação e o administrador veem tudo em **Alterações de reservas**; cada reserva mostra o próprio histórico na tela de edição.

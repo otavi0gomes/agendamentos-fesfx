@@ -71,6 +71,11 @@
 </div>
 {% endif %}
 
+{# Janela "Reserva #N" (histórico de uma reserva): o conteúdo vem do servidor ao clicar no número #}
+<div class="modal" id="modal-historico-reserva" role="dialog" aria-modal="true" aria-labelledby="titulo-historico-reserva">
+   <div class="modal-caixa" data-conteudo-historico></div>
+</div>
+
 <main class="pagina {% block classe_pagina %}{% endblock %}" id="conteudo" tabindex="-1">
    {% include 'agendamentos/partials/mensagens.html' %}
    {% block conteudo %}{% endblock %}

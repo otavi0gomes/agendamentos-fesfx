@@ -361,6 +361,11 @@ class Agendamento(models.Model):
         return self.data == timezone.localdate() + timedelta(days=1)
 
     @property
+    def numero(self):
+        """O número interno da reserva, o mesmo do banco de dados (aparece como #245)"""
+        return self.pk
+
+    @property
     def ja_passou(self):
         return self.fim <= timezone.now()
 
@@ -381,6 +386,8 @@ class HistoricoReserva(models.Model):
 
     # Continua no histórico depois que a reserva é excluída (a ligação fica vazia)
     agendamento = models.ForeignKey(Agendamento, on_delete=models.SET_NULL, null=True, blank=True, related_name='historico')
+    # O número interno da reserva (#245). Diferente da ligação acima, continua depois que ela é excluída
+    numero_reserva = models.PositiveBigIntegerField('nº da reserva', null=True, blank=True, db_index=True)
     acao = models.CharField('ação', max_length=12, choices=ACOES)
     reserva = models.CharField('reserva', max_length=300, help_text='Como a reserva estava, em texto')
     detalhes = models.TextField(blank=True, help_text='O que mudou')

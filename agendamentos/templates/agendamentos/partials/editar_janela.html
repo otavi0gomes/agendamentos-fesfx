@@ -9,7 +9,7 @@
       <button type="button" class="fechar" data-fechar-modal aria-label="Fechar">&times;</button>
    </div>
    <div class="modal-corpo">
-      <p class="texto-suave">{{ resumo.data|date:"l, d/m/Y"|capfirst }} · {{ resumo.horario }} · {{ resumo.ambiente }}</p>
+      <p class="texto-suave">{% include 'agendamentos/partials/numero_reserva.html' with numero=agendamento.pk %} · {{ resumo.data|date:"l, d/m/Y"|capfirst }} · {{ resumo.horario }} · {{ resumo.ambiente }}</p>
       {% if form.errors %}
       <div class="mensagem mensagem-error" role="alert"><span class="mensagem-texto">Não foi possível salvar. Confira os campos destacados.</span></div>
       {% endif %}

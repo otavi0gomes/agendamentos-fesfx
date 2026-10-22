@@ -6,6 +6,17 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.35.0] - 2026-10-22
+
+### Adicionado
+- **Número de cada reserva** (#245), o mesmo número interno do banco de dados. Aparece nos cards e na lista de Reservas, no Histórico, nas Alterações de reservas e na edição.
+- **Clicar no número** abre uma janela com o resumo da reserva (quando, ambiente, turma, aula, professor e quando foi criada) e todo o histórico dela. Com Ctrl+clique, abre a página "Reserva #245".
+- O histórico guarda o número da reserva e **continua ligado a ela depois de excluída**. O "Desfazer" devolve a reserva com o mesmo número.
+- Quem vê: o dono, o histórico das próprias reservas; a coordenação e o administrador, de todas, inclusive das excluídas.
+
+### Para publicar
+- Migração **0026**: acrescenta o número ao histórico e preenche as linhas que já existem (as de reservas excluídas antes desta versão ficam sem número). Faça o backup antes.
+
 ## [2.34.0] - 2026-10-22
 
 ### Adicionado
