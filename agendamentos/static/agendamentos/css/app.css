@@ -396,41 +396,48 @@ option:disabled { color: var(--texto-suave); }
 .card-hoje-topo { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
 .card-hoje-topo h2 { margin: 0; font-size: 1.05rem; }
 .card-hoje-total { font-size: .82rem; }
-.card-hoje-turnos { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: .55rem; }
-.card-hoje-turno { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem .6rem; font-size: .9rem; }
-.card-hoje-turno .etiqueta { min-width: 5.5rem; justify-content: center; }
-/* Os ambientes lado a lado (um embaixo do outro no celular) */
-.card-hoje-colunas { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .75rem; margin-top: .85rem; }
-.card-hoje-coluna {
-   border: 1px solid var(--borda); border-radius: var(--raio-pequeno); padding: .75rem .85rem;
-   display: flex; flex-direction: column; gap: .2rem; background: var(--superficie);
-}
-.card-hoje-ambiente { margin: 0; font-size: .92rem; font-weight: 600; }
-.card-hoje-coluna .card-hoje-turno { font-size: .84rem; }
-.card-hoje-coluna-rodape {
-   margin-top: auto; padding-top: .6rem; display: flex; align-items: center; justify-content: space-between;
-   flex-wrap: wrap; gap: .4rem;
-}
-.card-hoje-coluna-rodape .card-hoje-avise { margin-left: auto; }
-.card-hoje-coluna-rodape .botao { padding: .3rem .55rem; font-size: .8rem; }
-.card-hoje-ver-agenda { font-size: .82rem; }
 .card-hoje-proximo { display: inline-block; white-space: normal; text-align: left; line-height: 1.4; }
 .card-hoje-proximo strong { font-variant-numeric: tabular-nums; }
 .card-hoje-proximo small { color: var(--texto-suave); font-weight: 400; }
-.card-hoje-rotulo { color: var(--texto-suave); }
-.card-hoje-horarios { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
-.card-hoje-livre {
-   padding: .15rem .5rem; border-radius: var(--raio-pequeno); border: 1px dashed var(--cor-sucesso);
-   color: var(--cor-sucesso); font-weight: 600; font-variant-numeric: tabular-nums; text-decoration: none;
+
+/* Ambientes lado a lado (um embaixo do outro no celular), sem bordas pesadas */
+.card-hoje-colunas { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .75rem; margin-top: .85rem; }
+.card-hoje-coluna { padding: .7rem .85rem; border-radius: var(--raio-pequeno); background: var(--superficie-2); }
+.card-hoje-coluna-topo { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; margin-bottom: .45rem; }
+.card-hoje-ambiente { margin: 0; font-size: .92rem; font-weight: 600; }
+.card-hoje-ver-agenda { font-size: .78rem; white-space: nowrap; text-decoration: none; color: var(--cor-primaria); }
+.card-hoje-ver-agenda:hover { text-decoration: underline; }
+.card-hoje-fechado { margin: 0; font-size: .84rem; }
+
+/* Uma linha por turno: o nome à esquerda, os horários (ou o aviso) à direita */
+.card-hoje-turnos { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+.card-hoje-turno { display: grid; grid-template-columns: 4.9rem 1fr; align-items: start; gap: .5rem; font-size: .84rem; }
+.card-hoje-turno-nome {
+   padding-top: .2rem; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
 }
-a.card-hoje-livre:hover, a.card-hoje-livre:focus-visible { background: var(--cor-sucesso-suave); border-style: solid; }
+.card-hoje-turno-nome.turno-MATUTINO { color: #b07d00; }
+.card-hoje-turno-nome.turno-VESPERTINO { color: #1f9d74; }
+.card-hoje-turno-nome.turno-NOTURNO { color: #6d55c7; }
+:root[data-tema="escuro"] .card-hoje-turno-nome.turno-MATUTINO { color: #f2c66d; }
+:root[data-tema="escuro"] .card-hoje-turno-nome.turno-VESPERTINO { color: #6fd7ad; }
+:root[data-tema="escuro"] .card-hoje-turno-nome.turno-NOTURNO { color: #b8a8f5; }
+.card-hoje-turno-conteudo { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .35rem; min-height: 1.6rem; }
+.card-hoje-livre {
+   padding: .12rem .45rem; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--cor-sucesso) 45%, transparent);
+   background: var(--superficie); color: var(--cor-sucesso); font-weight: 600; font-size: .82rem;
+   font-variant-numeric: tabular-nums; text-decoration: none;
+}
+a.card-hoje-livre:hover, a.card-hoje-livre:focus-visible { background: var(--cor-sucesso-suave); border-color: var(--cor-sucesso); }
+.card-hoje-andamento small { font-weight: 400; font-size: .7rem; color: var(--texto-suave); }
+.card-hoje-mais { font-size: .78rem; color: var(--texto-suave); }
 .card-hoje-aviso { color: var(--cor-perigo); font-weight: 500; }
 .card-hoje-avise { display: inline; }
-/* Horário cuja aula já começou, mas ainda aceita reserva (bloqueio no início desligado) */
-.card-hoje-andamento small { font-weight: 400; font-size: .72rem; color: var(--texto-suave); }
-/* Agenda: "em andamento" em cinza, embaixo de "Livre" */
-.celula-andamento { display: block; font-size: .7rem; font-weight: 400; color: var(--texto-suave); line-height: 1.2; }
-.card-hoje-rodape { margin: .75rem 0 0; font-size: .85rem; }
+.link-avise {
+   display: inline-flex; align-items: center; gap: .25rem; padding: 0; border: 0; background: none; cursor: pointer;
+   font: inherit; font-size: .78rem; color: var(--cor-primaria);
+}
+.link-avise:hover { text-decoration: underline; }
+.link-avise.ligado { color: var(--cor-sucesso); }
 
 /* ---------- Ocupação dos ambientes (Relatórios) ---------- */
 

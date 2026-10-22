@@ -1,9 +1,10 @@
-{# Card "Hoje": os ambientes lado a lado, cada um com os horários livres de hoje por turno, e o próximo livre #}
+{# Card "Hoje": os ambientes lado a lado, uma linha por turno com os horários livres, e o próximo livre #}
 <section class="cartao mt card-hoje" aria-labelledby="card-hoje-titulo">
    <div class="card-hoje-topo">
       <div>
          <h2 id="card-hoje-titulo">Hoje</h2>
-         <span class="texto-suave card-hoje-total">{% if total_hoje %}{{ total_hoje }} reserva{{ total_hoje|pluralize }} {% if ver_todos %}na escola{% else %}sua{{ total_hoje|pluralize }}{% endif %} ainda hoje{% else %}Nenhuma reserva {% if ver_todos %}na escola{% else %}sua{% endif %} ainda hoje{% endif %}</span>
+         <span class="texto-suave card-hoje-total">{% if total_hoje %}{{ total_hoje }} reserva{{ total_hoje|pluralize }} {% if ver_todos %}na escola{% else %}sua{{ total_hoje|pluralize }}{% endif %} ainda hoje{% else %}Nenhuma reserva {% if ver_todos %}na escola{% else %}sua{% endif %} ainda hoje{% endif %}
+            · <a href="{% url 'disponibilidade' %}">ver a agenda completa</a></span>
       </div>
       {% with p=card.proximo_livre %}
       {% if p and pode_agendar %}
@@ -23,23 +24,41 @@
    <div class="card-hoje-colunas">
       {% for coluna in card.colunas %}
       <div class="card-hoje-coluna">
-         <h3 class="card-hoje-ambiente">{{ coluna.ambiente.nome }}</h3>
+         <div class="card-hoje-coluna-topo">
+            <h3 class="card-hoje-ambiente">{{ coluna.ambiente.nome }}</h3>
+            <a class="card-hoje-ver-agenda" href="{% url 'disponibilidade' %}?ambiente={{ coluna.ambiente.pk }}" title="Ver o {{ coluna.ambiente.nome }} na Agenda">Agenda →</a>
+         </div>
          {% if coluna.fechado %}
-            <p class="texto-suave">{{ coluna.fechado }}</p>
+            <p class="texto-suave card-hoje-fechado">{{ coluna.fechado }}</p>
          {% elif not coluna.turnos %}
             <p class="texto-suave">Nenhum horário cadastrado.</p>
          {% else %}
          <ul class="card-hoje-turnos">
             {% for turno in coluna.turnos %}
             <li class="card-hoje-turno" data-situacao="{{ turno.situacao }}">
-               <span class="etiqueta etiqueta-{{ turno.codigo }}">{{ turno.nome }}</span>
+               <span class="card-hoje-turno-nome turno-{{ turno.codigo }}">{{ turno.nome }}</span>
+               <span class="card-hoje-turno-conteudo">
                {% if turno.situacao == 'cheio' %}
-                  <span class="card-hoje-aviso">Sem horários disponíveis no turno ({{ turno.nome }})</span>
+                  {# O turno já está escrito na linha; leitores de tela ouvem a frase completa #}
+                  <span class="card-hoje-aviso">Sem horários disponíveis<span class="sr-only"> no turno ({{ turno.nome }})</span></span>
+                  {% if pode_agendar %}
+                  <form method="post" action="{% url 'avisar_quando_liberar' %}" class="card-hoje-avise">
+                     {% csrf_token %}
+                     <input type="hidden" name="data" value="{{ card.data|date:'Y-m-d' }}">
+                     <input type="hidden" name="ambiente" value="{{ coluna.ambiente.pk }}">
+                     <input type="hidden" name="turno" value="{{ turno.codigo }}">
+                     <input type="hidden" name="voltar" value="{{ card.endereco }}">
+                     {% if turno.codigo in coluna.avisos %}
+                     <button type="submit" class="link-avise ligado" title="Você recebe um e-mail se alguém cancelar. Clique para cancelar o aviso.">✓ Aviso ligado</button>
+                     {% else %}
+                     <button type="submit" class="link-avise" title="Receba um e-mail se alguém cancelar uma reserva neste turno"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Avise-me<span class="sr-only"> se liberar</span></button>
+                     {% endif %}
+                  </form>
+                  {% endif %}
                {% elif turno.situacao == 'encerrado' %}
-                  <span class="texto-suave">Turno encerrado por hoje</span>
+                  <span class="texto-suave">Encerrado</span>
                {% else %}
-                  <span class="card-hoje-rotulo">{% if turno.situacao == 'livres' %}Horários disponíveis hoje:{% else %}Alguns horários disponíveis hoje:{% endif %}</span>
-                  <span class="card-hoje-horarios">
+                  <span class="sr-only">{% if turno.situacao == 'livres' %}Horários disponíveis hoje:{% else %}Alguns horários disponíveis hoje:{% endif %}</span>
                   {% for h in turno.livres %}
                      {% if pode_agendar %}
                      <a class="card-hoje-livre{% if h.pk in turno.em_andamento %} card-hoje-andamento{% endif %}" href="{% url 'home' %}?novo=1&amp;data={{ card.data|date:'Y-m-d' }}&amp;horario={{ h.pk }}&amp;ambiente={{ coluna.ambiente.pk }}"
@@ -48,36 +67,15 @@
                      <span class="card-hoje-livre{% if h.pk in turno.em_andamento %} card-hoje-andamento{% endif %}">{{ h.inicio|time:"H:i" }}{% if h.pk in turno.em_andamento %} <small>em andamento</small>{% endif %}</span>
                      {% endif %}
                   {% endfor %}
-                  {% if turno.mais_livres %}<span class="texto-suave">e mais {{ turno.mais_livres }}</span>{% endif %}
-                  </span>
+                  {% if turno.mais_livres %}<span class="card-hoje-mais" title="Mais {{ turno.mais_livres }} horário{{ turno.mais_livres|pluralize }} livre{{ turno.mais_livres|pluralize }}">+{{ turno.mais_livres }}</span>{% endif %}
                {% endif %}
+               </span>
             </li>
             {% endfor %}
          </ul>
          {% endif %}
-         {# Rodapé: "Ver na agenda" à esquerda e, com turno cheio, o "Avise-me se liberar" à direita #}
-         <div class="card-hoje-coluna-rodape">
-            <a class="botao botao-pequeno card-hoje-ver-agenda" href="{% url 'disponibilidade' %}?ambiente={{ coluna.ambiente.pk }}" title="Ver o {{ coluna.ambiente.nome }} na Agenda">Ver agenda</a>
-            {% if pode_agendar and not coluna.fechado %}
-            {% for turno in coluna.turnos %}{% if turno.situacao == 'cheio' %}
-            <form method="post" action="{% url 'avisar_quando_liberar' %}" class="card-hoje-avise">
-               {% csrf_token %}
-               <input type="hidden" name="data" value="{{ card.data|date:'Y-m-d' }}">
-               <input type="hidden" name="ambiente" value="{{ coluna.ambiente.pk }}">
-               <input type="hidden" name="turno" value="{{ turno.codigo }}">
-               <input type="hidden" name="voltar" value="{{ card.endereco }}">
-               {% if turno.codigo in coluna.avisos %}
-               <button type="submit" class="botao botao-pequeno" title="Você recebe um e-mail se alguém cancelar no turno {{ turno.nome|lower }}">✓ Aviso ligado · cancelar{% if coluna.cheios > 1 %} ({{ turno.nome }}){% endif %}</button>
-               {% else %}
-               <button type="submit" class="botao botao-pequeno" title="Recebe um e-mail se alguém cancelar uma reserva no turno {{ turno.nome|lower }}">Avise-me se liberar{% if coluna.cheios > 1 %} ({{ turno.nome }}){% endif %}</button>
-               {% endif %}
-            </form>
-            {% endif %}{% endfor %}
-            {% endif %}
-         </div>
       </div>
       {% endfor %}
    </div>
    {% endif %}
-   <p class="card-hoje-rodape"><a class="botao botao-pequeno" href="{% url 'disponibilidade' %}">Ver a agenda completa</a></p>
 </section>

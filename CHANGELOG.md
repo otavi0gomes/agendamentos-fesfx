@@ -6,6 +6,16 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.32.3] - 2026-10-22
+
+### Alterado
+- **Card Hoje mais enxuto**:
+  - uma linha por turno, com o nome do turno à esquerda (em texto colorido) e só os horários à direita;
+  - turno cheio diz "Sem horários disponíveis", com um link **Avise-me** (sininho) na mesma linha, no lugar dos botões grandes;
+  - "Agenda →" no topo de cada ambiente e "ver a agenda completa" ao lado do total, no lugar dos botões do rodapé;
+  - ambientes sem borda, sobre um fundo suave.
+- Para leitores de tela, as frases completas continuam ("Sem horários disponíveis no turno (Matutino)", "Horários disponíveis hoje").
+
 ## [2.32.2] - 2026-10-21
 
 ### Alterado

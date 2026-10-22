@@ -142,14 +142,6 @@ class CartaoDeReservaTests(BaseTestCase):
         self.assertContains(resposta, f'etiqueta-cor-{self.ef2.cor}')
 
 
-
-class BotaoAgendaCompletaTests(BaseTestCase):
-    def test_ver_a_agenda_completa_e_um_botao(self):
-        self.client.force_login(self.professor)
-        resposta = self.client.get(reverse('home'))
-        self.assertContains(resposta, f'class="botao botao-pequeno" href="{reverse("disponibilidade")}"')
-
-
 class InterfaceReservasTests(BaseTestCase):
     def test_total_de_hoje_fica_no_card(self):
         self.client.force_login(self.professor)
@@ -213,21 +205,23 @@ class VoltaDoAviseMeTests(BaseTestCase):
         self.assertIn('busca=x', endereco)
 
 
-class AviseMeNoRodapeTests(BaseTestCase):
-    def test_botao_fica_no_rodape_da_coluna(self):
+class CardEnxutoTests(BaseTestCase):
+    """Card Hoje enxuto: uma linha por turno, "Agenda →" no topo de cada ambiente e "Avise-me" na linha do turno cheio"""
+
+    def test_turno_cheio_tem_o_aviso_na_propria_linha(self):
         from ..models import Horario
         for h in Horario.objects.filter(ativo=True, turno=Horario.MATUTINO):
             self.criar_agendamento(data=self.hoje, horario=h)
         self.client.force_login(self.outro_professor)
         html = self.client.get(reverse('home')).content.decode()
-        rodape = html.split('card-hoje-coluna-rodape')[1].split('</div>')[0]
-        self.assertIn('Ver agenda', rodape)
-        self.assertIn('Avise-me se liberar', rodape)
+        linha = html.split('data-situacao="cheio"')[1].split('</li>')[0]
+        self.assertIn('Sem horários disponíveis', linha)
+        self.assertIn('no turno (Matutino)', linha)  # para leitores de tela
+        self.assertIn('Avise-me', linha)
 
-
-class VerNaAgendaTests(BaseTestCase):
-    def test_ver_na_agenda_e_um_botao(self):
+    def test_links_para_a_agenda(self):
         self.client.force_login(self.professor)
         resposta = self.client.get(reverse('home'))
-        self.assertContains(resposta, f'class="botao botao-pequeno card-hoje-ver-agenda" href="{reverse("disponibilidade")}?ambiente={self.lab.pk}"')
-        self.assertContains(resposta, '>Ver agenda</a>')
+        self.assertContains(resposta, f'class="card-hoje-ver-agenda" href="{reverse("disponibilidade")}?ambiente={self.lab.pk}"')
+        self.assertContains(resposta, 'ver a agenda completa')
+        self.assertNotContains(resposta, 'Horários disponíveis hoje:</span><span')  # rótulo só para leitores de tela
