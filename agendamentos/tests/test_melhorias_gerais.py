@@ -217,3 +217,33 @@ class CelularTests(BaseTestCase):
         self.assertContains(resposta, '<div class="acoes acoes-reservas">')
         self.assertContains(resposta, 'aria-label="Mais ações" title="Mais ações"><svg')
         self.assertNotContains(resposta, '⋯ Mais')
+
+
+class SaudacaoTests(BaseTestCase):
+    def test_periodos_do_dia(self):
+        from datetime import datetime
+        from django.utils import timezone
+        from ..usuarios import saudacao
+        def as_(h, m=0):
+            return timezone.make_aware(datetime(2026, 10, 21, h, m))
+        self.assertEqual(saudacao(as_(4, 59)), 'Boa noite')
+        self.assertEqual(saudacao(as_(5)), 'Bom dia')
+        self.assertEqual(saudacao(as_(11, 59)), 'Bom dia')
+        self.assertEqual(saudacao(as_(12)), 'Boa tarde')
+        self.assertEqual(saudacao(as_(17, 59)), 'Boa tarde')
+        self.assertEqual(saudacao(as_(18)), 'Boa noite')
+
+    def test_primeiro_nome_ou_parte_do_email(self):
+        from ..usuarios import primeiro_nome
+        self.professor.first_name, self.professor.last_name = 'Ana Maria', 'Souza'
+        self.assertEqual(primeiro_nome(self.professor), 'Ana')
+        self.professor.first_name = self.professor.last_name = ''
+        self.professor.email = 'joao.silva@escola.com'
+        self.assertEqual(primeiro_nome(self.professor), 'joao.silva')
+
+    def test_titulo_da_tela_inicial(self):
+        self.professor.first_name = 'Beatriz'
+        self.professor.save()
+        self.client.force_login(self.professor)
+        resposta = self.client.get(reverse('home'))
+        self.assertContains(resposta, '<h1>Olá, Beatriz! Bom dia.</h1>')  # o relógio dos testes marca 06:30

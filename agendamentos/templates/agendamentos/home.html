@@ -6,8 +6,8 @@
 {% block conteudo %}
 <div class="cabecalho-pagina">
    <div>
-      <h1>{% if ver_todos %}Reservas da escola{% else %}Minhas reservas{% endif %}</h1>
-      <p>Reserve laboratórios, salas e o anfiteatro por turno e horário.</p>
+      <h1>Olá, {{ primeiro_nome }}! {{ saudacao }}.</h1>
+      <p><strong class="cabecalho-contexto">{% if ver_todos %}Reservas da escola{% else %}Minhas reservas{% endif %}</strong> · reserve laboratórios, salas e o anfiteatro por turno e horário.</p>
    </div>
    <div class="acoes acoes-reservas">
       {% include 'agendamentos/partials/alternar_todos.html' %}

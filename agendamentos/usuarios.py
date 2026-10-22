@@ -21,6 +21,25 @@ def nome_exibicao(usuario):
     return usuario.get_full_name() or usuario.first_name or usuario.email or usuario.username
 
 
+def primeiro_nome(usuario):
+    """Só o primeiro nome, para a saudação ("Ana"); sem nome cadastrado, a parte do e-mail antes do @"""
+    nome = (usuario.first_name or usuario.get_full_name() or '').split()
+    if nome:
+        return nome[0]
+    return (usuario.email or usuario.username).split('@')[0]
+
+
+def saudacao(agora=None):
+    """Bom dia (5h às 11h59), Boa tarde (12h às 17h59) ou Boa noite, pela hora local"""
+    from django.utils import timezone
+    hora = timezone.localtime(agora).hour
+    if 5 <= hora < 12:
+        return 'Bom dia'
+    if 12 <= hora < 18:
+        return 'Boa tarde'
+    return 'Boa noite'
+
+
 def separar_nome(nome_completo):
     """'Ana Maria Souza' -> ('Ana', 'Maria Souza')"""
     partes = (nome_completo or '').split(maxsplit=1)

@@ -22,7 +22,7 @@ from ..forms import AgendamentoForm
 from ..models import Agendamento, Ambiente, HistoricoReserva, Horario, InteresseHorario, Segmento
 from ..permissoes import pode_agendar, pode_alterar, pode_excluir
 from ..services import avisos, historico
-from ..usuarios import nome_exibicao
+from ..usuarios import nome_exibicao, primeiro_nome, saudacao
 from ..utils import requisicao_ajax
 
 from .comum import _aplicar_filtros, _criar, _escopo, _parse_data, _voltar_seguro
@@ -299,6 +299,8 @@ def home_agendamento(request):
     proxima = futuros.first()
     contexto = {
         **contexto_lista,
+        'saudacao': saudacao(),
+        'primeiro_nome': primeiro_nome(request.user),
         'form': form,
         'abrir_modal': abrir_modal,
         'conflitos': getattr(form, 'conflitos', []),

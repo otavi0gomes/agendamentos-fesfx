@@ -6,6 +6,12 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.37.0] - 2026-10-22
+
+### Adicionado
+- **Saudação na tela inicial:** o título de Reservas agora diz "Olá, Ana! Bom dia." (Bom dia das 5h às 11h59, Boa tarde das 12h às 17h59 e Boa noite no resto), com o primeiro nome da pessoa. Sem nome cadastrado, usa a parte do e-mail antes do @.
+- "Minhas reservas" ou "Reservas da escola" passou para a linha de baixo, em negrito.
+
 ## [2.36.1] - 2026-10-22
 
 ### Melhorado
