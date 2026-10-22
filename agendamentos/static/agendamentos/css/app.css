@@ -1057,3 +1057,82 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
 .numero-reserva:hover, .numero-reserva:focus-visible { background: var(--cor-primaria-suave); color: var(--cor-primaria); }
 .agendamento-quando .numero-reserva { margin-left: auto; }
 .coluna-aula .numero-reserva { margin-right: .35rem; }
+
+/* ---------- Celular: ajustes gerais de responsividade ---------- */
+@media (max-width: 640px) {
+   .pagina { padding: 1rem .85rem 2.5rem; }
+   .cartao { padding: 1rem; }
+   h1 { font-size: 1.55rem; }
+   .cabecalho-pagina { margin-bottom: 1rem; gap: .6rem; }
+
+   /* Números do topo: dois por linha, mais baixos; o último sozinho ocupa a linha toda */
+   .grade-4 { grid-template-columns: 1fr 1fr; gap: .6rem; }
+   .grade-4 > .indicador:last-child:nth-child(odd) { grid-column: 1 / -1; }
+   .grade-4 .indicador { padding: .75rem .85rem; }
+   .indicador-rotulo { font-size: .7rem; }
+   .indicador-valor { font-size: 1.45rem; }
+   .indicador-valor-menor { font-size: 1.05rem; }
+
+   /* Card da reserva: o horário nunca é cortado; número e turno descem se não couber */
+   .agendamento-quando { flex-wrap: wrap; gap: .4rem .5rem; }
+   .agendamento-quando-texto { flex: 1 0 auto; }
+
+   /* Filtros em duas colunas (De/Até lado a lado); botões ocupam a linha toda */
+   .filtros, .filtros.filtros-5 { grid-template-columns: 1fr 1fr; }
+   .filtros > .acoes, .filtros > .campo:last-child:nth-of-type(odd),
+   .filtros > .campo:nth-of-type(odd):has(+ .acoes) { grid-column: 1 / -1; }
+   .filtros > .acoes .botao { flex: 1; }
+   .filtros input[type="date"] { min-width: 0; padding-left: .45rem; padding-right: .3rem; font-size: .88rem; }
+
+   /* Agenda: ‹ data › Hoje na mesma linha e o ambiente embaixo, na largura toda */
+   .navegacao-data input[type="date"] { flex: 1; min-width: 0; }
+   .navegacao-data select { flex-basis: 100%; min-width: 0; }
+
+   /* Calendário: só as setas, para o nome do mês caber */
+   .texto-largo { display: none; }
+   .calendario-navegacao h2 { font-size: 1.15rem; }
+
+   /* Tabelas viram cartões: cada linha é um bloco, com o nome da coluna à esquerda */
+   .tabela-empilhada { min-width: 0; table-layout: auto; }
+   .tabela-empilhada thead { display: none; }
+   .tabela-empilhada, .tabela-empilhada tbody, .tabela-empilhada tr, .tabela-empilhada td, .tabela-empilhada tbody th { display: block; width: auto; }
+   .tabela-empilhada tr { padding: .55rem 0; border-bottom: 1px solid var(--borda); }
+   .tabela-empilhada td, .tabela-empilhada tbody th { border: 0; padding: .2rem .25rem; }
+   .tabela-empilhada td { overflow-wrap: anywhere; }
+   /* O nome da coluna flutua à esquerda; flow-root faz a célula crescer se ele ocupar duas linhas */
+   .tabela-empilhada td[data-rotulo] { display: flow-root; padding-left: 6.9rem; }
+   .tabela-empilhada td[data-rotulo]::before {
+      content: attr(data-rotulo); float: left; width: 6.2rem; margin-left: -6.65rem; padding-top: .15rem;
+      font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; line-height: 1.3; color: var(--texto-suave);
+      overflow-wrap: normal;
+   }
+   .tabela-empilhada td.celula-acoes { display: flex; flex-wrap: wrap; gap: .4rem; padding-top: .5rem; }
+   .tabela-empilhada td.celula-acoes form { display: inline-flex; }
+   .tabela-empilhada td.celula-acoes > * + * { margin-left: 0; }
+   .tabela-empilhada tbody tr:hover { background: none; }
+   .tabela-reservas.tabela-empilhada td { width: auto; }
+}
+/* Telas bem estreitas: o topo cabe numa linha (logo menor, botões mais juntos) */
+@media (max-width: 380px) {
+   .marca img { height: 30px; }
+   .topo-conteudo { gap: .25rem; padding-left: .6rem; padding-right: .6rem; }
+   .usuario .botao-icone, .topo .botao-menu { padding: .4rem .45rem; }
+}
+/* Painel (modo TV) aberto no celular: topo em duas linhas e grade com letras menores */
+@media (max-width: 640px) {
+   .painel { padding: .75rem .6rem; }
+   .painel-topo { flex-wrap: wrap; gap: .4rem .75rem; margin: -.75rem -.6rem .75rem; padding: .6rem; }
+   .painel-logo { height: 1.8rem; }
+   .painel-dia strong { font-size: 1.1rem; }
+   .painel-dia span { font-size: .8rem; }
+   .painel-relogio { font-size: 1.6rem; }
+   .painel-acoes { flex-basis: 100%; }
+   .painel-acoes .botao { flex: 1; }
+   .painel-grade { border-spacing: .2rem; font-size: .8rem; }
+   .painel-grade thead th { padding: .35rem .2rem; font-size: .72rem; overflow-wrap: anywhere; }
+   .painel-grade tbody th { width: 3.4rem; font-size: .82rem; }
+   .painel-grade tbody th span { font-size: .68rem; }
+   .painel-grade td > div { padding: .3rem .35rem; min-height: 2.4rem; overflow-wrap: anywhere; }
+   .painel-ocupado strong { font-size: .85rem; }
+   .painel-ocupado span { font-size: .7rem; }
+}

@@ -194,3 +194,19 @@ class BarraLoteTests(BaseTestCase):
         resposta = self.client.get(reverse('home'))
         self.assertContains(resposta, '<span class="barra-lote-grupo">')
         self.assertContains(resposta, '<label for="lote-para">Passar para</label>')
+
+
+class CelularTests(BaseTestCase):
+    def test_calendario_esconde_as_palavras_das_setas_no_celular(self):
+        self.client.force_login(self.professor)
+        resposta = self.client.get(reverse('calendario'))
+        self.assertContains(resposta, '‹<span class="texto-largo"> Anterior</span>')
+
+    def test_css_e_js_das_tabelas_em_cartoes(self):
+        from pathlib import Path
+        from django.conf import settings
+        pasta = Path(settings.BASE_DIR) / 'agendamentos' / 'static' / 'agendamentos'
+        css = (pasta / 'css' / 'app.css').read_text(encoding='utf-8')
+        js = (pasta / 'js' / 'base.js').read_text(encoding='utf-8')
+        self.assertIn('.tabela-empilhada td[data-rotulo]::before', css)
+        self.assertIn("tabela.classList.add('tabela-empilhada')", js)

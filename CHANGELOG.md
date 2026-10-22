@@ -6,6 +6,18 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.36.0] - 2026-10-22
+
+### Melhorado (celular)
+- **Tabelas viram cartões** no celular (Usuários, Grupos, Turmas, Segmentos, Ambientes, Dias sem aula, Histórico, Alterações e a visão Lista de Reservas): cada linha vira um bloco com o nome da coluna à esquerda, sem rolar para o lado.
+- **Números do topo** (Reservas, Calendário, Relatórios) dois por linha e mais baixos, em vez de um embaixo do outro ocupando a tela.
+- **Card da reserva:** o horário não é mais cortado; o número e o turno descem quando não cabem.
+- **Filtros** em duas colunas (De e Até lado a lado); o campo que sobra sozinho e os botões ocupam a linha toda.
+- **Agenda:** ‹ data › e Hoje na mesma linha, com a lista de ambientes embaixo.
+- **Calendário:** só as setas ‹ › no celular, para o nome do mês caber.
+- **Topo** cabe numa linha mesmo em telas de 320 px; margens da página um pouco menores.
+- **Modo TV no celular:** topo em duas linhas e grade com letras menores, sem rolar para o lado.
+
 ## [2.35.2] - 2026-10-22
 
 ### Corrigido

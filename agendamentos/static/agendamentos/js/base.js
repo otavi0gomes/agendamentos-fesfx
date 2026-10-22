@@ -235,5 +235,22 @@
       if (!isNaN(valor)) el.style.width = Math.max(0, Math.min(100, valor)) + '%';
    });
 
+   // No celular as tabelas viram cartões (uma linha embaixo da outra). Cada célula ganha o nome
+   // da coluna, que o CSS mostra à esquerda. Grades da Agenda e da ocupação continuam tabelas.
+   document.querySelectorAll('table.tabela:not(.disponibilidade):not(.tabela-ocupacao)').forEach(function (tabela) {
+      tabela.classList.add('tabela-empilhada');
+      var nomes = Array.prototype.map.call(tabela.querySelectorAll('thead th'), function (th) {
+         return th.textContent.trim();
+      });
+      if (!nomes.length) return;
+      tabela.querySelectorAll('tbody tr').forEach(function (linha) {
+         Array.prototype.forEach.call(linha.children, function (celula, i) {
+            if (celula.tagName === 'TD' && nomes[i] && !celula.classList.contains('celula-acoes') && !celula.hasAttribute('colspan')) {
+               celula.dataset.rotulo = nomes[i];
+            }
+         });
+      });
+   });
+
    window.Agenda = { abrirModal: abrirModal, fecharModal: fecharModal };
 })();
