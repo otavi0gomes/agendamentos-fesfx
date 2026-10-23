@@ -13,6 +13,12 @@ class Ambiente(models.Model):
     codigo = models.SlugField(max_length=20, unique=True, help_text='Identificador curto, ex.: LAB_INFO')
     nome = models.CharField(max_length=100)
     capacidade = models.PositiveIntegerField(null=True, blank=True)
+    # Equipamento com unidades (ex.: carrinho com 30 notebooks): várias reservas no mesmo horário,
+    # desde que a soma das unidades caiba. Vazio: ambiente comum, uma reserva por horário.
+    unidades = models.PositiveSmallIntegerField(
+        null=True, blank=True,
+        help_text='Só para equipamentos (ex.: 30 notebooks). Vazio: uma reserva por horário.',
+    )
     descricao = models.TextField(blank=True)
     ativo = models.BooleanField(default=True, help_text='Ambientes inativos não aparecem para novas reservas')
 
@@ -23,6 +29,15 @@ class Ambiente(models.Model):
 
     def __str__(self):
         return self.nome
+
+    @property
+    def eh_equipamento(self):
+        return bool(self.unidades)
+
+    @property
+    def total_unidades(self):
+        """Quantas unidades cabem num horário (ambiente comum: 1)"""
+        return self.unidades or 1
 
 
 class Horario(models.Model):
@@ -309,6 +324,17 @@ class Agendamento(models.Model):
         null=True, blank=True, db_index=True,
         help_text='Agendamentos criados juntos por recorrência compartilham o mesmo valor',
     )
+    # Equipamentos: quantas unidades a reserva usa. A "vaga" só separa as reservas do mesmo horário
+    # no banco (ambiente comum tem sempre a vaga 1, então continua uma reserva por horário).
+    unidades = models.PositiveSmallIntegerField(default=1)
+    vaga = models.PositiveSmallIntegerField(default=1, editable=False)
+    # Usei / Não usei: o professor confirma depois da aula
+    USOU = 'USOU'
+    NAO_USOU = 'NAO_USOU'
+    USO_CHOICES = [(USOU, 'Usei'), (NAO_USOU, 'Não usei')]
+    uso = models.CharField('uso', max_length=10, choices=USO_CHOICES, blank=True, default='')
+    uso_em = models.DateTimeField(null=True, blank=True)
+    uso_por = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
     criado_em = models.DateTimeField(auto_now_add=True, null=True)
     atualizado_em = models.DateTimeField(auto_now=True, null=True)
 
@@ -319,7 +345,7 @@ class Agendamento(models.Model):
         verbose_name = 'agendamento'
         verbose_name_plural = 'agendamentos'
         constraints = [
-            models.UniqueConstraint(fields=['data', 'ambiente', 'horario'], name='agendamento_unico_por_horario'),
+            models.UniqueConstraint(fields=['data', 'ambiente', 'horario', 'vaga'], name='agendamento_unico_por_vaga'),
         ]
         indexes = [
             models.Index(fields=['usuario', 'data'], name='agendamento_usuario_data'),
@@ -368,6 +394,10 @@ class Agendamento(models.Model):
     @property
     def ja_passou(self):
         return self.fim <= timezone.now()
+
+    @property
+    def ja_comecou(self):
+        return self.inicio <= timezone.now()
 
     def clean(self):
         super().clean()
@@ -422,3 +452,31 @@ class InteresseHorario(models.Model):
 
     def __str__(self):
         return f'{self.usuario} — {self.ambiente} {self.data:%d/%m/%Y} ({self.get_turno_display()})'
+
+
+class OfertaHorario(models.Model):
+    """Lista de espera: um horário que liberou fica guardado por um tempo para o primeiro da fila"""
+
+    ABERTA = 'ABERTA'
+    ACEITA = 'ACEITA'
+    RECUSADA = 'RECUSADA'
+    EXPIRADA = 'EXPIRADA'
+    SITUACOES = [(ABERTA, 'Aguardando'), (ACEITA, 'Reservou'), (RECUSADA, 'Não precisou'), (EXPIRADA, 'Prazo acabou')]
+
+    usuario = models.ForeignKey(User, on_delete=models.CASCADE, related_name='ofertas')
+    data = models.DateField()
+    ambiente = models.ForeignKey(Ambiente, on_delete=models.CASCADE, related_name='ofertas')
+    horario = models.ForeignKey(Horario, on_delete=models.CASCADE, related_name='ofertas')
+    criada_em = models.DateTimeField(auto_now_add=True)
+    expira_em = models.DateTimeField()
+    situacao = models.CharField(max_length=10, choices=SITUACOES, default=ABERTA, db_index=True)
+
+    class Meta:
+        ordering = ['-criada_em']
+        verbose_name = 'oferta da lista de espera'
+        verbose_name_plural = 'ofertas da lista de espera'
+        indexes = [models.Index(fields=['data', 'ambiente', 'horario'], name='oferta_horario')]
+
+    def __str__(self):
+        return f'{self.usuario} — {self.ambiente} {self.data:%d/%m/%Y} {self.horario} ({self.get_situacao_display()})'
+

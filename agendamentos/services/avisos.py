@@ -72,6 +72,24 @@ def avisar_liberacao(interessado, data, ambiente, horario):
     )
 
 
+def avisar_oferta(oferta):
+    """Lista de espera: o horário ficou guardado para a pessoa por um tempo"""
+    from django.utils import timezone
+    pessoa = oferta.usuario
+    ate = timezone.localtime(oferta.expira_em)
+    endereco = link(reverse('home'))
+    _enviar(
+        pessoa,
+        f'Guardamos um horário para você no {oferta.ambiente.nome}',
+        f'Olá{", " + pessoa.first_name if pessoa.first_name else ""}!\n\n'
+        f'Você estava na lista de espera e liberou {oferta.data:%d/%m/%Y}, {oferta.horario} no {oferta.ambiente.nome}.\n\n'
+        f'O horário fica guardado para você até as {ate:%H:%M}. Na página Reservas aparecem os botões '
+        '"Reservar" e "Não preciso"; se não responder até lá, ele passa para o próximo da fila.\n'
+        + (f'\nEntre aqui: {endereco}\n' if endereco else ''),
+        sempre=True,  # foi a própria pessoa que pediu o aviso
+    )
+
+
 def avisar_serie(dono, agendamentos):
     """Resumo para quem criou várias reservas de uma vez"""
     if len(agendamentos) < 2:

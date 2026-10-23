@@ -23,6 +23,8 @@ from ..models import Agendamento, Ambiente, HistoricoReserva, Horario, Interesse
 from ..permissoes import pode_agendar, pode_alterar, pode_excluir
 from ..services import avisos, historico
 from ..usuarios import nome_exibicao, primeiro_nome, saudacao
+from ..ocupacao import cabe, guardados, proxima_vaga, uso_dos_horarios
+from ..services import lista_espera
 from ..utils import requisicao_ajax
 
 from .comum import _aplicar_filtros, _criar, _escopo, _parse_data, _voltar_seguro
@@ -65,7 +67,7 @@ POUCOS_OCUPADOS = 2      # até quantos horários ocupados no turno ainda mostra
 ALGUNS_LIVRES = 3        # quantos livres mostra quando o turno já está mais cheio
 
 
-def situacao_do_dia(ambiente, agora=None, horarios=None):
+def situacao_do_dia(ambiente, agora=None, horarios=None, usuario=None):
     """Como está o dia de hoje no ambiente, turno por turno.
 
     Devolve {'fechado': motivo ou None, 'turnos': [...]}. Cada turno traz 'situacao':
@@ -78,7 +80,10 @@ def situacao_do_dia(ambiente, agora=None, horarios=None):
     if fechado or ambiente is None:
         return {'fechado': fechado, 'turnos': []}
 
-    ocupados = set(Agendamento.objects.filter(data=hoje, ambiente=ambiente).values_list('horario_id', flat=True))
+    # Ocupado: não cabe mais ninguém (equipamento: sem unidade sobrando) ou guardado para a lista de espera
+    uso = uso_dos_horarios([hoje], [ambiente.pk])
+    ocupados = {h for (_d, _a, h), item in uso.items() if not cabe(ambiente, item['unidades'], 1)}
+    ocupados |= {h for (_d, _a, h) in guardados([hoje], [ambiente.pk], usuario)}
     bloquear = regras().horario_bloqueia_ao_iniciar
     nomes = dict(Horario.TURNO_CHOICES)
     grupos = {}
@@ -141,7 +146,7 @@ def _card_de_hoje(request):
     colunas, proximo = [], None
     horarios = list(horarios_em_uso())
     for ambiente in ambientes:
-        situacao = situacao_do_dia(ambiente, horarios=horarios)
+        situacao = situacao_do_dia(ambiente, horarios=horarios, usuario=request.user)
         colunas.append({'ambiente': ambiente, 'avisos': avisos.get(ambiente.pk, set()), **situacao,
                         'cheios': sum(1 for t in situacao['turnos'] if t['situacao'] == 'cheio')})
         for turno in situacao['turnos']:
@@ -325,10 +330,75 @@ def home_agendamento(request):
         'segmentos': Segmento.objects.all(),
         'turnos': Horario.TURNO_CHOICES,
         'card_hoje': _card_de_hoje(request),
+        # Lista de espera: horários guardados para a pessoa, esperando a resposta
+        'ofertas': lista_espera.abertas_de(request.user),
+        # Usei / Não usei: as aulas recentes da pessoa ainda sem resposta
+        **_confirmar_uso(request.user),
         # Ações em lote (só o administrador): para quem dá para passar as reservas
         'professores_lote': _professores_para_lote() if request.user.is_superuser else [],
     }
     return render(request, 'agendamentos/home.html', contexto)
+
+
+DIAS_PARA_CONFIRMAR_USO = 14
+
+
+def _ja_comecou(agora=None):
+    """Filtro das reservas cuja aula já começou"""
+    agora = agora or timezone.localtime()
+    return Q(data__lt=agora.date()) | Q(data=agora.date(), horario__inicio__lte=agora.time())
+
+
+def _confirmar_uso(usuario):
+    """Card "Confirme o uso": até 5 aulas dos últimos 14 dias sem "Usei" ou "Não usei\""""
+    if not pode_agendar(usuario):
+        return {'confirmar_uso': [], 'mais_confirmar_uso': False}
+    pendentes = (Agendamento.objects.com_relacionados()
+                 .filter(usuario=usuario, uso='', data__gte=timezone.localdate() - timedelta(days=DIAS_PARA_CONFIRMAR_USO))
+                 .filter(_ja_comecou()).order_by('-data', '-horario__inicio'))
+    lista = list(pendentes[:6])  # a sexta só diz se há mais (sem contar todas)
+    return {'confirmar_uso': lista[:5], 'mais_confirmar_uso': len(lista) > 5}
+
+
+def pode_marcar_uso(usuario, agendamento):
+    """O dono, ou a coordenação e o administrador, depois que a aula começou"""
+    from ..permissoes import pode_ver_todos
+    if not agendamento.ja_comecou:
+        return False
+    return agendamento.usuario_id == usuario.pk or pode_ver_todos(usuario)
+
+
+@login_required
+@require_POST
+def marcar_uso(request, pk):
+    """Usei / Não usei (ou limpar a resposta)"""
+    agendamento = get_object_or_404(Agendamento.objects.select_related('horario'), pk=pk)
+    if not pode_marcar_uso(request.user, agendamento):
+        raise PermissionDenied('Só o dono da reserva (ou a coordenação) marca o uso, depois que a aula começa.')
+    valor = request.POST.get('uso', '')
+    if valor not in ('', Agendamento.USOU, Agendamento.NAO_USOU):
+        raise PermissionDenied('Resposta inválida.')
+    agendamento.uso = valor
+    agendamento.uso_em = timezone.now() if valor else None
+    agendamento.uso_por = request.user if valor else None
+    agendamento.save(update_fields=['uso', 'uso_em', 'uso_por', 'atualizado_em'])
+    texto = {'': 'Resposta apagada.', Agendamento.USOU: 'Anotado: você usou.',
+             Agendamento.NAO_USOU: 'Anotado: não foi usado.'}[valor]
+    if requisicao_ajax(request):
+        return JsonResponse({'ok': True, 'uso': valor, 'mensagem': texto})
+    messages.success(request, texto)
+    return redirect(_voltar_seguro(request, 'home'))
+
+
+@login_required
+@require_POST
+def recusar_oferta(request, pk):
+    """Lista de espera: "Não preciso" — o horário passa para o próximo da fila"""
+    from ..models import OfertaHorario
+    oferta = get_object_or_404(OfertaHorario.objects.select_related('ambiente', 'horario'), pk=pk, usuario=request.user)
+    if lista_espera.recusar(oferta):
+        messages.info(request, 'Combinado: o horário foi oferecido ao próximo da fila (ou ficou livre para todos).')
+    return redirect(_voltar_seguro(request, 'home'))
 
 
 SESSAO_DESFAZER = 'desfazer_exclusao'
@@ -337,7 +407,8 @@ SESSAO_DESFAZER = 'desfazer_exclusao'
 MINUTOS_PARA_DESFAZER = 10
 
 
-_CAMPOS_RESERVA = ('data', 'ambiente_id', 'horario_id', 'turma_id', 'aula', 'professor', 'usuario_id', 'recorrencia')
+_CAMPOS_RESERVA = ('data', 'ambiente_id', 'horario_id', 'turma_id', 'aula', 'professor', 'usuario_id', 'recorrencia',
+                   'unidades', 'uso')
 
 
 def _guardar_para_desfazer(request, agendamentos):
@@ -367,9 +438,12 @@ def desfazer_exclusao(request):
     restaurados, perdidos = [], 0
     for item in guardado['itens']:
         dados = dict(item, data=datetime.strptime(item['data'], '%Y-%m-%d').date())
-        ocupado = Agendamento.objects.filter(
-            data=dados['data'], ambiente_id=dados['ambiente_id'], horario_id=dados['horario_id'],
-        ).exists()
+        dados.setdefault('unidades', 1)
+        ambiente = Ambiente.objects.filter(pk=dados['ambiente_id']).first()
+        chave = (dados['data'], dados['ambiente_id'], dados['horario_id'])
+        uso = uso_dos_horarios([chave[0]], [chave[1]], [chave[2]]).get(chave, {'unidades': 0, 'vagas': set()})
+        ocupado = ambiente is None or not cabe(ambiente, uso['unidades'], dados['unidades'])
+        dados['vaga'] = proxima_vaga(uso['vagas'], ambiente) if ambiente else 1
         horario = Horario.objects.filter(pk=dados['horario_id']).first()
         passou = horario is None or dados['data'] < agora.date() or (
             dados['data'] == agora.date() and horario_passou(horario, agora.time()))
@@ -433,6 +507,7 @@ def editar_agendamento(request, pk):
                 salvo.professor = nome_exibicao(novo_dono)
             salvo.save()
             salvo = Agendamento.objects.com_relacionados().get(pk=salvo.pk)
+            lista_espera.marcar_aceitas([salvo])
             mudancas = historico.diferencas(retrato_antes, historico.retrato(salvo))
             transferida = novo_dono and novo_dono != dono_antes
             if mudancas or transferida:

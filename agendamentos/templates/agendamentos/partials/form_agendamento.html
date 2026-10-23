@@ -61,6 +61,15 @@
       {% endif %}
       {% for erro in form.horario.errors %}<span class="campo-erro">{{ erro }}</span>{% endfor %}
    </div>
+   {% if form.equipamentos %}
+   {# Só para equipamentos com unidades (ex.: notebooks): o JavaScript mostra quando o ambiente é um deles #}
+   <div class="campo{% if form.unidades.errors %} com-erro{% endif %}" data-campo-unidades data-equipamentos="{{ form.equipamentos_json }}"{% if not form.unidades.errors %} hidden{% endif %}>
+      <label for="{{ form.unidades.id_for_label }}">{{ form.unidades.label }}</label>
+      {{ form.unidades }}
+      <span class="campo-ajuda" data-unidades-livres>{{ form.unidades.help_text }}</span>
+      {% for erro in form.unidades.errors %}<span class="campo-erro">{{ erro }}</span>{% endfor %}
+   </div>
+   {% endif %}
    <div class="campo{% if form.turma.errors %} com-erro{% endif %}">
       {# O segmento ao lado do rótulo acompanha a turma escolhida #}
       <label for="{{ form.turma.id_for_label }}">{{ form.turma.label }}

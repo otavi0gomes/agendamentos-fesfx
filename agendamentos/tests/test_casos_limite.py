@@ -26,10 +26,10 @@ class CorridaNaGravacaoTest(BaseTestCase):
         real = recorrencia.em_conflito
         chamadas = []
 
-        def checagem(*args):
+        def checagem(*args, **kwargs):
             chamadas.append(args)
             if len(chamadas) > 1:
-                return real(*args)
+                return real(*args, **kwargs)
             # Bem na hora da checagem, o outro professor salva o mesmo horário
             self.criar_agendamento(horario=self.manha_2, usuario=self.outro_professor)
             return []

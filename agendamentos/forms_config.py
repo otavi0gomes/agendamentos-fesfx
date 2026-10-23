@@ -51,8 +51,11 @@ class AmbienteForm(forms.ModelForm):
 
     class Meta:
         model = Ambiente
-        fields = ('nome', 'capacidade', 'descricao')
-        labels = {'nome': 'Nome', 'capacidade': 'Capacidade (lugares)', 'descricao': 'Descrição'}
+        fields = ('nome', 'capacidade', 'unidades', 'descricao')
+        labels = {'nome': 'Nome', 'capacidade': 'Capacidade (lugares)', 'unidades': 'Unidades (equipamento)',
+                  'descricao': 'Descrição'}
+        help_texts = {'unidades': 'Só para equipamentos divididos entre turmas (ex.: 30 notebooks). '
+                                  'Deixe vazio para um ambiente comum, com uma reserva por horário.'}
         widgets = {
             'nome': forms.TextInput(attrs={'placeholder': 'Ex.: Laboratório de Informática 2'}),
             'descricao': forms.Textarea(attrs={'rows': 2, 'placeholder': 'Opcional: equipamentos, observações...'}),
@@ -64,6 +67,20 @@ class AmbienteForm(forms.ModelForm):
         if repetido.exists():
             raise forms.ValidationError('Já existe um ambiente com esse nome.')
         return nome
+
+    def clean_unidades(self):
+        unidades = self.cleaned_data.get('unidades')
+        if unidades is not None and unidades < 2:
+            raise forms.ValidationError('Um equipamento tem pelo menos 2 unidades. Para uma só, deixe vazio.')
+        if self.instance.pk and not unidades and self.instance.eh_equipamento:
+            from django.db.models import Count
+            from .models import Agendamento
+            dividido = (Agendamento.objects.futuros().filter(ambiente=self.instance)
+                        .values('data', 'horario').annotate(n=Count('pk')).filter(n__gt=1).exists())
+            if dividido:
+                raise forms.ValidationError('Há horários futuros com mais de uma reserva neste equipamento. '
+                                            'Para virar um ambiente comum, deixe uma reserva por horário antes.')
+        return unidades
 
     def save(self, commit=True):
         ambiente = super().save(commit=False)

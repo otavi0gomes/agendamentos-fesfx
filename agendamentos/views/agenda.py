@@ -12,6 +12,7 @@ from django.views.decorators.http import require_GET
 from ..config import horarios_em_uso, regras
 from ..dias import em_andamento, horario_passou, motivo_ambiente_bloqueado, motivo_fechado
 from ..forms import AgendamentoForm
+from ..ocupacao import cabe, guardados, livres, uso_dos_horarios
 from ..models import Agendamento, Ambiente, DiaSemAula, Horario
 
 from .comum import _criar, _parse_data
@@ -90,9 +91,18 @@ def montar_grade(request, data, so_ocupacao=False):
 
     reservas = Agendamento.objects.filter(data=data, ambiente__in=ambientes)
     if so_ocupacao:
-        ocupados = {par: True for par in reservas.values_list('ambiente_id', 'horario_id')}
+        lista = [(a, h, u) for a, h, u in reservas.values_list('ambiente_id', 'horario_id', 'unidades')]
     else:
-        ocupados = {(a.ambiente_id, a.horario_id): a for a in reservas.select_related('usuario')}
+        lista = [(r.ambiente_id, r.horario_id, r) for r in reservas.select_related('usuario', 'turma').order_by('vaga')]
+    # Por célula: as reservas (ou só as unidades, sem login) e a soma das unidades usadas
+    por_celula = {}
+    for ambiente_id, horario_id, item in lista:
+        celula = por_celula.setdefault((ambiente_id, horario_id), {'reservas': [], 'usadas': 0})
+        celula['reservas'].append(item)
+        celula['usadas'] += item if so_ocupacao else item.unidades
+    # Horários guardados para a lista de espera (para quem está na vez, aparecem livres)
+    # (a página sem login não reserva, então não precisa saber)
+    presos = guardados([data], [a.pk for a in ambientes], request.user) if request.user.is_authenticated else {}
     agora = timezone.localtime()
     bloquear = regras().horario_bloqueia_ao_iniciar
     # Feriado (escola toda) e ambientes bloqueados nesse dia, numa consulta só
@@ -105,9 +115,23 @@ def montar_grade(request, data, so_ocupacao=False):
         andamento = not encerrado and data == agora.date() and em_andamento(horario, agora.time())
         celulas = []
         for amb in ambientes:
-            ocupado = ocupados.get((amb.pk, horario.pk))
-            celulas.append({'ambiente': amb, 'ocupado': bool(ocupado), 'bloqueado': bloqueios.get(amb.pk),
-                            'agendamento': None if so_ocupacao else ocupado})
+            dados = por_celula.get((amb.pk, horario.pk), {'reservas': [], 'usadas': 0})
+            oferta = presos.get((data, amb.pk, horario.pk))
+            celula = {'ambiente': amb, 'bloqueado': bloqueios.get(amb.pk),
+                      'guardado_ate': timezone.localtime(oferta.expira_em) if oferta else None}
+            if amb.eh_equipamento:
+                # Equipamento: várias reservas no horário; só fica ocupado quando não sobra unidade
+                celula['equipamento'] = {
+                    'reservas': [] if so_ocupacao else dados['reservas'],
+                    'usadas': dados['usadas'], 'livres': livres(amb, dados['usadas']), 'total': amb.unidades,
+                }
+                celula['ocupado'] = not celula['equipamento']['livres']
+                celula['agendamento'] = None
+            else:
+                primeira = dados['reservas'][0] if dados['reservas'] else None
+                celula['ocupado'] = primeira is not None
+                celula['agendamento'] = None if so_ocupacao else primeira
+            celulas.append(celula)
         linhas.append({'horario': horario, 'encerrado': encerrado, 'em_andamento': andamento, 'celulas': celulas})
 
     return {
@@ -137,8 +161,16 @@ def api_horarios_ocupados(request):
     if motivo:
         # Ambiente em manutenção nesse dia: nenhum horário livre
         return JsonResponse({'ocupados': list(horarios_em_uso().values_list('pk', flat=True)), 'bloqueado': motivo})
-    ocupados = Agendamento.objects.filter(data=data, ambiente_id=request.GET['ambiente'])
+    if ambiente is None:
+        return JsonResponse({'ocupados': []})
     ignorar = request.GET.get('ignorar', '')
-    if ignorar.isdigit():
-        ocupados = ocupados.exclude(pk=ignorar)
-    return JsonResponse({'ocupados': list(ocupados.values_list('horario_id', flat=True))})
+    uso = uso_dos_horarios([data], [ambiente.pk], excluir=[int(ignorar)] if ignorar.isdigit() else ())
+    # Ocupado: não cabe mais ninguém (equipamento: nenhuma unidade sobrando) ou guardado para a fila
+    ocupados = {h for (_d, _a, h), item in uso.items() if not cabe(ambiente, item['unidades'], 1)}
+    ocupados |= {h for (_d, _a, h) in guardados([data], [ambiente.pk], request.user)}
+    resposta = {'ocupados': sorted(ocupados)}
+    if ambiente.eh_equipamento:
+        # Unidades que sobram em cada horário (os que não aparecem estão inteiros)
+        resposta['livres'] = {str(h): livres(ambiente, item['unidades']) for (_d, _a, h), item in uso.items()}
+        resposta['total'] = ambiente.unidades
+    return JsonResponse(resposta)

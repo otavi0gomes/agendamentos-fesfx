@@ -41,6 +41,27 @@
 </div>
 {% endif %}
 
+{% if ofertas %}
+{# Lista de espera: um horário liberou e está guardado para a pessoa #}
+<section class="cartao oferta-espera" aria-labelledby="titulo-ofertas">
+   <h2 id="titulo-ofertas">Guardamos {% if ofertas|length == 1 %}um horário{% else %}horários{% endif %} para você</h2>
+   {% for oferta in ofertas %}
+   <div class="oferta-linha">
+      <p><strong>{{ oferta.data|date:"l, d/m"|capfirst }}, {{ oferta.horario }}</strong> no {{ oferta.ambiente.nome }}
+         <span class="texto-suave">· guardado até as {{ oferta.expira_em|time:"H:i" }}</span></p>
+      <div class="acoes">
+         <a class="botao botao-pequeno botao-primario" href="{% url 'home' %}?novo=1&data={{ oferta.data|date:'Y-m-d' }}&ambiente={{ oferta.ambiente_id }}&horario={{ oferta.horario_id }}">Reservar</a>
+         <form method="post" action="{% url 'recusar_oferta' oferta.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="voltar" value="{{ card_hoje.endereco }}">
+            <button type="submit" class="botao botao-pequeno">Não preciso</button>
+         </form>
+      </div>
+   </div>
+   {% endfor %}
+</section>
+{% endif %}
+
 {# Números do topo: clicar filtra a lista (ou abre a próxima aula) #}
 <section class="grade grade-4" aria-label="Resumo">
    <a class="cartao indicador indicador-link" href="{{ endereco_semana }}" title="Ver as reservas dos próximos 7 dias">
@@ -90,6 +111,28 @@
 {% endif %}
 
 {% include 'agendamentos/partials/card_hoje.html' with card=card_hoje %}
+
+{% if confirmar_uso %}
+{# Usei / Não usei: as aulas recentes da pessoa ainda sem resposta #}
+<section class="cartao mt confirmar-uso" aria-labelledby="titulo-confirmar-uso">
+   <div class="cartao-titulo">
+      <div>
+         <h2 id="titulo-confirmar-uso">Confirme o uso</h2>
+         <p class="texto-suave">Você usou o ambiente nestas aulas? Ajuda a coordenação a ver o uso de verdade.</p>
+      </div>
+      {% if mais_confirmar_uso %}<a class="botao botao-pequeno" href="{% url 'historico' %}?uso=pendente&todos=0">Ver todas</a>{% endif %}
+   </div>
+   <ul class="lista-confirmar-uso">
+      {% for a in confirmar_uso %}
+      <li>
+         <span><strong>{% if a.eh_hoje %}Hoje{% else %}{{ a.data|date:"D, d/m"|capfirst }}{% endif %} · {{ a.horario.inicio|time:"H:i" }}</strong>
+            {{ a.ambiente.nome }} · {{ a.turma }}</span>
+         {% include 'agendamentos/partials/botoes_uso.html' %}
+      </li>
+      {% endfor %}
+   </ul>
+</section>
+{% endif %}
 
 {# Busca sempre à vista, filtros rápidos de um clique e o resto em "Mais filtros" #}
 <form method="get" class="cartao mt busca-reservas" aria-label="Buscar e filtrar reservas">

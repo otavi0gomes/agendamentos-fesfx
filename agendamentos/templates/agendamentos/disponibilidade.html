@@ -72,7 +72,9 @@
                   <td>{{ linha.horario }}{% if linha.em_andamento %}{% endif %}</td>
                   {% for celula in linha.celulas %}
                   <td>
-                     {% if celula.agendamento %}
+                     {% if celula.equipamento %}
+                        {% include 'agendamentos/partials/celula_equipamento.html' %}
+                     {% elif celula.agendamento %}
                         {# O administrador altera qualquer reserva; o professor, as próprias #}
                         {% if not linha.encerrado and user.is_superuser or not linha.encerrado and celula.agendamento.usuario_id == user.id %}
                         <a class="celula-ocupada celula-editavel{% if celula.agendamento.usuario_id == user.id %} celula-minha{% endif %}"
@@ -97,6 +99,9 @@
                         <div class="celula-livre celula-fechada"{% if celula.bloqueado %} title="{{ celula.bloqueado }}"{% endif %}><span>{% if fechado %}Fechado{% else %}Indisponível{% endif %}</span></div>
                      {% elif linha.encerrado %}
                         <div class="celula-livre"><span class="texto-suave">—</span></div>
+                     {% elif celula.guardado_ate %}
+                        {# Lista de espera: guardado para outra pessoa por um tempo #}
+                        <div class="celula-livre celula-guardada" title="Liberou e está guardado para quem estava na lista de espera"><span>Guardado para a fila<small class="celula-andamento">até {{ celula.guardado_ate|time:"H:i" }}</small></span></div>
                      {% elif pode_agendar %}
                         <div class="celula-livre">
                            <a href="{% url 'home' %}?novo=1&data={{ data|date:'Y-m-d' }}&ambiente={{ celula.ambiente.pk }}&horario={{ linha.horario.pk }}"

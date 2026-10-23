@@ -6,6 +6,19 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.38.0] - 2026-10-23
+
+### Adicionado
+- **Usei / Não usei.** Depois que a aula começa, o professor marca se usou o ambiente. A página Reservas mostra o card **Confirme o uso** com as aulas dos últimos 14 dias sem resposta. O Histórico ganhou a coluna e o filtro **Uso**, e os Relatórios mostram usadas, não usadas, sem resposta e a **taxa de uso**. A coordenação e o administrador podem marcar por qualquer professor.
+- **Lista de espera de verdade.** O "Avise-me se liberar" virou uma fila. Quando um horário libera, ele fica **guardado por 1 hora** (ou até a aula começar) para o primeiro da fila, que recebe um e-mail e vê na página Reservas os botões **Reservar** e **Não preciso**. Para os outros, a Agenda mostra "Guardado para a fila até 14:30". Se a pessoa não quiser ou o prazo acabar, passa para o próximo. Perto da aula (menos de 15 minutos), avisa todos de uma vez, como antes.
+- **Equipamentos com unidades.** Em Configurações → Ambientes, preencha "Unidades" (ex.: carrinho com 30 notebooks). Na reserva aparece o campo **Unidades** com quantas sobram no horário, e várias turmas dividem o equipamento enquanto couber. A Agenda, a visão clássica, o Painel e a página sem login mostram "Livre: 18 de 30" e quem já reservou.
+
+### Corrigido
+- Agenda: ao clicar num horário livre de um ambiente, a janela de reserva às vezes trocava para outro horário (quando o mesmo horário estava ocupado no ambiente que estava escolhido antes).
+
+### Para publicar
+- Migração **0027**: campos novos e a tabela da lista de espera. A regra do banco "uma reserva por horário" passa a valer por vaga; nos ambientes comuns a vaga é sempre 1, então continua igual. Faça o backup antes.
+
 ## [2.37.0] - 2026-10-22
 
 ### Adicionado

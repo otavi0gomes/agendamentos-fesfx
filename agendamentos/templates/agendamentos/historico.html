@@ -54,6 +54,13 @@
             {% for segmento in segmentos %}<option value="{{ segmento.pk }}"{% if filtros.segmento == segmento.pk|stringformat:'d' %} selected{% endif %}>{{ segmento.nome }}</option>{% endfor %}
          </select>
       </div>
+      <div class="campo">
+         <label for="uso">Uso</label>
+         <select id="uso" name="uso">
+            <option value="">Todos</option>
+            {% for valor, rotulo in usos %}<option value="{{ valor }}"{% if filtros.uso == valor %} selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+         </select>
+      </div>
       {% if ver_todos %}
       <div class="campo">
          <label for="professor">Professor</label>
@@ -84,6 +91,7 @@
                {% if ver_todos %}<th scope="col">Professor</th>{% endif %}
                <th scope="col">Turma</th>
                <th scope="col">Aula</th>
+               <th scope="col">Uso</th>
             </tr>
          </thead>
          <tbody>
@@ -97,6 +105,11 @@
                {% if ver_todos %}<td>{{ agendamento.professor }}</td>{% endif %}
                <td>{{ agendamento.turma }}</td>
                <td>{{ agendamento.aula }}</td>
+               <td>
+                  {% if ver_todos or agendamento.usuario_id == user.id %}{% include 'agendamentos/partials/botoes_uso.html' with a=agendamento %}
+                  {% elif agendamento.uso %}<span class="etiqueta etiqueta-uso-{{ agendamento.uso }}">{{ agendamento.get_uso_display }}</span>
+                  {% else %}<span class="texto-suave">—</span>{% endif %}
+               </td>
             </tr>
             {% endfor %}
          </tbody>

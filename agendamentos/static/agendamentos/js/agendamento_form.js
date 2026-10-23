@@ -162,6 +162,10 @@
          // campo principal e os outros viram linhas adicionais
          form.addEventListener('preencher-horarios', function (evento) {
             var ids = (evento.detail && evento.detail.horarios) || [];
+            // Os ocupados guardados são do ambiente anterior: esquece até chegar a lista do novo,
+            // senão o horário pedido (livre aqui, ocupado lá) era trocado por outro
+            ocupados = [];
+            livresPorHorario = {};
             caixaExtras.innerHTML = '';
             if (ids.length) horario.value = String(ids[0]);
             ids.slice(1).forEach(function (id) { adicionarLinha(String(id)); });
@@ -182,11 +186,36 @@
             .then(function (dados) {
                if (pedido !== pedidoAtual) return; // chegou uma resposta mais nova
                ocupados = dados.ocupados || [];
+               livresPorHorario = dados.livres || {};
                desenharHorarios();
+               atualizarUnidades();
             })
-            .catch(function () { ocupados = []; desenharHorarios(); });
+            .catch(function () { ocupados = []; livresPorHorario = {}; desenharHorarios(); atualizarUnidades(); });
       }
 
+      // Equipamento com unidades (ex.: carrinho de notebooks): mostra o campo "Unidades" e quantas
+      // sobram no horário escolhido. Ambiente comum: o campo some (vale 1).
+      var campoUnidades = form.querySelector('[data-campo-unidades]');
+      var entradaUnidades = form.querySelector('[name=unidades]');
+      var textoLivres = form.querySelector('[data-unidades-livres]');
+      var equipamentos = {};
+      var livresPorHorario = {};
+      try { equipamentos = JSON.parse((campoUnidades && campoUnidades.dataset.equipamentos) || '{}'); } catch (e) {}
+      function atualizarUnidades() {
+         if (!campoUnidades || !ambiente) return;
+         var total = equipamentos[ambiente.value];
+         campoUnidades.hidden = !total;
+         if (!total) return;
+         var livres = horario.value in livresPorHorario ? livresPorHorario[horario.value] : total;
+         entradaUnidades.max = Math.max(1, livres);
+         if (!entradaUnidades.value) entradaUnidades.value = 1;
+         if (textoLivres) {
+            textoLivres.textContent = 'Neste horário: ' + livres + ' de ' + total + ' livre' + (livres === 1 ? '' : 's') + '.';
+         }
+      }
+      atualizarUnidades();
+
+      horario.addEventListener('change', function () { atualizarUnidades(); });
       horario.addEventListener('change', desenharHorarios);
       if (data) data.addEventListener('change', buscarOcupados);
       if (ambiente) ambiente.addEventListener('change', buscarOcupados);

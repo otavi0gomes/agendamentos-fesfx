@@ -1145,3 +1145,25 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
    .acoes-reservas { gap: .4rem; }
    .acoes-reservas > .botao-primario { padding-left: .75rem; padding-right: .75rem; white-space: nowrap; }
 }
+
+/* Equipamentos com unidades: várias reservas na mesma célula, e quantas sobram */
+.celula-equipamento { display: grid; gap: .25rem; }
+.celula-equipamento .celula-ocupada strong { font-size: .82rem; }
+/* Lista de espera: horário guardado para outra pessoa */
+.celula-guardada span { color: var(--cor-aviso); border-style: solid; border-color: color-mix(in srgb, var(--cor-aviso) 35%, transparent); background: var(--cor-aviso-suave); }
+.painel-livre span, .painel-ocupado span { display: block; }
+/* Lista de espera: horário guardado para a pessoa (topo da página Reservas) */
+.oferta-espera { border-color: var(--cor-aviso); background: var(--cor-aviso-suave); margin-bottom: 1rem; }
+.oferta-espera h2 { margin: 0 0 .5rem; font-size: 1.05rem; }
+.oferta-linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .4rem 0; }
+.oferta-linha p { margin: 0; }
+.oferta-linha form { display: inline-flex; }
+/* Usei / Não usei */
+.confirmar-uso .cartao-titulo p { margin: .2rem 0 0; font-size: .88rem; }
+.lista-confirmar-uso { list-style: none; margin: 0; padding: 0; display: grid; gap: .1rem; }
+.lista-confirmar-uso li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem; padding: .55rem 0; border-top: 1px solid var(--borda); font-size: .92rem; }
+.botoes-uso { display: inline-flex; gap: .35rem; }
+.botoes-uso .uso-usou { background: var(--cor-sucesso-suave); color: var(--cor-sucesso); border-color: var(--cor-sucesso); }
+.botoes-uso .uso-nao-usou { background: var(--cor-perigo-suave); color: var(--cor-perigo); border-color: var(--cor-perigo); }
+.etiqueta-uso-USOU { background: var(--cor-sucesso-suave); color: var(--cor-sucesso); }
+.etiqueta-uso-NAO_USOU { background: var(--cor-perigo-suave); color: var(--cor-perigo); }

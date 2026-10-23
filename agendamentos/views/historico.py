@@ -52,6 +52,13 @@ def historico_agendamentos(request):
     filtros['de'] = inicio.isoformat() if inicio else ''
     filtros['ate'] = fim.isoformat() if fim else ''
 
+    # Usei / Não usei
+    USOS = [('pendente', 'Sem resposta'), (Agendamento.USOU, 'Usei'), (Agendamento.NAO_USOU, 'Não usei')]
+    uso = request.GET.get('uso', '')
+    filtros['uso'] = uso if uso in dict(USOS) else ''
+    if filtros['uso']:
+        agendamentos = agendamentos.filter(uso='' if uso == 'pendente' else uso)
+
     # Professor: só para quem vê o histórico de todos
     professores = []
     filtros['professor'] = ''
@@ -73,6 +80,7 @@ def historico_agendamentos(request):
         'segmentos': Segmento.objects.all(),
         'turnos': Horario.TURNO_CHOICES,
         'professores': professores,
+        'usos': USOS,
     })
 
 

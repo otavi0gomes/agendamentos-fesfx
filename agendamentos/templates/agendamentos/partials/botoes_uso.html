@@ -1,0 +1,7 @@
+{# Usei / Não usei de uma reserva (a). Clicar de novo na resposta marcada apaga a resposta. #}
+<form method="post" action="{% url 'marcar_uso' a.pk %}" class="botoes-uso" aria-label="Uso da reserva #{{ a.pk }}">
+   {% csrf_token %}
+   <input type="hidden" name="voltar" value="{{ request.get_full_path }}">
+   <button type="submit" name="uso" value="{% if a.uso == 'USOU' %}{% else %}USOU{% endif %}" class="botao botao-pequeno{% if a.uso == 'USOU' %} uso-marcado uso-usou{% endif %}" aria-pressed="{% if a.uso == 'USOU' %}true{% else %}false{% endif %}">Usei</button>
+   <button type="submit" name="uso" value="{% if a.uso == 'NAO_USOU' %}{% else %}NAO_USOU{% endif %}" class="botao botao-pequeno{% if a.uso == 'NAO_USOU' %} uso-marcado uso-nao-usou{% endif %}" aria-pressed="{% if a.uso == 'NAO_USOU' %}true{% else %}false{% endif %}">Não usei</button>
+</form>

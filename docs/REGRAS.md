@@ -116,10 +116,29 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 
 ### "Avise-me se liberar"
 
-1. Quando o card **Hoje** mostra "Sem horários disponíveis no turno", quem pode reservar clica em **Avise-me se liberar**.
-2. Se uma reserva daquele ambiente, dia e turno for **excluída**, a pessoa recebe um e-mail. O aviso vale uma vez só; quem reservar primeiro fica com o horário.
-3. Não avisa quando o horário que liberou já passou, nem quem excluiu a própria reserva.
-4. Clicar de novo no botão cancela o aviso. Os pedidos de dias que já passaram são apagados pela tarefa diária.
+1. Quando o card **Hoje** mostra "Sem horários disponíveis no turno", quem pode reservar clica em **Avise-me se liberar**. Os pedidos formam uma **fila**, por ordem de chegada (um por ambiente, dia e turno).
+2. Se uma reserva daquele ambiente, dia e turno for **excluída**, o horário fica **guardado para o primeiro da fila por 1 hora** (ou até a aula começar, o que vier antes). Ele recebe um e-mail e vê, na página Reservas, os botões **Reservar** e **Não preciso**.
+3. Enquanto está guardado, os outros veem o horário como "Guardado para a fila até 14:30" e não conseguem reservar.
+4. Se a pessoa reservar, o horário é dela. Se clicar em **Não preciso** ou o prazo acabar, o horário passa para o próximo da fila, com o mesmo prazo; sem ninguém na fila, fica livre para todos.
+5. Cada pessoa recebe a oferta uma vez: o pedido dela sai da fila quando o horário é oferecido.
+6. Se faltarem menos de 15 minutos para a aula, não há como guardar: todos da fila recebem o e-mail e quem reservar primeiro fica com o horário (como antes).
+7. Não avisa quando o horário que liberou já passou, quando o dia ou o ambiente ficou fechado, nem quem excluiu a própria reserva. Equipamentos (abaixo) não têm fila: quem pediu recebe o e-mail quando liberar alguma unidade.
+8. Clicar de novo em **Avise-me se liberar** sai da fila. Os pedidos de dias que já passaram são apagados pela tarefa diária.
+
+### Usei / Não usei
+
+1. Depois que a aula começa, o dono da reserva pode marcar **Usei** ou **Não usei**. A coordenação e o administrador podem marcar por qualquer professor.
+2. Na página Reservas aparece o card **Confirme o uso** com as aulas dos últimos 14 dias ainda sem resposta (até 5); o Histórico mostra a coluna **Uso** e o filtro "Sem resposta".
+3. Dá para trocar a resposta depois. Marcar não muda nada na reserva: serve para saber o uso de verdade.
+4. Em Relatórios aparecem as reservas usadas, as não usadas e as sem resposta, e a taxa de uso (usadas ÷ respondidas).
+
+### Equipamentos com quantidade
+
+1. Um ambiente pode ser um **equipamento com unidades** (ex.: carrinho com 30 notebooks). Em **Configurações → Ambientes**, preencha "Unidades"; vazio é um ambiente comum (uma reserva por horário).
+2. Na reserva de um equipamento, a pessoa diz **quantas unidades** quer (de 1 até o total). Várias turmas podem usar o mesmo equipamento no mesmo horário, desde que a soma não passe do total.
+3. A Agenda mostra quem já reservou e quantas unidades sobram ("Livre: 15 de 30"). O horário só fica ocupado quando não sobra nenhuma unidade.
+4. Nas séries e em "+ Adicionar horário", todas as reservas pedem a mesma quantidade; onde não couber, é conflito.
+5. Diminuir as unidades de um equipamento não cancela reservas: as que já existem continuam, e as novas só entram se couberem no novo total.
 
 ### Lembretes e calendário
 

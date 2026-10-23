@@ -1,5 +1,5 @@
 from django.contrib.auth.decorators import login_required
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.http import HttpResponse
 from django.shortcuts import render
 from django.utils import timezone
@@ -116,8 +116,19 @@ def relatorios(request):
         },
     }
 
+    # Usei / Não usei: só das aulas que já começaram
+    uso = agendamentos.filter(Q(data__lt=timezone.localdate()) | Q(
+        data=timezone.localdate(), horario__inicio__lte=timezone.localtime().time())).aggregate(
+        usadas=Count('pk', filter=Q(uso=Agendamento.USOU)),
+        nao_usadas=Count('pk', filter=Q(uso=Agendamento.NAO_USOU)),
+        sem_resposta=Count('pk', filter=Q(uso='')),
+    )
+    respondidas = uso['usadas'] + uso['nao_usadas']
+    uso['taxa'] = round(100 * uso['usadas'] / respondidas) if respondidas else None
+
     return render(request, 'agendamentos/relatorios.html', {
         'form': form,
+        'uso': uso,
         'ver_todos': ver_todos,
         'total': agendamentos.count(),
         'total_futuros': agendamentos.futuros().count(),

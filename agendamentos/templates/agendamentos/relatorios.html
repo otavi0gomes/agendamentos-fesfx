@@ -39,6 +39,20 @@
    <div class="cartao indicador"><span class="indicador-rotulo">Ambientes</span><span class="indicador-valor">{{ total_ambientes }}</span><span class="indicador-detalhe">diferentes utilizados</span></div>
 </section>
 
+{# Usei / Não usei (das aulas que já começaram) #}
+<section class="cartao mt" aria-labelledby="titulo-uso">
+   <div class="cartao-titulo">
+      <h2 id="titulo-uso">Uso de verdade</h2>
+      <span class="texto-suave">o que os professores responderam em "Usei / Não usei"</span>
+   </div>
+   <div class="grade grade-4">
+      <div class="indicador"><span class="indicador-rotulo">Taxa de uso</span><span class="indicador-valor">{% if uso.taxa is not None %}{{ uso.taxa }}%{% else %}—{% endif %}</span><span class="indicador-detalhe">usadas ÷ respondidas</span></div>
+      <div class="indicador"><span class="indicador-rotulo">Usadas</span><span class="indicador-valor">{{ uso.usadas }}</span><span class="indicador-detalhe">marcaram "Usei"</span></div>
+      <div class="indicador"><span class="indicador-rotulo">Não usadas</span><span class="indicador-valor">{{ uso.nao_usadas }}</span><span class="indicador-detalhe">marcaram "Não usei"</span></div>
+      <div class="indicador"><span class="indicador-rotulo">Sem resposta</span><span class="indicador-valor">{{ uso.sem_resposta }}</span><span class="indicador-detalhe"><a href="{% url 'historico' %}?uso=pendente">ver no Histórico</a></span></div>
+   </div>
+</section>
+
 {% if ocupacao %}
 <section class="cartao mt" aria-labelledby="titulo-ocupacao">
    <div class="cartao-titulo">

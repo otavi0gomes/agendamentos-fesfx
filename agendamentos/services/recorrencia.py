@@ -46,16 +46,30 @@ def gerar_datas(inicio, recorrencia, quantidade, pular_fim_de_semana=False):
     return datas
 
 
-def em_conflito(datas, ambiente, horarios):
-    """Pares (data, horário) já reservados nesse ambiente, em ordem"""
+def em_conflito(datas, ambiente, horarios, unidades=1, dono=None, excluir=()):
+    """Pares (data, horário) em que a reserva não cabe nesse ambiente, em ordem.
+
+    Ambiente comum: já tem reserva. Equipamento: as unidades pedidas não cabem no que sobrou.
+    Também contam os dias de manutenção e os horários guardados para outra pessoa da lista de espera.
+    """
+    from ..ocupacao import cabe, guardados, uso_dos_horarios
     por_id = {h.pk: h for h in horarios}
-    ocupados = Agendamento.objects.filter(data__in=datas, ambiente=ambiente, horario__in=horarios)
-    pares = set(ocupados.values_list('data', 'horario_id'))
-    # Dias em que o ambiente está bloqueado (manutenção) contam como ocupados em todos os horários
+    uso = uso_dos_horarios(datas, [ambiente.pk], por_id, excluir)
+    pares = {(data, horario_id) for (data, _amb, horario_id), item in uso.items()
+             if not cabe(ambiente, item['unidades'], unidades)}
     if datas:
+        pares |= {(data, horario_id) for (data, _amb, horario_id) in guardados(datas, [ambiente.pk], dono)
+                  if horario_id in por_id}
+        # Dias em que o ambiente está bloqueado (manutenção) contam como ocupados em todos os horários
         bloqueados = ambientes_bloqueados(min(datas), max(datas), ambiente)
         pares |= {(data, h.pk) for data in datas if (data, ambiente.pk) in bloqueados for h in horarios}
     return sorted(((data, por_id[horario_id]) for data, horario_id in pares), key=lambda par: (par[0], par[1].inicio))
+
+
+def unidades_pedidas(dados):
+    """Quantas unidades a reserva usa (ambiente comum: sempre 1)"""
+    ambiente = dados['ambiente']
+    return (dados.get('unidades') or 1) if ambiente.eh_equipamento else 1
 
 
 def criar_agendamentos(dados, usuario, ignorar_conflitos=False):
@@ -67,11 +81,15 @@ def criar_agendamentos(dados, usuario, ignorar_conflitos=False):
     cria só as livres. Tudo acontece numa transação: ou o grupo inteiro (sem
     os conflitos) é salvo, ou nada é.
     """
+    from ..ocupacao import proxima_vaga, uso_dos_horarios
+    from .lista_espera import marcar_aceitas
     datas = gerar_datas(
         dados['data'], dados['recorrencia'], dados['quantidade'], dados.get('pular_fim_de_semana', False)
     )
     horarios = dados.get('horarios') or [dados['horario']]
-    conflitos = em_conflito(datas, dados['ambiente'], horarios)
+    ambiente = dados['ambiente']
+    unidades = unidades_pedidas(dados)
+    conflitos = em_conflito(datas, ambiente, horarios, unidades, dono=usuario)
     if conflitos and not ignorar_conflitos:
         return ResultadoCriacao(conflitos=conflitos)
 
@@ -79,18 +97,21 @@ def criar_agendamentos(dados, usuario, ignorar_conflitos=False):
     livres = [(d, h) for d in datas for h in horarios if (d, h.pk) not in ocupados]
     serie = uuid.uuid4() if len(datas) * len(horarios) > 1 else None
     professor = nome_exibicao(usuario)
+    uso = uso_dos_horarios(datas, [ambiente.pk], [h.pk for h in horarios])
 
     novos = [
         Agendamento(
             usuario=usuario,
             data=data,
-            ambiente=dados['ambiente'],
+            ambiente=ambiente,
             horario=horario,
             professor=professor,
             turma=dados['turma'],
             aula=dados['aula'],
             recorrencia=dados['recorrencia'],
             serie=serie,
+            unidades=unidades,
+            vaga=proxima_vaga(uso[(data, ambiente.pk, horario.pk)]['vagas'], ambiente),
         )
         for data, horario in livres
     ]
@@ -100,6 +121,7 @@ def criar_agendamentos(dados, usuario, ignorar_conflitos=False):
                 agendamento.save()
     except IntegrityError:
         # Outra pessoa reservou o mesmo horário entre a checagem e a gravação
-        return ResultadoCriacao(conflitos=em_conflito(datas, dados['ambiente'], horarios))
+        return ResultadoCriacao(conflitos=em_conflito(datas, ambiente, horarios, unidades, dono=usuario))
 
+    marcar_aceitas(novos)
     return ResultadoCriacao(criados=novos, conflitos=conflitos)

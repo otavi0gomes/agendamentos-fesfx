@@ -7,7 +7,7 @@
       <strong>{{ agendamento.aula }}</strong>
       {% if agendamento.serie_datas|length > 1 %}<span class="texto-suave" title="{% for data in agendamento.serie_datas %}{{ data|date:'d/m' }}{% if not forloop.last %}, {% endif %}{% endfor %}"> · série, {{ agendamento.serie_datas|length }} vezes</span>{% endif %}
    </td>
-   <td class="coluna-ambiente">{{ agendamento.ambiente.nome }}</td>
+   <td class="coluna-ambiente">{{ agendamento.ambiente.nome }}{% if agendamento.ambiente.unidades %} · {{ agendamento.unidades }} un.{% endif %}</td>
    <td class="coluna-turma"><span class="etiqueta etiqueta-cor-{{ agendamento.turma.segmento.cor }}">{{ agendamento.turma }}</span></td>
    <td class="coluna-professor texto-suave">{% if ver_todos or agendamento.usuario_id != user.id %}{{ agendamento.professor }}{% endif %}</td>
    <td class="celula-acoes">

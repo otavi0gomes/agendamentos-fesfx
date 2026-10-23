@@ -1,0 +1,37 @@
+{# Célula de um equipamento com unidades (Agenda e visão clássica): quem já reservou e quantas unidades sobram #}
+{% with eq=celula.equipamento %}
+<div class="celula-equipamento">
+   {% for r in eq.reservas %}
+   {% if pode_ver_todos or r.usuario_id == user.id %}
+      {% if not linha.encerrado and user.is_superuser or not linha.encerrado and r.usuario_id == user.id %}
+      <a class="celula-ocupada celula-editavel{% if r.usuario_id == user.id %} celula-minha{% endif %}"
+         href="{% url 'editar_agendamento' r.pk %}?voltar={{ request.get_full_path|urlencode }}" title="Alterar esta reserva">
+         <strong>{{ r.turma }} · {{ r.unidades }} un.</strong>{% if r.usuario_id == user.id %}Você{% else %}{{ r.professor }}{% endif %}
+      </a>
+      {% else %}
+      <div class="celula-ocupada{% if r.usuario_id == user.id %} celula-minha{% endif %}">
+         <strong>{{ r.turma }} · {{ r.unidades }} un.</strong>{% if r.usuario_id == user.id %}Você{% else %}{{ r.professor }}{% endif %}
+      </div>
+      {% endif %}
+   {% else %}
+      <div class="celula-ocupada celula-reservada">Reservado · {{ r.unidades }} un.</div>
+   {% endif %}
+   {% endfor %}
+   {% if fechado or celula.bloqueado %}
+      <div class="celula-livre celula-fechada"{% if celula.bloqueado %} title="{{ celula.bloqueado }}"{% endif %}><span>{% if fechado %}Fechado{% else %}Indisponível{% endif %}</span></div>
+   {% elif linha.encerrado %}
+      {% if not eq.reservas %}<div class="celula-livre"><span class="texto-suave">—</span></div>{% endif %}
+   {% elif not eq.livres %}
+      <div class="celula-livre"><span class="texto-suave">Sem unidades livres</span></div>
+   {% elif pode_agendar %}
+      <div class="celula-livre">
+         <a href="{% url 'home' %}?novo=1&data={{ data|date:'Y-m-d' }}&ambiente={{ celula.ambiente.pk }}&horario={{ linha.horario.pk }}"
+            data-reservar data-data="{{ data|date:'Y-m-d' }}" data-ambiente="{{ celula.ambiente.pk }}" data-horario="{{ linha.horario.pk }}"
+            data-nome-ambiente="{{ celula.ambiente.nome }}" data-rotulo-horario="{{ linha.horario.inicio|time:'H:i' }}"
+            aria-label="Reservar {{ celula.ambiente.nome }}, {{ linha.horario }}: {{ eq.livres }} de {{ eq.total }} unidades livres">Livre: {{ eq.livres }} de {{ eq.total }}{% if linha.em_andamento %}<small class="celula-andamento">em andamento</small>{% endif %}</a>
+      </div>
+   {% else %}
+      <div class="celula-livre"><span>Livre: {{ eq.livres }} de {{ eq.total }}</span></div>
+   {% endif %}
+</div>
+{% endwith %}
