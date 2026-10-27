@@ -21,7 +21,7 @@
 </div>
 
 <section class="cartao">
-   <form method="get" class="filtros filtros-turmas" aria-label="Filtrar turmas">
+   <form method="get" class="filtros filtros-turmas" data-filtro-automatico aria-label="Filtrar turmas">
       <div class="campo">
          <label for="busca">Buscar</label>
          <input type="search" id="busca" name="busca" value="{{ busca }}" placeholder="Nome da turma">
@@ -95,7 +95,8 @@
    <div class="vazio">
       <div class="vazio-icone" aria-hidden="true">🏫</div>
       <h3>Nenhuma turma encontrada</h3>
-      {% if busca or segmento or situacao %}<p>Ajuste a busca ou clique em "Limpar".</p>{% else %}<p>Cadastre a primeira em "+ Nova turma".</p>{% endif %}
+      {% if busca or segmento or situacao %}<p>Nada corresponde aos filtros.</p><a class="botao" href="{% url 'lista_turmas' %}">Limpar filtros</a>
+      {% else %}<p>Nenhuma turma cadastrada neste ano.</p><a class="botao botao-primario" href="{% url 'nova_turma' %}?ano={{ ano }}">+ Nova turma</a>{% endif %}
    </div>
    {% endif %}
 </section>

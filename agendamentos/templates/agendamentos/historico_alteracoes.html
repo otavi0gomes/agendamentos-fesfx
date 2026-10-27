@@ -18,7 +18,7 @@
 </div>
 
 <section class="cartao">
-   <form method="get" class="filtros filtros-usuarios" aria-label="Filtrar alterações">
+   <form method="get" class="filtros filtros-usuarios" data-filtro-automatico aria-label="Filtrar alterações">
       <div class="campo">
          <label for="busca">Buscar</label>
          <input type="search" id="busca" name="busca" value="{{ busca }}" placeholder="Professor, turma, ambiente, data...">
@@ -39,8 +39,8 @@
 
 <section class="cartao mt">
    {% if pagina.object_list %}
-   <div class="tabela-rolagem">
-      <table class="tabela">
+   <div class="tabela-rolagem tabela-longa">
+      <table class="tabela" data-ordenavel>
          <thead><tr><th scope="col">Quando</th><th scope="col">Ação</th><th scope="col">Quem fez</th><th scope="col">Reserva</th><th scope="col">O que mudou</th></tr></thead>
          <tbody>
             {% for item in pagina.object_list %}
@@ -57,7 +57,9 @@
    </div>
    {% include 'agendamentos/partials/paginacao.html' with pagina=pagina %}
    {% else %}
-   <div class="vazio"><div class="vazio-icone" aria-hidden="true">🕓</div><h3>Nenhuma alteração encontrada</h3></div>
+   <div class="vazio"><div class="vazio-icone" aria-hidden="true">🕓</div><h3>Nenhuma alteração encontrada</h3>
+      {% if busca or acao %}<p>Nada corresponde aos filtros.</p><a class="botao" href="{% url 'historico_alteracoes' %}">Limpar filtros</a>
+      {% else %}<p>Cada reserva criada, alterada, trocada ou excluída aparece aqui.</p>{% endif %}</div>
    {% endif %}
 </section>
 {% endblock %}

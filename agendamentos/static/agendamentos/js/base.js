@@ -256,6 +256,7 @@
       if (!salvo || salvo.caminho !== location.pathname || Date.now() - salvo.quando > 60000) return;
       if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
       window.scrollTo(0, salvo.y);
+      window.rolagemRestaurada = true;  // a Agenda não rola até "agora"
       // Partes desenhadas depois (ex.: grade da Agenda) podem mudar a altura: tenta de novo ao terminar
       window.addEventListener('load', function () { window.scrollTo(0, salvo.y); });
    })();
@@ -425,5 +426,200 @@
       contar();
    });
 
-   window.Agenda = { abrirModal: abrirModal, fecharModal: fecharModal };
+   // ----- Aviso no rodapé criado pelo JavaScript (ex.: mover uma reserva na Agenda) -----
+   function avisar(texto, tipo) {
+      var caixa = document.querySelector('[data-mensagens-flutuantes]');
+      if (!caixa) {
+         caixa = document.createElement('div');
+         caixa.className = 'mensagens mensagens-flutuantes';
+         caixa.setAttribute('role', 'status');
+         caixa.setAttribute('aria-live', 'polite');
+         caixa.setAttribute('data-mensagens-flutuantes', '');
+         document.body.appendChild(caixa);
+      }
+      var mensagem = document.createElement('div');
+      mensagem.className = 'mensagem mensagem-' + (tipo || 'info');
+      var corpo = document.createElement('span');
+      corpo.className = 'mensagem-texto';
+      corpo.textContent = texto;
+      var fechar = document.createElement('button');
+      fechar.type = 'button';
+      fechar.className = 'mensagem-fechar';
+      fechar.setAttribute('aria-label', 'Fechar mensagem');
+      fechar.textContent = '×';
+      mensagem.appendChild(corpo);
+      mensagem.appendChild(fechar);
+      caixa.appendChild(mensagem);
+   }
+
+   // ----- Barra de baixo (celular): o "+" abre a nova reserva aqui mesmo, se a página tiver a janela -----
+   document.querySelectorAll('[data-nova-reserva]').forEach(function (botao) {
+      botao.addEventListener('click', function (evento) {
+         var modal = document.getElementById('modal-novo');
+         if (!modal) return;  // sem a janela nesta página: vai para Reservas com ela aberta
+         evento.preventDefault();
+         var form = modal.querySelector('form');
+         if (form && !modal.classList.contains('aberto')) form.reset();
+         abrirModal(modal);
+      });
+   });
+
+   // ----- Trocar o dia (Agenda) ou o mês/semana (Calendário): deslizar o dedo ou as setas do teclado -----
+   function digitando(alvo) {
+      return !!(alvo && alvo.closest && alvo.closest('input, textarea, select, [contenteditable]'));
+   }
+   function irPara(sentido) {
+      var botao = document.querySelector('[data-deslizar="' + sentido + '"]');
+      if (botao) botao.click();
+      return !!botao;
+   }
+   var toque = null;
+   document.addEventListener('touchstart', function (evento) {
+      if (evento.touches.length !== 1 || document.querySelector('.modal.aberto')) { toque = null; return; }
+      // Dentro de algo que rola para o lado (ex.: grade larga), o gesto é rolar, não trocar o dia
+      for (var e = evento.target; e && e !== document.body; e = e.parentElement) {
+         if (e.scrollWidth > e.clientWidth + 2 && /(auto|scroll)/.test(getComputedStyle(e).overflowX)) { toque = null; return; }
+         if (e.matches && e.matches('input, select, textarea, [data-sem-deslizar]')) { toque = null; return; }
+      }
+      toque = { x: evento.touches[0].clientX, y: evento.touches[0].clientY, quando: Date.now() };
+   }, { passive: true });
+   document.addEventListener('touchend', function (evento) {
+      if (!toque || !document.querySelector('[data-deslizar]')) return;
+      var dx = evento.changedTouches[0].clientX - toque.x;
+      var dy = evento.changedTouches[0].clientY - toque.y;
+      var rapido = Date.now() - toque.quando < 600;
+      toque = null;
+      if (rapido && Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.8) irPara(dx < 0 ? 'proximo' : 'anterior');
+   }, { passive: true });
+
+   document.addEventListener('keydown', function (evento) {
+      if (evento.ctrlKey || evento.metaKey || evento.altKey || digitando(evento.target)) return;
+      var modalAberto = document.querySelector('.modal.aberto');
+      if (evento.key === '?' && !modalAberto) {
+         evento.preventDefault();
+         abrirModal(document.getElementById('modal-atalhos'));
+      } else if ((evento.key === 'ArrowLeft' || evento.key === 'ArrowRight') && !modalAberto) {
+         if (irPara(evento.key === 'ArrowLeft' ? 'anterior' : 'proximo')) evento.preventDefault();
+      }
+   });
+
+   // ----- Botões que mostram "Aguarde…" e travam enquanto a página carrega (evita clique duplo) -----
+   document.addEventListener('submit', function (evento) {
+      var form = evento.target;
+      if (evento.defaultPrevented || (form.getAttribute('method') || '').toLowerCase() !== 'post') return;
+      var botao = evento.submitter || form.querySelector('button[type=submit], button:not([type])');
+      // Depois de o navegador juntar os dados do formulário (o botão travado já não iria junto)
+      setTimeout(function () {
+         form.querySelectorAll('button[type=submit], button:not([type]), input[type=submit]').forEach(function (b) {
+            if (b.disabled) return;  // já estava travado por outro motivo: não é nosso
+            b.disabled = true;
+            b.dataset.travado = '1';
+         });
+         if (botao && botao.textContent.trim() && !botao.classList.contains('botao-icone')) {
+            botao.dataset.textoOriginal = botao.innerHTML;
+            botao.style.minWidth = botao.offsetWidth + 'px';
+            botao.textContent = 'Aguarde…';
+         }
+         if (botao) { botao.classList.add('carregando'); botao.setAttribute('aria-busy', 'true'); }
+         // Se a página não mudar (ex.: o servidor devolveu um arquivo para baixar), destrava depois de um tempo
+         setTimeout(function () { destravar(form); }, 10000);
+      }, 0);
+   });
+   function destravar(raiz) {
+      raiz.querySelectorAll('[data-travado], .carregando').forEach(function (b) {
+         if (b.dataset.travado) { b.disabled = false; delete b.dataset.travado; }
+         b.classList.remove('carregando');
+         b.removeAttribute('aria-busy');
+         b.style.minWidth = '';
+         if (b.dataset.textoOriginal) { b.innerHTML = b.dataset.textoOriginal; delete b.dataset.textoOriginal; }
+      });
+   }
+   // Voltou pela seta do navegador: a página pode vir da memória com os botões travados
+   window.addEventListener('pageshow', function (evento) {
+      if (evento.persisted) destravar(document);
+   });
+
+   // ----- Filtros que respondem enquanto se digita (busca) ou ao trocar uma opção -----
+   var CHAVE_FOCO = 'foco-do-filtro';
+   document.querySelectorAll('form[data-filtro-automatico]').forEach(function (form) {
+      var espera = null;
+      function enviar(campo) {
+         try {
+            sessionStorage.setItem(CHAVE_FOCO, JSON.stringify({
+               caminho: location.pathname, campo: campo.name,
+               posicao: typeof campo.selectionStart === 'number' ? campo.selectionStart : null,
+            }));
+         } catch (erro) { /* sem sessionStorage: só não volta o cursor */ }
+         form.submit();
+      }
+      form.querySelectorAll('input[type=search], input[type=text]').forEach(function (campo) {
+         var inicial = campo.value;
+         campo.addEventListener('input', function () {
+            clearTimeout(espera);
+            espera = setTimeout(function () {
+               if (campo.value.trim() === inicial.trim()) return;
+               if (campo.value.trim().length === 1) return;  // uma letra só ainda não filtra
+               enviar(campo);
+            }, 600);
+         });
+      });
+      form.querySelectorAll('select, input[type=checkbox], input[type=radio]').forEach(function (campo) {
+         if (campo.hasAttribute('data-enviar-ao-mudar')) return;
+         campo.addEventListener('change', function () { enviar(campo); });
+      });
+   });
+   (function voltarAoFiltro() {
+      var salvo = null;
+      try {
+         salvo = JSON.parse(sessionStorage.getItem(CHAVE_FOCO) || 'null');
+         sessionStorage.removeItem(CHAVE_FOCO);
+      } catch (erro) { return; }
+      if (!salvo || salvo.caminho !== location.pathname) return;
+      var campo = document.querySelector('form[data-filtro-automatico] [name="' + salvo.campo + '"]');
+      if (!campo) return;
+      campo.focus({ preventScroll: true });
+      if (salvo.posicao !== null && typeof campo.setSelectionRange === 'function') {
+         try { campo.setSelectionRange(salvo.posicao, salvo.posicao); } catch (erro) { /* campo sem cursor */ }
+      }
+   })();
+
+   // ----- Tabelas grandes: clicar no título da coluna ordena as linhas desta página -----
+   function valorDaCelula(celula) {
+      var texto = (celula ? celula.textContent : '').trim();
+      var data = texto.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(?:às\s+)?(\d{2}):(\d{2}))?/);
+      if (data) return Number(data[3] + data[2] + data[1] + (data[4] || '00') + (data[5] || '00'));
+      var numero = texto.replace(/[%\s]/g, '').replace(',', '.');
+      if (numero !== '' && !isNaN(numero)) return Number(numero);
+      return texto.toLocaleLowerCase('pt-BR');
+   }
+   document.querySelectorAll('table[data-ordenavel]').forEach(function (tabela) {
+      var corpo = tabela.tBodies[0];
+      if (!corpo || !tabela.tHead) return;
+      var titulos = tabela.tHead.rows[0].cells;
+      Array.prototype.forEach.call(titulos, function (th, indice) {
+         var rotulo = th.textContent.trim();
+         if (!rotulo || th.querySelector('.sr-only')) return;
+         var botao = document.createElement('button');
+         botao.type = 'button';
+         botao.className = 'ordenar-coluna';
+         botao.title = 'Ordenar as linhas desta página por ' + rotulo.toLowerCase();
+         botao.textContent = rotulo;
+         th.textContent = '';
+         th.appendChild(botao);
+         botao.addEventListener('click', function () {
+            var crescente = th.getAttribute('aria-sort') !== 'ascending';
+            Array.prototype.forEach.call(titulos, function (outro) { outro.removeAttribute('aria-sort'); });
+            th.setAttribute('aria-sort', crescente ? 'ascending' : 'descending');
+            var linhas = Array.prototype.slice.call(corpo.rows).filter(function (l) { return !l.classList.contains('linha-grupo'); });
+            linhas.sort(function (a, b) {
+               var x = valorDaCelula(a.cells[indice]), y = valorDaCelula(b.cells[indice]);
+               var ordem = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'pt-BR');
+               return crescente ? ordem : -ordem;
+            });
+            linhas.forEach(function (l) { corpo.appendChild(l); });
+         });
+      });
+   });
+
+   window.Agenda = { abrirModal: abrirModal, fecharModal: fecharModal, avisar: avisar };
 })();

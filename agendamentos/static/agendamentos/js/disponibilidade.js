@@ -15,6 +15,105 @@
       return;
    }
 
+   // ----- Hoje: a grade já abre no horário em andamento (se a página não voltou de uma ação) -----
+   var agora = document.querySelector('tr.linha-andamento');
+   if (agora && !window.rolagemRestaurada) {
+      var caixa = agora.getBoundingClientRect();
+      if (caixa.top < 80 || caixa.bottom > window.innerHeight) agora.scrollIntoView({ block: 'center' });
+   }
+
+   // ----- Arrastar uma reserva para um horário livre (computador) -----
+   var arrastando = null;
+   function alvoDoArraste(evento) {
+      var alvo = evento.target.closest && evento.target.closest('[data-reservar]');
+      return alvo && arrastando && alvo.dataset.data === arrastando.dataset.data ? alvo : null;
+   }
+   document.addEventListener('dragstart', function (evento) {
+      var origem = evento.target.closest && evento.target.closest('[data-mover]');
+      if (!origem) return;
+      arrastando = origem;
+      evento.dataTransfer.effectAllowed = 'move';
+      evento.dataTransfer.setData('text/plain', origem.dataset.mover);
+      document.body.classList.add('arrastando-reserva');
+   });
+   document.addEventListener('dragend', function () {
+      arrastando = null;
+      document.body.classList.remove('arrastando-reserva');
+      document.querySelectorAll('.alvo-soltar').forEach(function (e) { e.classList.remove('alvo-soltar'); });
+   });
+   document.addEventListener('dragover', function (evento) {
+      var alvo = alvoDoArraste(evento);
+      if (!alvo) return;
+      evento.preventDefault();
+      evento.dataTransfer.dropEffect = 'move';
+      alvo.classList.add('alvo-soltar');
+   });
+   document.addEventListener('dragleave', function (evento) {
+      var alvo = evento.target.closest && evento.target.closest('[data-reservar]');
+      if (alvo) alvo.classList.remove('alvo-soltar');
+   });
+   document.addEventListener('drop', function (evento) {
+      var alvo = alvoDoArraste(evento);
+      if (!alvo) return;
+      evento.preventDefault();
+      var origem = arrastando;
+      alvo.classList.remove('alvo-soltar');
+      var turma = origem.querySelector('strong') ? origem.querySelector('strong').textContent.trim() : 'a reserva';
+      if (!window.confirm('Mover ' + turma + ' para ' + alvo.dataset.nomeAmbiente + ', ' + alvo.dataset.rotuloHorario + '?')) return;
+      mover(origem, alvo, false);
+   });
+
+   function csrf() {
+      var campo = document.querySelector('input[name=csrfmiddlewaretoken]');
+      return campo ? campo.value : '';
+   }
+   function mover(origem, alvo, mesmoAssim) {
+      var dados = new FormData();
+      dados.append('csrfmiddlewaretoken', csrf());
+      dados.append('data', origem.dataset.data);
+      dados.append('ambiente', alvo.dataset.ambiente);
+      dados.append('horario', alvo.dataset.horario);
+      dados.append('turma', origem.dataset.turma);
+      dados.append('aula', origem.dataset.aula);
+      dados.append('unidades', '1');
+      if (mesmoAssim) dados.append('confirmar_simultaneo', 'on');
+      origem.classList.add('carregando');
+      fetch(origem.dataset.mover, { method: 'POST', body: dados, credentials: 'same-origin',
+                                    headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+         .then(function (resposta) {
+            var json = (resposta.headers.get('Content-Type') || '').indexOf('json') !== -1;
+            return (json ? resposta.json() : resposta.text()).then(function (corpo) { return { ok: resposta.ok, json: json, corpo: corpo }; });
+         })
+         .then(function (r) {
+            origem.classList.remove('carregando');
+            if (r.ok && r.json && r.corpo.ok) {
+               // Recarrega no mesmo ponto da página, com o aviso "Agendamento atualizado"
+               try {
+                  sessionStorage.setItem('rolagem-depois-da-acao', JSON.stringify({
+                     caminho: location.pathname, y: window.scrollY, quando: Date.now(),
+                  }));
+               } catch (e) { /* sem sessionStorage: só abre no topo */ }
+               window.location.reload();
+               return;
+            }
+            var html = r.json ? '' : r.corpo;
+            var doc = new DOMParser().parseFromString(html, 'text/html');
+            var erros = Array.prototype.map.call(doc.querySelectorAll('.bloco-conflitos, .campo-erro'),
+               function (e) { return e.textContent.trim(); }).filter(Boolean);
+            var texto = erros.join(' ') || (r.json && r.corpo.erro) || 'Não foi possível mover a reserva.';
+            if (!mesmoAssim && doc.querySelector('[name=confirmar_simultaneo]')) {
+               if (window.confirm(texto + '\n\nMover mesmo assim?')) mover(origem, alvo, true);
+               return;
+            }
+            window.Agenda.avisar(texto, 'error');
+         })
+         .catch(function () {
+            origem.classList.remove('carregando');
+            window.Agenda.avisar('Sem conexão com o servidor. Tente de novo.', 'error');
+         });
+   }
+
+
    var modal = document.getElementById('modal-novo');
    var form = modal && modal.querySelector('form[data-form-agendamento]');
    if (!form || !window.Agenda) return;

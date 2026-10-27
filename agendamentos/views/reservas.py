@@ -340,6 +340,9 @@ def home_agendamento(request):
         # Ações em lote (só o administrador): para quem dá para passar as reservas
         'professores_lote': _professores_para_lote() if request.user.is_superuser else [],
     }
+    # Título da aba: "(2) Reservas" quando há algo esperando a pessoa (troca, horário guardado, uso)
+    contexto['pendencias'] = (len(contexto['trocas_recebidas']) + len(contexto['ofertas'])
+                              + len(contexto['confirmar_uso']))
     return render(request, 'agendamentos/home.html', contexto)
 
 

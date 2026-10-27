@@ -61,7 +61,7 @@
       <span class="texto-suave">aulas que já terminaram, mais não usadas primeiro</span>
    </div>
    <div class="tabela-rolagem">
-      <table class="tabela tabela-nao-usadas">
+      <table class="tabela tabela-nao-usadas" data-ordenavel>
          <thead>
             <tr><th scope="col">Professor</th><th scope="col">Aulas</th><th scope="col">Usadas</th><th scope="col">Não usadas</th><th scope="col">Sem resposta</th><th scope="col">% não usadas</th></tr>
          </thead>
@@ -157,6 +157,7 @@
       <div class="vazio-icone" aria-hidden="true">📊</div>
       <h3>Sem reservas para este filtro</h3>
       <p>Ajuste o período ou o ambiente.</p>
+      <a class="botao" href="{% url 'relatorios' %}">Ver o mês atual</a>
    </div>
 </section>
 {% endif %}

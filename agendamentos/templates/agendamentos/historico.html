@@ -11,7 +11,7 @@
    <div class="acoes">{% include 'agendamentos/partials/alternar_todos.html' %}</div>
 </div>
 
-<form method="get" class="cartao busca-reservas" aria-label="Filtrar o histórico">
+<form method="get" class="cartao busca-reservas" data-filtro-automatico aria-label="Filtrar o histórico">
    {% if pode_ver_todos %}<input type="hidden" name="todos" value="{{ ver_todos|yesno:'1,0' }}">{% endif %}
    <div class="busca-linha">
       <label class="sr-only" for="busca">Buscar</label>
@@ -79,8 +79,8 @@
       <span class="texto-suave">{{ agendamentos.paginator.count }} reserva{{ agendamentos.paginator.count|pluralize }}</span>
    </div>
    {% if agendamentos %}
-   <div class="tabela-rolagem">
-      <table class="tabela">
+   <div class="tabela-rolagem tabela-longa">
+      <table class="tabela" data-ordenavel>
          <thead>
             <tr>
                <th scope="col">Nº</th>
@@ -125,6 +125,7 @@
       {% else %}
       <h3>Nenhuma reserva no histórico</h3>
       <p>As reservas aparecem aqui depois que o horário da aula termina.</p>
+      <a class="botao" href="{% url 'home' %}">Ver as próximas reservas</a>
       {% endif %}
    </div>
    {% endif %}

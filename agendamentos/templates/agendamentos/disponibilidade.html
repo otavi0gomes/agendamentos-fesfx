@@ -15,10 +15,10 @@
       <a class="seletor-opcao{% if visao == 'classica' %} ativo{% endif %}" href="{% querystring visao='classica' %}"{% if visao == 'classica' %} aria-current="true"{% endif %} title="Como a planilha: um ambiente, os turnos em colunas">Clássica</a>
    </div>
    <form method="get" class="navegacao-data" aria-label="Escolher data e ambiente"{% if ambiente_preferido %} data-ambiente-preferido="{{ ambiente_preferido }}"{% endif %}>
-      <a class="botao" href="{% querystring data=anterior|date:'Y-m-d' %}" aria-label="Dia anterior">‹</a>
+      <a class="botao" href="{% querystring data=anterior|date:'Y-m-d' %}" aria-label="Dia anterior" data-deslizar="anterior">‹</a>
       <label class="sr-only" for="data">Data</label>
       <input type="date" id="data" name="data" value="{{ data|date:'Y-m-d' }}" data-enviar-ao-mudar>
-      <a class="botao" href="{% querystring data=proximo|date:'Y-m-d' %}" aria-label="Próximo dia">›</a>
+      <a class="botao" href="{% querystring data=proximo|date:'Y-m-d' %}" aria-label="Próximo dia" data-deslizar="proximo">›</a>
       <a class="botao" href="{% querystring data=None %}">Hoje</a>
       <label class="sr-only" for="ambiente">Ambiente</label>
       <select id="ambiente" name="ambiente" data-enviar-ao-mudar>
@@ -79,6 +79,9 @@
                         {% if not linha.encerrado and user.is_superuser or not linha.encerrado and celula.agendamento.usuario_id == user.id %}
                         <a class="celula-ocupada celula-editavel{% if celula.agendamento.usuario_id == user.id %} celula-minha{% endif %}"
                            href="{% url 'editar_agendamento' celula.agendamento.pk %}?voltar={{ request.get_full_path|urlencode }}"
+                           {% if not linha.em_andamento and not celula.agendamento.ambiente.eh_equipamento %}draggable="true" data-mover="{% url 'editar_agendamento' celula.agendamento.pk %}?parcial=1"
+                           data-data="{{ data|date:'Y-m-d' }}" data-turma="{{ celula.agendamento.turma_id }}" data-aula="{{ celula.agendamento.aula }}"
+                           data-ambiente-atual="{{ celula.ambiente.pk }}" data-horario-atual="{{ linha.horario.pk }}"{% endif %}
                            title="Alterar esta reserva"
                            aria-label="Alterar reserva de {{ celula.agendamento.turma }}, {{ celula.ambiente.nome }}, {{ linha.horario }}">
                            <strong>{{ celula.agendamento.turma }}</strong>
@@ -132,6 +135,8 @@
    </div>
    {% endif %}
 </section>
+
+{% include 'agendamentos/partials/legenda_agenda.html' %}
 
 {% if pode_agendar %}
 <div class="barra-selecao" data-barra-selecao hidden role="region" aria-label="Horários selecionados">

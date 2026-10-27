@@ -45,7 +45,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 
 1. O professor exclui só as próprias reservas **futuras**. As que já aconteceram fazem parte do histórico, e só a coordenação as exclui.
 2. Numa série, dá para excluir só a reserva escolhida ou ela e as seguintes. As que já aconteceram nunca são excluídas junto.
-3. Toda exclusão pede **confirmação**. Depois de excluir, ainda dá para **desfazer por 10 minutos**. A reserva volta só se o horário ainda estiver livre e não tiver passado.
+3. Excluir uma reserva é na hora, sem janela de confirmação: o aviso no rodapé traz **Desfazer**, que vale por **10 minutos**. Numa série, a janela abre para perguntar se as seguintes vão junto. Sem JavaScript, continua a página de confirmação. A reserva volta só se o horário ainda estiver livre e não tiver passado.
 4. Quando a coordenação exclui a reserva de outra pessoa, o dono recebe um e-mail; se ela desfizer, o dono é avisado de novo.
 
 ## 5. Dias sem aula

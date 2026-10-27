@@ -1,0 +1,10 @@
+{# O que cada cor da Agenda quer dizer #}
+<ul class="legenda mt" aria-label="Legenda da Agenda">
+   <li><span class="amostra amostra-livre" aria-hidden="true"></span>Livre</li>
+   <li><span class="amostra amostra-minha" aria-hidden="true"></span>Reservada por você</li>
+   <li><span class="amostra amostra-ocupada" aria-hidden="true"></span>Reservado</li>
+   <li><span class="amostra amostra-guardada" aria-hidden="true"></span>Guardado para a fila</li>
+   <li><span class="amostra amostra-fechada" aria-hidden="true"></span>Fechado ou indisponível</li>
+   <li><span class="amostra amostra-agora" aria-hidden="true"></span>Agora</li>
+   {% if pode_agendar %}<li class="legenda-dica">Dica: arraste uma reserva sua para um horário livre para mudá-la de lugar.</li>{% endif %}
+</ul>

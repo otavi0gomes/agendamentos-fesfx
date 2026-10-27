@@ -26,7 +26,7 @@
 {% endif %}
 
 <section class="cartao">
-   <form method="get" class="filtros filtros-usuarios" aria-label="Filtrar usuários">
+   <form method="get" class="filtros filtros-usuarios" data-filtro-automatico aria-label="Filtrar usuários">
       <div class="campo">
          <label for="busca">Buscar</label>
          <input type="search" id="busca" name="busca" value="{{ busca }}" placeholder="Nome ou e-mail">
@@ -48,8 +48,8 @@
 
 <section class="cartao mt">
    {% if linhas %}
-   <div class="tabela-rolagem">
-      <table class="tabela">
+   <div class="tabela-rolagem tabela-longa">
+      <table class="tabela" data-ordenavel>
          <thead>
             <tr>
                <th scope="col">Nome</th>
@@ -105,7 +105,8 @@
    <div class="vazio">
       <div class="vazio-icone" aria-hidden="true">👥</div>
       <h3>Nenhum usuário encontrado</h3>
-      {% if busca or filtro %}<p>Ajuste a busca ou clique em "Limpar".</p>{% endif %}
+      {% if busca or filtro %}<p>Nada corresponde à busca.</p><a class="botao" href="{% url 'lista_usuarios' %}">Limpar filtros</a>
+      {% else %}<a class="botao botao-primario" href="{% url 'novo_usuario' %}">+ Novo usuário</a>{% endif %}
    </div>
    {% endif %}
 </section>

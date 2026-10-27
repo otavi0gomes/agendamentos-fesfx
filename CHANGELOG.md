@@ -6,6 +6,28 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.47.0] - 2026-10-27
+
+### Adicionado
+- **Celular**
+  - **Barra de navegação embaixo da tela:** Reservas, Agenda, Calendário e Histórico, com o botão **+** de nova reserva no meio (abre a janela na própria página, quando ela existe).
+  - **Deslizar o dedo** para o lado troca o dia na Agenda e o mês ou a semana no Calendário.
+- **Agenda**
+  - Ao abrir hoje, a grade **rola até o horário em andamento**, marcado com uma linha vermelha e "agora".
+  - **Arrastar uma reserva** (com o mouse) para um horário livre do mesmo dia a muda de lugar, depois de confirmar. Valem as mesmas regras de alterar uma reserva.
+  - **Legenda das cores.**
+- **Calendário:** **visão de semana** além da de mês, com todas as reservas de cada dia (no celular, um dia embaixo do outro). A escolha fica guardada; o Calendário também ganhou legenda.
+- **Filtros que respondem sozinhos** em Reservas, Histórico, Usuários, Turmas e Alterações: a busca filtra enquanto se digita e as listas filtram ao trocar a opção, sem apertar "Filtrar".
+- **Atalhos de teclado:** "?" mostra a lista; ← e → trocam o dia na Agenda e o mês ou a semana no Calendário. O rodapé tem o link "Atalhos de teclado".
+- **Contador no título da aba:** "(2) Reservas" quando há pedido de troca, horário guardado ou uso para confirmar.
+- **Tabelas grandes** (Usuários, Histórico, Alterações, "Não usadas por professor"): o cabeçalho fica parado ao rolar, e clicar no título da coluna ordena as linhas da página.
+
+### Alterado
+- **Excluir uma reserva é na hora**, sem a janela de confirmação. O aviso no rodapé traz **Desfazer**. Numa série, a janela continua, para perguntar se as seguintes vão junto.
+- **Botões mostram "Aguarde…"** e ficam travados enquanto a página carrega, o que evita reserva ou exclusão em dobro com clique duplo.
+- **Página Reservas:** o card "Hoje" e "Confirme o uso" vêm antes dos números.
+- **Telas vazias** com o próximo passo: "Limpar filtros", "+ Novo usuário", "+ Nova turma", "Ver o mês atual" etc.
+
 ## [2.46.1] - 2026-10-27
 
 ### Corrigido

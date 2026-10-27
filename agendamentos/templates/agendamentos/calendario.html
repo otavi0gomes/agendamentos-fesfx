@@ -14,15 +14,19 @@
 
 <section class="grade grade-4" aria-label="Resumo">
    <div class="cartao indicador"><span class="indicador-rotulo">Hoje</span><span class="indicador-valor" id="total-hoje">{{ total_hoje }}</span></div>
-   <div class="cartao indicador"><span class="indicador-rotulo">No mês exibido</span><span class="indicador-valor" id="total-mes">0</span></div>
+   <div class="cartao indicador"><span class="indicador-rotulo" id="rotulo-periodo">No mês exibido</span><span class="indicador-valor" id="total-mes">0</span></div>
    <div class="cartao indicador"><span class="indicador-rotulo">Total</span><span class="indicador-valor" id="total-geral">{{ total_geral }}</span></div>
 </section>
 
 <section class="cartao mt">
    <div class="calendario-navegacao">
-      <button type="button" class="botao" id="mes-anterior" aria-label="Mês anterior">‹<span class="texto-largo"> Anterior</span></button>
+      <div class="seletor" role="group" aria-label="Visão do calendário">
+         <button type="button" class="seletor-opcao" data-visao-calendario="mes">Mês</button>
+         <button type="button" class="seletor-opcao" data-visao-calendario="semana">Semana</button>
+      </div>
+      <button type="button" class="botao" id="mes-anterior" aria-label="Anterior" data-deslizar="anterior">‹<span class="texto-largo"> Anterior</span></button>
       <h2 id="mes-atual" aria-live="polite"></h2>
-      <button type="button" class="botao" id="mes-proximo" aria-label="Próximo mês"><span class="texto-largo">Próximo </span>›</button>
+      <button type="button" class="botao" id="mes-proximo" aria-label="Próximo" data-deslizar="proximo"><span class="texto-largo">Próximo </span>›</button>
    </div>
    <table class="calendario" id="calendario" data-api="{% url 'api_calendario' %}"{% if pode_ver_todos %} data-todos="{{ ver_todos|yesno:'1,0' }}"{% endif %} aria-busy="false">
       <thead>
@@ -30,6 +34,12 @@
       </thead>
       <tbody id="corpo-calendario"></tbody>
    </table>
+   <ul class="legenda mt" aria-label="Legenda do Calendário">
+      <li><span class="amostra amostra-hoje" aria-hidden="true"></span>Hoje</li>
+      <li><span class="amostra amostra-com-reservas" aria-hidden="true"></span>Com reservas</li>
+      {% if pode_agendar %}<li><span class="amostra amostra-reservavel" aria-hidden="true">+</span>Dá para reservar</li>{% endif %}
+      <li><span class="amostra amostra-fechada" aria-hidden="true"></span>Fechado</li>
+   </ul>
 </section>
 
 <section class="cartao mt" id="detalhes-dia" hidden>

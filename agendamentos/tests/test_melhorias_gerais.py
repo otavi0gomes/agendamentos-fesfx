@@ -140,10 +140,11 @@ class PainelTests(BaseTestCase):
         self.assertContains(resposta, 'js/painel.js')
 
     def test_professor_ve_so_ocupado(self):
-        self.criar_agendamento(data=self.hoje, horario=self.tarde_1, turma='7Q', usuario=self.outro_professor)
+        # Nome que não aparece por acaso nos códigos aleatórios da página (token, nonce)
+        self.criar_agendamento(data=self.hoje, horario=self.tarde_1, turma='Turma Sigilosa', usuario=self.outro_professor)
         self.client.force_login(self.professor)
         resposta = self.client.get(reverse('painel'))
-        self.assertNotContains(resposta, '7Q')
+        self.assertNotContains(resposta, 'Turma Sigilosa')
         self.assertContains(resposta, '<strong>Ocupado</strong>')
 
     def test_precisa_entrar(self):
@@ -283,3 +284,62 @@ class AcessibilidadeTests(BaseTestCase):
         for resposta in (self.client.get(reverse('login')), self.client.get(reverse('agenda_publica'))):
             self.assertContains(resposta, "localStorage.getItem('contraste')")
             self.assertContains(resposta, 'prefers-contrast: more')
+
+
+class MelhoriasDeInterfaceTests(BaseTestCase):
+    """Barra de baixo no celular, atalhos, filtros automáticos, tabelas ordenáveis, legenda, arrastar e contador"""
+
+    def test_barra_de_baixo_e_atalhos_em_toda_pagina(self):
+        self.entrar(self.professor)
+        resposta = self.client.get(reverse('historico'))
+        self.assertContains(resposta, 'class="barra-inferior"')
+        self.assertContains(resposta, 'data-nova-reserva')
+        self.assertContains(resposta, 'id="modal-atalhos"')
+        self.entrar(self.sem_permissao)
+        self.assertNotContains(self.client.get(reverse('historico')), 'data-nova-reserva')
+
+    def test_filtros_automaticos_e_tabelas_ordenaveis(self):
+        self.entrar(self.admin)
+        self.assertContains(self.client.get(reverse('home')), 'data-filtro-automatico')
+        usuarios = self.client.get(reverse('lista_usuarios'))
+        self.assertContains(usuarios, 'data-filtro-automatico')
+        self.assertContains(usuarios, 'data-ordenavel')
+        self.assertContains(usuarios, 'tabela-longa')
+
+    def test_agenda_tem_legenda_setas_e_reserva_arrastavel(self):
+        self.criar_agendamento(data=self.daqui_5, horario=self.manha_2)
+        self.entrar(self.professor)
+        resposta = self.client.get(reverse('disponibilidade'), {'data': self.daqui_5.isoformat()})
+        self.assertContains(resposta, 'Legenda da Agenda')
+        self.assertContains(resposta, 'data-deslizar="anterior"')
+        self.assertContains(resposta, 'draggable="true"')
+        self.assertContains(resposta, '?parcial=1')
+
+    def test_mover_reserva_pela_edicao_parcial(self):
+        reserva = self.criar_agendamento(data=self.daqui_5, horario=self.manha_2)
+        self.entrar(self.professor)
+        resposta = self.client.post(f"{reverse('editar_agendamento', args=[reserva.pk])}?parcial=1", {
+            'data': self.daqui_5.isoformat(), 'ambiente': self.sala.pk, 'horario': self.manha_3.pk,
+            'turma': reserva.turma_id, 'aula': reserva.aula, 'unidades': 1})
+        self.assertEqual(resposta.json(), {'ok': True})
+        reserva.refresh_from_db()
+        self.assertEqual((reserva.ambiente, reserva.horario), (self.sala, self.manha_3))
+
+    def test_calendario_tem_visao_de_semana(self):
+        self.entrar(self.professor)
+        resposta = self.client.get(reverse('calendario'))
+        self.assertContains(resposta, 'data-visao-calendario="semana"')
+        self.assertContains(resposta, 'Legenda do Calendário')
+
+    def test_contador_de_pendencias_no_titulo(self):
+        from datetime import timedelta
+        self.criar_agendamento(data=self.hoje - timedelta(days=1))  # aula passada sem "Usei/Não usei"
+        self.entrar(self.professor)
+        self.assertContains(self.client.get(reverse('home')), '<title>(1) Reservas · CSFX</title>', html=False)
+        self.entrar(self.outro_professor)
+        self.assertContains(self.client.get(reverse('home')), '<title>Reservas · CSFX</title>', html=False)
+
+    def test_tela_vazia_oferece_o_proximo_passo(self):
+        self.entrar(self.admin)
+        resposta = self.client.get(reverse('lista_usuarios'), {'busca': 'ninguém com esse nome'})
+        self.assertContains(resposta, 'Limpar filtros')

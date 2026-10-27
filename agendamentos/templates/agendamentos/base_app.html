@@ -83,6 +83,8 @@
    {% block conteudo %}{% endblock %}
 </main>
 
-<footer class="rodape">Sistema de Agendamentos · CSFX</footer>
+<footer class="rodape">Sistema de Agendamentos · CSFX <button type="button" class="botao-link" data-abrir-modal="modal-atalhos">Atalhos de teclado (?)</button></footer>
+{% include 'agendamentos/partials/barra_inferior.html' %}
+{% include 'agendamentos/partials/modal_atalhos.html' %}
 {% if uso_obrigatorio %}{% include 'agendamentos/partials/modal_confirmar_uso.html' %}{% endif %}
 {% endblock %}
