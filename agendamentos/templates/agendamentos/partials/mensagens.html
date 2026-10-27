@@ -1,5 +1,5 @@
 {% if messages %}
-<div class="mensagens" role="status" aria-live="polite">
+<div class="mensagens{% if flutuante %} mensagens-flutuantes{% endif %}" role="status" aria-live="polite"{% if flutuante %} data-mensagens-flutuantes{% endif %}>
    {% for message in messages %}
    <div class="mensagem mensagem-{{ message.level_tag|default:'info' }}">
       <span class="mensagem-texto">{{ message }}</span>

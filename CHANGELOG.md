@@ -6,6 +6,12 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.45.0] - 2026-10-27
+
+### Alterado
+- **A página não volta mais para o topo depois de uma ação** (salvar, excluir, marcar uso, aceitar troca etc.): quando a ação volta para a mesma página, ela abre no mesmo ponto em que a pessoa estava.
+- **Mensagens no rodapé da tela:** o aviso da ação ("Reserva excluída", "Configurações salvas"...) aparece fixo no rodapé, por cima da página, em vez de no topo. Os de sucesso e informação somem sozinhos em 6 segundos (param enquanto o mouse está em cima); os de erro e atenção, e os que têm botão (como "Desfazer"), ficam até a pessoa fechar. Os avisos fixos de cada página (ex.: dia fechado na Agenda) continuam no lugar.
+
 ## [2.44.0] - 2026-10-27
 
 ### Alterado

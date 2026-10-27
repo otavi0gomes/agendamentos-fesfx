@@ -1215,3 +1215,11 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
 .lista-professores-turma { max-height: 22rem; overflow-y: auto; border: 1px solid var(--borda); border-radius: var(--raio);
    padding: .5rem .75rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .25rem .75rem; }
 .mb-pequena { margin-bottom: .4rem; }
+
+/* Mensagens das ações: fixas no rodapé da tela, por cima da página */
+.mensagens-flutuantes {
+   position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); z-index: 150;
+   width: min(560px, calc(100% - 2rem)); margin: 0; pointer-events: none;
+}
+.mensagens-flutuantes .mensagem { pointer-events: auto; box-shadow: 0 8px 24px rgba(16, 38, 70, .18); background-clip: padding-box; }
+@media print { .mensagens-flutuantes { display: none; } }

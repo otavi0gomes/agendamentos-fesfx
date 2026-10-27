@@ -170,11 +170,53 @@
    document.addEventListener('click', function (evento) {
       var botao = evento.target.closest('.mensagem-fechar');
       if (!botao) return;
-      var mensagem = botao.closest('.mensagem');
+      fecharMensagem(botao.closest('.mensagem'));
+   });
+
+   function fecharMensagem(mensagem) {
+      if (!mensagem || !mensagem.isConnected) return;
       if (semAnimacao()) { mensagem.remove(); return; }
       mensagem.classList.add('saindo');
       setTimeout(function () { mensagem.remove(); }, 180);
+   }
+
+   // ----- Mensagens no rodapé: as de sucesso e informação somem sozinhas -----
+   document.querySelectorAll('[data-mensagens-flutuantes] .mensagem-success, [data-mensagens-flutuantes] .mensagem-info')
+      .forEach(function (mensagem) {
+         if (mensagem.querySelector('.mensagem-acao')) return;  // ex.: "Desfazer" fica até a pessoa fechar
+         var tempo = null;
+         function agendar() { tempo = setTimeout(function () { fecharMensagem(mensagem); }, 6000); }
+         mensagem.addEventListener('mouseenter', function () { clearTimeout(tempo); });
+         mensagem.addEventListener('mouseleave', agendar);
+         mensagem.addEventListener('focusin', function () { clearTimeout(tempo); });
+         agendar();
+      });
+
+   // ----- Depois de uma ação, a página volta ao mesmo ponto (em vez de ir para o topo) -----
+   var CHAVE_ROLAGEM = 'rolagem-depois-da-acao';
+   document.addEventListener('submit', function (evento) {
+      var form = evento.target;
+      // Formulários tratados pelo JavaScript (sem recarregar) não precisam
+      if (evento.defaultPrevented || (form.getAttribute('method') || '').toLowerCase() !== 'post') return;
+      try {
+         sessionStorage.setItem(CHAVE_ROLAGEM, JSON.stringify({
+            caminho: location.pathname, y: window.scrollY, quando: Date.now(),
+         }));
+      } catch (erro) { /* navegador sem sessionStorage: a página só abre no topo */ }
    });
+   (function voltarAoPonto() {
+      var salvo = null;
+      try {
+         salvo = JSON.parse(sessionStorage.getItem(CHAVE_ROLAGEM) || 'null');
+         sessionStorage.removeItem(CHAVE_ROLAGEM);
+      } catch (erro) { return; }
+      // Só se a ação voltou para a mesma página, e há pouco tempo
+      if (!salvo || salvo.caminho !== location.pathname || Date.now() - salvo.quando > 60000) return;
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      window.scrollTo(0, salvo.y);
+      // Partes desenhadas depois (ex.: grade da Agenda) podem mudar a altura: tenta de novo ao terminar
+      window.addEventListener('load', function () { window.scrollTo(0, salvo.y); });
+   })();
 
    // ----- Janelas modais -----
    var ultimoFoco = null;

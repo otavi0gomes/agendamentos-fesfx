@@ -77,7 +77,8 @@
 </div>
 
 <main class="pagina {% block classe_pagina %}{% endblock %}" id="conteudo" tabindex="-1">
-   {% include 'agendamentos/partials/mensagens.html' %}
+   {# Mensagens das ações: no rodapé da tela, por cima da página (a página fica onde estava) #}
+   {% include 'agendamentos/partials/mensagens.html' with flutuante=True %}
    {% block conteudo %}{% endblock %}
 </main>
 

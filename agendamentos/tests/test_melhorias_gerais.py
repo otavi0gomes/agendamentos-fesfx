@@ -247,3 +247,20 @@ class SaudacaoTests(BaseTestCase):
         self.client.force_login(self.professor)
         resposta = self.client.get(reverse('home'))
         self.assertContains(resposta, '<h1>Olá, Beatriz! Bom dia.</h1>')  # o relógio dos testes marca 06:30
+
+
+class MensagensNoRodapeTests(BaseTestCase):
+    """As mensagens das ações aparecem fixas no rodapé da tela (a página não volta ao topo)"""
+
+    def test_mensagem_da_acao_vem_flutuante(self):
+        reserva = self.criar_agendamento()
+        self.entrar(self.professor)
+        resposta = self.client.post(reverse('deletar_agendamento', args=[reserva.pk]), follow=True)
+        self.assertContains(resposta, 'class="mensagens mensagens-flutuantes"')
+        self.assertContains(resposta, 'data-mensagens-flutuantes')
+
+    def test_avisos_fixos_da_pagina_continuam_no_lugar(self):
+        # Ex.: o aviso de contas aguardando, em Usuários, não é mensagem de ação
+        self.entrar(self.admin)
+        resposta = self.client.get(reverse('lista_usuarios'))
+        self.assertNotContains(resposta, 'mensagens-flutuantes')
