@@ -87,7 +87,7 @@
    document.addEventListener('keydown', function (evento) {
       var acao = L.acaoDoAtalho({
          key: evento.key, ctrl: evento.ctrlKey, meta: evento.metaKey, alt: evento.altKey,
-         digitando: !!evento.target.closest('input, textarea, select, [contenteditable]'),
+         digitando: !!(evento.target.closest && evento.target.closest('input, textarea, select, [contenteditable]')),
          modalAberto: !!document.querySelector('.modal.aberto'),
       });
       if (acao === 'busca') {

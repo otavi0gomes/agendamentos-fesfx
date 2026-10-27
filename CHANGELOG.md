@@ -6,6 +6,20 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.46.1] - 2026-10-27
+
+### Corrigido
+Revisão da interface. Foram abertas mais de 600 páginas com os quatro papéis, conferidos erros de JavaScript e páginas mais largas que a tela, no computador e no celular.
+- **Menu do usuário:**
+  - o interruptor de alto contraste passava da borda do menu e aparecia sem o trilho, porque o estilo dos itens do menu valia também para ele;
+  - os rótulos "Alto contraste" e "Tamanho da letra" quebravam em duas linhas.
+- **Meu perfil no celular:** um e-mail comprido deixava a página mais larga que a tela. Agora ele quebra, inclusive no cabeçalho do menu.
+- **Letra grande ou maior no celular:**
+  - em Reservas, "Meus/Todos + Nova reserva + ⋮" passava da tela; agora o botão vira "+ Nova" e a linha quebra se precisar;
+  - em Relatórios, os filtros passavam da tela; agora ficam um embaixo do outro.
+- **Calendário:** o mês nos detalhes do dia saía com maiúscula ("27 de Outubro"); agora sai "27 de outubro".
+- Atalhos de teclado da página Reservas: protegidos contra um erro quando a tecla não vem de um elemento da página.
+
 ## [2.46.0] - 2026-10-27
 
 ### Adicionado

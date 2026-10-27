@@ -132,24 +132,25 @@ p { margin: 0 0 .75rem; }
 .menu-usuario-botao[aria-expanded="true"] .icone-seta { transform: rotate(180deg); }
 .menu-usuario-lista {
    position: absolute; right: 0; top: calc(100% + .4rem); z-index: 60;
-   min-width: 220px; padding: .35rem;
+   min-width: 15.5rem; padding: .35rem;
    background: var(--superficie); border: 1px solid var(--borda);
    border-radius: var(--raio); box-shadow: 0 12px 30px rgba(16, 38, 70, .16);
    display: flex; flex-direction: column;
 }
 .menu-usuario-cabecalho { padding: .5rem .65rem .6rem; border-bottom: 1px solid var(--borda); margin-bottom: .3rem; display: grid; gap: .1rem; }
 .menu-usuario-cabecalho strong { font-size: .92rem; }
-.menu-usuario-cabecalho span { font-size: .78rem; color: var(--texto-suave); }
-.menu-usuario-lista a, .menu-usuario-lista button {
+.menu-usuario-cabecalho span { font-size: .78rem; color: var(--texto-suave); overflow-wrap: anywhere; }
+/* Só os links e o "Sair": os botões de Acessibilidade têm o estilo deles */
+.menu-usuario-lista > a, .menu-usuario-lista form button {
    display: block; width: 100%; text-align: left;
    padding: .5rem .65rem; border-radius: var(--raio-pequeno);
    font: inherit; font-size: .92rem; color: var(--texto); text-decoration: none;
    background: none; border: 0; cursor: pointer;
 }
-.menu-usuario-lista a:hover, .menu-usuario-lista button:hover { background: var(--superficie-2); }
+.menu-usuario-lista > a:hover, .menu-usuario-lista form button:hover { background: var(--superficie-2); }
 .menu-usuario-lista a.ativo { color: var(--cor-primaria); background: var(--cor-primaria-suave); }
 .menu-usuario-lista form { margin-top: .3rem; padding-top: .3rem; border-top: 1px solid var(--borda); }
-.menu-usuario-lista button { color: var(--cor-perigo); }
+.menu-usuario-lista form button { color: var(--cor-perigo); }
 .relogio { font-variant-numeric: tabular-nums; font-weight: 600; font-size: .9rem; color: var(--texto-suave); }
 
 .topo .botao-menu { display: none; }
@@ -823,9 +824,9 @@ fieldset.campo legend { margin-bottom: .35rem; padding: 0; }
 
 /* ---------- Dados do perfil ---------- */
 
-.lista-dados { display: grid; grid-template-columns: auto 1fr; gap: .4rem 1rem; margin: 0; font-size: .92rem; }
+.lista-dados { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .4rem 1rem; margin: 0; font-size: .92rem; }
 .lista-dados dt { color: var(--texto-suave); }
-.lista-dados dd { margin: 0; }
+.lista-dados dd { margin: 0; overflow-wrap: anywhere; } /* e-mail comprido quebra em vez de alargar a página */
 
 .rodape { text-align: center; color: var(--texto-suave); font-size: .8rem; padding: 1.5rem 1rem; }
 
@@ -1343,6 +1344,7 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
 .acessibilidade { display: grid; gap: .5rem; padding: .5rem .75rem; border-top: 1px solid var(--borda); }
 .acessibilidade-titulo { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--texto-suave); }
 .acessibilidade-linha { display: flex; align-items: center; justify-content: space-between; gap: .75rem; font-size: .88rem; }
+.acessibilidade-linha > span { white-space: nowrap; }
 .tamanhos-letra { display: inline-flex; border: 1px solid var(--borda); border-radius: var(--raio-pequeno); overflow: hidden; }
 .tamanhos-letra button {
    border: 0; background: var(--superficie); color: var(--texto); cursor: pointer;
@@ -1365,3 +1367,12 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
 .interruptor[aria-checked="true"]::after { background: var(--superficie); transform: translate(1.05rem, -50%); }
 .acessibilidade-perfil .acessibilidade { border-top: 0; padding: .5rem 0 0; max-width: 22rem; }
 .acessibilidade-perfil .acessibilidade-titulo { display: none; }
+
+/* Letra grande ou maior no celular: o que ficava lado a lado passa a caber */
+.filtros > * { min-width: 0; }
+.filtros input, .filtros select { min-width: 0; max-width: 100%; }
+@media (max-width: 640px) {
+   :root[data-letra] .filtros, :root[data-letra] .filtros.filtros-5 { grid-template-columns: 1fr; }
+   :root[data-letra] .texto-nova-reserva { display: none; }   /* "+ Nova" */
+   :root[data-letra="maior"] .acoes-reservas { flex-wrap: wrap; }
+}
