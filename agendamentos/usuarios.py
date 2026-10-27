@@ -5,6 +5,10 @@ preenchido automaticamente com o e-mail e nunca é pedido nem mostrado.
 """
 
 
+# E-mail provisório de quem foi cadastrado só com o nome (comando importar_professores): não recebe nada
+DOMINIO_PROVISORIO = 'email-pendente.invalid'
+
+
 def normalizar_email(email):
     return (email or '').strip().lower()
 

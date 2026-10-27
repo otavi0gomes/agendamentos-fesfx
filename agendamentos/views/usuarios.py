@@ -23,6 +23,7 @@ from ..services import contas
 from ..utils import exibir_erros_formulario, normalizar_texto
 
 ROTULOS_PAPEL = dict(PAPEIS)
+from ..usuarios import DOMINIO_PROVISORIO
 
 
 def superusuario_obrigatorio(view):
@@ -51,6 +52,9 @@ def _usuarios_filtrados(filtro, busca):
         usuarios = usuarios.filter(is_superuser=True, is_active=True)
     elif filtro == 'desativados':
         usuarios = usuarios.filter(is_active=False).exclude(perfil__email_confirmado=False)
+    elif filtro == 'sem_email':
+        # Importados só com o nome (importar_professores): falta o e-mail de verdade
+        usuarios = usuarios.filter(email__iendswith='@' + DOMINIO_PROVISORIO)
     if busca:
         termo = normalizar_texto(busca)
         ids = [u.pk for u in User.objects.only('pk', 'first_name', 'last_name', 'email')
@@ -86,6 +90,7 @@ def lista_usuarios(request):
             'outros_grupos': [g.name for g in usuario.groups.all() if g.name != settings.GRUPO_PROFESSORES],
         })
     pendentes = _usuarios_filtrados('pendentes', '').count()
+    sem_email = User.objects.filter(email__iendswith='@' + DOMINIO_PROVISORIO).count()
     return render(request, 'agendamentos/usuarios/lista.html', {
         'pagina': pagina,
         'linhas': linhas,
@@ -95,7 +100,8 @@ def lista_usuarios(request):
         'filtros': [
             ('', 'Todos'), ('pendentes', f'Aguardando liberação ({pendentes})'), ('professores', 'Professores'),
             ('coordenacao', 'Coordenação'), ('administradores', 'Administradores'), ('desativados', 'Desativados'),
-        ],
+        ] + ([('sem_email', f'Falta o e-mail ({sem_email})')] if sem_email else []),
+        'dominio_provisorio': '@' + DOMINIO_PROVISORIO,
     })
 
 

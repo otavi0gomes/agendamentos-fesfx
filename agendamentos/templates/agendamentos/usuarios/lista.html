@@ -69,7 +69,7 @@
                   <a href="{% url 'editar_usuario' u.pk %}">{% firstof u.get_full_name u.email %}</a>
                   {% if u.pk == user.pk %}<span class="etiqueta etiqueta-neutra">você</span>{% endif %}
                </td>
-               <td>{{ u.email|default:"—" }}</td>
+               <td>{% if dominio_provisorio in u.email %}<span class="etiqueta etiqueta-aviso" title="Importado só com o nome: coloque o e-mail para a pessoa poder entrar">Falta o e-mail</span>{% else %}{{ u.email|default:"—" }}{% endif %}</td>
                <td>
                   <span class="etiqueta etiqueta-papel-{{ linha.papel }}">{{ linha.rotulo_papel }}</span>
                   {% for g in linha.outros_grupos %}<span class="etiqueta etiqueta-neutra">{{ g }}</span>{% endfor %}

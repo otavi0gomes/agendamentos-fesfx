@@ -6,6 +6,15 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.42.0] - 2026-10-27
+
+### Adicionado
+- **Comando `importar_professores`:** cadastra os professores a partir de um arquivo de texto, um por linha (só o nome ou "nome; e-mail"). Arruma o nome (Ana Maria de Souza), coloca no grupo Professores e não duplica: rodar de novo atualiza, e com o e-mail certo troca o provisório. Quem vem sem e-mail ganha um provisório (`...@email-pendente.invalid`, que não recebe nada) e só entra depois que o administrador colocar o e-mail em Usuários. Nenhum e-mail é enviado. `--mostrar` só mostra o que faria.
+- **Usuários:** as contas sem e-mail aparecem com a etiqueta **Falta o e-mail**, e o filtro "Falta o e-mail (N)" lista só elas.
+
+### Para publicar
+- Sem migração. Para cadastrar os professores no site: envie o arquivo com os nomes ao PythonAnywhere e rode `python manage.py importar_professores professores.txt` (backup antes). O arquivo tem dados pessoais: não coloque no git.
+
 ## [2.41.0] - 2026-10-27
 
 ### Adicionado

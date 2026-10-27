@@ -1204,3 +1204,6 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
 .lista-opcoes-troca { display: grid; gap: .4rem; }
 .opcao-troca { align-items: flex-start; padding: .5rem .6rem; border: 1px solid var(--borda); border-radius: var(--raio); }
 .opcao-troca:has(input:checked) { border-color: var(--cor-primaria); background: var(--cor-primaria-suave); }
+
+/* Usuários: conta importada só com o nome */
+.etiqueta-aviso { background: var(--cor-aviso-suave); color: var(--cor-aviso); }
