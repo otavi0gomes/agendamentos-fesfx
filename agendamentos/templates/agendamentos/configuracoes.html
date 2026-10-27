@@ -52,6 +52,15 @@
       </div>
       {% include 'agendamentos/partials/campo.html' with campo=form.prazo_lista_espera %}
 
+      <h2>Ligar os computadores</h2>
+      <div class="campo">
+         <label class="caixa-selecao">{{ form.ligar_computadores }} {{ form.ligar_computadores.label|capfirst }}</label>
+         <span class="campo-ajuda">{{ form.ligar_computadores.help_text }}
+            {% if not wol_chave %}<strong>Falta a chave WOL_CHAVE no .env</strong> (veja docs/LIGAR_COMPUTADORES.md).{% endif %}
+            {{ ambientes_com_computadores }} ambiente{{ ambientes_com_computadores|pluralize }} com computadores cadastrados.</span>
+      </div>
+      {% include 'agendamentos/partials/campo.html' with campo=form.minutos_ligar_antes %}
+
       <h2>Página pública</h2>
       <div class="campo">
          <label class="caixa-selecao">{{ form.agenda_publica }} {{ form.agenda_publica.label|capfirst }}</label>

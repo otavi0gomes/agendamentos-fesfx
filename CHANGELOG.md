@@ -6,6 +6,16 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.41.0] - 2026-10-27
+
+### Adicionado
+- **Troca de horário entre professores:** na Agenda, o horário reservado por outro professor tem o link **Propor troca**. O professor escolhe uma reserva sua para oferecer (as do mesmo dia primeiro) e pode deixar um recado; o outro recebe um e-mail e vê o pedido na página Reservas, com **Aceitar** e **Recusar**. Aceita, as duas reservas trocam de dia, horário e ambiente na hora; cada uma continua com a turma e a aula dela, e a troca entra no histórico das duas. Quem propõe não vê o nome do outro antes (o professor continua vendo só "Reservado"). Só ambientes comuns, aulas que ainda não começaram e uma reserva em um pedido aberto por vez. O pedido deixa de valer se uma das reservas mudar, for excluída ou trocada em outro pedido. Se a turma ou o professor já estiver em outro ambiente no horário novo, o sistema pede "Propor mesmo assim".
+- **Ligar os computadores antes da aula (Wake-on-LAN):** em Configurações → Ambientes, cada ambiente ganha a lista dos computadores (endereço MAC, um por linha). Em Configurações → Regras, a opção nova manda o sinal de ligar alguns minutos antes de cada aula reservada (padrão 10). Com o site fora da escola, o programa `scripts/ligar_computadores.py` roda num computador da escola e pergunta ao site o que ligar (endereço `/api/computadores-para-ligar/`, protegido pela chave `WOL_CHAVE`). Com o servidor na escola, basta o comando `python manage.py ligar_computadores`. Passo a passo em `docs/LIGAR_COMPUTADORES.md`.
+
+### Para publicar
+- Migração **0029**: pedidos de troca, a lista de computadores dos ambientes e os dois campos novos das Configurações. Faça o backup antes.
+- Para ligar os computadores, crie a `WOL_CHAVE` no `.env` (opcional; sem ela, o endereço da API não existe).
+
 ## [2.40.0] - 2026-10-27
 
 ### Adicionado

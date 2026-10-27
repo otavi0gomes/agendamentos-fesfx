@@ -16,7 +16,8 @@ class ConfiguracaoForm(forms.ModelForm):
     class Meta:
         model = Configuracao
         fields = ('reserva_max_dias', 'horario_bloqueia_ao_iniciar', 'noturno_ativo', 'lembrete_vespera', 'dias_fechados', 'ambiente_padrao',
-                  'cadastro_dominios', 'agenda_publica', 'confirmar_uso_no_login', 'prazo_lista_espera')
+                  'cadastro_dominios', 'agenda_publica', 'confirmar_uso_no_login', 'prazo_lista_espera',
+                  'ligar_computadores', 'minutos_ligar_antes')
         widgets = {'cadastro_dominios': forms.TextInput(attrs={'placeholder': 'csfx.com.br'})}
 
     def __init__(self, *args, **kwargs):
@@ -27,9 +28,14 @@ class ConfiguracaoForm(forms.ModelForm):
         # Em branco volta ao padrão (1 hora)
         self.fields['prazo_lista_espera'].required = False
         self.fields['prazo_lista_espera'].widget.attrs.update({'min': 15, 'max': 240, 'step': 5})
+        self.fields['minutos_ligar_antes'].required = False
+        self.fields['minutos_ligar_antes'].widget.attrs.update({'min': 5, 'max': 60})
 
     def clean_prazo_lista_espera(self):
         return self.cleaned_data.get('prazo_lista_espera') or 60
+
+    def clean_minutos_ligar_antes(self):
+        return self.cleaned_data.get('minutos_ligar_antes') or 10
 
     def clean_dias_fechados(self):
         dias = sorted(set(self.cleaned_data['dias_fechados']))
@@ -57,15 +63,25 @@ class AmbienteForm(forms.ModelForm):
 
     class Meta:
         model = Ambiente
-        fields = ('nome', 'capacidade', 'unidades', 'descricao')
+        fields = ('nome', 'capacidade', 'unidades', 'descricao', 'computadores')
         labels = {'nome': 'Nome', 'capacidade': 'Capacidade (lugares)', 'unidades': 'Unidades (equipamento)',
-                  'descricao': 'Descrição'}
+                  'descricao': 'Descrição', 'computadores': 'Computadores (para ligar antes da aula)'}
         help_texts = {'unidades': 'Só para equipamentos divididos entre turmas (ex.: 30 notebooks). '
                                   'Deixe vazio para um ambiente comum, com uma reserva por horário.'}
         widgets = {
             'nome': forms.TextInput(attrs={'placeholder': 'Ex.: Laboratório de Informática 2'}),
             'descricao': forms.Textarea(attrs={'rows': 2, 'placeholder': 'Opcional: equipamentos, observações...'}),
+            'computadores': forms.Textarea(attrs={'rows': 3, 'placeholder': 'PC01 00:1A:2B:3C:4D:5E'}),
         }
+
+    def clean_computadores(self):
+        from .services.wol import linhas_invalidas
+        texto = self.cleaned_data.get('computadores', '').strip()
+        erradas = linhas_invalidas(texto)
+        if erradas:
+            raise forms.ValidationError(f'Sem endereço MAC reconhecível: {", ".join(erradas[:3])}. '
+                                        'Use o formato 00:1A:2B:3C:4D:5E (um por linha).')
+        return texto
 
     def clean_nome(self):
         nome = ' '.join(self.cleaned_data['nome'].split())

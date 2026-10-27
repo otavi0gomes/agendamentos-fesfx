@@ -237,6 +237,11 @@ AGENDA_PUBLICA = env_bool('AGENDA_PUBLICA', True)
 CONFIRMAR_USO_NO_LOGIN = env_bool('CONFIRMAR_USO_NO_LOGIN', True)
 # Lista de espera: minutos que um horário liberado fica guardado para o primeiro da fila
 PRAZO_LISTA_ESPERA = int(os.environ.get('PRAZO_LISTA_ESPERA', '60'))
+# Ligar os computadores antes da aula (Wake-on-LAN); Configurações → Regras vale mais
+LIGAR_COMPUTADORES = os.environ.get('LIGAR_COMPUTADORES', 'False').lower() in ('1', 'true', 'sim', 'yes')
+MINUTOS_LIGAR_ANTES = int(os.environ.get('MINUTOS_LIGAR_ANTES', '10'))
+# Chave que o programa scripts/ligar_computadores.py usa para perguntar ao site o que ligar (vazio = desligado)
+WOL_CHAVE = os.environ.get('WOL_CHAVE', '')
 
 # Ambiente que já vem escolhido na nova reserva (código do ambiente)
 AMBIENTE_PADRAO = os.environ.get('AMBIENTE_PADRAO', 'LAB_INFO')
@@ -246,4 +251,4 @@ GRUPO_PROFESSORES = 'Professores'
 
 # Versão do sistema (ver CHANGELOG.md). Vai no endereço do CSS/JS para o
 # navegador baixar os arquivos novos a cada versão em vez de usar o cache.
-VERSAO = '2.40.0'
+VERSAO = '2.41.0'

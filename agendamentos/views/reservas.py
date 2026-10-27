@@ -24,7 +24,7 @@ from ..permissoes import pode_agendar, pode_alterar, pode_excluir
 from ..services import avisos, historico
 from ..usuarios import nome_exibicao, primeiro_nome, saudacao
 from ..ocupacao import cabe, guardados, proxima_vaga, travar, uso_dos_horarios
-from ..services import lista_espera
+from ..services import lista_espera, trocas
 from ..utils import requisicao_ajax
 
 from .comum import _aplicar_filtros, _criar, _escopo, _parse_data, _voltar_seguro
@@ -332,6 +332,9 @@ def home_agendamento(request):
         'card_hoje': _card_de_hoje(request),
         # Lista de espera: horários guardados para a pessoa, esperando a resposta
         'ofertas': lista_espera.abertas_de(request.user),
+        # Troca de horário: pedidos para responder e os enviados
+        'trocas_recebidas': trocas.recebidos(request.user),
+        'trocas_enviadas': trocas.enviados(request.user),
         # Usei / Não usei: as aulas recentes da pessoa ainda sem resposta
         **_confirmar_uso(request.user),
         # Ações em lote (só o administrador): para quem dá para passar as reservas

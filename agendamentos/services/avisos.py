@@ -211,3 +211,42 @@ def avisar_exclusao(agendamentos, autor):
             f'no Sistema de Agendamentos CSFX:\n\n{lista}\n\n'
             'O horário ficou livre. Se precisar dele, faça uma nova reserva.\n',
         )
+
+
+def _lugar(agendamento):
+    return f'{agendamento.data:%d/%m/%Y}, {agendamento.horario} ({agendamento.ambiente.nome})'
+
+
+def avisar_pedido_troca(pedido):
+    """Troca de horário: o outro professor propôs trocar uma reserva dele pela sua"""
+    dono = pedido.destinatario
+    recado = f'\nRecado: "{pedido.recado}"\n' if pedido.recado else ''
+    endereco = link(reverse('home'))
+    _enviar(
+        dono,
+        f'{nome_exibicao(pedido.solicitante)} quer trocar de horário com você',
+        f'Olá{", " + dono.first_name if dono.first_name else ""}!\n\n'
+        f'{nome_exibicao(pedido.solicitante)} propôs uma troca de horário:\n\n'
+        f'- Você fica com: {_lugar(pedido.oferecida)}\n'
+        f'- {nome_exibicao(pedido.solicitante)} fica com a sua: {_lugar(pedido.pedida)} '
+        f'({pedido.pedida.turma}, {pedido.pedida.aula})\n'
+        f'{recado}\nCada reserva continua com a turma e a aula dela; só trocam o dia, o horário e o ambiente.\n'
+        'Na página Reservas aparecem os botões "Aceitar" e "Recusar".\n'
+        + (f'\nEntre aqui: {endereco}\n' if endereco else ''),
+        sempre=True,  # pede uma resposta da pessoa
+    )
+
+
+def avisar_resposta_troca(pedido, aceito):
+    """Quem propôs a troca fica sabendo da resposta"""
+    pessoa = pedido.solicitante
+    ola = f'Olá{", " + pessoa.first_name if pessoa.first_name else ""}!\n\n'
+    if aceito:
+        a = pedido.oferecida
+        corpo = (f'{ola}A troca de horário foi aceita. A sua reserva ({a.turma}, {a.aula}) agora é em '
+                 f'{_lugar(a)}.\n\n' + CONVITE)
+        _enviar(pessoa, 'Troca de horário aceita', corpo, [anexo([a])], sempre=True)
+    else:
+        corpo = (f'{ola}O pedido de troca pelo horário {_lugar(pedido.pedida)} foi recusado. '
+                 f'A sua reserva continua em {_lugar(pedido.oferecida)}.\n')
+        _enviar(pessoa, 'Troca de horário recusada', corpo, sempre=True)

@@ -21,6 +21,12 @@ class Ambiente(models.Model):
         help_text='Só para equipamentos (ex.: 30 notebooks). Vazio: uma reserva por horário.',
     )
     descricao = models.TextField(blank=True)
+    # Ligar os computadores antes da aula (Wake-on-LAN): o endereço MAC de cada um, um por linha
+    computadores = models.TextField(
+        'computadores (endereços MAC)', blank=True,
+        help_text='Um por linha, ex.: 00:1A:2B:3C:4D:5E. Pode ter um nome antes (PC01 00:1A:...). '
+                  'Usado para ligar os computadores antes das aulas reservadas.',
+    )
     ativo = models.BooleanField(default=True, help_text='Ambientes inativos não aparecem para novas reservas')
 
     class Meta:
@@ -34,6 +40,11 @@ class Ambiente(models.Model):
     @property
     def eh_equipamento(self):
         return bool(self.unidades)
+
+    def lista_macs(self):
+        """Os endereços MAC da lista de computadores, no formato AA:BB:CC:DD:EE:FF"""
+        from .services.wol import macs_do_texto
+        return macs_do_texto(self.computadores)
 
     @property
     def total_unidades(self):
@@ -194,6 +205,16 @@ class Configuracao(models.Model):
         validators=[MinValueValidator(15), MaxValueValidator(240)],
         help_text='Quando um horário libera, fica guardado esse tempo para o primeiro da fila '
                   '(ou até a aula começar). De 15 a 240 minutos.',
+    )
+    ligar_computadores = models.BooleanField(
+        'ligar os computadores antes da aula', default=False,
+        help_text='Manda o sinal de ligar (Wake-on-LAN) aos computadores do ambiente antes de cada aula reservada. '
+                  'Os endereços ficam em Ambientes; precisa do programa de ligar rodando num computador da escola.',
+    )
+    minutos_ligar_antes = models.PositiveSmallIntegerField(
+        'ligar quantos minutos antes', default=10,
+        validators=[MinValueValidator(5), MaxValueValidator(60)],
+        help_text='De 5 a 60 minutos.',
     )
     agenda_publica = models.BooleanField(
         'mostrar os horários sem login', default=True,
@@ -421,9 +442,10 @@ class HistoricoReserva(models.Model):
     """Quem criou, alterou, passou para outro professor, excluiu ou restaurou uma reserva"""
 
     CRIADA, ALTERADA, TRANSFERIDA, EXCLUIDA, RESTAURADA = 'criada', 'alterada', 'transferida', 'excluida', 'restaurada'
+    TROCADA = 'trocada'
     ACOES = [
         (CRIADA, 'Criada'), (ALTERADA, 'Alterada'), (TRANSFERIDA, 'Passada para outro professor'),
-        (EXCLUIDA, 'Excluída'), (RESTAURADA, 'Restaurada'),
+        (EXCLUIDA, 'Excluída'), (RESTAURADA, 'Restaurada'), (TROCADA, 'Trocada com outro professor'),
     ]
 
     # Continua no histórico depois que a reserva é excluída (a ligação fica vazia)
@@ -491,4 +513,45 @@ class OfertaHorario(models.Model):
 
     def __str__(self):
         return f'{self.usuario} — {self.ambiente} {self.data:%d/%m/%Y} {self.horario} ({self.get_situacao_display()})'
+
+
+class PedidoTroca(models.Model):
+    """Troca de horário entre professores: "troco a minha reserva pela sua".
+
+    Aceito, as duas reservas trocam de dia, horário e ambiente; cada uma fica com a turma, a aula e o
+    professor dela. O "lugar" de cada reserva no pedido guarda onde ela estava: se mudar, o pedido não vale.
+    """
+
+    PENDENTE = 'PENDENTE'
+    ACEITA = 'ACEITA'
+    RECUSADA = 'RECUSADA'
+    CANCELADA = 'CANCELADA'
+    INVALIDA = 'INVALIDA'
+    SITUACOES = [(PENDENTE, 'Aguardando resposta'), (ACEITA, 'Aceita'), (RECUSADA, 'Recusada'),
+                 (CANCELADA, 'Cancelada'), (INVALIDA, 'Não vale mais')]
+
+    oferecida = models.ForeignKey(Agendamento, on_delete=models.CASCADE, related_name='trocas_propostas',
+                                  help_text='A reserva de quem propôs')
+    pedida = models.ForeignKey(Agendamento, on_delete=models.CASCADE, related_name='trocas_recebidas',
+                               help_text='A reserva que a pessoa quer')
+    solicitante = models.ForeignKey(User, on_delete=models.CASCADE, related_name='trocas_feitas')
+    destinatario = models.ForeignKey(User, on_delete=models.CASCADE, related_name='trocas_para_responder')
+    recado = models.CharField(max_length=200, blank=True)
+    lugar_oferecida = models.CharField(max_length=40, editable=False)
+    lugar_pedida = models.CharField(max_length=40, editable=False)
+    situacao = models.CharField(max_length=10, choices=SITUACOES, default=PENDENTE, db_index=True)
+    criada_em = models.DateTimeField(auto_now_add=True)
+    respondida_em = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['-criada_em']
+        verbose_name = 'pedido de troca'
+        verbose_name_plural = 'pedidos de troca'
+
+    def __str__(self):
+        return f'#{self.oferecida_id} por #{self.pedida_id} ({self.get_situacao_display()})'
+
+    @staticmethod
+    def lugar(agendamento):
+        return f'{agendamento.data:%Y-%m-%d}|{agendamento.ambiente_id}|{agendamento.horario_id}'
 

@@ -1193,3 +1193,14 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
    .placa-nome { font-size: 2.6rem; color: #000; }
    .placa-qr .qr-porta { width: 12cm; }
 }
+
+/* Troca de horário entre professores */
+.celula-trocar { display: block; margin-top: .25rem; font-size: .78rem; text-align: center; color: var(--cor-primaria); }
+.celula-trocar:hover { text-decoration: underline; }
+.troca-card { border-color: var(--cor-primaria); background: var(--cor-primaria-suave); }
+.troca-card .oferta-linha + .oferta-linha { border-top: 1px solid var(--borda); }
+.troca-detalhes { margin: .25rem 0; padding-left: 1.1rem; }
+.troca-alvo .troca-lugar { margin: .25rem 0; font-size: 1.1rem; }
+.lista-opcoes-troca { display: grid; gap: .4rem; }
+.opcao-troca { align-items: flex-start; padding: .5rem .6rem; border: 1px solid var(--borda); border-radius: var(--raio); }
+.opcao-troca:has(input:checked) { border-color: var(--cor-primaria); background: var(--cor-primaria-suave); }

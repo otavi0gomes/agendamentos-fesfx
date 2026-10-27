@@ -1,0 +1,37 @@
+{# Troca de horário: pedidos que esperam a sua resposta e os que você enviou #}
+{% if trocas_recebidas or trocas_enviadas %}
+<section class="cartao oferta-espera troca-card" aria-labelledby="titulo-trocas">
+   <h2 id="titulo-trocas">Trocas de horário</h2>
+   {% for pedido in trocas_recebidas %}
+   <div class="oferta-linha">
+      <div>
+         <p><strong>{{ pedido.solicitante.get_full_name|default:pedido.solicitante.email }}</strong> quer trocar com você:</p>
+         <ul class="troca-detalhes">
+            <li>Você fica com <strong>{{ pedido.oferecida.data|date:"D, d/m"|capfirst }}, {{ pedido.oferecida.horario }}</strong> · {{ pedido.oferecida.ambiente.nome }}</li>
+            <li>e entrega a sua <strong>{{ pedido.pedida.data|date:"D, d/m"|capfirst }}, {{ pedido.pedida.horario }}</strong> · {{ pedido.pedida.ambiente.nome }} <span class="texto-suave">({{ pedido.pedida.turma }}, {{ pedido.pedida.aula }})</span></li>
+         </ul>
+         {% if pedido.recado %}<p class="texto-suave">Recado: “{{ pedido.recado }}”</p>{% endif %}
+         {% for aviso in pedido.avisos %}<p class="campo-ajuda texto-perigo">Atenção: {{ aviso }}.</p>{% endfor %}
+      </div>
+      <form method="post" action="{% url 'responder_troca' pedido.pk %}" class="acoes">
+         {% csrf_token %}
+         <input type="hidden" name="voltar" value="{{ request.get_full_path }}">
+         <button type="submit" name="acao" value="aceitar" class="botao botao-pequeno botao-primario">Aceitar</button>
+         <button type="submit" name="acao" value="recusar" class="botao botao-pequeno">Recusar</button>
+      </form>
+   </div>
+   {% endfor %}
+   {% for pedido in trocas_enviadas %}
+   <div class="oferta-linha">
+      <p>Você ofereceu <strong>{{ pedido.oferecida.data|date:"D, d/m"|capfirst }}, {{ pedido.oferecida.horario }}</strong> ({{ pedido.oferecida.ambiente.nome }})
+         em troca de <strong>{{ pedido.pedida.data|date:"D, d/m"|capfirst }}, {{ pedido.pedida.horario }}</strong> ({{ pedido.pedida.ambiente.nome }})
+         <span class="texto-suave">· aguardando a resposta</span></p>
+      <form method="post" action="{% url 'cancelar_troca' pedido.pk %}">
+         {% csrf_token %}
+         <input type="hidden" name="voltar" value="{{ request.get_full_path }}">
+         <button type="submit" class="botao botao-pequeno">Cancelar pedido</button>
+      </form>
+   </div>
+   {% endfor %}
+</section>
+{% endif %}
