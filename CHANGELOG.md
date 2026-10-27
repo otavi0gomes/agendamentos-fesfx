@@ -6,6 +6,12 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.47.1] - 2026-10-27
+
+### Alterado
+- **Busca e filtros sem recarregar a página:** ao digitar na busca (ou trocar uma opção), só a lista de resultados é atualizada. Antes, a página inteira recarregava a cada pausa na digitação. Vale para Reservas, Histórico, Usuários, Turmas e Alterações de reservas. O campo continua com o foco, o endereço acompanha a busca, sem filtros vazios, e os botões "Buscar"/"Filtrar" e o Enter também atualizam no lugar.
+- "Carregar mais" e a seleção em lote da página Reservas continuam funcionando depois de uma busca.
+
 ## [2.47.0] - 2026-10-27
 
 ### Adicionado

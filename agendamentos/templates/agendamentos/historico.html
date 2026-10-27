@@ -73,7 +73,7 @@
    </div>
 </form>
 
-<section class="cartao mt">
+<section class="cartao mt" data-parte-filtro="resultados">
    <div class="cartao-titulo">
       <h2>{% if filtros_ativos %}Resultados{% else %}Todas as reservas que já aconteceram{% endif %}</h2>
       <span class="texto-suave">{{ agendamentos.paginator.count }} reserva{{ agendamentos.paginator.count|pluralize }}</span>

@@ -539,49 +539,75 @@
       if (evento.persisted) destravar(document);
    });
 
-   // ----- Filtros que respondem enquanto se digita (busca) ou ao trocar uma opção -----
-   var CHAVE_FOCO = 'foco-do-filtro';
+   // ----- Filtros que respondem sozinhos, sem recarregar a página -----
+   // Enquanto se digita (ou ao trocar uma opção), busca a mesma página com os filtros e troca só
+   // as partes marcadas com data-parte-filtro (a lista de resultados, os filtros rápidos).
+   // O campo da busca não é trocado, então o foco e o cursor continuam onde estavam.
    document.querySelectorAll('form[data-filtro-automatico]').forEach(function (form) {
+      if (!document.querySelector('[data-parte-filtro]')) return;  // nada para trocar: fica o envio normal
       var espera = null;
-      function enviar(campo) {
-         try {
-            sessionStorage.setItem(CHAVE_FOCO, JSON.stringify({
-               caminho: location.pathname, campo: campo.name,
-               posicao: typeof campo.selectionStart === 'number' ? campo.selectionStart : null,
-            }));
-         } catch (erro) { /* sem sessionStorage: só não volta o cursor */ }
-         form.submit();
+      var pedidoAtual = null;
+      var ultimoEndereco = null;
+
+      function endereco() {
+         var url = new URL(form.getAttribute('action') || window.location.pathname, window.location.href);
+         var parametros = new URLSearchParams();
+         new FormData(form).forEach(function (valor, nome) { if (String(valor).trim() !== '') parametros.append(nome, valor); });
+         url.search = parametros.toString();
+         return url;
       }
+
+      function atualizar() {
+         var url = endereco();
+         if (ultimoEndereco && url.href === ultimoEndereco) return;
+         ultimoEndereco = url.href;
+         if (pedidoAtual) pedidoAtual.abort();
+         pedidoAtual = new AbortController();
+         var partes = document.querySelectorAll('[data-parte-filtro]');
+         partes.forEach(function (p) { p.setAttribute('aria-busy', 'true'); });
+         fetch(url, { credentials: 'same-origin', signal: pedidoAtual.signal, headers: { 'X-Requested-With': 'fetch' } })
+            .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+            .then(function (html) {
+               var novo = new DOMParser().parseFromString(html, 'text/html');
+               partes.forEach(function (parte) {
+                  var troca = novo.querySelector('[data-parte-filtro="' + parte.dataset.parteFiltro + '"]');
+                  if (!troca) return;
+                  parte.replaceWith(troca);
+                  prepararTabelas(troca);
+               });
+               // O endereço acompanha a busca (recarregar ou compartilhar mostra o mesmo resultado)
+               history.replaceState(null, '', url);
+               document.dispatchEvent(new CustomEvent('resultados-atualizados'));
+            })
+            .catch(function (erro) {
+               if (erro.name === 'AbortError') return;
+               form.submit();  // sem conexão com a busca rápida: faz a busca normal
+            })
+            .finally(function () {
+               document.querySelectorAll('[data-parte-filtro][aria-busy]').forEach(function (p) { p.removeAttribute('aria-busy'); });
+            });
+      }
+
       form.querySelectorAll('input[type=search], input[type=text]').forEach(function (campo) {
-         var inicial = campo.value;
          campo.addEventListener('input', function () {
             clearTimeout(espera);
-            espera = setTimeout(function () {
-               if (campo.value.trim() === inicial.trim()) return;
-               if (campo.value.trim().length === 1) return;  // uma letra só ainda não filtra
-               enviar(campo);
-            }, 600);
+            var tamanho = campo.value.trim().length;
+            if (tamanho === 1) return;  // uma letra só ainda não filtra
+            espera = setTimeout(atualizar, 350);
          });
       });
-      form.querySelectorAll('select, input[type=checkbox], input[type=radio]').forEach(function (campo) {
+      form.querySelectorAll('select, input[type=checkbox], input[type=radio], input[type=date]').forEach(function (campo) {
          if (campo.hasAttribute('data-enviar-ao-mudar')) return;
-         campo.addEventListener('change', function () { enviar(campo); });
+         campo.addEventListener('change', atualizar);
+      });
+      // "Buscar"/"Filtrar" e o Enter também atualizam no lugar
+      form.addEventListener('submit', function (evento) {
+         evento.preventDefault();
+         clearTimeout(espera);
+         ultimoEndereco = null;
+         atualizar();
       });
    });
-   (function voltarAoFiltro() {
-      var salvo = null;
-      try {
-         salvo = JSON.parse(sessionStorage.getItem(CHAVE_FOCO) || 'null');
-         sessionStorage.removeItem(CHAVE_FOCO);
-      } catch (erro) { return; }
-      if (!salvo || salvo.caminho !== location.pathname) return;
-      var campo = document.querySelector('form[data-filtro-automatico] [name="' + salvo.campo + '"]');
-      if (!campo) return;
-      campo.focus({ preventScroll: true });
-      if (salvo.posicao !== null && typeof campo.setSelectionRange === 'function') {
-         try { campo.setSelectionRange(salvo.posicao, salvo.posicao); } catch (erro) { /* campo sem cursor */ }
-      }
-   })();
 
    // ----- Tabelas grandes: clicar no título da coluna ordena as linhas desta página -----
    function valorDaCelula(celula) {
@@ -592,7 +618,10 @@
       if (numero !== '' && !isNaN(numero)) return Number(numero);
       return texto.toLocaleLowerCase('pt-BR');
    }
-   document.querySelectorAll('table[data-ordenavel]').forEach(function (tabela) {
+   function prepararTabelas(raiz) {
+      (raiz || document).querySelectorAll('table[data-ordenavel]').forEach(prepararTabela);
+   }
+   function prepararTabela(tabela) {
       var corpo = tabela.tBodies[0];
       if (!corpo || !tabela.tHead) return;
       var titulos = tabela.tHead.rows[0].cells;
@@ -619,7 +648,8 @@
             linhas.forEach(function (l) { corpo.appendChild(l); });
          });
       });
-   });
+   }
+   prepararTabelas(document);
 
    window.Agenda = { abrirModal: abrirModal, fecharModal: fecharModal, avisar: avisar };
 })();

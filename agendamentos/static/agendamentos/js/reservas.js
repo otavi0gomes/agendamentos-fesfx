@@ -6,12 +6,13 @@
    if (!L) return;
 
    // ----- Carregar mais: busca a próxima página e junta à lista (o mesmo dia continua no mesmo grupo) -----
-   var lista = document.querySelector('[data-lista-reservas]');
-   var botaoMais = document.querySelector('[data-carregar-mais]');
-   var mostrando = document.querySelector('[data-mostrando]');
-
-   if (lista && botaoMais) {
-      botaoMais.addEventListener('click', function (evento) {
+   // A lista pode ser trocada pela busca (sem recarregar), então os elementos são procurados no clique
+   document.addEventListener('click', function (evento) {
+      var botaoMais = evento.target.closest && evento.target.closest('[data-carregar-mais]');
+      var lista = document.querySelector('[data-lista-reservas]');
+      var mostrando = document.querySelector('[data-mostrando]');
+      if (!botaoMais || !lista) return;
+      {
          evento.preventDefault();
          var endereco = L.comParametro(botaoMais.getAttribute('href'), window.location.href, 'parcial', 'lista');
          botaoMais.setAttribute('aria-busy', 'true');
@@ -43,8 +44,8 @@
                }
             })
             .catch(function () { window.location.href = botaoMais.href; });
-      });
-   }
+      }
+   });
 
    // ----- Ações em lote (só o administrador): marcar reservas e excluir ou passar para outro professor -----
    var barra = document.querySelector('[data-barra-lote]');
@@ -67,6 +68,8 @@
       document.addEventListener('change', function (evento) {
          if (evento.target.matches('[data-lote-caixa]')) atualizar();
       });
+      // A busca trocou a lista: as reservas marcadas que sumiram deixam de contar
+      document.addEventListener('resultados-atualizados', atualizar);
       barra.querySelector('[data-lote-limpar]').addEventListener('click', function () {
          marcadas().forEach(function (caixa) { caixa.checked = false; });
          atualizar();

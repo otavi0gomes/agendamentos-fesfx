@@ -147,7 +147,7 @@
       <button type="submit" class="botao botao-primario">Buscar</button>
       {% if filtros_ativos %}<a class="botao" href="{{ limpar_filtros }}">Limpar</a>{% endif %}
    </div>
-   <div class="filtros-rapidos" aria-label="Filtros rápidos">
+   <div class="filtros-rapidos" aria-label="Filtros rápidos" data-parte-filtro="rapidos">
       {% for rapido in filtros_rapidos %}
       <a class="chip{% if rapido.ativo %} ativo{% endif %}" href="{{ rapido.url }}"{% if rapido.ativo %} aria-current="true" title="Tirar este filtro"{% endif %}>{{ rapido.rotulo }}{% if rapido.ativo %} <span aria-hidden="true">×</span>{% endif %}</a>
       {% endfor %}
@@ -191,7 +191,7 @@
    </details>
 </form>
 
-<section class="cartao mt" aria-labelledby="titulo-lista">
+<section class="cartao mt" aria-labelledby="titulo-lista" data-parte-filtro="resultados">
    <div class="cartao-titulo lista-topo">
       <div>
          <h2 id="titulo-lista">{% if filtros_ativos %}Resultados{% else %}Próximas reservas{% endif %}</h2>
