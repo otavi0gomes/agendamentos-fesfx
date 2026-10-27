@@ -1,7 +1,8 @@
 """Regras do sistema ajustáveis pela tela "Configurações" (só administrador).
 
 Enquanto ninguém salvar a tela, valem os valores do .env (RESERVA_MAX_DIAS,
-HORARIO_BLOQUEIA_AO_INICIAR, DIAS_FECHADOS, AMBIENTE_PADRAO, CADASTRO_DOMINIOS, AGENDA_PUBLICA, NOTURNO_ATIVO, LEMBRETE_VESPERA).
+HORARIO_BLOQUEIA_AO_INICIAR, DIAS_FECHADOS, AMBIENTE_PADRAO, CADASTRO_DOMINIOS, AGENDA_PUBLICA, NOTURNO_ATIVO, LEMBRETE_VESPERA,
+CONFIRMAR_USO_NO_LOGIN, PRAZO_LISTA_ESPERA).
 Depois de salva, vale o que está no banco.
 
 Para não consultar o banco a cada uso, as regras ficam em memória por até
@@ -25,6 +26,8 @@ class Regras:
     agenda_publica: bool             # página de horários sem login ligada
     noturno_ativo: bool              # horários do turno da noite aparecem para reservar
     lembrete_vespera: bool           # a tarefa diária manda o lembrete das reservas do próximo dia
+    confirmar_uso_no_login: bool     # card "Confirme o uso" obrigatório ao entrar
+    prazo_lista_espera: int          # minutos que um horário liberado fica guardado para a fila
 
 
 _memoria = {'linha': None, 'expira': 0.0}
@@ -40,6 +43,8 @@ def regras_do_env():
         agenda_publica=settings.AGENDA_PUBLICA,
         noturno_ativo=settings.NOTURNO_ATIVO,
         lembrete_vespera=settings.LEMBRETE_VESPERA,
+        confirmar_uso_no_login=getattr(settings, 'CONFIRMAR_USO_NO_LOGIN', True),
+        prazo_lista_espera=getattr(settings, 'PRAZO_LISTA_ESPERA', 60),
     )
 
 
@@ -73,6 +78,8 @@ def regras():
         agenda_publica=linha.agenda_publica,
         noturno_ativo=linha.noturno_ativo,
         lembrete_vespera=linha.lembrete_vespera,
+        confirmar_uso_no_login=linha.confirmar_uso_no_login,
+        prazo_lista_espera=linha.prazo_lista_espera,
     )
 
 

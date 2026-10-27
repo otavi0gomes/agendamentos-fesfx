@@ -1174,3 +1174,22 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
 .modal-obrigatorio .modal-corpo { max-height: min(60vh, 34rem); overflow-y: auto; padding-top: .25rem; }
 .modal-obrigatorio .lista-confirmar-uso li:first-child { border-top: 0; }
 .modal-obrigatorio .campo-ajuda { display: block; }
+
+/* Relatórios: não usadas por professor */
+.texto-perigo { color: var(--cor-perigo); }
+
+/* QR da porta: placa para imprimir (o QR fica sempre em fundo branco, também no tema escuro) */
+.placa-porta { max-width: 520px; margin: 0 auto; text-align: center; padding: 2rem 1.5rem; }
+.placa-marca { margin: 0; font-size: .85rem; color: var(--texto-suave); text-transform: uppercase; letter-spacing: .06em; }
+.placa-nome { margin: .4rem 0 1rem; font-size: 2rem; }
+.placa-qr { background: #fff; border-radius: var(--raio); padding: .75rem; display: inline-block; }
+.placa-qr .qr-porta { width: min(320px, 70vw); height: auto; display: block; }
+.placa-instrucao { margin: 1rem 0 .25rem; font-size: 1.05rem; }
+.placa-endereco { margin: 0; font-size: .8rem; color: var(--texto-suave); overflow-wrap: anywhere; }
+@media print {
+   .topo, .rodape, .nao-imprimir, .mensagens { display: none !important; }
+   body, .pagina-app, .pagina { background: #fff !important; }
+   .placa-porta { border: 0; box-shadow: none; max-width: none; }
+   .placa-nome { font-size: 2.6rem; color: #000; }
+   .placa-qr .qr-porta { width: 12cm; }
+}

@@ -117,7 +117,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 ### "Avise-me se liberar"
 
 1. Quando o card **Hoje** mostra "Sem horários disponíveis no turno", quem pode reservar clica em **Avise-me se liberar**. Os pedidos formam uma **fila**, por ordem de chegada (um por ambiente, dia e turno).
-2. Se uma reserva daquele ambiente, dia e turno for **excluída**, o horário fica **guardado para o primeiro da fila por 1 hora** (ou até a aula começar, o que vier antes). Ele recebe um e-mail e vê, na página Reservas, os botões **Reservar** e **Não preciso**.
+2. Se uma reserva daquele ambiente, dia e turno for **excluída**, o horário fica **guardado para o primeiro da fila por 1 hora** (ou até a aula começar, o que vier antes). O prazo muda em **Configurações → Regras** (de 15 minutos a 4 horas). Ele recebe um e-mail e vê, na página Reservas, os botões **Reservar** e **Não preciso**.
 3. Enquanto está guardado, os outros veem o horário como "Guardado para a fila até 14:30" e não conseguem reservar.
 4. Se a pessoa reservar, o horário é dela. Se clicar em **Não preciso** ou o prazo acabar, o horário passa para o próximo da fila, com o mesmo prazo; sem ninguém na fila, fica livre para todos.
 5. Cada pessoa recebe a oferta uma vez: o pedido dela sai da fila quando o horário é oferecido.
@@ -133,7 +133,8 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 4. Em Relatórios aparecem as reservas usadas, as não usadas e as sem resposta, e a taxa de uso (usadas ÷ respondidas).
 5. **Obrigatório ao entrar:** quem entra no sistema e tem aulas suas **já terminadas** nos últimos 14 dias sem resposta vê o card **Confirme o uso** por cima da página. O card não fecha (sem X, Esc ou clique fora) até todas serem respondidas; cada resposta some da lista na hora. Há o botão "Marcar todas como Usei". Enquanto o card está aberto, dá para ver as páginas, mas nada mais é salvo (reservar, excluir etc. esperam as respostas).
 6. Vale uma vez por login: uma aula que termina enquanto a pessoa está no sistema não bloqueia nada (aparece no card e fica para o próximo login). O modo "Ver como" do administrador não é bloqueado.
-7. Dá para desligar no `.env` com `CONFIRMAR_USO_NO_LOGIN=False`.
+7. Dá para desligar em **Configurações → Regras** ("Pedir a confirmação de uso ao entrar"). Enquanto a tela nunca foi salva, vale o `.env` (`CONFIRMAR_USO_NO_LOGIN`).
+8. Em **Relatórios**, a coordenação e o administrador veem a tabela **Não usadas por professor**: para cada professor, as aulas que já terminaram no filtro, quantas foram usadas, não usadas e sem resposta, em ordem de mais não usadas.
 
 ### Equipamentos com quantidade
 
@@ -142,6 +143,13 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 3. A Agenda mostra quem já reservou e quantas unidades sobram ("Livre: 15 de 30"). O horário só fica ocupado quando não sobra nenhuma unidade.
 4. Nas séries e em "+ Adicionar horário", todas as reservas pedem a mesma quantidade; onde não couber, é conflito.
 5. Diminuir as unidades de um equipamento não cancela reservas: as que já existem continuam, e as novas só entram se couberem no novo total.
+6. Duas pessoas reservando o mesmo equipamento no mesmo instante: a segunda espera a primeira terminar de gravar e confere de novo o que sobrou, para a soma nunca passar do total.
+
+### QR code na porta
+
+1. Em **Configurações → Ambientes**, cada ambiente tem o botão **QR da porta**: uma página para imprimir com o nome do ambiente e um QR code.
+2. Quem escaneia abre a **Agenda do dia daquele ambiente** (com o endereço curto `/a/CODIGO/`). Sem login, o sistema pede para entrar e depois leva para lá.
+3. O endereço usa o `SITE_URL` do `.env`; sem ele, o endereço com que a página foi aberta. Imprima a placa a partir do site publicado, não do computador local.
 
 ### Lembretes e calendário
 

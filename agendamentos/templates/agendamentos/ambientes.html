@@ -48,6 +48,7 @@
                <td>{% if ambiente.reservas_futuras %}<a href="{% url 'home' %}?ambiente_filtro={{ ambiente.codigo }}&amp;todos=1">{{ ambiente.reservas_futuras }}</a>{% else %}0{% endif %}</td>
                <td class="celula-acoes">
                   <a class="botao botao-pequeno" href="{% url 'editar_ambiente' ambiente.pk %}">Editar</a>
+                  {% if ambiente.ativo %}<a class="botao botao-pequeno" href="{% url 'qr_ambiente' ambiente.pk %}" title="Placa com QR code para colar na porta">QR da porta</a>{% endif %}
                   <form method="post" action="{% url 'alternar_ambiente' ambiente.pk %}">
                      {% csrf_token %}
                      <button type="submit" class="botao botao-pequeno">{% if ambiente.ativo %}Desativar{% else %}Reativar{% endif %}</button>

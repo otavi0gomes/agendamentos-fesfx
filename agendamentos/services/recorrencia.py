@@ -81,7 +81,7 @@ def criar_agendamentos(dados, usuario, ignorar_conflitos=False):
     cria só as livres. Tudo acontece numa transação: ou o grupo inteiro (sem
     os conflitos) é salvo, ou nada é.
     """
-    from ..ocupacao import proxima_vaga, uso_dos_horarios
+    from ..ocupacao import proxima_vaga, travar, uso_dos_horarios
     from .lista_espera import marcar_aceitas
     datas = gerar_datas(
         dados['data'], dados['recorrencia'], dados['quantidade'], dados.get('pular_fim_de_semana', False)
@@ -117,6 +117,15 @@ def criar_agendamentos(dados, usuario, ignorar_conflitos=False):
     ]
     try:
         with transaction.atomic():
+            if ambiente.eh_equipamento:
+                # Confere de novo com o equipamento travado: alguém pode ter reservado agora há pouco
+                travar(ambiente)
+                agora = {(d, h.pk) for d, h in em_conflito(datas, ambiente, horarios, unidades, dono=usuario)}
+                if agora - ocupados:
+                    raise IntegrityError('o equipamento encheu enquanto a reserva era gravada')
+                uso = uso_dos_horarios(datas, [ambiente.pk], [h.pk for h in horarios])
+                for agendamento in novos:
+                    agendamento.vaga = proxima_vaga(uso[(agendamento.data, ambiente.pk, agendamento.horario.pk)]['vagas'], ambiente)
             for agendamento in novos:
                 agendamento.save()
     except IntegrityError:

@@ -50,6 +50,19 @@ def proxima_vaga(vagas, ambiente):
     return vaga
 
 
+def travar(ambiente):
+    """Dentro de uma transação: um equipamento só é gravado por uma pessoa de cada vez.
+
+    Ambiente comum não precisa (o banco já recusa a segunda reserva no horário). No equipamento,
+    duas pessoas podiam conferir o que sobrou ao mesmo tempo e as duas caberem só na conta de
+    cada uma; com a trava, a segunda espera a primeira terminar e confere de novo.
+    (MySQL: trava a linha do ambiente. SQLite: a transação já começa com o banco travado para escrita.)
+    """
+    if ambiente.eh_equipamento:
+        from .models import Ambiente
+        list(Ambiente.objects.select_for_update().filter(pk=ambiente.pk))
+
+
 def guardados(datas, ambiente_ids, exceto_usuario=None):
     """Horários guardados para alguém da lista de espera: {(data, ambiente_id, horario_id): oferta}.
     O que está guardado para `exceto_usuario` não conta (para ele o horário está livre)."""

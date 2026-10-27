@@ -6,7 +6,7 @@ from urllib.parse import urlencode
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.db import IntegrityError
+from django.db import IntegrityError, transaction
 from django.db.models import Count, Q
 from django.http import JsonResponse
 from django.core.paginator import Paginator
@@ -23,7 +23,7 @@ from ..models import Agendamento, Ambiente, HistoricoReserva, Horario, Interesse
 from ..permissoes import pode_agendar, pode_alterar, pode_excluir
 from ..services import avisos, historico
 from ..usuarios import nome_exibicao, primeiro_nome, saudacao
-from ..ocupacao import cabe, guardados, proxima_vaga, uso_dos_horarios
+from ..ocupacao import cabe, guardados, proxima_vaga, travar, uso_dos_horarios
 from ..services import lista_espera
 from ..utils import requisicao_ajax
 
@@ -467,7 +467,15 @@ def desfazer_exclusao(request):
             perdidos += 1
             continue
         try:
-            restaurados.append(Agendamento.objects.create(**dados))
+            with transaction.atomic():
+                if ambiente.eh_equipamento:
+                    # Confere de novo com o equipamento travado
+                    travar(ambiente)
+                    uso = uso_dos_horarios([chave[0]], [chave[1]], [chave[2]]).get(chave, {'unidades': 0, 'vagas': set()})
+                    if not cabe(ambiente, uso['unidades'], dados['unidades']):
+                        raise IntegrityError('o equipamento encheu')
+                    dados['vaga'] = proxima_vaga(uso['vagas'], ambiente)
+                restaurados.append(Agendamento.objects.create(**dados))
         except IntegrityError:
             perdidos += 1  # alguém reservou o mesmo horário agora há pouco
 
@@ -521,7 +529,13 @@ def editar_agendamento(request, pk):
                 # O administrador passou a reserva para outro professor
                 salvo.usuario = novo_dono
                 salvo.professor = nome_exibicao(novo_dono)
-            salvo.save()
+            motivo = _salvar_com_trava(salvo)
+            if motivo:
+                # Equipamento: alguém reservou unidades enquanto a pessoa editava
+                form.add_error(None, motivo)
+                if not parcial:
+                    messages.error(request, motivo)
+                return _render_edicao(request, form, agendamento, resumo, voltar, parcial)
             salvo = Agendamento.objects.com_relacionados().get(pk=salvo.pk)
             lista_espera.marcar_aceitas([salvo])
             mudancas = historico.diferencas(retrato_antes, historico.retrato(salvo))
@@ -542,6 +556,10 @@ def editar_agendamento(request, pk):
         if not parcial:
             messages.error(request, 'Não foi possível salvar. Confira os campos destacados.')
 
+    return _render_edicao(request, form, agendamento, resumo, voltar, parcial)
+
+
+def _render_edicao(request, form, agendamento, resumo, voltar, parcial):
     contexto = {
         'form': form, 'agendamento': agendamento, 'resumo': resumo, 'voltar': voltar,
         'historico': agendamento.historico.all()[:20],
@@ -552,6 +570,25 @@ def editar_agendamento(request, pk):
         resposta['X-Janela-Editar'] = '1'
         return resposta
     return render(request, 'agendamentos/editar.html', contexto)
+
+
+def _salvar_com_trava(salvo):
+    """Grava a edição. Equipamento: com ele travado, confere de novo as unidades (devolve o motivo se não couber)"""
+    from django.db import transaction
+    from ..ocupacao import motivo_conflito, travar
+    with transaction.atomic():
+        if salvo.ambiente.eh_equipamento:
+            travar(salvo.ambiente)
+            motivo = motivo_conflito(salvo.data, salvo.ambiente, salvo.horario, salvo.unidades, salvo.usuario,
+                                     excluir=[salvo.pk])
+            if motivo:
+                return motivo
+            chave = (salvo.data, salvo.ambiente_id, salvo.horario_id)
+            uso = uso_dos_horarios([chave[0]], [chave[1]], [chave[2]], excluir=[salvo.pk]).get(chave)
+            if uso and salvo.vaga in uso['vagas']:
+                salvo.vaga = proxima_vaga(uso['vagas'], salvo.ambiente)
+        salvo.save()
+    return None
 
 
 @login_required

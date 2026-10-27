@@ -1,0 +1,27 @@
+{% extends 'agendamentos/base_app.html' %}
+
+{% block titulo %}QR da porta · {{ ambiente.nome }}{% endblock %}
+
+{% block conteudo %}
+<div class="cabecalho-pagina nao-imprimir">
+   <div>
+      <h1>QR da porta</h1>
+      <p>Imprima e cole na porta do ambiente. Quem escanear abre a Agenda do dia do {{ ambiente.nome }}.</p>
+   </div>
+   <div class="acoes">
+      <a class="botao" href="{% url 'lista_ambientes' %}">Voltar</a>
+      <button type="button" class="botao botao-primario" data-imprimir>Imprimir</button>
+   </div>
+</div>
+
+<section class="cartao placa-porta" aria-label="Placa para imprimir">
+   <p class="placa-marca">Sistema de Agendamentos · CSFX</p>
+   <h2 class="placa-nome">{{ ambiente.nome }}</h2>
+   <div class="placa-qr">{{ svg }}</div>
+   <p class="placa-instrucao">Aponte a câmera do celular para ver os horários livres de hoje e reservar.</p>
+   <p class="placa-endereco">{{ endereco }}</p>
+</section>
+{% if 'localhost' in endereco or '127.0.0.1' in endereco %}
+<p class="mensagem mensagem-warning mt nao-imprimir">Este endereço é do computador local e não abre no celular. Imprima a placa a partir do site publicado (ou preencha o SITE_URL no .env).</p>
+{% endif %}
+{% endblock %}

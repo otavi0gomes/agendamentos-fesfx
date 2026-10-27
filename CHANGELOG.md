@@ -6,6 +6,20 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.40.0] - 2026-10-27
+
+### Adicionado
+- **Configurações → Regras → Uso e lista de espera:** liga ou desliga a confirmação de uso obrigatória ao entrar e muda o **prazo da lista de espera** (de 15 a 240 minutos; padrão 1 hora). Enquanto a tela nunca foi salva, valem `CONFIRMAR_USO_NO_LOGIN` e `PRAZO_LISTA_ESPERA` do `.env`.
+- **Relatórios → Não usadas por professor** (coordenação e administrador): para cada professor, as aulas que já terminaram, usadas, não usadas, sem resposta e a % de não usadas, em ordem de mais não usadas.
+- **QR da porta:** em Configurações → Ambientes, o botão **QR da porta** abre uma placa para imprimir com o nome do ambiente e um QR code. Quem escaneia abre a Agenda do dia daquele ambiente (endereço curto `/a/CODIGO/`; sem login, entra e volta para lá). Usa o `SITE_URL` do `.env`.
+
+### Corrigido
+- **Equipamentos com unidades:** duas pessoas reservando o mesmo equipamento no mesmo instante não passam mais do total. A gravação trava o equipamento e confere de novo o que sobrou (na criação, na edição e no "Desfazer").
+
+### Para publicar
+- Dependência nova: **segno** (gera o QR code; só Python, sem outras dependências). O `pip install -r requirements.txt` do guia já instala.
+- Migração **0028**: os dois campos novos das Configurações. Faça o backup antes.
+
 ## [2.39.1] - 2026-10-27
 
 ### Alterado

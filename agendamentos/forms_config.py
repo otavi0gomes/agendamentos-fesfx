@@ -16,7 +16,7 @@ class ConfiguracaoForm(forms.ModelForm):
     class Meta:
         model = Configuracao
         fields = ('reserva_max_dias', 'horario_bloqueia_ao_iniciar', 'noturno_ativo', 'lembrete_vespera', 'dias_fechados', 'ambiente_padrao',
-                  'cadastro_dominios', 'agenda_publica')
+                  'cadastro_dominios', 'agenda_publica', 'confirmar_uso_no_login', 'prazo_lista_espera')
         widgets = {'cadastro_dominios': forms.TextInput(attrs={'placeholder': 'csfx.com.br'})}
 
     def __init__(self, *args, **kwargs):
@@ -24,6 +24,12 @@ class ConfiguracaoForm(forms.ModelForm):
         self.fields['ambiente_padrao'].queryset = Ambiente.objects.filter(ativo=True)
         self.fields['ambiente_padrao'].empty_label = 'Nenhum (primeiro da lista)'
         self.initial['dias_fechados'] = list(self.instance.lista_dias_fechados())
+        # Em branco volta ao padrão (1 hora)
+        self.fields['prazo_lista_espera'].required = False
+        self.fields['prazo_lista_espera'].widget.attrs.update({'min': 15, 'max': 240, 'step': 5})
+
+    def clean_prazo_lista_espera(self):
+        return self.cleaned_data.get('prazo_lista_espera') or 60
 
     def clean_dias_fechados(self):
         dias = sorted(set(self.cleaned_data['dias_fechados']))

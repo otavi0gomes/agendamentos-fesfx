@@ -33,7 +33,8 @@ def pendentes_obrigatorios(usuario):
 
 def marcar_no_login(sender, request, user, **kwargs):
     """Sinal do login: se houver aulas para confirmar, guarda na sessão que a pessoa precisa responder"""
-    if request is None or not getattr(settings, 'CONFIRMAR_USO_NO_LOGIN', True):
+    from .config import regras
+    if request is None or not regras().confirmar_uso_no_login:
         return
     if pendentes_obrigatorios(user).exists():
         request.session[CHAVE] = True

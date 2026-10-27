@@ -223,7 +223,7 @@ pip install -r requirements.txt && python manage.py migrate && python manage.py 
 
 ### Atualizar da 2.10 (ou anterior) para a 2.20 ou mais nova
 
-Esta atualização tem **14 migrações**, e quatro delas mexem nos dados. Siga na ordem e não pule o backup.
+Esta atualização tem **15 migrações**, e quatro delas mexem nos dados. Siga na ordem e não pule o backup.
 
 | Migração | O que faz |
 |---|---|
@@ -241,6 +241,7 @@ Esta atualização tem **14 migrações**, e quatro delas mexem nos dados. Siga 
 | 0025 | Preferências de e-mail e calendário por assinatura em Meu perfil |
 | 0026 | Número da reserva em cada linha do histórico (preenche as linhas que já existem) |
 | 0027 | Usei / Não usei, lista de espera com horário guardado e equipamentos com unidades (a regra "uma reserva por horário" passa a valer por vaga; nos ambientes comuns nada muda) |
+| 0028 | Confirmação de uso ao entrar e prazo da lista de espera em Configurações → Regras |
 
 **1. Backup do banco** (no Bash do PythonAnywhere):
 
@@ -250,10 +251,10 @@ cd ~/agendamentos && workon agendamentos && python -c "import sqlite3; o=sqlite3
 
 O arquivo `backup-antes-2.20.sqlite3` precisa aparecer na listagem, com tamanho maior que zero.
 
-**2. Código novo.** Na aba **Files**, envie `agendamentos-v2.39.1.zip` para a pasta `publicar`. Depois, no Bash:
+**2. Código novo.** Na aba **Files**, envie `agendamentos-v2.40.0.zip` para a pasta `publicar`. Depois, no Bash:
 
 ```bash
-cd ~ && unzip -o -q publicar/agendamentos-v2.39.1.zip
+cd ~ && unzip -o -q publicar/agendamentos-v2.40.0.zip
 ```
 
 O `-o` sobrescreve os arquivos do sistema; o `.env` e o `db.sqlite3` não estão no pacote e continuam como estão.
@@ -264,7 +265,7 @@ O `-o` sobrescreve os arquivos do sistema; o `.env` e o `db.sqlite3` não estão
 cd ~/agendamentos && workon agendamentos && pip install -r requirements.txt && python manage.py migrate && python manage.py collectstatic --noinput
 ```
 
-No fim do `migrate` devem aparecer as linhas `Applying agendamentos.0014...` até `0027... OK`, sem erro.
+No fim do `migrate` devem aparecer as linhas `Applying agendamentos.0014...` até `0028... OK`, sem erro.
 
 **4. Conferir antes de abrir para todos:**
 
@@ -288,7 +289,7 @@ Devem aparecer **56 turmas ativas** e o mesmo número de reservas que havia ante
 cd ~/agendamentos && cp backup-antes-2.20.sqlite3 db.sqlite3 && cd ~ && unzip -o -q publicar/PACOTE-ANTERIOR.zip
 ```
 
-(Troque `PACOTE-ANTERIOR.zip` pelo nome do pacote que estava publicado antes, por exemplo `agendamentos-v2.39.1.zip`.)
+(Troque `PACOTE-ANTERIOR.zip` pelo nome do pacote que estava publicado antes, por exemplo `agendamentos-v2.40.0.zip`.)
 
 ### Tarefa diária: backup, lembretes e limpeza
 

@@ -1,5 +1,5 @@
-"""Lista de espera ("Avise-me se liberar"): quando um horário libera, ele fica guardado por 1 hora
-(ou até a aula começar) para o primeiro da fila. Se ele não reservar, passa para o próximo.
+"""Lista de espera ("Avise-me se liberar"): quando um horário libera, ele fica guardado por um tempo
+(Configurações → Regras; padrão 1 hora, ou até a aula começar) para o primeiro da fila. Se ele não reservar, passa para o próximo.
 
 Não há tarefa rodando o tempo todo (a conta gratuita do PythonAnywhere não tem): as ofertas
 vencidas são passadas adiante quando alguém abre a Agenda, a página Reservas ou tenta reservar.
@@ -9,7 +9,6 @@ from datetime import datetime, timedelta
 from django.db import transaction
 from django.utils import timezone
 
-PRAZO = timedelta(hours=1)
 MINIMO = timedelta(minutes=15)  # com menos que isso até a aula, avisa todos da fila de uma vez
 
 
@@ -50,10 +49,12 @@ def oferecer(data, ambiente, horario, exceto_usuario_id=None):
             avisar_liberacao(interesse.usuario, data, ambiente, horario)
         InteresseHorario.objects.filter(pk__in=[i.pk for i in fila]).delete()
         return None
+    from ..config import regras
     primeiro = fila[0]
+    prazo = timedelta(minutes=regras().prazo_lista_espera)  # Configurações → Regras (padrão: 1 hora)
     oferta = OfertaHorario.objects.create(
         usuario=primeiro.usuario, data=data, ambiente=ambiente, horario=horario,
-        expira_em=min(agora + PRAZO, inicio),
+        expira_em=min(agora + prazo, inicio),
     )
     primeiro.delete()  # cada pessoa recebe a oferta uma vez
     avisar_oferta(oferta)

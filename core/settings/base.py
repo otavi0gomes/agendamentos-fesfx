@@ -235,6 +235,8 @@ SITE_URL = os.environ.get('SITE_URL', '').strip().rstrip('/')
 AGENDA_PUBLICA = env_bool('AGENDA_PUBLICA', True)
 # Ao entrar, quem tem aulas recentes sem "Usei/Não usei" precisa responder antes de seguir
 CONFIRMAR_USO_NO_LOGIN = env_bool('CONFIRMAR_USO_NO_LOGIN', True)
+# Lista de espera: minutos que um horário liberado fica guardado para o primeiro da fila
+PRAZO_LISTA_ESPERA = int(os.environ.get('PRAZO_LISTA_ESPERA', '60'))
 
 # Ambiente que já vem escolhido na nova reserva (código do ambiente)
 AMBIENTE_PADRAO = os.environ.get('AMBIENTE_PADRAO', 'LAB_INFO')
@@ -244,4 +246,4 @@ GRUPO_PROFESSORES = 'Professores'
 
 # Versão do sistema (ver CHANGELOG.md). Vai no endereço do CSS/JS para o
 # navegador baixar os arquivos novos a cada versão em vez de usar o cache.
-VERSAO = '2.39.1'
+VERSAO = '2.40.0'

@@ -129,6 +129,8 @@ def relatorios(request):
     return render(request, 'agendamentos/relatorios.html', {
         'form': form,
         'uso': uso,
+        # Só para quem vê as reservas de todos: quem reserva e não usa
+        'nao_usadas_por_professor': _nao_usadas_por_professor(agendamentos) if ver_todos else None,
         'ver_todos': ver_todos,
         'total': agendamentos.count(),
         'total_futuros': agendamentos.futuros().count(),
@@ -141,6 +143,22 @@ def relatorios(request):
         # Ocupação é da escola toda: só para quem vê as reservas de todos
         'ocupacao': ocupacao(*_periodo_ocupacao(form)) if ver_todos else None,
     })
+
+
+def _nao_usadas_por_professor(agendamentos, limite=20):
+    """Por professor, das aulas que já terminaram: usadas, não usadas e sem resposta (mais não usadas primeiro)"""
+    linhas = (agendamentos.passados().values('professor')
+              .annotate(total=Count('pk'),
+                        usadas=Count('pk', filter=Q(uso=Agendamento.USOU)),
+                        nao_usadas=Count('pk', filter=Q(uso=Agendamento.NAO_USOU)),
+                        sem_resposta=Count('pk', filter=Q(uso='')))
+              .order_by('-nao_usadas', '-sem_resposta', 'professor'))
+    resultado = []
+    for linha in linhas[:limite]:
+        respondidas = linha['usadas'] + linha['nao_usadas']
+        linha['taxa_nao_usadas'] = round(100 * linha['nao_usadas'] / respondidas) if respondidas else None
+        resultado.append(linha)
+    return resultado
 
 
 @login_required

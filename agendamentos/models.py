@@ -2,6 +2,7 @@ from datetime import datetime, timedelta
 
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
@@ -182,6 +183,17 @@ class Configuracao(models.Model):
         'lembrete na véspera', default=True,
         help_text='Cada professor recebe por e-mail, na véspera, as reservas do próximo dia de aula, '
                   'com o convite para o calendário. Precisa da tarefa diária ligada no servidor.',
+    )
+    confirmar_uso_no_login = models.BooleanField(
+        'pedir a confirmação de uso ao entrar', default=True,
+        help_text='Quem tem aulas dos últimos 14 dias sem "Usei/Não usei" vê o card "Confirme o uso" ao entrar '
+                  'e só segue depois de responder.',
+    )
+    prazo_lista_espera = models.PositiveSmallIntegerField(
+        'prazo da lista de espera (minutos)', default=60,
+        validators=[MinValueValidator(15), MaxValueValidator(240)],
+        help_text='Quando um horário libera, fica guardado esse tempo para o primeiro da fila '
+                  '(ou até a aula começar). De 15 a 240 minutos.',
     )
     agenda_publica = models.BooleanField(
         'mostrar os horários sem login', default=True,

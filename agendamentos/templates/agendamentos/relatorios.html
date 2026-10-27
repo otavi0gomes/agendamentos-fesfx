@@ -53,6 +53,36 @@
    </div>
 </section>
 
+{% if nao_usadas_por_professor %}
+{# Coordenação e administrador: quem reserva e não usa (aulas que já terminaram, no filtro escolhido) #}
+<section class="cartao mt" aria-labelledby="titulo-nao-usadas">
+   <div class="cartao-titulo">
+      <h2 id="titulo-nao-usadas">Não usadas por professor</h2>
+      <span class="texto-suave">aulas que já terminaram, mais não usadas primeiro</span>
+   </div>
+   <div class="tabela-rolagem">
+      <table class="tabela tabela-nao-usadas">
+         <thead>
+            <tr><th scope="col">Professor</th><th scope="col">Aulas</th><th scope="col">Usadas</th><th scope="col">Não usadas</th><th scope="col">Sem resposta</th><th scope="col">% não usadas</th></tr>
+         </thead>
+         <tbody>
+            {% for linha in nao_usadas_por_professor %}
+            <tr>
+               <td>{{ linha.professor }}</td>
+               <td>{{ linha.total }}</td>
+               <td>{{ linha.usadas }}</td>
+               <td>{% if linha.nao_usadas %}<strong class="texto-perigo">{{ linha.nao_usadas }}</strong>{% else %}0{% endif %}</td>
+               <td>{{ linha.sem_resposta }}</td>
+               <td>{% if linha.taxa_nao_usadas is not None %}{{ linha.taxa_nao_usadas }}%{% else %}—{% endif %}</td>
+            </tr>
+            {% endfor %}
+         </tbody>
+      </table>
+   </div>
+   <p class="campo-ajuda mt">"% não usadas" conta só as aulas respondidas. Para ver as aulas de um professor, use o Histórico com o filtro de professor e "Uso".</p>
+</section>
+{% endif %}
+
 {% if ocupacao %}
 <section class="cartao mt" aria-labelledby="titulo-ocupacao">
    <div class="cartao-titulo">

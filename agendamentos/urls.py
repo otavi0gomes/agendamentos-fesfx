@@ -66,6 +66,8 @@ urlpatterns = [
     path('configuracoes/ambientes/', configuracoes.lista_ambientes, name='lista_ambientes'),
     path('configuracoes/ambientes/<int:pk>/', configuracoes.lista_ambientes, name='editar_ambiente'),
     path('configuracoes/ambientes/<int:pk>/situacao/', configuracoes.alternar_ambiente, name='alternar_ambiente'),
+    path('configuracoes/ambientes/<int:pk>/qr/', configuracoes.qr_ambiente, name='qr_ambiente'),
+    path('a/<slug:codigo>/', configuracoes.porta_ambiente, name='porta_ambiente'),
     path('backup/', usuarios.baixar_backup, name='baixar_backup'),
 
     path('registrar/', views.registrar, name='registrar'),

@@ -1,9 +1,12 @@
 """Tela Configurações (só superusuário): as regras que antes só mudavam no .env"""
 
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
+from django.utils.safestring import mark_safe
 from django.views.decorators.http import require_POST
 
 from ..config import regras, regras_do_env
@@ -26,6 +29,8 @@ def _configuracao_atual():
         ambiente_padrao=Ambiente.objects.filter(codigo=env.ambiente_padrao).first(),
         cadastro_dominios=', '.join(env.cadastro_dominios),
         agenda_publica=env.agenda_publica,
+        confirmar_uso_no_login=env.confirmar_uso_no_login,
+        prazo_lista_espera=env.prazo_lista_espera,
         noturno_ativo=env.noturno_ativo,
         lembrete_vespera=env.lembrete_vespera,
     ), False
@@ -98,3 +103,31 @@ def alternar_ambiente(request, pk):
             texto += ' Ele era o ambiente padrão: escolha outro na aba Regras.'
         messages.warning(request, texto)
     return redirect('lista_ambientes')
+
+
+def _endereco_da_porta(request, ambiente):
+    """Endereço completo do QR: o SITE_URL do .env ou, sem ele, o endereço com que a página foi aberta"""
+    from django.conf import settings
+    caminho = reverse('porta_ambiente', args=[ambiente.codigo])
+    return f'{settings.SITE_URL}{caminho}' if settings.SITE_URL else request.build_absolute_uri(caminho)
+
+
+@superusuario_obrigatorio
+def qr_ambiente(request, pk):
+    """Placa para imprimir e colar na porta: nome do ambiente e um QR code que abre a Agenda dele"""
+    import segno
+    ambiente = get_object_or_404(Ambiente, pk=pk)
+    endereco = _endereco_da_porta(request, ambiente)
+    qr = segno.make(endereco, error='m')
+    svg = qr.svg_inline(scale=10, border=2, svgclass='qr-porta', lineclass=None, omitsize=True, dark='#102646')
+    return render(request, 'agendamentos/qr_ambiente.html', {
+        'ambiente': ambiente, 'endereco': endereco, 'svg': mark_safe(svg),  # SVG gerado aqui, sem dado digitado
+    })
+
+
+@login_required
+def porta_ambiente(request, codigo):
+    """Endereço do QR da porta (/a/CODIGO/): abre a Agenda do dia daquele ambiente"""
+    ambiente = get_object_or_404(Ambiente, codigo=codigo, ativo=True)
+    return redirect(f"{reverse('disponibilidade')}?ambiente={ambiente.pk}")
+
