@@ -4,6 +4,7 @@
 {% block titulo %}{% if pendencias %}({{ pendencias }}) {% endif %}Reservas{% endblock %}
 
 {% block conteudo %}
+<div {% if pode_agendar %}data-tour {% endif %}data-puxar-atualiza hidden></div>
 <div class="cabecalho-pagina">
    <div>
       <h1>Olá, {{ primeiro_nome }}! {{ saudacao }}.</h1>
@@ -115,6 +116,7 @@
       <span class="indicador-rotulo">Próxima aula</span>
       <span class="indicador-valor indicador-valor-menor">{% if proxima.eh_hoje %}Hoje{% elif proxima.eh_amanha %}Amanhã{% else %}{{ proxima.data|date:"d/m" }}{% endif %} · {{ proxima.horario.inicio|time:"H:i" }}</span>
       <span class="indicador-detalhe">{{ proxima.ambiente.nome }} · {{ proxima.turma }}</span>
+      {% if proxima.eh_hoje %}<span class="contagem-aula" data-contagem data-inicio="{{ proxima.inicio|date:'c' }}" data-fim="{{ proxima.fim|date:'c' }}" aria-live="polite"></span>{% endif %}
    </a>
    {% else %}
    <div class="cartao indicador">
@@ -143,7 +145,9 @@
    {% if filtros.periodo %}<input type="hidden" name="periodo" value="{{ filtros.periodo }}">{% endif %}
    <div class="busca-linha">
       <label class="sr-only" for="busca">Buscar</label>
-      <input type="search" id="busca" name="busca" value="{{ filtros.busca }}" placeholder="Buscar turma, aula, professor ou ambiente (atalho: /)">
+      <input type="search" id="busca" name="busca" value="{{ filtros.busca }}" placeholder="Buscar turma, aula, professor ou ambiente (atalho: /)" list="sugestoes-busca" autocomplete="off">
+      {# Sugestões ao digitar: reservas.js preenche com as turmas do formulário e os ambientes do filtro #}
+      <datalist id="sugestoes-busca"></datalist>
       <button type="submit" class="botao botao-primario">Buscar</button>
       {% if filtros_ativos %}<a class="botao" href="{{ limpar_filtros }}">Limpar</a>{% endif %}
    </div>

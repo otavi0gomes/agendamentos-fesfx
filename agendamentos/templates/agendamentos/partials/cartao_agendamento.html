@@ -1,5 +1,5 @@
 {# Card de uma reserva (lista da página Reservas, dentro do dia). O Calendário monta um parecido em JavaScript. #}
-<article class="agendamento agendamento-{{ agendamento.horario.turno }}{% if agendamento.ja_passou %} agendamento-passou{% endif %}">
+<article class="agendamento agendamento-{{ agendamento.horario.turno }}{% if agendamento.ja_passou %} agendamento-passou{% endif %}{% if agendamento.pk in reservas_novas %} agendamento-nova{% endif %}" data-reserva="{{ agendamento.pk }}">
    <div class="agendamento-quando">
       {% include 'agendamentos/partials/selecionar_lote.html' %}
       <div class="agendamento-quando-texto" title="{{ agendamento.data|date:'l, d/m/Y'|capfirst }}">

@@ -341,6 +341,9 @@ def home_agendamento(request):
         'professores_lote': _professores_para_lote() if request.user.is_superuser else [],
     }
     # Título da aba: "(2) Reservas" quando há algo esperando a pessoa (troca, horário guardado, uso)
+    # Reserva criada agora há pouco: o card aparece em destaque e a página rola até ele
+    from .comum import SESSAO_RESERVAS_NOVAS
+    contexto['reservas_novas'] = set(request.session.pop(SESSAO_RESERVAS_NOVAS, []))
     contexto['pendencias'] = (len(contexto['trocas_recebidas']) + len(contexto['ofertas'])
                               + len(contexto['confirmar_uso']))
     return render(request, 'agendamentos/home.html', contexto)
@@ -687,3 +690,32 @@ def acoes_em_lote(request):
     else:
         messages.error(request, 'Ação desconhecida.')
     return redirect(voltar)
+
+
+@login_required
+def api_pendencias(request):
+    """O que espera a pessoa: pedidos de troca, horários guardados da lista de espera e aulas sem "Usei/Não usei".
+
+    O sininho do topo busca isto depois que a página abre (não pesa o carregamento das páginas).
+    """
+    if not pode_agendar(request.user):
+        return JsonResponse({'total': 0, 'itens': []})
+    inicio = reverse('home')
+    itens = []
+    for pedido in trocas.recebidos(request.user):
+        itens.append({'tipo': 'troca', 'url': f'{inicio}#titulo-trocas',
+                      'texto': f'{nome_exibicao(pedido.solicitante)} quer trocar de horário com você '
+                               f'({pedido.pedida.data:%d/%m}, {pedido.pedida.horario.inicio:%H:%M})'})
+    for oferta in lista_espera.abertas_de(request.user):
+        ate = timezone.localtime(oferta.expira_em)
+        itens.append({'tipo': 'oferta', 'url': f'{inicio}#titulo-ofertas',
+                      'texto': f'Horário guardado para você: {oferta.ambiente.nome}, {oferta.data:%d/%m} '
+                               f'{oferta.horario.inicio:%H:%M} (até {ate:%H:%M})'})
+    uso = _confirmar_uso(request.user)
+    quantas = len(uso['confirmar_uso'])
+    if quantas:
+        mais = '+' if uso['mais_confirmar_uso'] else ''
+        itens.append({'tipo': 'uso', 'url': f'{inicio}#titulo-confirmar-uso',
+                      'texto': f'{quantas}{mais} aula{"s" if quantas > 1 else ""} para confirmar o uso'})
+    return JsonResponse({'total': len(itens), 'itens': itens})
+

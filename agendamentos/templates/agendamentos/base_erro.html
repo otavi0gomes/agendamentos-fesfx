@@ -13,9 +13,19 @@
       <div class="cartao">
          {% block mensagem %}{% endblock %}
          <div class="acoes mt">
-            <a class="botao botao-primario" href="/">Ir para a agenda</a>
+            <a class="botao botao-primario" href="/">Ir para Reservas</a>
             <a class="botao" href="/" data-voltar>Voltar</a>
          </div>
+         {# Quem está logado vai direto para outra tela (no erro 500 não há usuário: estes links não aparecem) #}
+         {% if user.is_authenticated %}
+         <nav class="erro-atalhos" aria-label="Ir para">
+            <span class="texto-suave">Ou vá para:</span>
+            <a href="/disponibilidade/">Agenda</a>
+            <a href="/calendario/">Calendário</a>
+            <a href="/historico/">Histórico</a>
+            <a href="/perfil/">Meu perfil</a>
+         </nav>
+         {% endif %}
       </div>
    </div>
 </main>

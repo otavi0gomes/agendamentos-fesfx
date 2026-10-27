@@ -651,5 +651,267 @@
    }
    prepararTabelas(document);
 
+   // ----- Modo compacto (listas e tabelas mais juntas), guardado como o tema -----
+   function mostrarCompacto() {
+      document.querySelectorAll('[data-alternar-compacto]').forEach(function (botao) {
+         botao.setAttribute('aria-checked', raiz.dataset.densidade === 'compacta' ? 'true' : 'false');
+      });
+   }
+   document.querySelectorAll('[data-alternar-compacto]').forEach(function (botao) {
+      botao.addEventListener('click', function () {
+         var compacta = raiz.dataset.densidade !== 'compacta';
+         if (compacta) raiz.dataset.densidade = 'compacta'; else delete raiz.dataset.densidade;
+         guardar('densidade', compacta ? 'compacta' : 'normal');
+         mostrarCompacto();
+      });
+   });
+   mostrarCompacto();
+
+   // ----- "?" ao lado dos campos difíceis: toque mostra ou esconde a explicação -----
+   document.addEventListener('click', function (evento) {
+      var ajuda = evento.target.closest && evento.target.closest('.ajuda-campo');
+      document.querySelectorAll('.ajuda-campo.aberta').forEach(function (b) { if (b !== ajuda) b.classList.remove('aberta'); });
+      if (!ajuda) return;
+      evento.preventDefault();  // dentro de um <label>, não marca a caixa
+      ajuda.classList.toggle('aberta');
+   });
+
+   // ----- Sem conexão: faixa no topo enquanto o aparelho estiver sem internet -----
+   function faixaConexao() {
+      var faixa = document.getElementById('faixa-sem-conexao');
+      if (navigator.onLine) { if (faixa) faixa.remove(); return; }
+      if (faixa) return;
+      faixa = document.createElement('div');
+      faixa.id = 'faixa-sem-conexao';
+      faixa.className = 'faixa-sem-conexao';
+      faixa.setAttribute('role', 'alert');
+      faixa.textContent = 'Sem internet: as mudanças não serão salvas até a conexão voltar.';
+      document.body.appendChild(faixa);
+   }
+   window.addEventListener('offline', faixaConexao);
+   window.addEventListener('online', faixaConexao);
+   faixaConexao();
+
+   // ----- Sininho: busca as pendências depois que a página abre -----
+   var sino = document.querySelector('[data-sino]');
+   if (sino) {
+      var botaoSino = sino.querySelector('.sino-botao');
+      var listaSino = sino.querySelector('.sino-lista');
+      var contadorSino = sino.querySelector('[data-sino-contador]');
+      var itensSino = sino.querySelector('[data-sino-itens]');
+      var carregarSino = function () {
+         fetch(sino.dataset.url, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+            .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+            .then(function (dados) {
+               contadorSino.hidden = !dados.total;
+               contadorSino.textContent = dados.total > 9 ? '9+' : String(dados.total);
+               botaoSino.setAttribute('aria-label', dados.total ? 'Avisos: ' + dados.total + ' esperando você' : 'Avisos: nada esperando você');
+               itensSino.innerHTML = '';
+               if (!dados.itens.length) {
+                  var vazio = document.createElement('li');
+                  vazio.className = 'texto-suave';
+                  vazio.textContent = 'Nada esperando você. 🎉';
+                  itensSino.appendChild(vazio);
+               }
+               dados.itens.forEach(function (item) {
+                  var li = document.createElement('li');
+                  var link = document.createElement('a');
+                  link.href = item.url;
+                  link.className = 'sino-item sino-' + item.tipo;
+                  link.textContent = item.texto;
+                  li.appendChild(link);
+                  itensSino.appendChild(li);
+               });
+            })
+            .catch(function () { itensSino.innerHTML = '<li class="texto-suave">Não foi possível carregar os avisos.</li>'; });
+      };
+      var fecharSino = function () { listaSino.hidden = true; botaoSino.setAttribute('aria-expanded', 'false'); };
+      botaoSino.addEventListener('click', function () {
+         var abrir = listaSino.hidden;
+         listaSino.hidden = !abrir;
+         botaoSino.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+         if (abrir) carregarSino();
+      });
+      document.addEventListener('click', function (evento) { if (!sino.contains(evento.target)) fecharSino(); });
+      document.addEventListener('keydown', function (evento) { if (evento.key === 'Escape' && !listaSino.hidden) { fecharSino(); botaoSino.focus(); } });
+      // Na mesma página, o link do aviso só rola até o card
+      itensSino.addEventListener('click', function (evento) {
+         var link = evento.target.closest('a');
+         if (!link) return;
+         var url = new URL(link.href);
+         var alvo = url.pathname === location.pathname && url.hash && document.querySelector(url.hash);
+         if (alvo) { evento.preventDefault(); fecharSino(); alvo.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      });
+      // A contagem aparece logo, sem esperar o clique (e se atualiza a cada 5 minutos)
+      setTimeout(carregarSino, 400);
+      setInterval(function () { if (document.visibilityState === 'visible') carregarSino(); }, 300000);
+   }
+
+   // ----- Próxima aula: "em 25 min", "agora" -----
+   function atualizarContagens() {
+      document.querySelectorAll('[data-contagem]').forEach(function (elemento) {
+         var inicio = new Date(elemento.dataset.inicio), fim = new Date(elemento.dataset.fim), agora = new Date();
+         var minutos = Math.round((inicio - agora) / 60000);
+         elemento.classList.toggle('contagem-agora', agora >= inicio && agora < fim);
+         if (agora >= fim) elemento.textContent = 'já terminou';
+         else if (agora >= inicio) elemento.textContent = 'Agora';
+         else if (minutos < 1) elemento.textContent = 'começa já';
+         else if (minutos < 60) elemento.textContent = 'em ' + minutos + ' min';
+         else elemento.textContent = 'em ' + Math.floor(minutos / 60) + ' h' + (minutos % 60 ? ' ' + (minutos % 60) + ' min' : '');
+      });
+   }
+   atualizarContagens();
+   setInterval(atualizarContagens, 30000);
+
+   // ----- Reserva recém-criada: a página rola até ela, que aparece em destaque -----
+   var nova = document.querySelector('.agendamento-nova');
+   if (nova) setTimeout(function () { nova.scrollIntoView({ behavior: semAnimacao() ? 'auto' : 'smooth', block: 'center' }); }, 150);
+
+   // ----- Celular: deslizar o card da reserva (esquerda: excluir, com Desfazer; direita: editar) -----
+   var cartaoDeslizando = null;
+   document.addEventListener('touchstart', function (evento) {
+      var cartao = evento.target.closest && evento.target.closest('.agendamento[data-reserva]');
+      if (!cartao || evento.touches.length !== 1 || evento.target.closest('button, a, input, details')) return;
+      cartaoDeslizando = { cartao: cartao, x: evento.touches[0].clientX, y: evento.touches[0].clientY, dx: 0, horizontal: null };
+   }, { passive: true });
+   document.addEventListener('touchmove', function (evento) {
+      var d = cartaoDeslizando;
+      if (!d) return;
+      var dx = evento.touches[0].clientX - d.x, dy = evento.touches[0].clientY - d.y;
+      if (d.horizontal === null && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) d.horizontal = Math.abs(dx) > Math.abs(dy) * 1.5;
+      if (!d.horizontal) return;
+      var podeExcluir = d.cartao.querySelector('[data-excluir]'), podeEditar = d.cartao.querySelector('[data-editar-na-pagina]');
+      if ((dx < 0 && !podeExcluir) || (dx > 0 && !podeEditar)) dx = dx / 4;  // sem a ação: só um "puxão" curto
+      d.dx = dx;
+      d.cartao.classList.add('deslizando');
+      d.cartao.classList.toggle('deslizando-excluir', dx < -40 && !!podeExcluir);
+      d.cartao.classList.toggle('deslizando-editar', dx > 40 && !!podeEditar);
+      d.cartao.style.setProperty('--deslize', dx + 'px');
+   }, { passive: true });
+   document.addEventListener('touchend', function () {
+      var d = cartaoDeslizando;
+      cartaoDeslizando = null;
+      if (!d || !d.horizontal) return;
+      var limite = d.cartao.offsetWidth * 0.35;
+      var excluir = d.dx < -limite && d.cartao.querySelector('[data-excluir]');
+      var editar = d.dx > limite && d.cartao.querySelector('[data-editar-na-pagina]');
+      d.cartao.style.removeProperty('--deslize');
+      d.cartao.classList.remove('deslizando', 'deslizando-excluir', 'deslizando-editar');
+      if (excluir) excluir.click();
+      else if (editar) editar.click();
+   });
+
+   // ----- Aplicativo instalado no celular: puxar a página para baixo atualiza -----
+   // (no navegador comum, o próprio navegador já faz isso)
+   if (window.matchMedia && matchMedia('(display-mode: standalone)').matches && document.querySelector('[data-puxar-atualiza]')) {
+      var puxando = null;
+      var aviso = document.createElement('div');
+      aviso.className = 'puxar-atualizar';
+      aviso.textContent = '↓ Solte para atualizar';
+      aviso.hidden = true;
+      document.body.appendChild(aviso);
+      document.addEventListener('touchstart', function (evento) {
+         puxando = window.scrollY === 0 && !document.querySelector('.modal.aberto') ? evento.touches[0].clientY : null;
+      }, { passive: true });
+      document.addEventListener('touchmove', function (evento) {
+         if (puxando === null) return;
+         var distancia = evento.touches[0].clientY - puxando;
+         aviso.hidden = distancia < 30;
+         aviso.textContent = distancia > 90 ? '↻ Solte para atualizar' : '↓ Puxe para atualizar';
+      }, { passive: true });
+      document.addEventListener('touchend', function (evento) {
+         if (puxando === null) return;
+         var distancia = evento.changedTouches[0].clientY - puxando;
+         puxando = null;
+         if (distancia > 90) { aviso.textContent = 'Atualizando…'; window.location.reload(); } else { aviso.hidden = true; }
+      });
+   }
+
+   // ----- Tour de boas-vindas: no primeiro acesso de quem reserva, 4 balões na página Reservas -----
+   function visivel(seletor) {
+      return Array.prototype.find.call(document.querySelectorAll(seletor), function (e) {
+         return e.offsetParent !== null && e.getBoundingClientRect().width > 0;
+      });
+   }
+   var PASSOS_TOUR = [
+      { seletor: '.menu a[href$="/disponibilidade/"], .barra-inferior a[href$="/disponibilidade/"]',
+        texto: 'Agenda: os horários do dia, ambiente por ambiente. Clique em "Livre" para reservar.' },
+      { seletor: '[data-abrir-modal="modal-novo"], [data-nova-reserva]',
+        texto: 'Nova reserva: escolha o dia, o ambiente, a turma e toque nos horários.' },
+      { seletor: '#busca', texto: 'Busca: encontre reservas por turma, aula ou ambiente. A lista muda enquanto você digita.' },
+      { seletor: '[data-sino]', texto: 'Avisos: pedidos de troca, horários guardados para você e aulas para confirmar o uso aparecem aqui.' },
+   ];
+   function iniciarTour() {
+      var passos = PASSOS_TOUR.map(function (p) { return { alvo: visivel(p.seletor), texto: p.texto }; })
+         .filter(function (p) { return p.alvo; });
+      if (!passos.length) return;
+      var fundo = document.createElement('div');
+      fundo.className = 'tour-fundo';
+      var balao = document.createElement('div');
+      balao.className = 'tour-balao';
+      balao.setAttribute('role', 'dialog');
+      balao.setAttribute('aria-live', 'polite');
+      balao.setAttribute('aria-label', 'Boas-vindas');
+      document.body.appendChild(fundo);
+      document.body.appendChild(balao);
+      var atual = 0;
+      function terminar() {
+         try { localStorage.setItem('tour-visto', '1'); } catch (e) { /* navegação privada */ }
+         passos.forEach(function (p) { p.alvo.classList.remove('tour-alvo'); });
+         fundo.remove(); balao.remove();
+         document.removeEventListener('keydown', teclas);
+      }
+      function teclas(evento) { if (evento.key === 'Escape') terminar(); }
+      document.addEventListener('keydown', teclas);
+      function mostrar() {
+         passos.forEach(function (p) { p.alvo.classList.remove('tour-alvo'); });
+         var passo = passos[atual];
+         passo.alvo.classList.add('tour-alvo');
+         passo.alvo.scrollIntoView({ block: 'center' });
+         balao.innerHTML = '';
+         var texto = document.createElement('p');
+         texto.textContent = passo.texto;
+         var rodape = document.createElement('div');
+         rodape.className = 'tour-rodape';
+         var contagem = document.createElement('span');
+         contagem.className = 'texto-suave';
+         contagem.textContent = (atual + 1) + ' de ' + passos.length;
+         var pular = document.createElement('button');
+         pular.type = 'button'; pular.className = 'botao botao-pequeno'; pular.textContent = 'Pular';
+         pular.addEventListener('click', terminar);
+         var proximo = document.createElement('button');
+         proximo.type = 'button'; proximo.className = 'botao botao-pequeno botao-primario';
+         proximo.textContent = atual === passos.length - 1 ? 'Começar' : 'Próximo';
+         proximo.addEventListener('click', function () { atual++; if (atual >= passos.length) terminar(); else mostrar(); });
+         rodape.appendChild(contagem); rodape.appendChild(pular); rodape.appendChild(proximo);
+         balao.appendChild(texto); balao.appendChild(rodape);
+         // O balão fica embaixo do alvo (ou em cima, se não couber), sem sair da tela
+         var r = passo.alvo.getBoundingClientRect();
+         var largura = Math.min(320, window.innerWidth - 24);
+         balao.style.width = largura + 'px';
+         var esquerda = Math.max(12, Math.min(r.left + r.width / 2 - largura / 2, window.innerWidth - largura - 12));
+         balao.style.left = esquerda + 'px';
+         var altura = balao.offsetHeight;
+         var topo = r.bottom + 12 + altura < window.innerHeight ? r.bottom + 12 : Math.max(12, r.top - altura - 12);
+         balao.style.top = topo + 'px';
+         proximo.focus();
+      }
+      mostrar();
+   }
+   var querTour = new URL(window.location.href).searchParams.get('tour') === '1';
+   var tourVisto = false;
+   try { tourVisto = localStorage.getItem('tour-visto') === '1'; } catch (e) { tourVisto = true; }
+   if (document.querySelector('[data-tour]') && (querTour || !tourVisto) && !document.querySelector('.modal.aberto')) {
+      setTimeout(iniciarTour, 600);
+   }
+   document.querySelectorAll('[data-rever-tour]').forEach(function (botao) {
+      botao.addEventListener('click', function () {
+         var modal = botao.closest('.modal');
+         if (modal) fecharModal(modal);
+         if (document.querySelector('[data-tour]')) setTimeout(iniciarTour, 250);
+         else window.location.href = botao.dataset.reverTour;
+      });
+   });
+
    window.Agenda = { abrirModal: abrirModal, fecharModal: fecharModal, avisar: avisar };
 })();

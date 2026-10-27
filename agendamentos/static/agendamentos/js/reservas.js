@@ -47,6 +47,29 @@
       }
    });
 
+   // ----- Sugestões ao digitar na busca: as turmas (do formulário de reserva) e os ambientes (do filtro) -----
+   var sugestoes = document.getElementById('sugestoes-busca');
+   if (sugestoes) {
+      var vistos = {};
+      var sugerir = function (valor, dica) {
+         if (!valor || vistos[valor]) return;
+         vistos[valor] = true;
+         var opcao = document.createElement('option');
+         opcao.value = valor;
+         if (dica) opcao.label = dica;
+         sugestoes.appendChild(opcao);
+      };
+      var dadosTurmas = document.getElementById('turmas-dados');
+      if (dadosTurmas) {
+         JSON.parse(dadosTurmas.textContent).forEach(function (grupo) {
+            grupo.turmas.forEach(function (turma) { sugerir(turma.rotulo, grupo.nome); });
+         });
+      }
+      document.querySelectorAll('[name=ambiente_filtro] option').forEach(function (opcao) {
+         if (opcao.value) sugerir(opcao.textContent.trim(), 'Ambiente');
+      });
+   }
+
    // ----- Ações em lote (só o administrador): marcar reservas e excluir ou passar para outro professor -----
    var barra = document.querySelector('[data-barra-lote]');
    var modalLote = document.getElementById('modal-lote');

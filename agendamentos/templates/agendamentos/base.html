@@ -23,6 +23,9 @@
          }
          if (contraste === 'alto') document.documentElement.dataset.contraste = 'alto';
          if (letra === 'grande' || letra === 'maior') document.documentElement.dataset.letra = letra;
+         var densidade = null;
+         try { densidade = localStorage.getItem('densidade'); } catch (e) {}
+         if (densidade === 'compacta') document.documentElement.dataset.densidade = 'compacta';
       })();
    </script>
    <link rel="preconnect" href="https://fonts.googleapis.com">

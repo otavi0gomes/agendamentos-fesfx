@@ -37,6 +37,7 @@ urlpatterns = [
     path('avisar-quando-liberar/', avisos.avisar_quando_liberar, name='avisar_quando_liberar'),
     path('api/horarios-ocupados/', views.api_horarios_ocupados, name='api_horarios_ocupados'),
     path('api/calendario/', views.api_calendario, name='api_calendario'),
+    path('api/pendencias/', views.api_pendencias, name='api_pendencias'),
 
     # Usuários, grupos e backup (só superusuário)
     path('usuarios/', usuarios.lista_usuarios, name='lista_usuarios'),

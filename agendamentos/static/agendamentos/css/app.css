@@ -1493,3 +1493,146 @@ kbd {
    font: 600 .8rem/1.4 var(--fonte); color: var(--texto);
    background: var(--superficie-2); border: 1px solid var(--borda); border-bottom-width: 2px; border-radius: 5px;
 }
+
+/* ---------- Nova reserva: horários como botões ---------- */
+.com-chips [name="horario"], .com-chips .horarios-extras, .com-chips [data-adicionar-horario] {
+   position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+.chips-horarios { display: grid; gap: .5rem; margin-top: .2rem; }
+.chips-turno { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.chips-turno-nome { flex-basis: 100%; font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--texto-suave); }
+.chip-horario {
+   min-width: 3.6rem; padding: .4rem .55rem; border-radius: var(--raio-pequeno); cursor: pointer;
+   font: inherit; font-size: .85rem; font-weight: 600; font-variant-numeric: tabular-nums;
+   color: var(--cor-sucesso); background: var(--superficie); border: 1px dashed var(--cor-sucesso);
+}
+.chip-horario:hover:not(:disabled) { background: var(--cor-sucesso-suave); border-style: solid; }
+.chip-horario[aria-pressed="true"] { color: #fff; background: var(--cor-primaria); border: 1px solid var(--cor-primaria); }
+.chip-horario:disabled { cursor: not-allowed; color: var(--texto-suave); border-color: var(--borda); border-style: solid; opacity: .5; }
+.chip-horario.chip-ocupado:disabled { text-decoration: line-through; }
+.chip-horario:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+
+/* ---------- Reserva recém-criada: destaque verde por um instante ---------- */
+.agendamento-nova { animation: realcar-nova 2.4s ease-out 1 both; }
+@keyframes realcar-nova {
+   0%, 35% { box-shadow: 0 0 0 3px var(--cor-sucesso); background: var(--cor-sucesso-suave); }
+   100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+/* ---------- Sininho de avisos ---------- */
+.sino { position: relative; }
+.sino-botao { position: relative; }
+.sino-contador {
+   position: absolute; top: -.15rem; right: -.2rem; min-width: 1.1rem; height: 1.1rem; padding: 0 .25rem;
+   display: grid; place-items: center; border-radius: 999px; font-size: .68rem; font-weight: 700; line-height: 1;
+   color: #fff; background: var(--cor-perigo); border: 2px solid var(--superficie);
+}
+.sino-lista {
+   position: absolute; right: 0; top: calc(100% + .4rem); z-index: 60; width: min(20rem, 88vw);
+   padding: .6rem; background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio);
+   box-shadow: 0 12px 30px rgba(16, 38, 70, .16);
+}
+.sino-titulo { display: block; padding: .1rem .4rem .45rem; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--texto-suave); }
+.sino-lista ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .2rem; }
+.sino-lista li.texto-suave { padding: .4rem; font-size: .88rem; }
+.sino-item {
+   display: block; padding: .5rem .55rem .5rem .75rem; border-radius: var(--raio-pequeno); font-size: .88rem;
+   color: var(--texto); text-decoration: none; border-left: 3px solid var(--cor-primaria);
+}
+.sino-item:hover { background: var(--superficie-2); }
+.sino-oferta { border-left-color: var(--cor-aviso); }
+.sino-uso { border-left-color: var(--cor-sucesso); }
+
+/* ---------- Próxima aula: contagem regressiva ---------- */
+.contagem-aula { display: inline-block; margin-top: .3rem; padding: .05rem .5rem; border-radius: 999px; font-size: .75rem; font-weight: 600; color: var(--cor-primaria); background: var(--cor-primaria-suave); }
+.contagem-aula:empty { display: none; }
+.contagem-aula.contagem-agora { color: #fff; background: var(--cor-perigo); }
+
+/* ---------- Sem conexão ---------- */
+.faixa-sem-conexao {
+   position: fixed; top: 0; left: 0; right: 0; z-index: 300; padding: .55rem 1rem; text-align: center;
+   font-size: .88rem; font-weight: 600; color: #fff; background: var(--cor-perigo);
+}
+
+/* ---------- Celular: deslizar o card da reserva ---------- */
+.agendamento[data-reserva] { --deslize: 0px; }
+.agendamento.deslizando { animation: none; transform: translateX(var(--deslize)); transition: none; position: relative; }
+.agendamento.deslizando-excluir { background: var(--cor-perigo-suave); box-shadow: inset -4px 0 0 var(--cor-perigo); }
+.agendamento.deslizando-editar { background: var(--cor-primaria-suave); box-shadow: inset 4px 0 0 var(--cor-primaria); }
+.agendamento.deslizando-excluir::after, .agendamento.deslizando-editar::after {
+   position: absolute; top: 50%; transform: translateY(-50%); font-weight: 700; font-size: .85rem;
+}
+.agendamento.deslizando-excluir::after { content: 'Solte para excluir'; right: .75rem; color: var(--cor-perigo); }
+.agendamento.deslizando-editar::after { content: 'Solte para editar'; left: .75rem; color: var(--cor-primaria); }
+.agendamento:not(.deslizando) { transition: transform .18s ease; }
+
+/* ---------- Aplicativo instalado: puxar para atualizar ---------- */
+.puxar-atualizar {
+   position: fixed; top: .75rem; left: 50%; transform: translateX(-50%); z-index: 120;
+   padding: .35rem .8rem; border-radius: 999px; font-size: .82rem; font-weight: 600;
+   color: var(--cor-primaria); background: var(--superficie); border: 1px solid var(--borda); box-shadow: var(--sombra);
+}
+
+/* ---------- Ajuda junto dos campos ("?") ---------- */
+.ajuda-campo {
+   position: relative; display: inline-grid; place-items: center; width: 1.15rem; height: 1.15rem; margin-left: .3rem;
+   padding: 0; border-radius: 50%; cursor: help; vertical-align: .05em;
+   font: 700 .72rem/1 var(--fonte); color: var(--cor-primaria); background: var(--cor-primaria-suave); border: 1px solid transparent;
+}
+.ajuda-campo::after {
+   content: attr(data-ajuda); position: absolute; left: 50%; bottom: calc(100% + .45rem); z-index: 70;
+   width: max-content; max-width: min(18rem, 80vw); padding: .55rem .7rem; transform: translateX(-50%);
+   font: 400 .8rem/1.4 var(--fonte); text-align: left; white-space: normal; text-transform: none; letter-spacing: 0;
+   color: var(--superficie); background: var(--texto); border-radius: var(--raio-pequeno);
+   box-shadow: 0 6px 20px rgba(0, 0, 0, .2); opacity: 0; visibility: hidden; transition: opacity .15s;
+}
+.ajuda-campo:hover::after, .ajuda-campo:focus-visible::after, .ajuda-campo.aberta::after { opacity: 1; visibility: visible; }
+.ajuda-campo:focus-visible { outline: 2px solid var(--foco); }
+.bloco-recorrencia-ajuda { margin: 0 0 .3rem; }
+
+/* ---------- Modo compacto ---------- */
+:root[data-densidade="compacta"] .cartao { padding: .85rem 1rem; }
+:root[data-densidade="compacta"] .tabela th, :root[data-densidade="compacta"] .tabela td { padding: .35rem .55rem; }
+:root[data-densidade="compacta"] .agendamento { padding: .55rem .75rem; gap: .25rem; }
+:root[data-densidade="compacta"] .agendamento-info { gap: .1rem; font-size: .82rem; }
+:root[data-densidade="compacta"] .lista-agendamentos { gap: .45rem; }
+:root[data-densidade="compacta"] .disponibilidade td { padding-top: .25rem; padding-bottom: .25rem; }
+:root[data-densidade="compacta"] .celula-livre a, :root[data-densidade="compacta"] .celula-livre span,
+:root[data-densidade="compacta"] .celula-ocupada { padding-top: .25rem; padding-bottom: .25rem; }
+:root[data-densidade="compacta"] .grade { gap: .6rem; }
+:root[data-densidade="compacta"] .mt { margin-top: .6rem; }
+
+/* ---------- Tour de boas-vindas ---------- */
+.tour-fundo { position: fixed; inset: 0; z-index: 250; background: rgba(10, 20, 35, .45); }
+.tour-alvo { position: relative; z-index: 260 !important; box-shadow: 0 0 0 4px var(--superficie), 0 0 0 7px var(--cor-primaria) !important; border-radius: var(--raio-pequeno); }
+.tour-balao {
+   position: fixed; z-index: 270; padding: .85rem 1rem; border-radius: var(--raio);
+   background: var(--superficie); color: var(--texto); border: 1px solid var(--borda); box-shadow: 0 16px 40px rgba(0, 0, 0, .25);
+}
+.tour-balao p { margin: 0 0 .7rem; font-size: .92rem; line-height: 1.45; }
+.tour-rodape { display: flex; align-items: center; gap: .4rem; }
+.tour-rodape .texto-suave { margin-right: auto; font-size: .8rem; }
+
+/* ---------- Páginas de erro: atalhos para quem está logado ---------- */
+.erro-atalhos { display: flex; flex-wrap: wrap; gap: .35rem .9rem; margin-top: 1rem; font-size: .9rem; }
+
+/* ---------- Imprimir a Agenda do dia (A4, só a grade) ---------- */
+.so-impressao { display: none; }
+@media print {
+   @page { size: A4 landscape; margin: 10mm; }
+   .so-impressao { display: block; }
+   .titulo-impressao { margin: 0 0 4mm; font-size: 13pt; font-weight: 600; color: #000; }
+   .topo, .rodape, .barra-inferior, .navegacao-data, .seletor, .link-pilula, .barra-grade, .barra-selecao,
+   .legenda-dica, .celula-trocar, .mensagens, .mensagens-flutuantes, .cabecalho-pagina > div:first-child, .sino { display: none !important; }
+   body { background: #fff !important; font-size: 9pt; }
+   .pagina { max-width: none; padding: 0; }
+   .cartao { border: 0; box-shadow: none; padding: 0; }
+   .tabela-rolagem, .tabela-longa { overflow: visible !important; max-height: none !important; }
+   .disponibilidade { width: 100%; min-width: 0 !important; }
+   .disponibilidade th, .disponibilidade td { padding: 1.5mm 2mm; border: 1px solid #999; }
+   .celula-livre a, .celula-livre span, .celula-ocupada { border: 0 !important; background: none !important; padding: 0 !important; color: #000 !important; }
+   a.celula-editavel::after { display: none; }
+   .linha-encerrada td { opacity: 1; }
+   .disponibilidade tr.linha-andamento td { box-shadow: none; }
+   .disponibilidade tr.linha-andamento td:first-child::after { display: none; }
+}

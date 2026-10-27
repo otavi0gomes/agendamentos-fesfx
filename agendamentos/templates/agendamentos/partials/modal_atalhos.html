@@ -14,6 +14,7 @@
             <dt><kbd>?</kbd></dt><dd>Mostrar esta lista</dd>
          </dl>
          <p class="campo-ajuda mt">Os atalhos não funcionam enquanto você digita num campo.</p>
+         {% if pode_agendar %}<button type="button" class="botao botao-pequeno mt" data-rever-tour="{% url 'home' %}?tour=1">Ver o tour de boas-vindas de novo</button>{% endif %}
       </div>
    </div>
 </div>

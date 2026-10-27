@@ -24,6 +24,20 @@
 
       <div class="usuario">
          <span class="relogio" id="relogio" aria-label="Hora atual"></span>
+         {% if pode_agendar %}
+         {# Sininho: o que espera a pessoa (troca, horário guardado, uso). Os itens vêm depois que a página abre. #}
+         <div class="sino" data-sino data-url="{% url 'api_pendencias' %}">
+            <button type="button" class="botao botao-texto botao-icone sino-botao" aria-haspopup="true" aria-expanded="false"
+                    aria-controls="sino-lista" aria-label="Avisos" title="Avisos">
+               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>
+               <span class="sino-contador" data-sino-contador hidden></span>
+            </button>
+            <div class="sino-lista" id="sino-lista" hidden>
+               <strong class="sino-titulo">Avisos</strong>
+               <ul data-sino-itens><li class="texto-suave">Carregando…</li></ul>
+            </div>
+         </div>
+         {% endif %}
          <button type="button" class="botao botao-texto botao-icone" data-alternar-tema aria-label="Alternar tema"></button>
 
          {# Menu do usuário: perfil, administração (coordenação) e sair #}

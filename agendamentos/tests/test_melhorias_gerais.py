@@ -343,3 +343,55 @@ class MelhoriasDeInterfaceTests(BaseTestCase):
         self.entrar(self.admin)
         resposta = self.client.get(reverse('lista_usuarios'), {'busca': 'ninguém com esse nome'})
         self.assertContains(resposta, 'Limpar filtros')
+
+
+class MaisMelhoriasDeInterfaceTests(BaseTestCase):
+    """Sininho, reserva nova em destaque, horários como botões, ajuda, impressão, modo compacto, tour e erros"""
+
+    def test_sininho_lista_as_pendencias(self):
+        from datetime import timedelta
+        self.criar_agendamento(data=self.hoje - timedelta(days=1))  # aula sem "Usei/Não usei"
+        self.entrar(self.professor)
+        self.assertContains(self.client.get(reverse('home')), 'data-sino')
+        dados = self.client.get(reverse('api_pendencias')).json()
+        self.assertEqual(dados['total'], 1)
+        self.assertEqual(dados['itens'][0]['tipo'], 'uso')
+        self.assertIn('#titulo-confirmar-uso', dados['itens'][0]['url'])
+
+    def test_sininho_vazio_e_so_para_quem_reserva(self):
+        self.entrar(self.outro_professor)
+        self.assertEqual(self.client.get(reverse('api_pendencias')).json(), {'total': 0, 'itens': []})
+        self.entrar(self.sem_permissao)
+        self.assertNotContains(self.client.get(reverse('perfil')), 'data-sino')
+        self.client.logout()
+        self.assertEqual(self.client.get(reverse('api_pendencias')).status_code, 302)
+
+    def test_reserva_criada_aparece_em_destaque_uma_vez(self):
+        self.entrar(self.professor)
+        resposta = self.client.post(reverse('home'), self.dados_formulario(), follow=True)
+        nova = Agendamento.objects.get()
+        self.assertContains(resposta, f'agendamento-nova" data-reserva="{nova.pk}"')
+        self.assertNotContains(self.client.get(reverse('home')), 'agendamento-nova')
+
+    def test_formulario_tem_horarios_em_botoes_e_ajuda(self):
+        self.entrar(self.admin)
+        resposta = self.client.get(reverse('home'))
+        self.assertContains(resposta, 'data-chips-horarios')
+        self.assertContains(resposta, 'class="ajuda-campo"')
+        self.assertContains(resposta, 'data-tour')
+        self.assertContains(resposta, 'data-alternar-compacto')
+
+    def test_agenda_tem_botao_imprimir(self):
+        self.entrar(self.professor)
+        resposta = self.client.get(reverse('disponibilidade'))
+        self.assertContains(resposta, 'data-imprimir')
+        self.assertContains(resposta, 'titulo-impressao')
+
+    def test_pagina_de_erro_tem_atalhos_para_quem_esta_logado(self):
+        self.entrar(self.professor)
+        resposta = self.client.get('/endereco-que-nao-existe/')
+        self.assertEqual(resposta.status_code, 404)
+        self.assertContains(resposta, 'erro-atalhos', status_code=404)
+        self.assertContains(resposta, 'Ir para Reservas', status_code=404)
+        self.client.logout()
+        self.assertNotContains(self.client.get('/endereco-que-nao-existe/'), 'erro-atalhos', status_code=404)

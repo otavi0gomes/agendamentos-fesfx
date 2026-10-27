@@ -6,6 +6,24 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.48.0] - 2026-10-27
+
+### Adicionado
+- **Nova reserva com horários em botões:** os horários do dia aparecem como botões por turno (livres em verde, ocupados riscados, encerrados apagados). O primeiro toque escolhe; os seguintes acrescentam ou tiram horários.
+- **A reserva recém-criada aparece em destaque** na página Reservas: a página rola até ela e o card fica verde por um instante.
+- **Sugestões ao digitar na busca** da página Reservas: turmas e ambientes.
+- **Sininho de avisos no topo:** pedidos de troca, horários guardados da lista de espera e aulas para confirmar o uso, com a contagem. Cada item leva direto ao card. A lista é buscada depois que a página abre e se atualiza a cada 5 minutos.
+- **Contagem regressiva da próxima aula de hoje** ("em 25 min", "Agora").
+- **Aviso de sem internet:** uma faixa no topo enquanto o aparelho estiver sem conexão.
+- **Celular**
+  - deslizar o card da reserva para a esquerda exclui (com Desfazer); para a direita, edita;
+  - no aplicativo instalado, puxar a página Reservas ou a Agenda para baixo atualiza (no navegador, ele mesmo já faz isso).
+- **Imprimir a Agenda do dia:** botão "Imprimir" na Agenda, com uma folha A4 deitada só com a grade e o título com a data.
+- **Modo compacto** (menu do usuário → Acessibilidade): listas, cards e tabelas mais juntos. Fica guardado no navegador.
+- **Ajuda "?" junto dos campos difíceis** da reserva: Recorrência, Unidades e "Reservar mesmo assim".
+- **Tour de boas-vindas** no primeiro acesso de quem reserva: 4 balões (Agenda, nova reserva, busca, avisos). Dá para pular e rever pela janela de atalhos ("?").
+- **Páginas de erro:** atalhos para Agenda, Calendário, Histórico e Meu perfil para quem está logado; o botão principal agora diz "Ir para Reservas".
+
 ## [2.47.1] - 2026-10-27
 
 ### Alterado

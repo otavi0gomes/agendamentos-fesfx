@@ -107,6 +107,7 @@
 
          mostrarTurno();
          if (avisoSemHorarios) avisoSemHorarios.hidden = !!horario.value;
+         desenharChips();
 
          if (botaoAdicionar) {
             var restantes = lista.filter(function (item) {
@@ -115,6 +116,72 @@
             botaoAdicionar.disabled = restantes.length === 0;
             botaoAdicionar.title = restantes.length ? '' : 'Não há mais horários livres neste dia';
          }
+      }
+
+      // ----- Horários como botões: um toque escolhe; os toques seguintes acrescentam ou tiram horários -----
+      var chips = form.querySelector('[data-chips-horarios]');
+      var escolhaManual = false;  // até a pessoa tocar, o horário marcado é só o primeiro livre
+      if (chips) {
+         chips.hidden = false;
+         form.classList.add('com-chips');
+         form.addEventListener('reset', function () { escolhaManual = false; });
+      }
+      function desenharChips() {
+         if (!chips) return;
+         var marcados = selects().map(function (s) { return s.value; }).filter(Boolean);
+         chips.innerHTML = '';
+         grupos.forEach(function (grupo) {
+            var linha = document.createElement('div');
+            linha.className = 'chips-turno';
+            var nome = document.createElement('span');
+            nome.className = 'chips-turno-nome';
+            nome.textContent = grupo.turno;
+            linha.appendChild(nome);
+            grupo.horarios.forEach(function (item) {
+               var id = String(item.id);
+               var botao = document.createElement('button');
+               botao.type = 'button';
+               botao.className = 'chip-horario';
+               botao.textContent = item.rotulo.slice(0, 5);
+               var ocupado = ocupados.indexOf(item.id) !== -1;
+               var passou = encerrado(item);
+               botao.disabled = ocupado || passou;
+               if (ocupado) botao.classList.add('chip-ocupado');
+               botao.title = item.rotulo + (passou ? ' (encerrado)' : ocupado ? ' (reservado)' : '');
+               botao.setAttribute('aria-label', botao.title);
+               botao.setAttribute('aria-pressed', marcados.indexOf(id) !== -1 ? 'true' : 'false');
+               botao.addEventListener('click', function () { escolherChip(id); });
+               linha.appendChild(botao);
+            });
+            chips.appendChild(linha);
+         });
+      }
+      function escolherChip(id) {
+         var marcados = selects().map(function (s) { return s.value; });
+         // Edição (um horário só) ou o primeiro toque: fica só este
+         if (!caixaExtras || !escolhaManual) {
+            escolhaManual = true;
+            if (caixaExtras) caixaExtras.innerHTML = '';
+            horario.value = id;
+            desenharHorarios();
+            horario.dispatchEvent(new Event('change'));
+            return;
+         }
+         var i = marcados.indexOf(id);
+         if (i === -1) {
+            adicionarLinha(id);
+         } else if (marcados.length > 1) {
+            if (i === 0) {
+               // Tirou o principal: o primeiro adicional passa a ser o principal
+               var primeiroExtra = caixaExtras.querySelector('select');
+               horario.value = primeiroExtra.value;
+               primeiroExtra.parentNode.remove();
+            } else {
+               selects()[i].parentNode.remove();
+            }
+         }
+         desenharHorarios();
+         horario.dispatchEvent(new Event('change'));
       }
 
       function adicionarLinha(valor) {
@@ -166,6 +233,7 @@
             // senão o horário pedido (livre aqui, ocupado lá) era trocado por outro
             ocupados = [];
             livresPorHorario = {};
+            escolhaManual = true;  // a Agenda já mandou os horários escolhidos
             caixaExtras.innerHTML = '';
             if (ids.length) horario.value = String(ids[0]);
             ids.slice(1).forEach(function (id) { adicionarLinha(String(id)); });
