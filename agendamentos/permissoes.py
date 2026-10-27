@@ -8,16 +8,19 @@ def pode_agendar(usuario):
     return usuario.groups.filter(name=settings.GRUPO_PROFESSORES).exists()
 
 
-def segmentos_permitidos(usuario):
-    """Os segmentos a que a pessoa está ligada (Usuários → Editar), ou None se ela vê todas as turmas.
+def turmas_permitidas(usuario):
+    """As turmas ativas do ano atual em diante ligadas à pessoa (Usuários → Editar), ou None se ela vê todas.
 
-    O administrador sempre vê todas; sem nenhum segmento marcado, também.
+    O administrador sempre vê todas; sem nenhuma turma ligada que ainda valha, também (para não
+    ficar sem poder reservar na virada do ano).
     """
     if not usuario or not usuario.is_authenticated or usuario.is_superuser:
         return None
+    from django.utils import timezone
     from .models import PerfilUsuario
-    ids = set(PerfilUsuario.segmentos.through.objects.filter(perfilusuario__usuario=usuario)
-              .values_list('segmento_id', flat=True))
+    ids = set(PerfilUsuario.turmas.through.objects.filter(
+        perfilusuario__usuario=usuario, turma__ativo=True, turma__ano__gte=timezone.localdate().year,
+    ).values_list('turma_id', flat=True))
     return ids or None
 
 

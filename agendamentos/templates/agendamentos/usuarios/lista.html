@@ -73,7 +73,7 @@
                <td>
                   <span class="etiqueta etiqueta-papel-{{ linha.papel }}">{{ linha.rotulo_papel }}</span>
                   {% for g in linha.outros_grupos %}<span class="etiqueta etiqueta-neutra">{{ g }}</span>{% endfor %}
-                  {% if not u.is_superuser %}{% for s in u.perfil.segmentos.all %}<span class="etiqueta etiqueta-cor-{{ s.cor }}" title="Vê só as turmas deste segmento na reserva">{{ s.nome }}</span>{% endfor %}{% endif %}
+                  {% if not u.is_superuser %}{% with n=u.perfil.turmas.all|length %}{% if n %}<span class="etiqueta etiqueta-neutra" title="{% for t in u.perfil.turmas.all %}{{ t.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}">{{ n }} turma{{ n|pluralize }}</span>{% endif %}{% endwith %}{% endif %}
                </td>
                <td><span class="situacao situacao-{{ linha.situacao }}">{{ linha.rotulo_situacao }}</span></td>
                <td>{{ u.reservas_futuras }}</td>

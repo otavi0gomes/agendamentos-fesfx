@@ -6,6 +6,18 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.44.0] - 2026-10-27
+
+### Alterado
+- **Professor ligado a turmas, não mais a segmentos:** o professor (ou a coordenação) vê na nova reserva só as turmas ligadas a ele. Sem nenhuma, continua vendo todas. O vínculo é feito em dois lugares, e mudar num muda no outro:
+  - **Usuários → Editar:** as turmas aparecem separadas por segmento, com "todas" para marcar o segmento inteiro;
+  - **Turmas → Editar:** a lista **Professores da turma**, com filtro pelo nome.
+- Na lista de Usuários aparece quantas turmas cada pessoa tem (passe o mouse para ver quais).
+- **Copiar turmas** (virada do ano) leva junto os professores de cada turma. Se nenhuma turma ligada à pessoa estiver ativa no ano atual, ela vê todas, para não ficar sem poder reservar.
+
+### Para publicar
+- Migração **0031**: troca o vínculo por segmento (da 2.43.0) pelo vínculo por turma. Quem estava ligado a um segmento passa a estar ligado às turmas ativas dele. Faça o backup antes.
+
 ## [2.43.0] - 2026-10-27
 
 ### Adicionado

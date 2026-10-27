@@ -29,7 +29,27 @@ def _segmentos_ativos(incluir=None):
     return segmentos.distinct().order_by('ordem', 'nome')
 
 
+def _professores():
+    """Quem pode ser ligado a uma turma: professores e coordenação ativos (o administrador vê todas)"""
+    from django.contrib.auth.models import User
+    from django.db.models import Q
+    return (User.objects.filter(is_active=True, is_superuser=False)
+            .filter(Q(groups__name=settings.GRUPO_PROFESSORES) | Q(is_staff=True))
+            .distinct().order_by('first_name', 'last_name', 'email'))
+
+
+class ProfessoresField(forms.ModelMultipleChoiceField):
+    def label_from_instance(self, usuario):
+        return usuario.get_full_name() or usuario.email
+
+
 class TurmaForm(forms.ModelForm):
+    professores = ProfessoresField(
+        queryset=Turma.objects.none(), required=False, label='Professores da turma',
+        widget=forms.CheckboxSelectMultiple,
+        help_text='Quem tem turmas marcadas vê só elas na nova reserva. Também dá para ligar pela tela Usuários.',
+    )
+
     class Meta:
         model = Turma
         fields = ('nome', 'segmento', 'ano', 'ativo')
@@ -43,6 +63,22 @@ class TurmaForm(forms.ModelForm):
         self.fields['segmento'].empty_label = None
         self.fields['ano'].widget = forms.Select(choices=[(a, a) for a in _anos_letivos()])
         self.fields['nome'].widget.attrs.update({'autofocus': True, 'autocomplete': 'off'})
+        self.fields['professores'].queryset = _professores()
+        if self.instance.pk:
+            self.fields['professores'].initial = list(
+                self.instance.perfis.values_list('usuario_id', flat=True))
+
+    def save(self, commit=True):
+        turma = super().save(commit=commit)
+        if commit:
+            self.salvar_professores(turma)
+        return turma
+
+    def salvar_professores(self, turma):
+        from .models import PerfilUsuario
+        escolhidos = list(self.cleaned_data.get('professores') or [])
+        perfis = [PerfilUsuario.objects.get_or_create(usuario=u)[0] for u in escolhidos]
+        turma.perfis.set(perfis)
 
     def clean_nome(self):
         return _limpar_nome(self.cleaned_data.get('nome'))

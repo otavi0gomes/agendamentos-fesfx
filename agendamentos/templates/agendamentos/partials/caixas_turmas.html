@@ -1,0 +1,19 @@
+{# Turmas em grupos por segmento, com "marcar todas" em cada grupo (base.js: data-marcar-grupo) #}
+<div class="grupos-turmas">
+   {% for grupo in grupos %}
+   <div class="grupo-turmas" data-grupo-caixas>
+      <label class="caixa-selecao grupo-turmas-titulo">
+         <input type="checkbox" data-marcar-grupo{% if grupo.todas %} checked{% endif %}>
+         <span class="etiqueta etiqueta-cor-{{ grupo.cor }}">{{ grupo.nome }}</span>
+         <span class="texto-suave">todas</span>
+      </label>
+      <div class="lista-caixas">
+         {% for turma in grupo.turmas %}
+         <label class="caixa-selecao"><input type="checkbox" name="{{ nome_campo }}" value="{{ turma.id }}"{% if turma.marcada %} checked{% endif %}> {{ turma.nome }}</label>
+         {% endfor %}
+      </div>
+   </div>
+   {% empty %}
+   <p class="texto-suave">Nenhuma turma ativa. Cadastre em Turmas e segmentos.</p>
+   {% endfor %}
+</div>

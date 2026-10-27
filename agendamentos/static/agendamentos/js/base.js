@@ -302,5 +302,44 @@
       botao.addEventListener('click', function () { window.print(); });
    });
 
+   // Turmas agrupadas por segmento: "todas" marca ou desmarca o grupo; o grupo acompanha as turmas
+   document.querySelectorAll('[data-grupo-caixas]').forEach(function (grupo) {
+      var todas = grupo.querySelector('[data-marcar-grupo]');
+      var caixas = Array.prototype.slice.call(grupo.querySelectorAll('input[type=checkbox]:not([data-marcar-grupo])'));
+      if (!todas) return;
+      function atualizar() {
+         var marcadas = caixas.filter(function (c) { return c.checked; }).length;
+         todas.checked = caixas.length > 0 && marcadas === caixas.length;
+         todas.indeterminate = marcadas > 0 && marcadas < caixas.length;
+      }
+      todas.addEventListener('change', function () {
+         caixas.forEach(function (c) { c.checked = todas.checked; });
+         todas.indeterminate = false;
+      });
+      caixas.forEach(function (c) { c.addEventListener('change', atualizar); });
+      atualizar();
+   });
+
+   // Lista longa de caixas (ex.: professores da turma): filtro pelo nome e contagem das marcadas
+   document.querySelectorAll('[data-filtrar-caixas]').forEach(function (campo) {
+      var lista = document.getElementById(campo.getAttribute('data-filtrar-caixas'));
+      if (!lista) return;
+      var contagem = lista.parentElement.querySelector('[data-contagem-marcadas]');
+      function semAcento(texto) { return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+      function contar() {
+         if (!contagem) return;
+         var n = lista.querySelectorAll('input:checked').length;
+         contagem.textContent = n ? '(' + n + ' marcado' + (n > 1 ? 's' : '') + ')' : '';
+      }
+      campo.addEventListener('input', function () {
+         var termo = semAcento(campo.value.trim());
+         lista.querySelectorAll('[data-nome]').forEach(function (item) {
+            item.hidden = termo !== '' && semAcento(item.getAttribute('data-nome')).indexOf(termo) === -1;
+         });
+      });
+      lista.addEventListener('change', contar);
+      contar();
+   });
+
    window.Agenda = { abrirModal: abrirModal, fecharModal: fecharModal };
 })();

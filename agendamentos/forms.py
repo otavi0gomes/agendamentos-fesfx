@@ -11,7 +11,7 @@ from datetime import timedelta
 from .config import horarios_em_uso, regras
 from .dias import horario_passou, motivo_ambiente_bloqueado, motivo_fechado
 from .models import Agendamento, Ambiente, Horario, Segmento, Turma
-from .permissoes import segmentos_permitidos
+from .permissoes import turmas_permitidas
 from .usuarios import nome_exibicao, normalizar_email, separar_nome, sincronizar_username
 
 
@@ -235,10 +235,10 @@ class AgendamentoForm(forms.ModelForm):
       horarios = horarios_em_uso()  # sem os da noite, se o turno estiver desligado
       # Turmas ativas do ano letivo atual em diante (as de anos anteriores ficam só no histórico)
       turmas = Turma.objects.filter(ativo=True, ano__gte=timezone.localdate().year)
-      # Pessoa ligada a segmentos (Usuários → Editar): só as turmas deles
-      segmentos = segmentos_permitidos(usuario)
-      if segmentos:
-         turmas = turmas.filter(segmento_id__in=segmentos)
+      # Pessoa ligada a turmas (Usuários → Editar): só elas
+      permitidas = turmas_permitidas(usuario)
+      if permitidas:
+         turmas = turmas.filter(pk__in=permitidas)
       # Ao editar, mantém visível um ambiente/horário/turma que tenha sido desativado depois
       if self.instance.pk:
          ambientes = Ambiente.objects.filter(pk=self.instance.ambiente_id) | ambientes
@@ -247,9 +247,9 @@ class AgendamentoForm(forms.ModelForm):
       # O segmento não é escolhido: vem da turma (cada turma pertence a um segmento no banco)
       self.fields['turma'].queryset = turmas.distinct().select_related('segmento').order_by('ano', 'segmento__ordem', 'nome')
       self.fields['turma'].empty_label = 'Escolha a turma'
-      if segmentos:
+      if permitidas:
          self.fields['turma'].error_messages['invalid_choice'] = (
-            'Esta turma não é dos segmentos ligados à sua conta. Escolha uma da lista.')
+            'Esta turma não está ligada à sua conta. Escolha uma da lista.')
       self.fields['turma'].widget.attrs['class'] = 'lista-agrupada'
       self.fields['ambiente'].queryset = ambientes.distinct()
       self.fields['ambiente'].empty_label = None

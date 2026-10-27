@@ -37,7 +37,7 @@ def superusuario_obrigatorio(view):
 
 
 def _usuarios_filtrados(filtro, busca):
-    usuarios = User.objects.prefetch_related('groups', 'perfil__segmentos').select_related('perfil').annotate(
+    usuarios = User.objects.prefetch_related('groups', 'perfil__turmas').select_related('perfil').annotate(
         reservas_futuras=Count('agendamentos', filter=Q(agendamentos__data__gte=timezone.localdate())),
     ).order_by('-is_active', 'first_name', 'last_name', 'email')
     professores = Q(groups__name=settings.GRUPO_PROFESSORES)

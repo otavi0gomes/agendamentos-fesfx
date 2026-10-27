@@ -22,6 +22,14 @@
          <label class="caixa-selecao">{{ form.ativo }} {{ form.ativo.label }}</label>
          <span class="campo-ajuda">Desativar esconde a turma da nova reserva; as reservas já feitas continuam com ela.</span>
       </div>
+      <fieldset class="campo">
+         <legend class="campo-rotulo">{{ form.professores.label }} <span class="texto-suave" data-contagem-marcadas></span></legend>
+         <input type="search" class="mb-pequena" placeholder="Filtrar pelo nome" aria-label="Filtrar professores pelo nome" data-filtrar-caixas="lista-professores-turma">
+         <div class="lista-professores-turma" id="lista-professores-turma">
+            {% for opcao in form.professores %}<label class="caixa-selecao" data-nome="{{ opcao.choice_label|lower }}">{{ opcao.tag }} {{ opcao.choice_label }}</label>{% endfor %}
+         </div>
+         <span class="campo-ajuda">{{ form.professores.help_text }}</span>
+      </fieldset>
    </div>
    <div class="acoes mt">
       <button type="submit" class="botao botao-primario">Salvar turma</button>

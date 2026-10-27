@@ -5,7 +5,9 @@ from django.conf import settings
 from django.contrib.auth.models import Group, Permission, User
 
 from .forms import _email_em_uso
-from .models import PerfilUsuario, Segmento
+from django.utils import timezone
+
+from .models import PerfilUsuario, Turma
 from .usuarios import normalizar_email, separar_nome
 
 PENDENTE = 'pendente'
@@ -59,11 +61,10 @@ class UsuarioForm(forms.ModelForm):
         queryset=Group.objects.none(), required=False, label='Outros grupos',
         widget=forms.CheckboxSelectMultiple,
     )
-    segmentos = forms.ModelMultipleChoiceField(
-        queryset=Segmento.objects.none(), required=False, label='Segmentos',
-        widget=forms.CheckboxSelectMultiple,
-        help_text='Na nova reserva, a pessoa vê só as turmas destes segmentos. Nenhum marcado: vê todas. '
-                  'Não vale para administradores.',
+    turmas = forms.ModelMultipleChoiceField(
+        queryset=Turma.objects.none(), required=False, label='Turmas',
+        help_text='Na nova reserva, a pessoa vê só as turmas marcadas. Nenhuma marcada: vê todas. '
+                  'Não vale para administradores. Também dá para ligar pela tela de cada turma.',
     )
 
     class Meta:
@@ -71,7 +72,7 @@ class UsuarioForm(forms.ModelForm):
         fields = ('email',)
         labels = {'email': 'E-mail'}
 
-    field_order = ('nome', 'email', 'papel', 'segmentos', 'outros_grupos')
+    field_order = ('nome', 'email', 'papel', 'turmas', 'outros_grupos')
 
     def __init__(self, *args, editor=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -80,19 +81,40 @@ class UsuarioForm(forms.ModelForm):
         self.fields['email'].required = True
         self.fields['email'].help_text = 'É com este e-mail que a pessoa entra e recebe o código de acesso.'
         self.fields['outros_grupos'].queryset = Group.objects.exclude(name=settings.GRUPO_PROFESSORES).order_by('name')
-        self.fields['segmentos'].queryset = Segmento.objects.filter(ativo=True)
+        # Turmas ativas do ano atual em diante; as que a pessoa já tem continuam na lista
+        turmas = Turma.objects.filter(ativo=True, ano__gte=timezone.localdate().year)
+        self.turmas_marcadas = set()
         if self.instance.pk:
             perfil = PerfilUsuario.objects.filter(usuario=self.instance).first()
             if perfil:
-                self.fields['segmentos'].queryset = (Segmento.objects.filter(ativo=True)
-                                                     | perfil.segmentos.all()).distinct()
-                self.fields['segmentos'].initial = list(perfil.segmentos.values_list('pk', flat=True))
+                self.turmas_marcadas = set(perfil.turmas.values_list('pk', flat=True))
+                turmas = turmas | Turma.objects.filter(pk__in=self.turmas_marcadas)
+        self.fields['turmas'].queryset = turmas.distinct().select_related('segmento').order_by(
+            'ano', 'segmento__ordem', 'segmento__nome', 'nome')
+        self.fields['turmas'].initial = list(self.turmas_marcadas)
         if self.instance.pk:
             self.fields['nome'].initial = self.instance.get_full_name()
             self.fields['papel'].initial = papel_de(self.instance)
             self.fields['outros_grupos'].initial = self.instance.groups.exclude(name=settings.GRUPO_PROFESSORES)
         if not self.fields['outros_grupos'].queryset.exists():
             del self.fields['outros_grupos']
+
+    def turmas_por_segmento(self):
+        """As turmas em grupos por segmento (e ano, se não for o atual), já com as marcadas"""
+        if self.is_bound:
+            marcadas = {int(v) for v in self.data.getlist('turmas') if str(v).isdigit()}
+        else:
+            marcadas = self.turmas_marcadas
+        ano = timezone.localdate().year
+        grupos = []
+        for turma in self.fields['turmas'].queryset:
+            nome = turma.segmento.nome if turma.ano == ano else f'{turma.segmento.nome} {turma.ano}'
+            if not grupos or grupos[-1]['nome'] != nome:
+                grupos.append({'nome': nome, 'cor': turma.segmento.cor, 'turmas': []})
+            grupos[-1]['turmas'].append({'id': turma.pk, 'nome': turma.nome, 'marcada': turma.pk in marcadas})
+        for grupo in grupos:
+            grupo['todas'] = all(t['marcada'] for t in grupo['turmas'])
+        return grupos
 
     def clean_email(self):
         email = normalizar_email(self.cleaned_data.get('email'))
@@ -121,7 +143,7 @@ class UsuarioForm(forms.ModelForm):
         usuario.save()
         aplicar_papel(usuario, self.cleaned_data['papel'])
         perfil, _ = PerfilUsuario.objects.get_or_create(usuario=usuario)
-        perfil.segmentos.set(self.cleaned_data.get('segmentos') or [])
+        perfil.turmas.set(self.cleaned_data.get('turmas') or [])
         if 'outros_grupos' in self.fields:
             usuario.groups.set(
                 list(self.cleaned_data['outros_grupos'])

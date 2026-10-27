@@ -1207,3 +1207,11 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
 
 /* Usuários: conta importada só com o nome */
 .etiqueta-aviso { background: var(--cor-aviso-suave); color: var(--cor-aviso); }
+
+/* Turmas ligadas à conta (Usuários) e professores da turma (Turmas) */
+.grupos-turmas { display: grid; gap: .75rem; margin-top: .4rem; }
+.grupo-turmas { border: 1px solid var(--borda); border-radius: var(--raio); padding: .6rem .75rem; }
+.grupo-turmas-titulo { font-weight: 600; margin-bottom: .35rem; }
+.lista-professores-turma { max-height: 22rem; overflow-y: auto; border: 1px solid var(--borda); border-radius: var(--raio);
+   padding: .5rem .75rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .25rem .75rem; }
+.mb-pequena { margin-bottom: .4rem; }

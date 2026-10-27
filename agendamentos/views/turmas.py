@@ -86,9 +86,16 @@ def copiar_turmas(request):
     origem = int(origem)
     destino = origem + 1
     existentes = set(Turma.objects.filter(ano=destino).values_list('nome', flat=True))
-    novas = [Turma(nome=t.nome, ano=destino, segmento_id=t.segmento_id)
-             for t in Turma.objects.filter(ano=origem, ativo=True) if t.nome not in existentes]
+    antigas = [t for t in Turma.objects.filter(ano=origem, ativo=True) if t.nome not in existentes]
+    novas = [Turma(nome=t.nome, ano=destino, segmento_id=t.segmento_id) for t in antigas]
     Turma.objects.bulk_create(novas)
+    # Quem estava ligado à turma antiga fica ligado à nova do mesmo nome
+    # (busca de novo: no MySQL o bulk_create não devolve os números das turmas criadas)
+    novas_por_nome = {t.nome: t for t in Turma.objects.filter(ano=destino, nome__in=[t.nome for t in antigas])}
+    for antiga in antigas:
+        perfis = list(antiga.perfis.all())
+        if perfis and antiga.nome in novas_por_nome:
+            novas_por_nome[antiga.nome].perfis.add(*perfis)
     messages.success(request, f'{len(novas)} turma(s) copiada(s) de {origem} para {destino}. '
                               f'As reservas de {destino} já usam as turmas novas; as de {origem} continuam com as antigas.')
     return redirect(f"{reverse('lista_turmas')}?ano={destino}")
