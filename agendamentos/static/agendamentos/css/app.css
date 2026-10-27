@@ -1006,8 +1006,25 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
 .classica-fechado .classica-status { color: var(--cor-perigo); }
 .classica-minha { border-color: var(--cor-primaria); }
 .classica-minha .classica-dados dd { font-weight: 700; color: var(--texto); }
-/* Abas de Configurações: quebram de linha no celular */
-.seletor-abas { flex-wrap: wrap; max-width: 100%; }
+/* Abas de Configurações: uma linha só, a aba atual sublinhada; se não couber, a barra rola de lado */
+.seletor-abas {
+   display: flex; flex-wrap: nowrap; gap: .15rem; width: 100%; max-width: 100%;
+   padding: 0; border: 0; border-bottom: 1px solid var(--borda); border-radius: 0; background: transparent;
+   overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+}
+.seletor-abas::-webkit-scrollbar { display: none; }
+/* O bloco do título com as abas ocupa a linha toda e pode encolher (a barra rola em vez de alargar a página) */
+.cabecalho-pagina > div:has(> .seletor-abas) { flex: 1 1 100%; min-width: 0; }
+.seletor-abas .seletor-opcao {
+   flex: none; white-space: nowrap; padding: .6rem .8rem; margin-bottom: -1px;
+   border-radius: var(--raio-pequeno) var(--raio-pequeno) 0 0; border-bottom: 2px solid transparent;
+}
+.seletor-abas .seletor-opcao:hover { background: var(--superficie-2); }
+.seletor-abas .seletor-opcao.ativo {
+   background: transparent; box-shadow: none; font-weight: 600;
+   color: var(--cor-primaria); border-bottom-color: var(--cor-primaria);
+}
+.seletor-abas .seletor-opcao:focus-visible { outline: 2px solid var(--foco); outline-offset: -2px; }
 /* Meu perfil: endereço do calendário com o botão Copiar */
 .copiar-link { display: flex; gap: .5rem; }
 .copiar-link input { flex: 1; min-width: 0; font-size: .82rem; }

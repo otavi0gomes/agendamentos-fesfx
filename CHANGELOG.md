@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.45.3] - 2026-10-27
+
+### Corrigido
+- **Abas de Configurações** (Regras, Ambientes, Dias sem aula, Alterações de reservas, Backup e administração): não quebram mais em duas linhas. Viraram uma barra de abas numa linha só, com a aba atual sublinhada. No celular, a barra rola de lado e já abre mostrando a aba atual.
+
 ## [2.45.2] - 2026-10-27
 
 ### Alterado

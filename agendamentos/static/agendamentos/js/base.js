@@ -186,6 +186,21 @@
       barra.addEventListener('animationend', function () { fecharMensagem(barra.closest('.mensagem')); });
    });
 
+   // ----- Abas que rolam de lado (Configurações no celular): a aba atual já aparece à vista -----
+   function mostrarAbaAtual() {
+      document.querySelectorAll('.seletor-abas').forEach(function (barra) {
+         var ativa = barra.querySelector('.ativo');
+         if (!ativa || barra.scrollWidth <= barra.clientWidth) return;
+         var a = ativa.getBoundingClientRect(), b = barra.getBoundingClientRect();
+         if (a.right > b.right) barra.scrollLeft += a.right - b.right + 16;
+         else if (a.left < b.left) barra.scrollLeft -= b.left - a.left + 16;
+      });
+   }
+   mostrarAbaAtual();
+   // A fonte carrega depois e alarga os textos: confere de novo
+   if (document.fonts && document.fonts.ready) document.fonts.ready.then(mostrarAbaAtual);
+   window.addEventListener('load', mostrarAbaAtual);
+
    // ----- Depois de uma ação, a página volta ao mesmo ponto (em vez de ir para o topo) -----
    var CHAVE_ROLAGEM = 'rolagem-depois-da-acao';
    document.addEventListener('submit', function (evento) {
