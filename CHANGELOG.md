@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.39.1] - 2026-10-27
+
+### Alterado
+- A confirmação de uso obrigatória virou um **card** por cima da página, em vez de uma página separada. O card não fecha até todas as aulas serem respondidas; cada resposta some da lista sem recarregar, e ele desaparece quando termina. Enquanto está aberto, nada mais é salvo (reservar, excluir etc. esperam as respostas).
+
 ## [2.39.0] - 2026-10-27
 
 ### Adicionado

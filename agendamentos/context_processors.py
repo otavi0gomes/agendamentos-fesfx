@@ -16,6 +16,8 @@ def permissoes(request):
         'pode_agendar': logado and pode_agendar(usuario),
         'pode_ver_todos': logado and pode_ver_todos(usuario),
         'versao': settings.VERSAO,
+        # Card obrigatório "Confirme o uso" (logo depois do login; ver confirmar_uso.py)
+        'uso_obrigatorio': getattr(request, 'uso_obrigatorio', None),
         # Só quem não entrou precisa do link para os horários públicos (consulta lida só se usada)
         'agenda_publica_ativa': (lambda: regras().agenda_publica) if not logado else False,
     }

@@ -224,50 +224,59 @@ class ConfirmarUsoNoLoginTests(BaseTestCase):
         self.passada = self.criar_agendamento(data=self.hoje - timedelta(days=1))
         self.outra = self.criar_agendamento(data=self.hoje - timedelta(days=2), horario=self.manha_2)
 
-    def test_ao_entrar_vai_para_a_tela_e_nao_sai_ate_responder(self):
+    def test_ao_entrar_aparece_o_card_e_so_some_depois_de_responder(self):
         self.client.force_login(self.professor)
-        resposta = self.client.get(reverse('historico'))
-        self.assertRedirects(resposta, reverse('confirmar_uso') + '?next=%2Fhistorico%2F')
-        tela = self.client.get(resposta.url)
-        self.assertContains(tela, 'Antes de continuar')
-        self.assertContains(tela, 'Marcar todas como Usei')
-        # Responder uma não basta; respondendo a outra, volta para onde ia
-        self.client.post(reverse('marcar_uso', args=[self.passada.pk]), {'uso': 'USOU'})
-        self.assertEqual(self.client.get(reverse('home')).status_code, 302)
+        pagina = self.client.get(reverse('historico'))
+        self.assertEqual(pagina.status_code, 200)
+        self.assertContains(pagina, 'data-obrigatorio')
+        self.assertContains(pagina, 'Marcar todas como Usei')
+        self.assertEqual(len(pagina.context['uso_obrigatorio']), 2)
+        # Responder uma não basta; respondendo a outra (pelo card, sem recarregar), o card some
+        resposta = self.client.post(reverse('marcar_uso', args=[self.passada.pk]), {'uso': 'USOU'},
+                                    HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+        self.assertEqual(resposta.json()['uso'], 'USOU')
+        self.assertContains(self.client.get(reverse('home')), 'data-obrigatorio')
         self.client.post(reverse('marcar_uso', args=[self.outra.pk]), {'uso': 'NAO_USOU'})
-        self.assertRedirects(self.client.get(resposta.url), '/historico/', fetch_redirect_response=False)
-        self.assertEqual(self.client.get(reverse('home')).status_code, 200)
+        self.assertNotContains(self.client.get(reverse('home')), 'data-obrigatorio')
+        self.assertNotIn('confirmar_uso', self.client.session)
+
+    def test_enquanto_o_card_esta_aberto_nada_mais_e_salvo(self):
+        self.client.force_login(self.professor)
+        resposta = self.client.post(reverse('home'), self.dados_formulario())
+        self.assertRedirects(resposta, reverse('home'), fetch_redirect_response=False)
+        self.assertFalse(Agendamento.objects.filter(aula='Robótica').exists())
 
     def test_marcar_todas(self):
         self.client.force_login(self.professor)
-        self.client.post(reverse('confirmar_uso'), {'todas': '1', 'next': '/disponibilidade/'})
+        resposta = self.client.post(reverse('confirmar_uso'), {'todas': '1', 'next': '/disponibilidade/'})
+        self.assertRedirects(resposta, '/disponibilidade/', fetch_redirect_response=False)
         self.assertEqual(Agendamento.objects.filter(usuario=self.professor, uso=Agendamento.USOU).count(), 2)
-        self.assertEqual(self.client.get(reverse('home')).status_code, 200)
+        self.assertNotContains(self.client.get(reverse('home')), 'data-obrigatorio')
 
-    def test_sem_pendencia_nao_bloqueia(self):
+    def test_sem_pendencia_nao_aparece(self):
         Agendamento.objects.update(uso=Agendamento.USOU)
         self.client.force_login(self.professor)
-        self.assertEqual(self.client.get(reverse('home')).status_code, 200)
+        self.assertNotContains(self.client.get(reverse('home')), 'data-obrigatorio')
 
     def test_aula_antiga_ou_de_hoje_que_nao_terminou_nao_conta(self):
         Agendamento.objects.all().delete()
         self.criar_agendamento(data=self.hoje - timedelta(days=20))
         self.criar_agendamento(data=self.hoje, horario=self.tarde_1)  # o relógio dos testes marca 06:30
         self.client.force_login(self.professor)
-        self.assertEqual(self.client.get(reverse('home')).status_code, 200)
+        self.assertNotContains(self.client.get(reverse('home')), 'data-obrigatorio')
 
     def test_aula_que_termina_durante_a_sessao_nao_bloqueia(self):
         Agendamento.objects.all().delete()
         self.client.force_login(self.professor)  # entrou sem pendências
         self.criar_agendamento(data=self.hoje - timedelta(days=1))
-        self.assertEqual(self.client.get(reverse('home')).status_code, 200)
+        self.assertNotContains(self.client.get(reverse('home')), 'data-obrigatorio')
 
     def test_desligado_no_env(self):
         with self.settings(CONFIRMAR_USO_NO_LOGIN=False):
             self.client.force_login(self.professor)
-        self.assertEqual(self.client.get(reverse('home')).status_code, 200)
+        self.assertNotContains(self.client.get(reverse('home')), 'data-obrigatorio')
 
-    def test_ver_como_nao_e_bloqueado(self):
+    def test_ver_como_nao_mostra_o_card(self):
         self.client.force_login(self.admin)
         self.client.post(reverse('ver_como', args=[self.professor.pk]))
-        self.assertEqual(self.client.get(reverse('home')).status_code, 200)
+        self.assertNotContains(self.client.get(reverse('home')), 'data-obrigatorio')

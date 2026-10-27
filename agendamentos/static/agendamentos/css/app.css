@@ -1167,3 +1167,10 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
 .botoes-uso .uso-nao-usou { background: var(--cor-perigo-suave); color: var(--cor-perigo); border-color: var(--cor-perigo); }
 .etiqueta-uso-USOU { background: var(--cor-sucesso-suave); color: var(--cor-sucesso); }
 .etiqueta-uso-NAO_USOU { background: var(--cor-perigo-suave); color: var(--cor-perigo); }
+
+/* Card obrigatório "Confirme o uso" (logo depois do login) */
+.modal-obrigatorio { z-index: 200; }
+.modal-obrigatorio .modal-topo p { margin: .25rem 0 0; font-size: .9rem; }
+.modal-obrigatorio .modal-corpo { max-height: min(60vh, 34rem); overflow-y: auto; padding-top: .25rem; }
+.modal-obrigatorio .lista-confirmar-uso li:first-child { border-top: 0; }
+.modal-obrigatorio .campo-ajuda { display: block; }

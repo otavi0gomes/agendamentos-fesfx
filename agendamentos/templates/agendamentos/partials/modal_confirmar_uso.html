@@ -1,0 +1,30 @@
+{# Card obrigatório logo depois do login: sem botão de fechar; some quando todas as aulas forem respondidas #}
+<div class="modal aberto modal-obrigatorio" id="modal-confirmar-uso" role="dialog" aria-modal="true"
+     aria-labelledby="titulo-confirmar-obrigatorio" data-obrigatorio>
+   <div class="modal-caixa pequena confirmar-uso">
+      <div class="modal-topo">
+         <div>
+            <h2 id="titulo-confirmar-obrigatorio">Confirme o uso</h2>
+            <p class="texto-suave">Você usou o ambiente nestas aulas? Responda <span data-uso-restantes>{% if uso_obrigatorio|length == 1 %}a aula{% else %}as {{ uso_obrigatorio|length }} aulas{% endif %}</span> para continuar.</p>
+         </div>
+      </div>
+      <div class="modal-corpo">
+         <ul class="lista-confirmar-uso">
+            {% for a in uso_obrigatorio %}
+            <li data-uso-item>
+               <span><strong>{{ a.data|date:"D, d/m"|capfirst }} · {{ a.horario.inicio|time:"H:i" }}</strong>
+                  {{ a.ambiente.nome }} · {{ a.turma }}<span class="campo-ajuda">{{ a.aula }}</span></span>
+               {% include 'agendamentos/partials/botoes_uso.html' %}
+            </li>
+            {% endfor %}
+         </ul>
+      </div>
+      {% if uso_obrigatorio|length > 1 %}
+      <form method="post" action="{% url 'confirmar_uso' %}" class="modal-rodape">
+         {% csrf_token %}
+         <input type="hidden" name="next" value="{{ request.get_full_path }}">
+         <button type="submit" name="todas" value="1" class="botao botao-primario">Marcar todas como Usei</button>
+      </form>
+      {% endif %}
+   </div>
+</div>

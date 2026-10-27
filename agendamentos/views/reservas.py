@@ -392,23 +392,18 @@ def marcar_uso(request, pk):
 
 @login_required
 def confirmar_uso(request):
-    """Tela obrigatória logo depois do login: responder Usei / Não usei das aulas recentes"""
+    """"Marcar todas como Usei" do card obrigatório (o card aparece por cima de qualquer página)"""
     from ..confirmar_uso import CHAVE, pendentes_obrigatorios
-    seguir = request.GET.get('next') or request.POST.get('next') or ''
-    if not url_has_allowed_host_and_scheme(seguir, {request.get_host()}, request.is_secure()) \
-            or seguir.startswith(reverse('confirmar_uso')):
+    seguir = request.POST.get('next') or request.GET.get('next') or ''
+    if not url_has_allowed_host_and_scheme(seguir, {request.get_host()}, request.is_secure()):
         seguir = reverse('home')
-    pendentes = pendentes_obrigatorios(request.user)
     if request.method == 'POST' and request.POST.get('todas') == '1' and not hasattr(request, 'usuario_real'):
-        total = pendentes.update(uso=Agendamento.USOU, uso_em=timezone.now(), uso_por=request.user)
+        total = pendentes_obrigatorios(request.user).update(uso=Agendamento.USOU, uso_em=timezone.now(),
+                                                             uso_por=request.user)
+        request.session.pop(CHAVE, None)
         messages.success(request, 'Anotado: ' + (f'{total} aulas marcadas como usadas.' if total != 1
                                                   else '1 aula marcada como usada.'))
-    lista = list(pendentes_obrigatorios(request.user).select_related('ambiente', 'horario', 'turma')
-                 .order_by('-data', '-horario__inicio'))
-    if not lista:
-        request.session.pop(CHAVE, None)
-        return redirect(seguir)
-    return render(request, 'agendamentos/confirmar_uso.html', {'pendentes': lista, 'seguir': seguir})
+    return redirect(seguir)
 
 
 @login_required

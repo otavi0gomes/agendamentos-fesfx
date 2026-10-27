@@ -181,6 +181,9 @@
 
    function abrirModal(modal) {
       if (!modal) return;
+      // Com o card obrigatório aberto ("Confirme o uso"), nenhuma outra janela abre por cima
+      var obrigatorio = document.querySelector('.modal.aberto[data-obrigatorio]');
+      if (obrigatorio && obrigatorio !== modal) return;
       // Reabriu enquanto fechava: cancela o fechamento
       clearTimeout(modal._fechando);
       modal.classList.remove('fechando');
@@ -193,6 +196,7 @@
 
    function fecharModal(modal) {
       if (!modal || !modal.classList.contains('aberto') || modal.classList.contains('fechando')) return;
+      if (modal.hasAttribute('data-obrigatorio')) return;  // só some quando tudo for respondido
       function terminar() {
          modal.classList.remove('aberto', 'fechando');
          document.body.style.overflow = '';
@@ -251,6 +255,47 @@
          });
       });
    });
+
+   // Card obrigatório "Confirme o uso": cada resposta vai sem recarregar a página e a aula some da
+   // lista; respondida a última, o card some. Se o envio falhar, o formulário segue do jeito normal.
+   var cardUso = document.querySelector('[data-obrigatorio]');
+   if (cardUso) {
+      var restantes = cardUso.querySelector('[data-uso-restantes]');
+      cardUso.addEventListener('submit', function (evento) {
+         var form = evento.target.closest('.botoes-uso');
+         if (!form || !window.fetch) return;
+         evento.preventDefault();
+         var botao = evento.submitter;
+         var dados = new FormData(form, botao);
+         fetch(form.action, { method: 'POST', body: dados, headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(function (resposta) {
+               if (!resposta.ok) throw new Error('falhou');
+               var item = form.closest('[data-uso-item]');
+               if (item) item.remove();
+               var faltam = cardUso.querySelectorAll('[data-uso-item]').length;
+               if (!faltam) {
+                  cardUso.remove();
+                  document.body.style.overflow = '';
+                  return;
+               }
+               if (restantes) restantes.textContent = faltam === 1 ? 'a aula' : 'as ' + faltam + ' aulas';
+               if (faltam === 1) {
+                  var rodape = cardUso.querySelector('.modal-rodape');
+                  if (rodape) rodape.remove();
+               }
+            })
+            .catch(function () {
+               var campo = document.createElement('input');
+               campo.type = 'hidden';
+               campo.name = botao.name;
+               campo.value = botao.value;
+               form.appendChild(campo);
+               form.submit();
+            });
+      });
+      var primeiroBotao = cardUso.querySelector('button');
+      if (primeiroBotao) primeiroBotao.focus();
+   }
 
    window.Agenda = { abrirModal: abrirModal, fecharModal: fecharModal };
 })();

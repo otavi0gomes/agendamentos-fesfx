@@ -82,4 +82,5 @@
 </main>
 
 <footer class="rodape">Sistema de Agendamentos · CSFX</footer>
+{% if uso_obrigatorio %}{% include 'agendamentos/partials/modal_confirmar_uso.html' %}{% endif %}
 {% endblock %}
