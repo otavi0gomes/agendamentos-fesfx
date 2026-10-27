@@ -1,8 +1,18 @@
 {% if messages %}
 <div class="mensagens{% if flutuante %} mensagens-flutuantes{% endif %}" role="status" aria-live="polite"{% if flutuante %} data-mensagens-flutuantes{% endif %}>
    {% for message in messages %}
-   <div class="mensagem mensagem-{{ message.level_tag|default:'info' }}">
-      <span class="mensagem-texto">{{ message }}</span>
+   {% with tipo=message.level_tag|default:'info' %}
+   <div class="mensagem mensagem-{{ tipo }}">
+      {% if flutuante %}
+      {# Ícone do tipo: sucesso, erro, atenção ou informação #}
+      <span class="mensagem-icone" aria-hidden="true">
+         {% if tipo == 'success' %}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg>
+         {% elif tipo == 'error' %}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>
+         {% elif tipo == 'warning' %}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 6v8"/><path d="M12 18.5v.01"/></svg>
+         {% else %}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 11v7"/><path d="M12 6.5v.01"/></svg>{% endif %}
+      </span>
+      {% endif %}
+      <span class="mensagem-texto">{% if flutuante %}<strong class="mensagem-titulo">{% if tipo == 'success' %}Pronto{% elif tipo == 'error' %}Não deu certo{% elif tipo == 'warning' %}Atenção{% else %}Aviso{% endif %}</strong>{% endif %}{{ message }}</span>
       {% if 'desfazer' in message.extra_tags %}
       {# A exclusão pode ser desfeita por alguns minutos #}
       <form method="post" action="{% url 'desfazer_exclusao' %}" class="mensagem-acao">
@@ -12,7 +22,12 @@
       </form>
       {% endif %}
       <button type="button" class="mensagem-fechar" aria-label="Fechar mensagem">&times;</button>
+      {% if flutuante and tipo == 'success' or flutuante and tipo == 'info' %}{% if 'desfazer' not in message.extra_tags %}
+      {# Barra do tempo até a mensagem sumir sozinha (base.js fecha quando a animação termina) #}
+      <span class="mensagem-tempo" aria-hidden="true"></span>
+      {% endif %}{% endif %}
    </div>
+   {% endwith %}
    {% endfor %}
 </div>
 {% endif %}

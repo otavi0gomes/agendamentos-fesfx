@@ -1216,10 +1216,53 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
    padding: .5rem .75rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .25rem .75rem; }
 .mb-pequena { margin-bottom: .4rem; }
 
-/* Mensagens das ações: fixas no rodapé da tela, por cima da página */
+/* Mensagens das ações: fixas no rodapé da tela, por cima da página.
+   Cartão na cor da superfície, faixa e ícone na cor do tipo, barra do tempo até sumir. */
 .mensagens-flutuantes {
-   position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); z-index: 150;
-   width: min(560px, calc(100% - 2rem)); margin: 0; pointer-events: none;
+   position: fixed; left: 50%; bottom: 1.25rem; transform: translateX(-50%); z-index: 150;
+   width: min(480px, calc(100% - 2rem)); margin: 0; gap: .6rem; pointer-events: none;
 }
-.mensagens-flutuantes .mensagem { pointer-events: auto; box-shadow: 0 8px 24px rgba(16, 38, 70, .18); background-clip: padding-box; }
+.mensagens-flutuantes .mensagem {
+   --tom: var(--cor-primaria);
+   position: relative; overflow: hidden; pointer-events: auto;
+   align-items: center; gap: .75rem; padding: .8rem .8rem .8rem 1rem;
+   background: var(--superficie); color: var(--texto);
+   border: 1px solid var(--borda); border-left: 4px solid var(--tom); border-radius: var(--raio);
+   box-shadow: 0 2px 6px rgba(16, 38, 70, .08), 0 12px 32px rgba(16, 38, 70, .18);
+   animation: mensagem-subir .28s cubic-bezier(.2, .9, .3, 1.2);
+}
+:root[data-tema="escuro"] .mensagens-flutuantes .mensagem { box-shadow: 0 12px 32px rgba(0, 0, 0, .5); }
+.mensagens-flutuantes .mensagem-success { --tom: var(--cor-sucesso); }
+.mensagens-flutuantes .mensagem-error { --tom: var(--cor-perigo); }
+.mensagens-flutuantes .mensagem-warning { --tom: var(--cor-aviso); }
+.mensagens-flutuantes .mensagem-icone {
+   flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%;
+   color: var(--superficie); background: var(--tom);
+}
+.mensagens-flutuantes .mensagem-texto { line-height: 1.4; font-size: .9rem; }
+.mensagens-flutuantes .mensagem-titulo { display: block; font-weight: 600; font-size: .92rem; color: var(--tom); }
+.mensagens-flutuantes .mensagem-acao .botao { border-color: var(--tom); color: var(--tom); }
+.mensagens-flutuantes .mensagem-fechar {
+   align-self: flex-start; width: 1.75rem; height: 1.75rem; border-radius: 50%; color: var(--texto-suave);
+}
+.mensagens-flutuantes .mensagem-fechar:hover { background: var(--superficie-2); color: var(--texto); }
+.mensagens-flutuantes .mensagem-fechar:focus-visible { outline: 2px solid var(--foco); }
+/* Barra do tempo: encolhe em 6 s; com o mouse em cima ou o foco dentro, espera */
+.mensagem-tempo {
+   position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--tom); opacity: .55;
+   transform-origin: left; animation: mensagem-tempo 6s linear forwards;
+}
+.mensagem:hover .mensagem-tempo, .mensagem:focus-within .mensagem-tempo { animation-play-state: paused; }
+.mensagens-flutuantes .mensagem.saindo { animation: mensagem-descer .2s ease-in forwards; }
+@keyframes mensagem-subir { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes mensagem-descer { to { opacity: 0; transform: translateY(12px); } }
+@keyframes mensagem-tempo { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) {
+   .mensagens-flutuantes .mensagem { animation: none; }
+   /* A barra é o relógio da mensagem: mantém os 6 s, só não aparece */
+   .mensagem-tempo { animation-duration: 6s !important; visibility: hidden; }
+}
+@media (max-width: 480px) {
+   .mensagens-flutuantes { bottom: .75rem; width: calc(100% - 1.5rem); }
+}
 @media print { .mensagens-flutuantes { display: none; } }

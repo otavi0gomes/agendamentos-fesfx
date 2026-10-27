@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.45.1] - 2026-10-27
+
+### Alterado
+- **Aparência das mensagens do rodapé:** cartão na cor da página (claro ou escuro) com sombra, faixa lateral e ícone na cor do tipo (✓ sucesso, ✕ erro, ! atenção, i aviso), um título curto ("Pronto", "Não deu certo", "Atenção", "Aviso") e entrada deslizando de baixo. As que somem sozinhas mostram uma barra fina com o tempo restante, que para enquanto o mouse está em cima. No celular ocupam a largura da tela.
+
 ## [2.45.0] - 2026-10-27
 
 ### Alterado

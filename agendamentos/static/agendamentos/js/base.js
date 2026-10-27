@@ -180,17 +180,11 @@
       setTimeout(function () { mensagem.remove(); }, 180);
    }
 
-   // ----- Mensagens no rodapé: as de sucesso e informação somem sozinhas -----
-   document.querySelectorAll('[data-mensagens-flutuantes] .mensagem-success, [data-mensagens-flutuantes] .mensagem-info')
-      .forEach(function (mensagem) {
-         if (mensagem.querySelector('.mensagem-acao')) return;  // ex.: "Desfazer" fica até a pessoa fechar
-         var tempo = null;
-         function agendar() { tempo = setTimeout(function () { fecharMensagem(mensagem); }, 6000); }
-         mensagem.addEventListener('mouseenter', function () { clearTimeout(tempo); });
-         mensagem.addEventListener('mouseleave', agendar);
-         mensagem.addEventListener('focusin', function () { clearTimeout(tempo); });
-         agendar();
-      });
+   // ----- Mensagens no rodapé: as de sucesso e informação somem quando a barra de tempo termina -----
+   // (o CSS pausa a barra com o mouse em cima ou com o foco dentro da mensagem)
+   document.querySelectorAll('[data-mensagens-flutuantes] .mensagem-tempo').forEach(function (barra) {
+      barra.addEventListener('animationend', function () { fecharMensagem(barra.closest('.mensagem')); });
+   });
 
    // ----- Depois de uma ação, a página volta ao mesmo ponto (em vez de ir para o topo) -----
    var CHAVE_ROLAGEM = 'rolagem-depois-da-acao';
