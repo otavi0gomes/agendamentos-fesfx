@@ -6,6 +6,11 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.45.2] - 2026-10-27
+
+### Alterado
+- **Transição suave entre páginas:** ao trocar de tela, a página antiga esmaece e a nova entra subindo um pouco, enquanto o menu do topo fica parado. Usa a transição do próprio navegador (Chrome e Edge 126+, Safari 18.2+); nos outros, a página só troca, como antes. Com "reduzir movimento" ligado no sistema, não há transição.
+
 ## [2.45.1] - 2026-10-27
 
 ### Alterado

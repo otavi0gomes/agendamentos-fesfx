@@ -1266,3 +1266,17 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
    .mensagens-flutuantes { bottom: .75rem; width: calc(100% - 1.5rem); }
 }
 @media print { .mensagens-flutuantes { display: none; } }
+
+/* ---------- Transição entre páginas ----------
+   O navegador esmaece a página antiga e a nova entra subindo um pouco; o menu do topo fica parado.
+   Vale no Chrome e no Edge (126+) e no Safari (18.2+); nos outros a página só troca, como antes. */
+@view-transition { navigation: auto; }
+.topo { view-transition-name: topo; }
+::view-transition-group(topo) { animation: none; }
+::view-transition-old(root) { animation: pagina-sair .14s ease-in both; }
+::view-transition-new(root) { animation: pagina-entrar .24s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes pagina-sair { to { opacity: 0; } }
+@keyframes pagina-entrar { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) {
+   @view-transition { navigation: none; }
+}
