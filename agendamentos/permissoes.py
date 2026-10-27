@@ -8,6 +8,19 @@ def pode_agendar(usuario):
     return usuario.groups.filter(name=settings.GRUPO_PROFESSORES).exists()
 
 
+def segmentos_permitidos(usuario):
+    """Os segmentos a que a pessoa está ligada (Usuários → Editar), ou None se ela vê todas as turmas.
+
+    O administrador sempre vê todas; sem nenhum segmento marcado, também.
+    """
+    if not usuario or not usuario.is_authenticated or usuario.is_superuser:
+        return None
+    from .models import PerfilUsuario
+    ids = set(PerfilUsuario.segmentos.through.objects.filter(perfilusuario__usuario=usuario)
+              .values_list('segmento_id', flat=True))
+    return ids or None
+
+
 def pode_criar_recorrencia(usuario):
     return usuario.is_superuser
 

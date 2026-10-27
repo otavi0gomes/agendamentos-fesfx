@@ -5,6 +5,7 @@ from django.conf import settings
 from django.contrib.auth.models import Group, Permission, User
 
 from .forms import _email_em_uso
+from .models import PerfilUsuario, Segmento
 from .usuarios import normalizar_email, separar_nome
 
 PENDENTE = 'pendente'
@@ -58,13 +59,19 @@ class UsuarioForm(forms.ModelForm):
         queryset=Group.objects.none(), required=False, label='Outros grupos',
         widget=forms.CheckboxSelectMultiple,
     )
+    segmentos = forms.ModelMultipleChoiceField(
+        queryset=Segmento.objects.none(), required=False, label='Segmentos',
+        widget=forms.CheckboxSelectMultiple,
+        help_text='Na nova reserva, a pessoa vê só as turmas destes segmentos. Nenhum marcado: vê todas. '
+                  'Não vale para administradores.',
+    )
 
     class Meta:
         model = User
         fields = ('email',)
         labels = {'email': 'E-mail'}
 
-    field_order = ('nome', 'email', 'papel', 'outros_grupos')
+    field_order = ('nome', 'email', 'papel', 'segmentos', 'outros_grupos')
 
     def __init__(self, *args, editor=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -73,6 +80,13 @@ class UsuarioForm(forms.ModelForm):
         self.fields['email'].required = True
         self.fields['email'].help_text = 'É com este e-mail que a pessoa entra e recebe o código de acesso.'
         self.fields['outros_grupos'].queryset = Group.objects.exclude(name=settings.GRUPO_PROFESSORES).order_by('name')
+        self.fields['segmentos'].queryset = Segmento.objects.filter(ativo=True)
+        if self.instance.pk:
+            perfil = PerfilUsuario.objects.filter(usuario=self.instance).first()
+            if perfil:
+                self.fields['segmentos'].queryset = (Segmento.objects.filter(ativo=True)
+                                                     | perfil.segmentos.all()).distinct()
+                self.fields['segmentos'].initial = list(perfil.segmentos.values_list('pk', flat=True))
         if self.instance.pk:
             self.fields['nome'].initial = self.instance.get_full_name()
             self.fields['papel'].initial = papel_de(self.instance)
@@ -106,6 +120,8 @@ class UsuarioForm(forms.ModelForm):
             usuario.set_unusable_password()  # a pessoa define a senha pelo link enviado por e-mail
         usuario.save()
         aplicar_papel(usuario, self.cleaned_data['papel'])
+        perfil, _ = PerfilUsuario.objects.get_or_create(usuario=usuario)
+        perfil.segmentos.set(self.cleaned_data.get('segmentos') or [])
         if 'outros_grupos' in self.fields:
             usuario.groups.set(
                 list(self.cleaned_data['outros_grupos'])

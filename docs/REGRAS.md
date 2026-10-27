@@ -86,6 +86,9 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 1. Cada turma pertence a um segmento e a um ano letivo. Na virada do ano, o administrador copia as turmas para o ano seguinte.
 2. Turma desativada some da nova reserva, mas continua nas reservas antigas.
 3. Turma com reservas não pode ser excluída, só desativada. O mesmo vale para segmento com turmas.
+4. Em **Usuários → Editar**, o administrador pode ligar a pessoa a um ou mais **segmentos**. Na nova reserva (e ao editar), ela vê só as turmas desses segmentos. Sem nenhum segmento marcado, vê todas, como antes.
+5. Vale para professores e coordenação. O administrador vê todas as turmas, inclusive quando reserva em nome de outra pessoa.
+6. O sistema também confere ao salvar: a pessoa não grava turma de outro segmento. Na edição, a turma que a reserva já tinha continua aceita.
 
 ## 7. Contas e acesso
 

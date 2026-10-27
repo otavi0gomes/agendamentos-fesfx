@@ -51,6 +51,14 @@
          {% for erro in form.papel.errors %}<span class="campo-erro">{{ erro }}</span>{% endfor %}
       </fieldset>
 
+      <fieldset class="campo{% if form.segmentos.errors %} com-erro{% endif %}">
+         <legend class="campo-rotulo">{{ form.segmentos.label }}</legend>
+         <div class="lista-caixas">
+            {% for opcao in form.segmentos %}<label class="caixa-selecao">{{ opcao.tag }} {{ opcao.choice_label }}</label>{% endfor %}
+         </div>
+         <span class="campo-ajuda">{{ form.segmentos.help_text }}</span>
+      </fieldset>
+
       {% if form.outros_grupos %}
       <fieldset class="campo">
          <legend class="campo-rotulo">{{ form.outros_grupos.label }}</legend>

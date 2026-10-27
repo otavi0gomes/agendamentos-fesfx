@@ -248,6 +248,11 @@ class PerfilUsuario(models.Model):
     """Dados extras da conta que o User do Django não tem"""
 
     usuario = models.OneToOneField(User, on_delete=models.CASCADE, related_name='perfil')
+    # Na reserva, a pessoa vê só as turmas destes segmentos (nenhum marcado: todas)
+    segmentos = models.ManyToManyField(
+        Segmento, blank=True, related_name='perfis',
+        help_text='Na nova reserva aparecem só as turmas destes segmentos. Nenhum marcado: todas.',
+    )
     email_confirmado = models.BooleanField(
         default=True,
         help_text='Contas criadas pelo cadastro só entram depois de confirmar o e-mail com um código',

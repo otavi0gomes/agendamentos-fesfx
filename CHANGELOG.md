@@ -6,6 +6,15 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.43.0] - 2026-10-27
+
+### Adicionado
+- **Professor ligado a segmentos:** em Usuários → Editar, o administrador marca um ou mais segmentos da pessoa (EF I, EF II, EM...). Na nova reserva ela vê só as turmas desses segmentos, e o sistema recusa ao salvar uma turma de outro segmento. Sem nenhum segmento marcado, continua vendo todas. Na edição, a turma que a reserva já tinha continua aceita. Vale para professores e coordenação; o administrador vê todas, inclusive quando reserva em nome de outra pessoa.
+- **Usuários:** os segmentos de cada pessoa aparecem como etiquetas na lista.
+
+### Para publicar
+- Migração **0030**: a ligação entre a conta e os segmentos. Faça o backup antes.
+
 ## [2.42.0] - 2026-10-27
 
 ### Adicionado
