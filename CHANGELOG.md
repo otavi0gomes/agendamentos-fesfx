@@ -6,6 +6,12 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.39.0] - 2026-10-27
+
+### Adicionado
+- **Confirmação de uso obrigatória ao entrar.** Quem entra no sistema com aulas suas já terminadas nos últimos 14 dias, sem "Usei" ou "Não usei", vai direto para a tela **Confirme o uso** e só segue depois de responder todas (há o botão "Marcar todas como Usei"). Depois de responder, volta para a página que ia abrir.
+- Vale uma vez por login: uma aula que termina com a pessoa já dentro do sistema não bloqueia nada. O modo "Ver como" não é cobrado. Para desligar, use `CONFIRMAR_USO_NO_LOGIN=False` no `.env`.
+
 ## [2.38.0] - 2026-10-23
 
 ### Adicionado

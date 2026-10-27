@@ -3,6 +3,7 @@ from datetime import timedelta
 
 from django.core import mail
 from django.db import IntegrityError, transaction
+from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -215,3 +216,58 @@ class EquipamentoTests(BaseTestCase):
         self.entrar(self.professor)
         self.client.post(reverse('desfazer_exclusao'))
         self.assertFalse(Agendamento.objects.filter(usuario=self.professor).exists())  # 20 + 15 passaria de 30
+
+
+@override_settings(CONFIRMAR_USO_NO_LOGIN=True)
+class ConfirmarUsoNoLoginTests(BaseTestCase):
+    def setUp(self):
+        self.passada = self.criar_agendamento(data=self.hoje - timedelta(days=1))
+        self.outra = self.criar_agendamento(data=self.hoje - timedelta(days=2), horario=self.manha_2)
+
+    def test_ao_entrar_vai_para_a_tela_e_nao_sai_ate_responder(self):
+        self.client.force_login(self.professor)
+        resposta = self.client.get(reverse('historico'))
+        self.assertRedirects(resposta, reverse('confirmar_uso') + '?next=%2Fhistorico%2F')
+        tela = self.client.get(resposta.url)
+        self.assertContains(tela, 'Antes de continuar')
+        self.assertContains(tela, 'Marcar todas como Usei')
+        # Responder uma não basta; respondendo a outra, volta para onde ia
+        self.client.post(reverse('marcar_uso', args=[self.passada.pk]), {'uso': 'USOU'})
+        self.assertEqual(self.client.get(reverse('home')).status_code, 302)
+        self.client.post(reverse('marcar_uso', args=[self.outra.pk]), {'uso': 'NAO_USOU'})
+        self.assertRedirects(self.client.get(resposta.url), '/historico/', fetch_redirect_response=False)
+        self.assertEqual(self.client.get(reverse('home')).status_code, 200)
+
+    def test_marcar_todas(self):
+        self.client.force_login(self.professor)
+        self.client.post(reverse('confirmar_uso'), {'todas': '1', 'next': '/disponibilidade/'})
+        self.assertEqual(Agendamento.objects.filter(usuario=self.professor, uso=Agendamento.USOU).count(), 2)
+        self.assertEqual(self.client.get(reverse('home')).status_code, 200)
+
+    def test_sem_pendencia_nao_bloqueia(self):
+        Agendamento.objects.update(uso=Agendamento.USOU)
+        self.client.force_login(self.professor)
+        self.assertEqual(self.client.get(reverse('home')).status_code, 200)
+
+    def test_aula_antiga_ou_de_hoje_que_nao_terminou_nao_conta(self):
+        Agendamento.objects.all().delete()
+        self.criar_agendamento(data=self.hoje - timedelta(days=20))
+        self.criar_agendamento(data=self.hoje, horario=self.tarde_1)  # o relógio dos testes marca 06:30
+        self.client.force_login(self.professor)
+        self.assertEqual(self.client.get(reverse('home')).status_code, 200)
+
+    def test_aula_que_termina_durante_a_sessao_nao_bloqueia(self):
+        Agendamento.objects.all().delete()
+        self.client.force_login(self.professor)  # entrou sem pendências
+        self.criar_agendamento(data=self.hoje - timedelta(days=1))
+        self.assertEqual(self.client.get(reverse('home')).status_code, 200)
+
+    def test_desligado_no_env(self):
+        with self.settings(CONFIRMAR_USO_NO_LOGIN=False):
+            self.client.force_login(self.professor)
+        self.assertEqual(self.client.get(reverse('home')).status_code, 200)
+
+    def test_ver_como_nao_e_bloqueado(self):
+        self.client.force_login(self.admin)
+        self.client.post(reverse('ver_como', args=[self.professor.pk]))
+        self.assertEqual(self.client.get(reverse('home')).status_code, 200)

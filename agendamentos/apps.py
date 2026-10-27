@@ -12,5 +12,9 @@ class AgendamentosConfig(AppConfig):
         # Roda depois de cada migrate (inclusive o que cria o banco dos testes)
         post_migrate.connect(traduzir_permissoes, dispatch_uid='agendamentos.traduzir_permissoes')
 
+        from django.contrib.auth.signals import user_logged_in
+        from .confirmar_uso import marcar_no_login
+        user_logged_in.connect(marcar_no_login, dispatch_uid='agendamentos.confirmar_uso')
+
         from .sinais import avisar_interessados
         post_delete.connect(avisar_interessados, sender='agendamentos.Agendamento', dispatch_uid='agendamentos.avisar_interessados')

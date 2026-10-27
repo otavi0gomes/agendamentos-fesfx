@@ -131,6 +131,9 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 2. Na página Reservas aparece o card **Confirme o uso** com as aulas dos últimos 14 dias ainda sem resposta (até 5); o Histórico mostra a coluna **Uso** e o filtro "Sem resposta".
 3. Dá para trocar a resposta depois. Marcar não muda nada na reserva: serve para saber o uso de verdade.
 4. Em Relatórios aparecem as reservas usadas, as não usadas e as sem resposta, e a taxa de uso (usadas ÷ respondidas).
+5. **Obrigatório ao entrar:** quem entra no sistema e tem aulas suas **já terminadas** nos últimos 14 dias sem resposta vai direto para a tela **Confirme o uso** e só segue depois de responder todas. Há o botão "Marcar todas como Usei".
+6. Vale uma vez por login: uma aula que termina enquanto a pessoa está no sistema não bloqueia nada (aparece no card e fica para o próximo login). O modo "Ver como" do administrador não é bloqueado.
+7. Dá para desligar no `.env` com `CONFIRMAR_USO_NO_LOGIN=False`.
 
 ### Equipamentos com quantidade
 

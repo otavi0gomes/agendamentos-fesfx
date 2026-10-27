@@ -54,6 +54,8 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     # Modo "Ver como" do administrador (precisa vir depois do login e das mensagens)
     'agendamentos.ver_como.VerComoMiddleware',
+    # Confirmar o uso das aulas recentes antes de seguir (só logo depois do login)
+    'agendamentos.confirmar_uso.ConfirmarUsoMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
@@ -231,6 +233,8 @@ SITE_URL = os.environ.get('SITE_URL', '').strip().rstrip('/')
 
 # Página "Horários dos ambientes" (/agenda-publica/): mostra a ocupação sem login
 AGENDA_PUBLICA = env_bool('AGENDA_PUBLICA', True)
+# Ao entrar, quem tem aulas recentes sem "Usei/Não usei" precisa responder antes de seguir
+CONFIRMAR_USO_NO_LOGIN = env_bool('CONFIRMAR_USO_NO_LOGIN', True)
 
 # Ambiente que já vem escolhido na nova reserva (código do ambiente)
 AMBIENTE_PADRAO = os.environ.get('AMBIENTE_PADRAO', 'LAB_INFO')
@@ -240,4 +244,4 @@ GRUPO_PROFESSORES = 'Professores'
 
 # Versão do sistema (ver CHANGELOG.md). Vai no endereço do CSS/JS para o
 # navegador baixar os arquivos novos a cada versão em vez de usar o cache.
-VERSAO = '2.38.0'
+VERSAO = '2.39.0'

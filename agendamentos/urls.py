@@ -23,6 +23,7 @@ urlpatterns = [
     path('agendamento/desfazer/', views.desfazer_exclusao, name='desfazer_exclusao'),
     path('reservas/lote/', views.acoes_em_lote, name='acoes_em_lote'),
     path('agendamento/<int:pk>/uso/', views.marcar_uso, name='marcar_uso'),
+    path('confirmar-uso/', views.confirmar_uso, name='confirmar_uso'),
     path('lista-de-espera/<int:pk>/recusar/', views.recusar_oferta, name='recusar_oferta'),
     path('alteracoes/', views.historico_alteracoes, name='historico_alteracoes'),
     path('reserva/<int:numero>/historico/', historico_views.historico_da_reserva, name='historico_da_reserva'),

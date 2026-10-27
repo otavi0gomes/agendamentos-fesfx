@@ -23,3 +23,5 @@ EMAIL_EM_SEGUNDO_PLANO = False
 CONFIG_SEGUNDOS_EM_MEMORIA = 0
 # Relógio fixo nos testes (quarta-feira, 06:30); veja core/executor_testes.py
 TEST_RUNNER = 'core.executor_testes.ExecutorComDataFixa'
+# A confirmação de uso obrigatória fica desligada nos testes (os dela ligam com override_settings)
+CONFIRMAR_USO_NO_LOGIN = False
