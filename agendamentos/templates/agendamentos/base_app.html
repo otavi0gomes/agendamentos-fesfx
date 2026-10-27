@@ -50,6 +50,7 @@
                <a href="{% url 'lista_turmas' %}" class="{% if nome == 'lista_turmas' or nome == 'nova_turma' or nome == 'editar_turma' or nome == 'lista_segmentos' or nome == 'novo_segmento' or nome == 'editar_segmento' %}ativo{% endif %}">Turmas e segmentos</a>
                <a href="{% url 'configuracoes' %}" class="{% if nome == 'configuracoes' or nome == 'lista_dias_sem_aula' or nome == 'manutencao' or nome == 'historico_alteracoes' or nome == 'lista_ambientes' or nome == 'editar_ambiente' %}ativo{% endif %}">Configurações</a>
                {% endif %}
+               {% include 'agendamentos/partials/acessibilidade.html' with sufixo='-menu' %}
                <form method="post" action="{% url 'logout' %}">
                   {% csrf_token %}
                   <button type="submit">Sair</button>

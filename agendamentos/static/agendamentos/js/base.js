@@ -38,6 +38,39 @@
    });
    aplicarTema(document.documentElement.dataset.tema || temaSalvo() || 'claro');
 
+   // ----- Acessibilidade: alto contraste e tamanho da letra (guardados neste navegador) -----
+   var raiz = document.documentElement;
+   function guardar(chave, valor) {
+      try { localStorage.setItem(chave, valor); } catch (e) { /* navegação privada: vale só nesta página */ }
+   }
+   function mostrarAcessibilidade() {
+      var alto = raiz.dataset.contraste === 'alto';
+      var letra = raiz.dataset.letra || 'normal';
+      document.querySelectorAll('[data-alternar-contraste]').forEach(function (botao) {
+         botao.setAttribute('aria-checked', alto ? 'true' : 'false');
+      });
+      document.querySelectorAll('[data-letra-opcao]').forEach(function (botao) {
+         botao.setAttribute('aria-pressed', botao.getAttribute('data-letra-opcao') === letra ? 'true' : 'false');
+      });
+   }
+   document.querySelectorAll('[data-alternar-contraste]').forEach(function (botao) {
+      botao.addEventListener('click', function () {
+         var alto = raiz.dataset.contraste !== 'alto';
+         if (alto) raiz.dataset.contraste = 'alto'; else delete raiz.dataset.contraste;
+         guardar('contraste', alto ? 'alto' : 'normal');
+         mostrarAcessibilidade();
+      });
+   });
+   document.querySelectorAll('[data-letra-opcao]').forEach(function (botao) {
+      botao.addEventListener('click', function () {
+         var letra = botao.getAttribute('data-letra-opcao');
+         if (letra === 'normal') delete raiz.dataset.letra; else raiz.dataset.letra = letra;
+         guardar('letra', letra);
+         mostrarAcessibilidade();
+      });
+   });
+   mostrarAcessibilidade();
+
    // ----- Relógio da barra superior -----
    var relogio = document.getElementById('relogio');
    function atualizarRelogio() {

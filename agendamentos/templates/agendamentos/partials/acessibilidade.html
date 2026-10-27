@@ -1,0 +1,17 @@
+{# Acessibilidade: alto contraste e tamanho da letra. Fica guardado neste navegador (base.js). #}
+<div class="acessibilidade" role="group" aria-label="Acessibilidade">
+   <span class="acessibilidade-titulo">Acessibilidade</span>
+   <div class="acessibilidade-linha">
+      <span id="rotulo-contraste{{ sufixo }}">Alto contraste</span>
+      <button type="button" class="interruptor" role="switch" aria-checked="false"
+              aria-labelledby="rotulo-contraste{{ sufixo }}" data-alternar-contraste></button>
+   </div>
+   <div class="acessibilidade-linha">
+      <span id="rotulo-letra{{ sufixo }}">Tamanho da letra</span>
+      <div class="tamanhos-letra" role="group" aria-labelledby="rotulo-letra{{ sufixo }}">
+         <button type="button" data-letra-opcao="normal" aria-pressed="true" title="Letra normal" aria-label="Letra normal">A</button>
+         <button type="button" data-letra-opcao="grande" aria-pressed="false" title="Letra grande" aria-label="Letra grande">A</button>
+         <button type="button" data-letra-opcao="maior" aria-pressed="false" title="Letra maior" aria-label="Letra maior">A</button>
+      </div>
+   </div>
+</div>

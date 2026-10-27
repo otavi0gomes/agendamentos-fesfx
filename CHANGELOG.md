@@ -6,6 +6,14 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.46.0] - 2026-10-27
+
+### Adicionado
+- **Alto contraste e letra maior:** no menu com o nome da pessoa (topo) e em Meu perfil → Leitura.
+  - **Alto contraste:** texto preto no branco (ou branco no preto, no tema escuro), bordas e botões mais fortes, links sublinhados e foco bem visível.
+  - **Tamanho da letra:** normal, grande (+12,5%) ou maior (+25%); botões e espaços crescem junto.
+  - A escolha fica guardada no navegador e vale em todas as páginas, inclusive login, página pública e Modo TV. Quem já pediu mais contraste no sistema do computador ou celular já abre com o alto contraste.
+
 ## [2.45.3] - 2026-10-27
 
 ### Corrigido

@@ -15,6 +15,14 @@
          if (tema !== 'escuro' && tema !== 'claro') tema = null;
          if (!tema) tema = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro';
          document.documentElement.dataset.tema = tema;
+         // Acessibilidade (menu do usuário): alto contraste e tamanho da letra
+         var contraste = null, letra = null;
+         try { contraste = localStorage.getItem('contraste'); letra = localStorage.getItem('letra'); } catch (e) {}
+         if (contraste !== 'alto' && contraste !== 'normal') {
+            contraste = window.matchMedia && matchMedia('(prefers-contrast: more)').matches ? 'alto' : 'normal';
+         }
+         if (contraste === 'alto') document.documentElement.dataset.contraste = 'alto';
+         if (letra === 'grande' || letra === 'maior') document.documentElement.dataset.letra = letra;
       })();
    </script>
    <link rel="preconnect" href="https://fonts.googleapis.com">

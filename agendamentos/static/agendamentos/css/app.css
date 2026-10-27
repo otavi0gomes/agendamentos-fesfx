@@ -64,7 +64,7 @@ html { -webkit-text-size-adjust: 100%; }
 body {
    margin: 0;
    font-family: var(--fonte);
-   font-size: 15px;
+   font-size: .9375rem; /* 15px; acompanha o tamanho da letra escolhido (data-letra) */
    line-height: 1.5;
    background: var(--fundo);
    color: var(--texto);
@@ -1297,3 +1297,71 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
 @media (prefers-reduced-motion: reduce) {
    @view-transition { navigation: none; }
 }
+
+/* ---------- Acessibilidade: tamanho da letra e alto contraste (menu do usuário) ----------
+   Quase tudo é medido em rem, então mudar o tamanho da raiz aumenta letras, botões e espaços juntos. */
+:root[data-letra="grande"] { font-size: 112.5%; }
+:root[data-letra="maior"] { font-size: 125%; }
+
+/* Alto contraste: texto preto no branco (ou branco no preto), bordas fortes e links sublinhados */
+:root[data-contraste="alto"] {
+   --fundo: #ffffff; --superficie: #ffffff; --superficie-2: #eeeeee;
+   --borda: #3d3d3d; --texto: #000000; --texto-suave: #1f1f1f;
+   --cor-primaria: #003c82; --cor-primaria-forte: #00285a; --cor-primaria-suave: #d6e6f8;
+   --cor-sucesso: #075a3a; --cor-sucesso-suave: #d8f1e6;
+   --cor-aviso: #6a3b00; --cor-aviso-suave: #fde9c4;
+   --cor-perigo: #9b1508; --cor-perigo-suave: #fbdcd8;
+   --cor-info-suave: #d6e6f8;
+   --foco: rgba(0, 0, 0, .75);
+   --sombra: none;
+}
+:root[data-tema="escuro"][data-contraste="alto"] {
+   --fundo: #000000; --superficie: #000000; --superficie-2: #161616;
+   --borda: #c8c8c8; --texto: #ffffff; --texto-suave: #ececec;
+   --cor-primaria: #9fd0ff; --cor-primaria-forte: #d2e9ff; --cor-primaria-suave: #0b2a4a;
+   --cor-sucesso: #7fe6bb; --cor-sucesso-suave: #06301f;
+   --cor-aviso: #ffd47e; --cor-aviso-suave: #3a2800;
+   --cor-perigo: #ffa198; --cor-perigo-suave: #3f0f0a;
+   --cor-info-suave: #0b2a4a;
+   --foco: rgba(255, 255, 255, .85);
+}
+:root[data-contraste="alto"] .cartao,
+:root[data-contraste="alto"] .botao,
+:root[data-contraste="alto"] input,
+:root[data-contraste="alto"] select,
+:root[data-contraste="alto"] textarea { border-color: var(--borda); }
+:root[data-contraste="alto"] .botao { border-width: 2px; }
+:root[data-contraste="alto"] .etiqueta { border: 1px solid currentColor; }
+:root[data-contraste="alto"] ::placeholder { color: var(--texto-suave); opacity: 1; }
+:root[data-contraste="alto"] .pagina a:not(.botao):not(.seletor-opcao):not(.indicador-link):not([class*="celula"]):not([class*="classica"]) {
+   text-decoration: underline; text-underline-offset: .15em;
+}
+:root[data-contraste="alto"] :focus-visible { outline: 3px solid var(--texto) !important; outline-offset: 2px; }
+:root[data-contraste="alto"] .texto-suave, :root[data-contraste="alto"] .campo-ajuda { color: var(--texto-suave); }
+
+/* Botões de acessibilidade no menu do usuário e em Meu perfil */
+.acessibilidade { display: grid; gap: .5rem; padding: .5rem .75rem; border-top: 1px solid var(--borda); }
+.acessibilidade-titulo { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--texto-suave); }
+.acessibilidade-linha { display: flex; align-items: center; justify-content: space-between; gap: .75rem; font-size: .88rem; }
+.tamanhos-letra { display: inline-flex; border: 1px solid var(--borda); border-radius: var(--raio-pequeno); overflow: hidden; }
+.tamanhos-letra button {
+   border: 0; background: var(--superficie); color: var(--texto); cursor: pointer;
+   padding: .25rem .55rem; font: inherit; font-weight: 600; line-height: 1.2;
+}
+.tamanhos-letra button + button { border-left: 1px solid var(--borda); }
+.tamanhos-letra button[aria-pressed="true"] { background: var(--cor-primaria); color: var(--superficie); }
+.tamanhos-letra [data-letra-opcao="normal"] { font-size: .8rem; }
+.tamanhos-letra [data-letra-opcao="grande"] { font-size: .95rem; }
+.tamanhos-letra [data-letra-opcao="maior"] { font-size: 1.1rem; }
+.interruptor {
+   position: relative; width: 2.4rem; height: 1.35rem; flex: none; border-radius: 1rem; cursor: pointer;
+   border: 1px solid var(--borda); background: var(--superficie-2); padding: 0;
+}
+.interruptor::after {
+   content: ''; position: absolute; top: 50%; left: .15rem; width: 1rem; height: 1rem; border-radius: 50%;
+   background: var(--texto-suave); transform: translateY(-50%); transition: transform .15s ease;
+}
+.interruptor[aria-checked="true"] { background: var(--cor-primaria); border-color: var(--cor-primaria); }
+.interruptor[aria-checked="true"]::after { background: var(--superficie); transform: translate(1.05rem, -50%); }
+.acessibilidade-perfil .acessibilidade { border-top: 0; padding: .5rem 0 0; max-width: 22rem; }
+.acessibilidade-perfil .acessibilidade-titulo { display: none; }

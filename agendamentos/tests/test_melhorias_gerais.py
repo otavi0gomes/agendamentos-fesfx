@@ -264,3 +264,22 @@ class MensagensNoRodapeTests(BaseTestCase):
         self.entrar(self.admin)
         resposta = self.client.get(reverse('lista_usuarios'))
         self.assertNotContains(resposta, 'mensagens-flutuantes')
+
+
+class AcessibilidadeTests(BaseTestCase):
+    """Alto contraste e tamanho da letra: no menu do usuário e em Meu perfil, aplicados antes de desenhar"""
+
+    def test_controles_no_menu_e_no_perfil(self):
+        self.entrar(self.professor)
+        resposta = self.client.get(reverse('home'))
+        self.assertContains(resposta, 'data-alternar-contraste', count=1)
+        self.assertContains(resposta, 'data-letra-opcao="maior"', count=1)
+        perfil = self.client.get(reverse('perfil'))
+        self.assertContains(perfil, 'data-alternar-contraste', count=2)  # menu + Meu perfil
+        self.assertContains(perfil, 'id="rotulo-contraste-perfil"')
+
+    def test_preferencia_aplicada_antes_de_desenhar_inclusive_sem_login(self):
+        # O script do <head> lê a escolha guardada, também nas páginas sem menu (login, painel, pública)
+        for resposta in (self.client.get(reverse('login')), self.client.get(reverse('agenda_publica'))):
+            self.assertContains(resposta, "localStorage.getItem('contraste')")
+            self.assertContains(resposta, 'prefers-contrast: more')
