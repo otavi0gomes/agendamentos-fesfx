@@ -6,6 +6,19 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.50.1] - 2026-10-28
+
+### Corrigido
+- **Nome do ambiente nas mensagens:** com nomes femininos, os textos ficavam errados ("Guardamos um horário para você no Sala Invertida", "do Sala Invertida"). Agora as frases servem para qualquer nome: "Guardamos um horário para você: Sala Invertida". Vale nos e-mails da lista de espera, no card do horário guardado, no aviso do "Avise-me", no card Hoje, no resumo do mês, na placa do QR da porta e no aviso de turma em dois lugares.
+
+### Conferido
+- **Teste completo da lista de espera** na simulação de produção, com o turno da tarde lotado e três professores na fila:
+  - o horário cancelado fica guardado para a primeira da fila, e os outros veem "Guardado para a fila" e não conseguem reservar;
+  - "Não preciso" e o prazo vencido passam o horário para o próximo; quando ele reserva, o horário é dele;
+  - sem fila, o horário cancelado fica livre para todos;
+  - quem cancela a própria reserva não recebe o horário de volta;
+  - faltando menos de 15 minutos para a aula, todos da fila são avisados de uma vez.
+
 ## [2.50.0] - 2026-10-28
 
 ### Removido

@@ -48,7 +48,7 @@
    <h2 id="titulo-ofertas">Guardamos {% if ofertas|length == 1 %}um horário{% else %}horários{% endif %} para você</h2>
    {% for oferta in ofertas %}
    <div class="oferta-linha">
-      <p><strong>{{ oferta.data|date:"l, d/m"|capfirst }}, {{ oferta.horario }}</strong> no {{ oferta.ambiente.nome }}
+      <p><strong>{{ oferta.data|date:"l, d/m"|capfirst }}, {{ oferta.horario }}</strong> · {{ oferta.ambiente.nome }}
          <span class="texto-suave">· guardado até as {{ oferta.expira_em|time:"H:i" }}</span></p>
       <div class="acoes">
          <a class="botao botao-pequeno botao-primario" href="{% url 'home' %}?novo=1&data={{ oferta.data|date:'Y-m-d' }}&ambiente={{ oferta.ambiente_id }}&horario={{ oferta.horario_id }}">Reservar</a>
@@ -106,7 +106,7 @@
    <a class="cartao indicador indicador-link" href="{{ endereco_mes }}" title="Ver as suas reservas deste mês">
       <span class="indicador-rotulo">Este mês</span>
       <span class="indicador-valor">{{ total_mes }}</span>
-      <span class="indicador-detalhe">{% if mais_usado_mes %}{{ mais_usado_mes.n }} no {{ mais_usado_mes.ambiente__nome }}{% else %}nenhuma reserva ainda{% endif %}</span>
+      <span class="indicador-detalhe">{% if mais_usado_mes %}{{ mais_usado_mes.n }} · {{ mais_usado_mes.ambiente__nome }}{% else %}nenhuma reserva ainda{% endif %}</span>
    </a>
    {% endif %}
    {% if proxima %}

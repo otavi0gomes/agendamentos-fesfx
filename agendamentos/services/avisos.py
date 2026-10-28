@@ -63,9 +63,9 @@ def avisar_liberacao(interessado, data, ambiente, horario):
     endereco = link(f'{reverse("disponibilidade")}?data={data:%Y-%m-%d}&ambiente={ambiente.pk}')
     _enviar(
         interessado,
-        f'Liberou um horário no {ambiente.nome}',
+        f'Liberou um horário: {ambiente.nome}',
         f'Olá{", " + interessado.first_name if interessado.first_name else ""}!\n\n'
-        f'Você pediu para ser avisado: ficou livre {data:%d/%m/%Y}, {horario} no {ambiente.nome}.\n\n'
+        f'Você pediu para ser avisado: ficou livre {data:%d/%m/%Y}, {horario} — {ambiente.nome}.\n\n'
         'Quem reservar primeiro fica com o horário.'
         + (f' Reserve aqui: {endereco}\n' if endereco else ' Entre no sistema para reservar.\n'),
         sempre=True,  # foi a própria pessoa que pediu o aviso
@@ -80,9 +80,9 @@ def avisar_oferta(oferta):
     endereco = link(reverse('home'))
     _enviar(
         pessoa,
-        f'Guardamos um horário para você no {oferta.ambiente.nome}',
+        f'Guardamos um horário para você: {oferta.ambiente.nome}',
         f'Olá{", " + pessoa.first_name if pessoa.first_name else ""}!\n\n'
-        f'Você estava na lista de espera e liberou {oferta.data:%d/%m/%Y}, {oferta.horario} no {oferta.ambiente.nome}.\n\n'
+        f'Você estava na lista de espera e liberou {oferta.data:%d/%m/%Y}, {oferta.horario} — {oferta.ambiente.nome}.\n\n'
         f'O horário fica guardado para você até as {ate:%H:%M}. Na página Reservas aparecem os botões '
         '"Reservar" e "Não preciso"; se não responder até lá, ele passa para o próximo da fila.\n'
         + (f'\nEntre aqui: {endereco}\n' if endereco else ''),

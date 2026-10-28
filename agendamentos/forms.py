@@ -554,7 +554,7 @@ class AgendamentoForm(forms.ModelForm):
       linhas = []
       for outro in outros[:3]:
          quem = f'a turma {outro.turma}' if outro.turma_id == turma.pk else outro.professor
-         linhas.append(f'{quem} já está no {outro.ambiente.nome} em {outro.data:%d/%m}, {outro.horario.inicio:%H:%M}')
+         linhas.append(f'{quem} já tem reserva em {outro.ambiente.nome} ({outro.data:%d/%m}, {outro.horario.inicio:%H:%M})')
       mais = ' e outras' if len(outros) > 3 else ''
       self.pede_confirmar_simultaneo = True
       self.add_error(None, 'Atenção: ' + '; '.join(linhas) + mais + '. Confira se não é engano; '

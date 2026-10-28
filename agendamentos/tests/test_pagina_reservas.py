@@ -84,7 +84,7 @@ class TopoTests(BaseTestCase):
         self.assertContains(resposta, 'Este mês')
         if self.amanha.month == self.hoje.month:
             self.assertEqual(resposta.context['total_mes'], 1)
-            self.assertContains(resposta, '1 no Laboratório de Informática')
+            self.assertContains(resposta, '1 · Laboratório de Informática')
 
     def test_coordenacao_ve_o_total_da_escola(self):
         self.client.force_login(self.admin)

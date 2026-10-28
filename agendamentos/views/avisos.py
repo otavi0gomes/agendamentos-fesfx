@@ -51,7 +51,7 @@ def avisar_quando_liberar(request):
         usuario=request.user, data=data, ambiente=ambiente, turno=turno)
     nome_turno = dict(Horario.TURNO_CHOICES)[turno].lower()
     if criado:
-        messages.success(request, f'Combinado: se liberar um horário no turno {nome_turno} do {ambiente.nome} '
+        messages.success(request, f'Combinado: se liberar um horário no turno {nome_turno} ({ambiente.nome}) '
                                   f'em {data:%d/%m}, você recebe um e-mail.')
     else:
         interesse.delete()
