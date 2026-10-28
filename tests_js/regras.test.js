@@ -45,6 +45,13 @@ test('hoje: com o bloqueio no fim, aula em andamento ainda vale', () => {
    assert.equal(Regras.horarioEncerrado({ inicio: 720, fim: 770 }, '2026-10-20', relogio, 0), true);
 });
 
+test('durante a aula: fecha quando faltam 15 minutos para terminar', () => {
+   const aula = { inicio: 780, fim: 830 }; // 13:00 às 13:50
+   const as = (h, m) => ({ hoje: '2026-10-20', minutos: h * 60 + m, bloquearAoIniciar: false, minutosAntesDoFim: 15 });
+   assert.equal(Regras.horarioEncerrado(aula, '2026-10-20', as(13, 34), 0), false); // faltam 16 minutos
+   assert.equal(Regras.horarioEncerrado(aula, '2026-10-20', as(13, 35), 0), true);  // faltam 15: fechou
+});
+
 test('o relógio anda enquanto a página fica aberta', () => {
    const relogio = { hoje: '2026-10-20', minutos: 12 * 60 + 55, bloquearAoIniciar: true };
    const aula = { inicio: 780, fim: 830 }; // 13:00

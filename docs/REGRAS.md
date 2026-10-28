@@ -24,7 +24,7 @@ Os números marcados com ⚙ podem ser mudados pelo administrador em **Configura
 Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma aula.
 
 1. **Não existe reserva dupla:** o mesmo ambiente, na mesma data e no mesmo horário, só pode ter uma reserva.
-2. **Não se reserva no passado.** Para hoje, o horário deixa de aceitar reserva **quando a aula começa** ⚙ (pode ser mudado para "quando a aula termina").
+2. **Não se reserva no passado.** Para hoje, o horário deixa de aceitar reserva **quando a aula começa** ⚙. Pode ser mudado para "durante a aula": aí aceita reserva até **faltarem 15 minutos para a aula terminar**.
 3. **Até quando:** professores e coordenação reservam até **60 dias à frente** ⚙. O administrador não tem limite.
 4. **Turno da noite:** pode ser desligado ⚙. Desligado, ninguém reserva à noite; as reservas da noite já feitas continuam valendo.
 5. **Dias sem aula:** não há reserva aos **domingos** ⚙ nem nos dias marcados em **Dias sem aula** (feriados, recessos e férias).
@@ -115,7 +115,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
    - **mais de 2 ocupados**: "Alguns horários disponíveis hoje", com até 3 livres e "e mais N";
    - **nenhum livre**: "Sem horários disponíveis no turno (Matutino/Vespertino/Noturno)";
    - **todos os horários já passaram**: "Turno encerrado por hoje".
-3. Horário que já passou não conta como livre (segue a regra "bloquear ao iniciar" das Configurações). Com essa regra desligada, o horário cuja aula já começou continua livre até terminar, marcado "em andamento" (também na Agenda). O turno da noite só aparece se estiver ligado.
+3. Horário que já passou não conta como livre (segue a regra "bloquear ao iniciar" das Configurações). Com essa regra desligada, o horário cuja aula já começou continua livre, marcado "em andamento" (também na Agenda), até faltarem 15 minutos para terminar. O turno da noite só aparece se estiver ligado.
 4. Em domingo, feriado ou recesso, o card diz que a escola está fechada.
 5. Quem pode reservar clica no horário livre e a nova reserva abre já preenchida.
 

@@ -26,6 +26,8 @@ class ConfiguracaoForm(forms.ModelForm):
         self.fields['ambiente_padrao'].empty_label = 'Nenhum (primeiro da lista)'
         self.initial['dias_fechados'] = list(self.instance.lista_dias_fechados())
         # Em branco volta ao padrão (1 hora)
+        self.fields['horario_bloqueia_ao_iniciar'].help_text = (
+            'Desmarcado: o horário de hoje aceita reserva durante a aula, até faltarem 15 minutos para ela terminar.')
         self.fields['prazo_lista_espera'].required = False
         self.fields['prazo_lista_espera'].widget.attrs.update({'min': 15, 'max': 240, 'step': 5})
         self.fields['minutos_ligar_antes'].required = False

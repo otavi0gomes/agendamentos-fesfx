@@ -2,7 +2,7 @@
    <div class="modal-caixa pequena">
       <form method="post" id="form-excluir">
          {% csrf_token %}
-         <input type="hidden" name="voltar" value="{{ request.get_full_path }}">
+         <input type="hidden" name="voltar" value="{{ voltar_exclusao|default:request.get_full_path }}">
          <div class="modal-topo">
             <h2 id="titulo-excluir">Excluir reserva</h2>
             <button type="button" class="fechar" data-fechar-modal aria-label="Fechar">&times;</button>

@@ -1638,3 +1638,12 @@ kbd {
    .disponibilidade tr.linha-andamento td { box-shadow: none; }
    .disponibilidade tr.linha-andamento td:first-child::after { display: none; }
 }
+
+/* Excluir no card de edição: na janela fica à esquerda, longe de "Salvar" */
+.botao-excluir-edicao { display: inline-flex; align-items: center; gap: .35rem; }
+.modal-rodape .botao-excluir-edicao { margin-left: 0; margin-right: auto; }
+/* Tela estreita: "Excluir reserva" vai para uma linha própria, embaixo de Cancelar e Salvar */
+@media (max-width: 520px) {
+   .modal-rodape:has(.botao-excluir-edicao) { flex-wrap: wrap; }
+   .modal-rodape .botao-excluir-edicao { order: 3; flex-basis: 100%; justify-content: center; margin-right: 0; }
+}

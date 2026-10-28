@@ -28,13 +28,19 @@
       return null;
    }
 
-   // O horário (fim em minutos desde meia-noite) já terminou, ou já começou quando
-   // bloquearAoIniciar, hoje? relogio = {hoje: 'AAAA-MM-DD', minutos} do servidor no
-   // carregamento; minutosPassados = quanto tempo a página ficou aberta.
+   // Hoje, o horário já não aceita reserva? Fecha quando a aula começa (bloquearAoIniciar) ou
+   // quando faltam minutosAntesDoFim (15) para terminar. relogio = {hoje: 'AAAA-MM-DD', minutos, ...}
+   // do servidor no carregamento; minutosPassados = quanto tempo a página ficou aberta.
    function horarioEncerrado(item, dataEscolhida, relogio, minutosPassados) {
       if (!relogio || dataEscolhida !== relogio.hoje) return false;
       var agora = relogio.minutos + Math.floor(minutosPassados || 0);
-      var limite = relogio.bloquearAoIniciar && item.inicio !== undefined ? item.inicio : item.fim;
+      var limite;
+      if (relogio.bloquearAoIniciar && item.inicio !== undefined) {
+         limite = item.inicio;
+      } else {
+         limite = item.fim - (relogio.minutosAntesDoFim || 0);
+         if (item.inicio !== undefined) limite = Math.max(limite, item.inicio);
+      }
       return limite <= agora;
    }
 

@@ -20,8 +20,11 @@
    <div class="acoes mt">
       <button type="submit" class="botao botao-primario">Salvar alterações</button>
       <a class="botao" href="{{ voltar }}">Cancelar</a>
+      {% include 'agendamentos/partials/botao_excluir_edicao.html' %}
    </div>
 </form>
+{# Depois de excluir, volta para de onde a pessoa veio (a reserva deixa de existir) #}
+{% if pode_excluir %}{% include 'agendamentos/partials/modal_excluir.html' with voltar_exclusao=voltar %}{% endif %}
 
 {% if historico %}
 <section class="cartao mt" aria-labelledby="titulo-historico">
@@ -34,4 +37,5 @@
 {% block scripts %}
 <script src="{% static 'agendamentos/js/regras.js' %}?v={{ versao }}"></script>
 <script src="{% static 'agendamentos/js/agendamento_form.js' %}?v={{ versao }}"></script>
+{% if pode_excluir %}<script src="{% static 'agendamentos/js/excluir.js' %}?v={{ versao }}"></script>{% endif %}
 {% endblock %}

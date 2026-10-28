@@ -227,7 +227,8 @@ class HorarioEncerradoHojeTest(BaseTestCase):
 
     def test_formulario_leva_o_relogio_e_o_fim_de_cada_horario(self):
         form = AgendamentoForm(usuario=self.professor)
-        self.assertEqual(form.relogio(), {'hoje': self.hoje.isoformat(), 'minutos': 12 * 60 + 30, 'bloquearAoIniciar': True})
+        self.assertEqual(form.relogio(), {'hoje': self.hoje.isoformat(), 'minutos': 12 * 60 + 30, 'bloquearAoIniciar': True,
+                                         'minutosAntesDoFim': 15})
         primeiro = form.horarios_por_turno()[0]['horarios'][0]
         self.assertEqual(primeiro['fim'], 7 * 60 + 50)
 

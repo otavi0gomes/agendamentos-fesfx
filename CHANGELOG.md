@@ -6,6 +6,14 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.49.0] - 2026-10-28
+
+### Alterado
+- **Reserva durante a aula fecha faltando 15 minutos para terminar:** com "bloquear o horário quando a aula começa" desmarcado em Configurações, o horário de hoje aceitava reserva até o fim da aula. Agora aceita só até **15 minutos antes do fim**. Vale na grade da Agenda, nos horários da nova reserva e na conferência do servidor, que explica o motivo se alguém tentar. Com a opção marcada, continua fechando quando a aula começa.
+
+### Adicionado
+- **Excluir no card de edição:** a janela "Editar reserva" (página Reservas) e a página de edição ganharam o botão **Excluir reserva**, que funciona como a exclusão da lista: exclui na hora com **Desfazer** e, numa série, pergunta se as seguintes vão junto. Pela página de edição, depois de excluir, volta para a tela de onde a pessoa veio. No celular, o botão fica numa linha própria no rodapé da janela.
+
 ## [2.48.2] - 2026-10-28
 
 ### Corrigido

@@ -9,7 +9,7 @@ from django.utils import timezone
 from datetime import timedelta
 
 from .config import horarios_em_uso, regras
-from .dias import horario_passou, motivo_ambiente_bloqueado, motivo_fechado
+from .dias import MINUTOS_ANTES_DO_FIM, horario_passou, motivo_ambiente_bloqueado, motivo_fechado
 from .models import Agendamento, Ambiente, Horario, Segmento, Turma
 from .permissoes import turmas_permitidas
 from .usuarios import nome_exibicao, normalizar_email, separar_nome, sincronizar_username
@@ -339,6 +339,7 @@ class AgendamentoForm(forms.ModelForm):
       return {
          'hoje': agora.date().isoformat(), 'minutos': agora.hour * 60 + agora.minute,
          'bloquearAoIniciar': regras().horario_bloqueia_ao_iniciar,
+         'minutosAntesDoFim': MINUTOS_ANTES_DO_FIM,
       }
 
    # ----- Sugestões mostradas junto do erro, para resolver com um clique -----
@@ -446,8 +447,11 @@ class AgendamentoForm(forms.ModelForm):
          encerrados = [h for h in cleaned_data['horarios'] if horario_passou(h, agora.time())]
          if encerrados:
             lista = ', '.join(f'{h.inicio:%H:%M}' for h in encerrados)
-            quando = 'começou' if regras().horario_bloqueia_ao_iniciar else 'terminou'
-            self.add_error('horario', f'Já passou hoje: {lista}. Escolha um horário que ainda não {quando}.')
+            if regras().horario_bloqueia_ao_iniciar:
+               self.add_error('horario', f'Já passou hoje: {lista}. Escolha um horário que ainda não começou.')
+            else:
+               self.add_error('horario', f'Não dá mais para reservar hoje: {lista} (faltam menos de '
+                                         f'{MINUTOS_ANTES_DO_FIM} minutos para a aula terminar). Escolha outro horário.')
             self.sugerir_horarios(data, cleaned_data.get('ambiente'))
 
       # Ambiente fechado só nesse dia (manutenção, evento)

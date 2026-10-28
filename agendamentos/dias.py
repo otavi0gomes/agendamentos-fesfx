@@ -4,7 +4,7 @@ Dois tipos: dias da semana fixos (tela Configurações; padrão: domingo) e data
 cadastradas pelo administrador em "Dias sem aula" (feriados, recessos, férias).
 """
 
-from datetime import timedelta
+from datetime import date, datetime, timedelta
 
 from .config import regras
 
@@ -66,21 +66,32 @@ def proximo_dia_aberto(data):
     return data
 
 
+# Com a reserva aceita durante a aula, ela fecha quando falta isto para a aula terminar
+MINUTOS_ANTES_DO_FIM = 15
+
+
+def limite_para_reservar(horario, bloquear_ao_iniciar):
+    """Até que hora do dia o horário aceita reserva: o início da aula, ou 15 minutos antes do fim"""
+    if bloquear_ao_iniciar:
+        return horario.inicio
+    fim = datetime.combine(date.min, horario.fim) - timedelta(minutes=MINUTOS_ANTES_DO_FIM)
+    return max(fim.time(), horario.inicio)
+
+
 def horario_passou(horario, agora, bloquear_ao_iniciar=None):
-    """Hoje, o horário não aceita mais reserva? (no início ou no fim da aula, conforme a configuração)
+    """Hoje, o horário não aceita mais reserva? (quando a aula começa, ou faltando 15 minutos para terminar)
 
     bloquear_ao_iniciar: passe a regra já lida para verificar vários horários sem ler a configuração de novo.
     """
     if bloquear_ao_iniciar is None:
         bloquear_ao_iniciar = regras().horario_bloqueia_ao_iniciar
-    limite = horario.inicio if bloquear_ao_iniciar else horario.fim
-    return limite <= agora
+    return limite_para_reservar(horario, bloquear_ao_iniciar) <= agora
 
 
 def em_andamento(horario, agora):
     """A aula desse horário já começou e ainda não terminou (agora é a hora do dia de hoje).
 
-    Com "bloquear o horário quando a aula começa" desligado, ele ainda aceita reserva até o fim.
+    Com "bloquear o horário quando a aula começa" desligado, ele ainda aceita reserva até faltarem 15 minutos.
     """
     return horario.inicio <= agora < horario.fim
 

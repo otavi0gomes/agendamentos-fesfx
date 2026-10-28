@@ -407,3 +407,54 @@ class ContagemDoSininhoTests(BaseTestCase):
         dados = self.client.get(reverse('api_pendencias')).json()
         self.assertEqual(dados['total'], 3)
         self.assertEqual(len(dados['itens']), 1)  # numa linha só: "3 aulas para confirmar o uso"
+
+
+class ExcluirNoCardDeEdicaoTests(BaseTestCase):
+    def test_pagina_de_edicao_tem_excluir_e_volta_para_a_origem(self):
+        reserva = self.criar_agendamento()
+        self.entrar(self.professor)
+        resposta = self.client.get(reverse('editar_agendamento', args=[reserva.pk]) + '?voltar=/disponibilidade/')
+        self.assertContains(resposta, 'botao-excluir-edicao')
+        self.assertContains(resposta, reverse('deletar_agendamento', args=[reserva.pk]))
+        self.assertContains(resposta, 'name="voltar" value="/disponibilidade/"')  # não volta para a reserva excluída
+        self.assertContains(resposta, 'js/excluir.js')
+
+    def test_janela_de_edicao_tem_excluir(self):
+        reserva = self.criar_agendamento()
+        self.entrar(self.professor)
+        resposta = self.client.get(reverse('editar_agendamento', args=[reserva.pk]) + '?parcial=1')
+        self.assertContains(resposta, 'botao-excluir-edicao')
+
+    def test_excluir_pela_edicao_oferece_desfazer(self):
+        reserva = self.criar_agendamento()
+        self.entrar(self.professor)
+        resposta = self.client.post(reverse('deletar_agendamento', args=[reserva.pk]), {'voltar': '/disponibilidade/'})
+        self.assertRedirects(resposta, '/disponibilidade/', fetch_redirect_response=False)
+        self.assertFalse(Agendamento.objects.filter(pk=reserva.pk).exists())
+
+
+class QuinzeMinutosAntesDoFimTests(BaseTestCase):
+    """Com a reserva aceita durante a aula, ela fecha quando faltam 15 minutos para terminar"""
+
+    def test_limite_do_horario(self):
+        from datetime import time
+        from ..dias import horario_passou
+        aula = self.tarde_1  # 13:00 às 13:50
+        self.assertFalse(horario_passou(aula, time(13, 34), bloquear_ao_iniciar=False))
+        self.assertTrue(horario_passou(aula, time(13, 35), bloquear_ao_iniciar=False))
+        self.assertTrue(horario_passou(aula, time(13, 0), bloquear_ao_iniciar=True))
+        self.assertFalse(horario_passou(aula, time(12, 59), bloquear_ao_iniciar=True))
+
+    def test_formulario_recusa_faltando_menos_de_15_minutos(self):
+        from datetime import datetime
+        from unittest import mock
+        from django.utils import timezone
+        from ..models import Configuracao
+        Configuracao.objects.update_or_create(pk=1, defaults={'horario_bloqueia_ao_iniciar': False})
+        quase_no_fim = timezone.make_aware(datetime.combine(self.hoje, self.manha_1.fim)) - timedelta(minutes=10)
+        self.entrar(self.professor)
+        with mock.patch('django.utils.timezone.now', return_value=quase_no_fim):
+            resposta = self.client.post(reverse('home'), self.dados_formulario(
+                data=self.hoje.isoformat(), horario=self.manha_1.pk))
+        self.assertFalse(Agendamento.objects.exists())
+        self.assertContains(resposta, 'faltam menos de 15 minutos')

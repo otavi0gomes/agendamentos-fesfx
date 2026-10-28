@@ -10,6 +10,9 @@
    document.addEventListener('click', function (evento) {
       var botao = evento.target.closest('[data-excluir]');
       if (!botao) return;
+      // Clicou dentro da janela de edição: ela fecha antes (a exclusão tem a janela dela, na série)
+      var janela = botao.closest('.modal.aberto');
+      if (janela && janela !== modal) window.Agenda.fecharModal(janela);
       form.action = botao.dataset.url;
       modal.querySelector('[data-excluir-descricao]').textContent = botao.dataset.descricao;
       var serie = modal.querySelector('[data-excluir-serie]');

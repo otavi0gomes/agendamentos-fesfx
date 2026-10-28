@@ -572,6 +572,8 @@ def _render_edicao(request, form, agendamento, resumo, voltar, parcial):
     contexto = {
         'form': form, 'agendamento': agendamento, 'resumo': resumo, 'voltar': voltar,
         'historico': agendamento.historico.all()[:20],
+        # Botão "Excluir reserva" no card de edição
+        'pode_excluir': pode_excluir(request.user, agendamento),
     }
     if parcial:
         resposta = render(request, 'agendamentos/partials/editar_janela.html', contexto,
