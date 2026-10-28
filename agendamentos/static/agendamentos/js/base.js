@@ -839,7 +839,7 @@
       { seletor: '[data-abrir-modal="modal-novo"], [data-nova-reserva]',
         texto: 'Nova reserva: escolha o dia, o ambiente, a turma e toque nos horários.' },
       { seletor: '#busca', texto: 'Busca: encontre reservas por turma, aula ou ambiente. A lista muda enquanto você digita.' },
-      { seletor: '[data-sino]', texto: 'Avisos: pedidos de troca, horários guardados para você e aulas para confirmar o uso aparecem aqui.' },
+      { seletor: '[data-sino]', texto: 'Avisos: horários guardados para você e aulas para confirmar o uso aparecem aqui.' },
    ];
    function iniciarTour() {
       var passos = PASSOS_TOUR.map(function (p) { return { alvo: visivel(p.seletor), texto: p.texto }; })

@@ -36,9 +36,6 @@
                   <div class="classica-status">Ocupado</div>
                   <dl><dt>Prof.</dt><dd>Reservado</dd><dt>Turma</dt><dd>—</dd><dt>Aula</dt><dd>—</dd></dl>
                {% endif %}
-               {% if pode_agendar and a.usuario_id and a.usuario_id != user.id and not linha.encerrado and not linha.em_andamento %}
-               <a class="celula-trocar" href="{% url 'propor_troca' a.pk %}?voltar={{ request.get_full_path|urlencode }}">Propor troca</a>
-               {% endif %}
                {% endwith %}
             {% elif fechado or celula.bloqueado %}
                <div class="classica-status"{% if celula.bloqueado %} title="{{ celula.bloqueado }}"{% endif %}>{% if fechado %}Fechado{% else %}Indisponível{% endif %}</div>

@@ -2,7 +2,7 @@ from django.contrib.auth import views as auth_views
 from django.urls import path, reverse_lazy
 
 from . import views
-from .views import avisos, configuracoes, dias, painel, publico, trocas, turmas, usuarios, ver_como
+from .views import avisos, configuracoes, dias, painel, publico, turmas, usuarios, ver_como
 from .views import historico as historico_views
 
 senha = 'agendamentos/auth/'
@@ -25,9 +25,6 @@ urlpatterns = [
     path('agendamento/<int:pk>/uso/', views.marcar_uso, name='marcar_uso'),
     path('confirmar-uso/', views.confirmar_uso, name='confirmar_uso'),
     path('lista-de-espera/<int:pk>/recusar/', views.recusar_oferta, name='recusar_oferta'),
-    path('agendamento/<int:pk>/propor-troca/', trocas.propor_troca, name='propor_troca'),
-    path('trocas/<int:pk>/responder/', trocas.responder_troca, name='responder_troca'),
-    path('trocas/<int:pk>/cancelar/', trocas.cancelar_troca, name='cancelar_troca'),
     path('api/computadores-para-ligar/', configuracoes.api_computadores_para_ligar, name='api_computadores_para_ligar'),
     path('alteracoes/', views.historico_alteracoes, name='historico_alteracoes'),
     path('reserva/<int:numero>/historico/', historico_views.historico_da_reserva, name='historico_da_reserva'),

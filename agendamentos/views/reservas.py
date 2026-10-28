@@ -24,7 +24,7 @@ from ..permissoes import pode_agendar, pode_alterar, pode_excluir
 from ..services import avisos, historico
 from ..usuarios import nome_exibicao, primeiro_nome, saudacao
 from ..ocupacao import cabe, guardados, proxima_vaga, travar, uso_dos_horarios
-from ..services import lista_espera, trocas
+from ..services import lista_espera
 from ..utils import requisicao_ajax
 
 from .comum import _aplicar_filtros, _criar, _escopo, _parse_data, _voltar_seguro
@@ -332,20 +332,16 @@ def home_agendamento(request):
         'card_hoje': _card_de_hoje(request),
         # Lista de espera: horários guardados para a pessoa, esperando a resposta
         'ofertas': lista_espera.abertas_de(request.user),
-        # Troca de horário: pedidos para responder e os enviados
-        'trocas_recebidas': trocas.recebidos(request.user),
-        'trocas_enviadas': trocas.enviados(request.user),
         # Usei / Não usei: as aulas recentes da pessoa ainda sem resposta
         **_confirmar_uso(request.user),
         # Ações em lote (só o administrador): para quem dá para passar as reservas
         'professores_lote': _professores_para_lote() if request.user.is_superuser else [],
     }
-    # Título da aba: "(2) Reservas" quando há algo esperando a pessoa (troca, horário guardado, uso)
     # Reserva criada agora há pouco: o card aparece em destaque e a página rola até ele
     from .comum import SESSAO_RESERVAS_NOVAS
     contexto['reservas_novas'] = set(request.session.pop(SESSAO_RESERVAS_NOVAS, []))
-    contexto['pendencias'] = (len(contexto['trocas_recebidas']) + len(contexto['ofertas'])
-                              + len(contexto['confirmar_uso']))
+    # Título da aba: "(2) Reservas" quando há algo esperando a pessoa (horário guardado, uso)
+    contexto['pendencias'] = len(contexto['ofertas']) + len(contexto['confirmar_uso'])
     return render(request, 'agendamentos/home.html', contexto)
 
 
@@ -696,7 +692,7 @@ def acoes_em_lote(request):
 
 @login_required
 def api_pendencias(request):
-    """O que espera a pessoa: pedidos de troca, horários guardados da lista de espera e aulas sem "Usei/Não usei".
+    """O que espera a pessoa: horários guardados da lista de espera e aulas sem "Usei/Não usei".
 
     O sininho do topo busca isto depois que a página abre (não pesa o carregamento das páginas).
     """
@@ -704,10 +700,6 @@ def api_pendencias(request):
         return JsonResponse({'total': 0, 'itens': []})
     inicio = reverse('home')
     itens = []
-    for pedido in trocas.recebidos(request.user):
-        itens.append({'tipo': 'troca', 'url': f'{inicio}#titulo-trocas',
-                      'texto': f'{nome_exibicao(pedido.solicitante)} quer trocar de horário com você '
-                               f'({pedido.pedida.data:%d/%m}, {pedido.pedida.horario.inicio:%H:%M})'})
     for oferta in lista_espera.abertas_de(request.user):
         ate = timezone.localtime(oferta.expira_em)
         itens.append({'tipo': 'oferta', 'url': f'{inicio}#titulo-ofertas',

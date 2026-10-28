@@ -156,17 +156,6 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 2. Quem escaneia abre a **Agenda do dia daquele ambiente** (com o endereço curto `/a/CODIGO/`). Sem login, o sistema pede para entrar e depois leva para lá.
 3. O endereço usa o `SITE_URL` do `.env`; sem ele, o endereço com que a página foi aberta. Imprima a placa a partir do site publicado, não do computador local.
 
-### Troca de horário entre professores
-
-1. Na **Agenda**, um horário reservado por outro professor tem o botão **Propor troca**. O professor escolhe uma reserva sua para oferecer em troca e pode deixar um recado.
-2. Só entram reservas que ainda não começaram, de **ambientes comuns** (equipamentos com unidades ficam de fora) e com dono. Não dá para trocar com uma reserva própria.
-3. Quem propõe não fica sabendo o nome do outro professor antes da resposta (o professor continua vendo só "Reservado" nos horários dos outros).
-4. Cada reserva pode estar em **um pedido de troca aberto por vez**, oferecida por quem a reservou. Uma reserva pode receber vários pedidos.
-5. O outro professor recebe um e-mail e vê o pedido na página **Reservas**, com **Aceitar** e **Recusar**. Quem propôs vê o pedido lá também e pode **Cancelar**.
-6. Ao aceitar, as duas reservas **trocam de dia, horário e ambiente na hora**. Cada uma continua com a turma, a aula e o professor dela. Fica registrado no histórico das duas, e quem propôs recebe um e-mail com a resposta.
-7. Se a turma ou o professor já estiver em outro ambiente no horário novo, o sistema avisa e pede **"Propor mesmo assim"** (como na reserva).
-8. O pedido deixa de valer se uma das aulas começar, se uma das reservas for excluída ou alterada (dia, horário ou ambiente), ou se uma delas for trocada em outro pedido.
-
 ### Ligar os computadores antes da aula
 
 1. Em **Configurações → Ambientes**, cada ambiente pode ter a lista dos computadores (o endereço MAC de cada um, um por linha).

@@ -6,6 +6,14 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.50.0] - 2026-10-28
+
+### Removido
+- **Troca de horário entre professores:** saíram o link "Propor troca" da Agenda (grade e clássica), a página do pedido, o card "Trocas de horário" da página Reservas, os e-mails de pedido, aceite e recusa, e o item do sininho. As trocas que já aconteceram continuam no histórico de cada reserva ("Trocada com outro professor").
+
+### Para publicar
+- Migração **0032**: apaga a tabela de pedidos de troca. Faça o backup antes.
+
 ## [2.49.0] - 2026-10-28
 
 ### Alterado

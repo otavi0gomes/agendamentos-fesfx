@@ -102,11 +102,6 @@
                         {# Reserva de outra pessoa: o professor só fica sabendo que o horário está ocupado #}
                         <div class="celula-ocupada celula-reservada">Reservado</div>
                         {% endif %}
-                        {# Troca de horário: reserva de outro professor, num dia e horário que ainda não começou #}
-                        {% if pode_agendar and celula.agendamento.usuario_id and celula.agendamento.usuario_id != user.id and not linha.encerrado and not linha.em_andamento %}
-                        <a class="celula-trocar" href="{% url 'propor_troca' celula.agendamento.pk %}?voltar={{ request.get_full_path|urlencode }}"
-                           aria-label="Propor troca: {{ celula.ambiente.nome }}, {{ linha.horario }}">Propor troca</a>
-                        {% endif %}
                      {% elif fechado or celula.bloqueado %}
                         <div class="celula-livre celula-fechada"{% if celula.bloqueado %} title="{{ celula.bloqueado }}"{% endif %}><span>{% if fechado %}Fechado{% else %}Indisponível{% endif %}</span></div>
                      {% elif linha.encerrado %}
