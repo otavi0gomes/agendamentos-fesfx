@@ -16,6 +16,7 @@
    {% csrf_token %}
    <div class="formulario">
       {% include 'agendamentos/partials/campo.html' with campo=form.nome %}
+      {% include 'agendamentos/partials/campo.html' with campo=form.nome_completo %}
       <fieldset class="campo">
          <legend class="campo-rotulo">{{ form.cor.label }}</legend>
          <div class="opcoes-cor">

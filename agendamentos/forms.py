@@ -569,6 +569,12 @@ class AgendamentoForm(forms.ModelForm):
       pass
 
 
+class SegmentoExtensoField(forms.ModelChoiceField):
+   """Filtro dos relatórios: o segmento por extenso (Ensino Fundamental 1)"""
+   def label_from_instance(self, segmento):
+      return segmento.por_extenso
+
+
 class TurmaFiltroField(forms.ModelChoiceField):
    def label_from_instance(self, turma):
       return turma.nome if turma.ano == timezone.localdate().year else f'{turma.nome} ({turma.ano})'
@@ -581,7 +587,7 @@ class FiltroPeriodoForm(forms.Form):
    ambiente = forms.ModelChoiceField(
       queryset=Ambiente.objects.all(), required=False, label='Ambiente', empty_label='Todos os ambientes',
    )
-   segmento = forms.ModelChoiceField(
+   segmento = SegmentoExtensoField(
       queryset=Segmento.objects.all(), required=False, label='Segmento', empty_label='Todos os segmentos',
    )
    turma = TurmaFiltroField(

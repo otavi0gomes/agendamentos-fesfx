@@ -6,6 +6,17 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.51.0] - 2026-10-28
+
+### Alterado
+- **Segmento por extenso nos relatórios:** no gráfico "Por segmento", no filtro dos Relatórios, na coluna do PDF e na planilha (CSV), aparecem **Ensino Fundamental 1**, **Ensino Fundamental 2** e **Ensino Médio** em vez de EF I, EF II e EM. As etiquetas curtas continuam nas outras telas. O cabeçalho do PDF também mostra o segmento e a turma filtrados.
+
+### Adicionado
+- **Nome por extenso do segmento** em Turmas e segmentos → Segmentos → Editar. Sem ele, os relatórios usam o nome curto.
+
+### Para publicar
+- Migração **0033**: o campo novo, já preenchido para EF I, EF II e EM.
+
 ## [2.50.1] - 2026-10-28
 
 ### Corrigido

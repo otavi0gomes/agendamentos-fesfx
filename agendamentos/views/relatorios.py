@@ -27,6 +27,10 @@ def _descrever_filtro(form):
         partes.append(f'até {dados["data_fim"]:%d/%m/%Y}')
     if dados.get('ambiente'):
         partes.append(dados['ambiente'].nome)
+    if dados.get('segmento'):
+        partes.append(dados['segmento'].por_extenso)
+    if dados.get('turma'):
+        partes.append(f'turma {dados["turma"]}')
     return ', '.join(partes) or 'Agendamentos futuros'
 
 
@@ -91,7 +95,8 @@ def relatorios(request):
     rotulos_turno = dict(Horario.TURNO_CHOICES)
     por_turno = agendamentos.values('horario__turno').annotate(total=Count('id')).order_by('-total')
     por_ambiente = agendamentos.values('ambiente__nome').annotate(total=Count('id')).order_by('-total')
-    por_segmento = agendamentos.values('turma__segmento__nome', 'turma__segmento__cor', 'turma__segmento__ordem') \
+    por_segmento = agendamentos.values('turma__segmento__nome', 'turma__segmento__nome_completo', 'turma__segmento__cor',
+                                       'turma__segmento__ordem') \
         .annotate(total=Count('id')).order_by('turma__segmento__ordem')
     por_turma = agendamentos.values('turma__nome', 'turma__ano').annotate(total=Count('id')).order_by('-total', 'turma__nome')
 
@@ -110,7 +115,8 @@ def relatorios(request):
         },
         'dia_semana': {'rotulos': DIAS_SEMANA[:6], 'valores': por_dia[:6]},
         'segmento': {
-            'rotulos': [item['turma__segmento__nome'] for item in por_segmento],
+            # Por extenso nos relatórios ("Ensino Fundamental 1" em vez de "EF I")
+            'rotulos': [item['turma__segmento__nome_completo'] or item['turma__segmento__nome'] for item in por_segmento],
             'valores': [item['total'] for item in por_segmento],
             'cores': [item['turma__segmento__cor'] for item in por_segmento],
         },
@@ -199,6 +205,6 @@ def exportar_csv(request):
         escritor.writerow([
             a.data.strftime('%d/%m/%Y'), DIAS_SEMANA[a.data.weekday()], a.horario.inicio.strftime('%H:%M'),
             a.horario.fim.strftime('%H:%M'), a.get_turno_display(), a.ambiente.nome, a.turma.nome,
-            a.get_segmento_display(), a.aula, a.professor,
+            a.get_segmento_extenso(), a.aula, a.professor,
         ])
     return resposta

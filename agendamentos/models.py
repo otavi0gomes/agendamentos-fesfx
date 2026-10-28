@@ -103,6 +103,9 @@ class Segmento(models.Model):
 
     codigo = models.CharField(max_length=10, unique=True, help_text='Código interno (ex.: EF_I)')
     nome = models.CharField(max_length=50, unique=True, help_text='Como aparece no sistema (ex.: EF I)')
+    # Nos relatórios, no PDF e na planilha aparece por extenso (vazio: o nome curto)
+    nome_completo = models.CharField('nome por extenso', max_length=80, blank=True,
+                                     help_text='Como aparece nos relatórios e no PDF (ex.: Ensino Fundamental 1)')
     ordem = models.PositiveSmallIntegerField(default=0, help_text='Posição nas listas (menor primeiro)')
     cor = models.CharField(max_length=10, choices=CORES, default='azul', help_text='Cor da etiqueta do segmento')
     ativo = models.BooleanField(default=True)
@@ -114,6 +117,11 @@ class Segmento(models.Model):
 
     def __str__(self):
         return self.nome
+
+    @property
+    def por_extenso(self):
+        """Para relatórios: "Ensino Fundamental 1" (ou o nome curto, se não houver o por extenso)"""
+        return self.nome_completo or self.nome
 
 
 class Turma(models.Model):
@@ -407,6 +415,10 @@ class Agendamento(models.Model):
 
     def get_segmento_display(self):
         return self.turma.segmento.nome
+
+    def get_segmento_extenso(self):
+        """Para relatórios, PDF e planilha: o segmento por extenso"""
+        return self.turma.segmento.por_extenso
 
     @property
     def inicio(self):

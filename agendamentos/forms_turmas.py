@@ -125,11 +125,13 @@ class VariasTurmasForm(forms.Form):
 class SegmentoForm(forms.ModelForm):
     class Meta:
         model = Segmento
-        fields = ('nome', 'cor', 'ordem', 'ativo')
-        labels = {'nome': 'Nome do segmento', 'cor': 'Cor da etiqueta', 'ordem': 'Posição nas listas', 'ativo': 'Ativo'}
+        fields = ('nome', 'nome_completo', 'cor', 'ordem', 'ativo')
+        labels = {'nome': 'Nome do segmento', 'nome_completo': 'Nome por extenso', 'cor': 'Cor da etiqueta',
+                  'ordem': 'Posição nas listas', 'ativo': 'Ativo'}
         widgets = {'cor': forms.RadioSelect}
         help_texts = {
             'nome': 'Curto, como aparece ao lado da turma: EF I, EF II, EM.',
+            'nome_completo': 'Como aparece nos relatórios, no PDF e na planilha: Ensino Fundamental 1, Ensino Médio.',
             'ordem': 'Menor aparece primeiro.',
             'ativo': 'Segmento inativo não aparece ao cadastrar turmas.',
         }

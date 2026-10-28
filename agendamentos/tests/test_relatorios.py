@@ -92,7 +92,7 @@ class FiltroPorSegmentoETurmaTest(BaseTestCase):
         self.assertEqual(resposta.context['total'], 1)
         resposta = self.client.get(reverse('relatorios'))
         graficos = resposta.context['graficos']['segmento']
-        self.assertEqual(sorted(graficos['rotulos']), ['EF I', 'EM'])
+        self.assertEqual(sorted(graficos['rotulos']), ['Ensino Fundamental 1', 'Ensino Médio'])  # por extenso
         self.assertIn('verde', graficos['cores'])
         self.assertContains(resposta, 'grafico-segmento')
 

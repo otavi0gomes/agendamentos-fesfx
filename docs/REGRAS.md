@@ -85,6 +85,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 
 1. Cada turma pertence a um segmento e a um ano letivo. Na virada do ano, o administrador copia as turmas para o ano seguinte.
 2. Turma desativada some da nova reserva, mas continua nas reservas antigas.
+   Cada segmento tem o nome curto, usado nas etiquetas (EF I, EF II, EM), e o **nome por extenso**, usado nos relatórios, no PDF e na planilha (Ensino Fundamental 1, Ensino Fundamental 2, Ensino Médio). Os dois mudam em Turmas e segmentos → Segmentos.
 3. Turma com reservas não pode ser excluída, só desativada. O mesmo vale para segmento com turmas.
 4. Em **Usuários → Editar**, o administrador pode ligar a pessoa às **turmas** dela. As turmas aparecem separadas por segmento, com um atalho para marcar o segmento inteiro. Na nova reserva (e ao editar), ela vê só essas turmas. Sem nenhuma turma marcada, vê todas, como antes.
    O mesmo vínculo também é feito em **Turmas → Editar**, na lista **Professores da turma** (com filtro pelo nome). Mudar num lugar muda no outro.

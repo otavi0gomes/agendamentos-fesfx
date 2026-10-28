@@ -65,7 +65,7 @@ def gerar_pdf_agendamentos(agendamentos, usuario, descricao_filtro, incluir_prof
             Paragraph(escape(agendamento.ambiente.nome), celula),
             Paragraph(escape(agendamento.turma.nome), celula),
             Paragraph(escape(agendamento.aula), celula),
-            agendamento.get_segmento_display(),
+            agendamento.get_segmento_extenso(),
         ]
         if incluir_professor:
             linha.insert(4, Paragraph(escape(agendamento.professor), celula))

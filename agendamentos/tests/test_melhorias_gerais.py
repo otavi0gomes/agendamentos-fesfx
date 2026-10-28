@@ -458,3 +458,41 @@ class QuinzeMinutosAntesDoFimTests(BaseTestCase):
                 data=self.hoje.isoformat(), horario=self.manha_1.pk))
         self.assertFalse(Agendamento.objects.exists())
         self.assertContains(resposta, 'faltam menos de 15 minutos')
+
+
+class SegmentoPorExtensoTests(BaseTestCase):
+    """Nos relatórios, no PDF e na planilha o segmento aparece por extenso"""
+
+    def test_migracao_preenche_os_segmentos_da_escola(self):
+        self.ef1.refresh_from_db()
+        self.assertEqual(self.ef1.por_extenso, 'Ensino Fundamental 1')
+        self.assertEqual(self.ef2.por_extenso, 'Ensino Fundamental 2')
+        self.assertEqual(self.em.por_extenso, 'Ensino Médio')
+
+    def test_grafico_e_filtro_dos_relatorios(self):
+        self.criar_agendamento(turma=self.turma_ef2)
+        self.entrar(self.coordenador)
+        resposta = self.client.get(reverse('relatorios'), {'todos': '1'})
+        self.assertIn('Ensino Fundamental 2', resposta.context['graficos']['segmento']['rotulos']
+                      if 'graficos' in resposta.context else resposta.content.decode())
+        self.assertContains(resposta, '>Ensino Médio</option>')
+
+    def test_planilha_e_pdf(self):
+        self.criar_agendamento(turma=self.turma_ef2)
+        self.entrar(self.professor)
+        csv = self.client.get(reverse('exportar_csv')).content.decode('utf-8-sig')
+        self.assertIn('Ensino Fundamental 2', csv)
+        self.assertNotIn(';EF II;', csv)
+        self.assertEqual(self.client.get(reverse('exportar_pdf')).status_code, 200)
+
+    def test_sem_nome_por_extenso_usa_o_curto(self):
+        from ..models import Segmento
+        outros = Segmento.objects.create(codigo='TEC', nome='Técnico', ordem=9)
+        self.assertEqual(outros.por_extenso, 'Técnico')
+
+    def test_tela_do_segmento_edita_o_nome_por_extenso(self):
+        self.entrar(self.admin)
+        self.client.post(reverse('editar_segmento', args=[self.ef1.pk]), {
+            'nome': 'EF I', 'nome_completo': 'Anos Iniciais', 'cor': self.ef1.cor, 'ordem': self.ef1.ordem, 'ativo': 'on'})
+        self.ef1.refresh_from_db()
+        self.assertEqual(self.ef1.por_extenso, 'Anos Iniciais')
