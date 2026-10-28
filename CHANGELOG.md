@@ -6,6 +6,14 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.48.1] - 2026-10-28
+
+### Corrigido
+- Agenda: o botão **Imprimir** tinha borda e fundo de botão comum; agora tem o mesmo visual do link "Modo TV" ao lado.
+
+### Conferido
+- Simulação com as configurações de produção (`DEBUG` desligado, SQLite, WhiteNoise, cookies seguros e cache no banco), com dados de demonstração. O roteiro passou por 60 ações de professor e de administrador, todas funcionando, entre elas: reservar com vários horários, editar, arrastar, excluir e desfazer, "Usei", lista de espera, troca de horário, exportações, Configurações, computadores, contas, série semanal, ação em lote, dia sem aula, "Ver como", backup, copiar turmas e a tarefa diária.
+
 ## [2.48.0] - 2026-10-27
 
 ### Adicionado

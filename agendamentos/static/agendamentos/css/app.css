@@ -414,6 +414,8 @@ option:disabled { color: var(--texto-suave); }
    transition: background .15s ease, color .15s ease;
 }
 .link-pilula:hover, .link-pilula:focus-visible { background: var(--cor-primaria-suave); }
+/* O mesmo visual quando é um botão (ex.: "Imprimir" na Agenda) */
+button.link-pilula { border: 0; background: none; font-family: inherit; cursor: pointer; }
 .link-pilula svg { transition: transform .15s ease; }
 .link-pilula:hover svg { transform: translateX(2px); }
 .card-hoje-fechado { margin: 0; font-size: .84rem; }
