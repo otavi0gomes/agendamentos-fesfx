@@ -717,5 +717,6 @@ def api_pendencias(request):
         mais = '+' if uso['mais_confirmar_uso'] else ''
         itens.append({'tipo': 'uso', 'url': f'{inicio}#titulo-confirmar-uso',
                       'texto': f'{quantas}{mais} aula{"s" if quantas > 1 else ""} para confirmar o uso'})
-    return JsonResponse({'total': len(itens), 'itens': itens})
+    # O número é o mesmo do título da aba: cada aula para confirmar conta uma (a lista junta numa linha só)
+    return JsonResponse({'total': len(itens) - (1 if quantas else 0) + quantas, 'itens': itens})
 

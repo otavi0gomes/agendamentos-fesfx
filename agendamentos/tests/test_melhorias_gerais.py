@@ -395,3 +395,15 @@ class MaisMelhoriasDeInterfaceTests(BaseTestCase):
         self.assertContains(resposta, 'Ir para Reservas', status_code=404)
         self.client.logout()
         self.assertNotContains(self.client.get('/endereco-que-nao-existe/'), 'erro-atalhos', status_code=404)
+
+
+class ContagemDoSininhoTests(BaseTestCase):
+    def test_sininho_e_titulo_contam_igual(self):
+        from datetime import timedelta
+        for dias in (1, 2, 3):  # três aulas passadas sem "Usei/Não usei"
+            self.criar_agendamento(data=self.hoje - timedelta(days=dias))
+        self.entrar(self.professor)
+        self.assertContains(self.client.get(reverse('home')), '<title>(3) Reservas · CSFX</title>', html=False)
+        dados = self.client.get(reverse('api_pendencias')).json()
+        self.assertEqual(dados['total'], 3)
+        self.assertEqual(len(dados['itens']), 1)  # numa linha só: "3 aulas para confirmar o uso"

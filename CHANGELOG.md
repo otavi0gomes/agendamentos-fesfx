@@ -6,6 +6,21 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.48.2] - 2026-10-28
+
+### Corrigido
+- **Sininho e título da aba com o mesmo número:** com 1 horário guardado e 3 aulas para confirmar, o título dizia "(4)" e o sininho "2", porque o sininho contava as linhas da lista. Agora os dois contam cada aula para confirmar.
+
+### Conferido
+- Simulação de todas as notificações em produção: saíram 26 e-mails, de todos os tipos, e os avisos do site (sininho, aviso no rodapé, contagem regressiva).
+  - **Acesso e conta:** código de acesso, cadastro, troca de e-mail, conta nova e nova senha.
+  - **Lembrete da véspera.**
+  - **Lista de espera:** horário guardado e horário liberado num equipamento, para toda a fila.
+  - **Troca de horário:** pedido, aceita e recusada.
+  - **Ações da coordenação:** reserva feita para a pessoa, alterada, passada para outro professor, excluída e restaurada.
+  - **Dia sem aula.**
+  - O sistema não avisa quando o dia está fechado e segura as ações de quem tem uso para confirmar, como esperado.
+
 ## [2.48.1] - 2026-10-28
 
 ### Corrigido
