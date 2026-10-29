@@ -223,7 +223,7 @@ pip install -r requirements.txt && python manage.py migrate && python manage.py 
 
 ### Atualizar da 0.10 (ou anterior) para a 0.20 ou mais nova
 
-Esta atualização tem **21 migrações**, e quatro delas mexem nos dados. Siga na ordem e não pule o backup.
+Esta atualização tem **22 migrações**, e quatro delas mexem nos dados. Siga na ordem e não pule o backup.
 
 | Migração | O que faz |
 |---|---|
@@ -248,6 +248,7 @@ Esta atualização tem **21 migrações**, e quatro delas mexem nos dados. Siga 
 | 0032 | Retira a troca de horário entre professores (apaga a tabela de pedidos) |
 | 0033 | Nome por extenso do segmento (Ensino Fundamental 1...) para os relatórios |
 | 0034 | Retira os equipamentos com unidades. Para (sem apagar nada) se houver horário com mais de uma reserva |
+| 0035 | Cria a tabela do registro de segurança |
 
 **1. Backup do banco** (no Bash do PythonAnywhere):
 
@@ -257,10 +258,10 @@ cd ~/agendamentos && workon agendamentos && python -c "import sqlite3; o=sqlite3
 
 O arquivo `backup-antes-2.20.sqlite3` precisa aparecer na listagem, com tamanho maior que zero.
 
-**2. Código novo.** Na aba **Files**, envie `agendamentos-v0.55.0-alfa.zip` para a pasta `publicar`. Depois, no Bash:
+**2. Código novo.** Na aba **Files**, envie `agendamentos-v0.56.0-alfa.zip` para a pasta `publicar`. Depois, no Bash:
 
 ```bash
-cd ~ && unzip -o -q publicar/agendamentos-v0.55.0-alfa.zip
+cd ~ && unzip -o -q publicar/agendamentos-v0.56.0-alfa.zip
 ```
 
 O `-o` sobrescreve os arquivos do sistema; o `.env` e o `db.sqlite3` não estão no pacote e continuam como estão.
@@ -271,7 +272,7 @@ O `-o` sobrescreve os arquivos do sistema; o `.env` e o `db.sqlite3` não estão
 cd ~/agendamentos && workon agendamentos && pip install -r requirements.txt && python manage.py migrate && python manage.py collectstatic --noinput
 ```
 
-No fim do `migrate` devem aparecer as linhas `Applying agendamentos.0014...` até `0034... OK`, sem erro.
+No fim do `migrate` devem aparecer as linhas `Applying agendamentos.0014...` até `0035... OK`, sem erro.
 
 **4. Conferir antes de abrir para todos:**
 
@@ -295,7 +296,7 @@ Devem aparecer **56 turmas ativas** e o mesmo número de reservas que havia ante
 cd ~/agendamentos && cp backup-antes-2.20.sqlite3 db.sqlite3 && cd ~ && unzip -o -q publicar/PACOTE-ANTERIOR.zip
 ```
 
-(Troque `PACOTE-ANTERIOR.zip` pelo nome do pacote que estava publicado antes, por exemplo `agendamentos-v0.55.0-alfa.zip`.)
+(Troque `PACOTE-ANTERIOR.zip` pelo nome do pacote que estava publicado antes, por exemplo `agendamentos-v0.56.0-alfa.zip`.)
 
 ### Tarefa diária: backup, lembretes e limpeza
 

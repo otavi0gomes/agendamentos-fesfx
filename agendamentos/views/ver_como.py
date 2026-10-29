@@ -5,6 +5,8 @@ from django.contrib.auth.models import User
 from django.shortcuts import get_object_or_404, redirect
 from django.views.decorators.http import require_POST
 
+from ..models import EventoSeguranca
+from ..services import seguranca
 from ..usuarios import nome_exibicao
 from ..ver_como import CHAVE, logger
 from .usuarios import superusuario_obrigatorio
@@ -19,6 +21,7 @@ def ver_como(request, pk):
         return redirect('editar_usuario', pk=pk)
     request.session[CHAVE] = alvo.pk
     logger.info('%s passou a ver o sistema como %s', request.user.username, alvo.username)
+    seguranca.registrar(request, EventoSeguranca.VER_COMO, alvo=alvo.email or alvo.username)
     messages.info(request, f'Agora você vê o sistema como {nome_exibicao(alvo)}. Nada é salvo neste modo.')
     return redirect('home')
 

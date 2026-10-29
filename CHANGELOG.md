@@ -17,6 +17,25 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.56.0-alfa] - 2026-10-29
+
+Melhorias de segurança.
+
+### Adicionado
+- **Registro de segurança** (Configurações → **Segurança**, só o administrador): entradas no sistema, senhas e códigos errados, bloqueios por tentativas (uma linha por bloqueio), pedidos de nova senha, "Ver como", downloads de backup e mudanças de conta (criada, papel trocado, liberada, desativada, reativada). Cada linha tem quando, quem, a conta ou o e-mail, o detalhe e o endereço de internet. Busca, filtro por tipo e um aviso com as senhas e códigos errados das últimas 24 horas. Guarda 180 dias; a tarefa diária apaga o mais antigo. Se a gravação falhar, a tela continua funcionando.
+- **Cabeçalho `Permissions-Policy`**: o navegador recusa câmera, microfone, localização, pagamentos, USB, Bluetooth e sensores, que o sistema não usa.
+- **Bibliotecas com falhas conhecidas:** a cada envio, o GitHub roda o `pip-audit` no `requirements.txt` e marca ❌ se alguma biblioteca tiver falha de segurança publicada.
+
+### Alterado
+- **Backup pede a senha:** em Configurações → Backup e administração, o administrador digita a própria senha para baixar. O link direto não baixa mais. São no máximo 5 senhas erradas a cada 15 minutos, e cada download fica no registro.
+- **"Esqueci minha senha" com limite:** são no máximo 3 pedidos por e-mail e 10 por endereço de internet a cada hora. Depois disso a tela responde igual, mas não envia e-mail, para ninguém usar a página para encher a caixa de alguém.
+
+### Corrigido
+- **Planilha (CSV) sem fórmulas:** um texto que começa com `=`, `+`, `-`, `@` ou tabulação (por exemplo, uma aula digitada como `=HIPERLINK(...)`) ganha um apóstrofo e o Excel mostra como texto, sem executar. Vale para a planilha dos Relatórios e para a exportação da administração.
+
+### Para publicar
+- Migração **0035**: só cria a tabela do registro de segurança.
+
 ## [0.55.0-alfa] - 2026-10-29
 
 Correções de um teste de QA na simulação de produção (5 papéis, cerca de 3.500 páginas abertas, fluxos no navegador, celular e contraste).

@@ -4,6 +4,7 @@ from django.urls import path, reverse_lazy
 from . import views
 from .views import avisos, configuracoes, dias, novidades, painel, publico, turmas, usuarios, ver_como
 from .views import historico as historico_views
+from .views.auth import RecuperarSenhaView
 
 senha = 'agendamentos/auth/'
 
@@ -66,6 +67,7 @@ urlpatterns = [
     path('dias-sem-aula/<int:pk>/excluir/', dias.excluir_dia_sem_aula, name='excluir_dia_sem_aula'),
     path('configuracoes/', configuracoes.configuracoes, name='configuracoes'),
     path('configuracoes/backup/', configuracoes.manutencao, name='manutencao'),
+    path('configuracoes/seguranca/', configuracoes.registro_seguranca, name='registro_seguranca'),
     path('configuracoes/ambientes/', configuracoes.lista_ambientes, name='lista_ambientes'),
     path('configuracoes/ambientes/<int:pk>/', configuracoes.lista_ambientes, name='editar_ambiente'),
     path('configuracoes/ambientes/<int:pk>/situacao/', configuracoes.alternar_ambiente, name='alternar_ambiente'),
@@ -85,7 +87,7 @@ urlpatterns = [
     path('perfil/', views.perfil_usuario, name='perfil'),
 
     # Recuperação de senha por e-mail (views prontas do Django com templates próprios)
-    path('senha/recuperar/', auth_views.PasswordResetView.as_view(
+    path('senha/recuperar/', RecuperarSenhaView.as_view(
         template_name=senha + 'senha_recuperar.html',
         email_template_name=senha + 'senha_email.txt',
         subject_template_name=senha + 'senha_assunto.txt',

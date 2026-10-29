@@ -13,7 +13,8 @@ from django.utils import timezone
 
 from ...config import regras
 from ...dias import proximo_dia_aberto
-from ...models import Agendamento, InteresseHorario
+from ...models import Agendamento, EventoSeguranca, InteresseHorario
+from ...services import seguranca
 from ...services.avisos import avisar_lembrete
 from .backup_banco import fazer_backup
 
@@ -56,6 +57,8 @@ class Command(BaseCommand):
 
         apagados, _ = InteresseHorario.objects.filter(data__lt=hoje).delete()
         self.stdout.write(f'Avisos antigos apagados: {apagados}.')
+        self.stdout.write(f'Registro de segurança com mais de {EventoSeguranca.DIAS_GUARDADOS} dias apagado: '
+                          f'{seguranca.apagar_antigos()}.')
 
         if falhas:
             raise CommandError('Falhou: ' + '; '.join(falhas))

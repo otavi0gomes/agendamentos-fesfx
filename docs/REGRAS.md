@@ -100,6 +100,10 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 3. Depois de 5 tentativas erradas, o login fica bloqueado por 15 minutos.
 4. A sessão termina ao fechar o navegador ou depois de 8 horas sem uso.
 5. **Ver como:** o administrador pode ver o sistema como qualquer conta ativa que não seja de administrador (botão **Ver como** em Usuários). É só visualização: nenhum formulário é salvo, e uma faixa no topo lembra o modo. "Voltar a ser administrador" ou "Sair" encerram o modo.
+6. **Backup:** o arquivo de backup traz todas as contas, por isso o administrador confirma a própria senha antes de baixar. Cada download fica no registro de segurança.
+7. **"Esqueci minha senha":** no máximo 3 pedidos por e-mail e 10 por endereço de internet a cada hora. A resposta é sempre a mesma, exista ou não a conta, para ninguém descobrir quais e-mails estão cadastrados.
+8. **Registro de segurança** (Configurações → Segurança, só o administrador): entradas no sistema, senhas ou códigos errados, bloqueios por tentativas, pedidos de nova senha, "Ver como", downloads de backup e trocas de papel ou de situação das contas. Cada linha diz quando, quem, o quê e de qual endereço de internet. O sistema guarda 180 dias e apaga o mais antigo na tarefa diária.
+9. **Planilha (CSV):** texto que começa com `=`, `+`, `-`, `@` ou tabulação ganha um apóstrofo na frente, para o Excel mostrar como texto e não executar como fórmula.
 
 ## 8. Horários sem login
 

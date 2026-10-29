@@ -8,7 +8,7 @@ from django.urls import reverse
 
 from ..forms_usuarios import ADMINISTRADOR, COORDENACAO, PENDENTE, PROFESSOR, papel_de
 from ..models import Agendamento
-from .base import BaseTestCase
+from .base import SENHA, BaseTestCase
 
 
 class AcessoTelaUsuariosTest(BaseTestCase):
@@ -21,7 +21,9 @@ class AcessoTelaUsuariosTest(BaseTestCase):
                 self.assertEqual(self.client.get(reverse(nome)).status_code, 403, (usuario, nome))
         self.entrar(self.admin)
         for nome in self.URLS:
-            self.assertEqual(self.client.get(reverse(nome)).status_code, 200, nome)
+            # O backup não baixa por link: volta para a aba, onde o administrador confirma a senha
+            esperado = 302 if nome == 'baixar_backup' else 200
+            self.assertEqual(self.client.get(reverse(nome)).status_code, esperado, nome)
 
     def test_pagina_403_tem_o_visual_do_sistema(self):
         self.entrar(self.professor)
@@ -159,7 +161,7 @@ class BackupTest(BaseTestCase):
     def test_baixar_backup(self):
         self.criar_agendamento()
         self.entrar(self.admin)
-        resposta = self.client.get(reverse('baixar_backup'))
+        resposta = self.client.post(reverse('baixar_backup'), {'senha': SENHA})
         self.assertIn('attachment', resposta['Content-Disposition'])
         dados = json.loads(resposta.content)
         modelos = {item['model'] for item in dados}

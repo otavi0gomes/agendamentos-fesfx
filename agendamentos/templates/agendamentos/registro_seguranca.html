@@ -1,0 +1,65 @@
+{% extends 'agendamentos/base_app.html' %}
+
+{% block titulo %}Segurança{% endblock %}
+{% block classe_pagina %}pagina-estreita{% endblock %}
+
+{% block conteudo %}
+<div class="cabecalho-pagina">
+   <div>
+      <h1>Configurações</h1>
+      {% include 'agendamentos/partials/abas_configuracoes.html' with aba='seguranca' %}
+      <h2 class="mt">Registro de segurança</h2>
+      <p>Entradas no sistema, senhas e códigos errados, bloqueios, pedidos de nova senha, "Ver como", backups e mudanças de conta. Fica guardado por {{ dias }} dias.</p>
+   </div>
+</div>
+
+<section class="cartao">
+   <form method="get" class="filtros filtros-usuarios" data-filtro-automatico aria-label="Filtrar o registro de segurança">
+      <div class="campo">
+         <label for="busca">Buscar</label>
+         <input type="search" id="busca" name="busca" value="{{ busca }}" placeholder="E-mail, nome ou endereço de internet">
+      </div>
+      <div class="campo">
+         <label for="tipo">O que aconteceu</label>
+         <select id="tipo" name="tipo">
+            <option value="">Tudo</option>
+            {% for valor, rotulo in tipos %}<option value="{{ valor }}"{% if tipo == valor %} selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+         </select>
+      </div>
+      <div class="acoes">
+         <button type="submit" class="botao botao-primario">Filtrar</button>
+         {% if busca or tipo %}<a class="botao" href="{% url 'registro_seguranca' %}">Limpar</a>{% endif %}
+      </div>
+   </form>
+</section>
+
+<section class="cartao mt" data-parte-filtro="resultados">
+   {% if alertas %}
+   <p class="mensagem mensagem-warning" role="status"><span class="mensagem-texto"><strong>Atenção:</strong> {{ alertas }} senha(s) ou código(s) errado(s) nas últimas 24 horas.</span></p>
+   {% endif %}
+   {% if pagina.object_list %}
+   <div class="tabela-rolagem tabela-longa">
+      <table class="tabela" data-ordenavel>
+         <thead><tr><th scope="col">Quando</th><th scope="col">O que aconteceu</th><th scope="col">Quem</th><th scope="col">Conta ou e-mail</th><th scope="col">Detalhe</th><th scope="col">Endereço</th></tr></thead>
+         <tbody>
+            {% for evento in pagina.object_list %}
+            <tr>
+               <td>{{ evento.quando|date:"d/m/Y H:i" }}</td>
+               <td><span class="etiqueta etiqueta-seguranca-{{ evento.tipo }}">{{ evento.get_tipo_display }}</span></td>
+               <td>{% if evento.usuario %}{% firstof evento.usuario.get_full_name evento.usuario.email evento.usuario.username %}{% else %}—{% endif %}</td>
+               <td>{{ evento.alvo|default:"—" }}</td>
+               <td>{{ evento.detalhe|default:"—" }}</td>
+               <td class="texto-suave">{{ evento.ip|default:"—" }}</td>
+            </tr>
+            {% endfor %}
+         </tbody>
+      </table>
+   </div>
+   {% include 'agendamentos/partials/paginacao.html' with pagina=pagina %}
+   {% else %}
+   <div class="vazio"><div class="vazio-icone" aria-hidden="true">🔒</div><h3>Nada no registro</h3>
+      {% if busca or tipo %}<p>Nada corresponde aos filtros.</p><a class="botao" href="{% url 'registro_seguranca' %}">Limpar filtros</a>
+      {% else %}<p>As entradas no sistema e as ações sensíveis aparecem aqui.</p>{% endif %}</div>
+   {% endif %}
+</section>
+{% endblock %}

@@ -18,8 +18,8 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from ..forms_usuarios import AJUDA_PAPEIS, PAPEIS, PENDENTE, PROFESSOR, GrupoForm, UsuarioForm, aplicar_papel, papel_de
-from ..models import Agendamento, PerfilUsuario
-from ..services import contas
+from ..models import Agendamento, EventoSeguranca, PerfilUsuario
+from ..services import contas, seguranca
 from ..utils import exibir_erros_formulario, normalizar_texto
 
 ROTULOS_PAPEL = dict(PAPEIS)
@@ -34,6 +34,13 @@ def superusuario_obrigatorio(view):
             raise PermissionDenied('Só o administrador pode gerenciar usuários e grupos.')
         return view(request, *args, **kwargs)
     return _view
+
+
+def _nome_do_papel(usuario):
+    """Nome do papel como aparece na tela (Professor, Coordenação...), para o registro de segurança"""
+    if usuario.is_superuser:
+        return 'Administrador'
+    return dict(PAPEIS).get(papel_de(usuario), papel_de(usuario))
 
 
 def _usuarios_filtrados(filtro, busca):
@@ -111,6 +118,8 @@ def novo_usuario(request):
     if request.method == 'POST':
         if form.is_valid():
             usuario = form.save()
+            seguranca.registrar(request, EventoSeguranca.CONTA, alvo=usuario.email,
+                                detalhe=f'Conta criada: {_nome_do_papel(usuario)}')
             PerfilUsuario.objects.update_or_create(usuario=usuario, defaults={'email_confirmado': True})
             if contas.enviar_link_definir_senha(request, usuario, conta_nova=True):
                 messages.success(request, f'Conta criada. Enviamos para {usuario.email} um link para definir a senha.')
@@ -128,7 +137,12 @@ def editar_usuario(request, pk):
     form = UsuarioForm(request.POST or None, instance=usuario, editor=request.user)
     if request.method == 'POST':
         if form.is_valid():
+            antes = _nome_do_papel(usuario)
             form.save()
+            depois = _nome_do_papel(usuario)
+            if antes != depois:
+                seguranca.registrar(request, EventoSeguranca.CONTA, alvo=usuario.email or usuario.username,
+                                    detalhe=f'Papel: {antes} → {depois}')
             messages.success(request, 'Conta atualizada.')
             return redirect('lista_usuarios')
         exibir_erros_formulario(request, form)
@@ -152,6 +166,7 @@ def liberar_usuario(request, pk):
     contas.reativar(usuario)
     if papel_de(usuario) == PENDENTE:
         aplicar_papel(usuario, PROFESSOR)
+        seguranca.registrar(request, EventoSeguranca.CONTA, alvo=usuario.email, detalhe='Liberada como Professor')
     messages.success(request, f'{usuario.get_full_name() or usuario.email} agora pode criar reservas.')
     return redirect(request.POST.get('voltar') or 'lista_usuarios')
 
@@ -168,6 +183,7 @@ def desativar_usuario(request, pk):
     futuras = contas.reservas_futuras(usuario)
     if request.method == 'POST':
         excluidas = contas.desativar(usuario, liberar_reservas_futuras=request.POST.get('liberar') == '1')
+        seguranca.registrar(request, EventoSeguranca.CONTA, alvo=usuario.email or usuario.username, detalhe='Conta desativada')
         msg = f'Conta de {usuario.get_full_name() or usuario.email} desativada. O histórico foi mantido.'
         if excluidas:
             msg += f' {excluidas} reserva(s) futura(s) foram excluídas e os horários liberados.'
@@ -185,6 +201,7 @@ def desativar_usuario(request, pk):
 def reativar_usuario(request, pk):
     usuario = get_object_or_404(User, pk=pk)
     contas.reativar(usuario)
+    seguranca.registrar(request, EventoSeguranca.CONTA, alvo=usuario.email or usuario.username, detalhe='Conta reativada')
     messages.success(request, f'Conta de {usuario.get_full_name() or usuario.email} reativada.')
     return redirect('editar_usuario', pk=pk)
 
@@ -246,7 +263,23 @@ def excluir_grupo(request, pk):
 
 @superusuario_obrigatorio
 def baixar_backup(request):
-    """Cópia dos dados (usuários, grupos, ambientes, horários, turmas e reservas) em JSON, para restaurar com loaddata"""
+    """Cópia dos dados (usuários, grupos, ambientes, horários, turmas e reservas) em JSON, para restaurar com loaddata.
+    O arquivo traz todas as contas: o administrador confirma a própria senha (no máximo 5 erros a cada 15 minutos)."""
+    from django.core.cache import cache
+    if request.method != 'POST':
+        return redirect('manutencao')
+    chave = f'backup-senha-erros:{request.user.pk}'
+    if cache.get(chave, 0) >= 5:
+        messages.error(request, 'Muitas senhas erradas. Tente de novo daqui a 15 minutos.')
+        return redirect('manutencao')
+    if not request.user.check_password(request.POST.get('senha', '')):
+        cache.add(chave, 0, 15 * 60)
+        cache.incr(chave)
+        seguranca.registrar(request, EventoSeguranca.FALHA, alvo=request.user.email or request.user.username,
+                            detalhe='Senha errada ao baixar o backup')
+        messages.error(request, 'Senha incorreta. O backup não foi baixado.')
+        return redirect('manutencao')
+    cache.delete(chave)
     saida = StringIO()
     call_command(
         'dumpdata', 'auth.group', 'auth.user', 'agendamentos.ambiente', 'agendamentos.horario',
@@ -257,6 +290,7 @@ def baixar_backup(request):
     conteudo = saida.getvalue()
     json.loads(conteudo)  # garante que o arquivo saiu válido antes de entregar
     nome = f'backup-agendamentos-{timezone.localtime():%Y-%m-%d-%H%M}.json'
+    seguranca.registrar(request, EventoSeguranca.BACKUP, alvo=nome)
     resposta = HttpResponse(conteudo, content_type='application/json; charset=utf-8')
     resposta['Content-Disposition'] = f'attachment; filename="{nome}"'
     return resposta

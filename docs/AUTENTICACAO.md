@@ -20,7 +20,8 @@ No menu do usuário (canto superior direito), **Usuários e grupos** abre `/usua
 - **Desativar** em vez de excluir: a pessoa não entra mais, o histórico fica, e dá para liberar as reservas futuras dela na mesma hora. **Reativar** desfaz.
 - **Grupos**: criar, renomear, escolher membros e permissões. O grupo **Professores** é o que dá o direito de agendar e não pode ser excluído nem renomeado.
 - O sistema não deixa o administrador tirar o próprio acesso nem rebaixar ou desativar o último administrador.
-- **Baixar backup** (no mesmo menu) gera um JSON com usuários, grupos, ambientes, horários, turmas, segmentos e reservas, que pode ser restaurado com `python manage.py loaddata`.
+- **Baixar backup** (Configurações → Backup e administração) gera um JSON com usuários, grupos, ambientes, horários, turmas, segmentos e reservas, que pode ser restaurado com `python manage.py loaddata`. O administrador confirma a própria senha antes de baixar, e cada download fica no registro de segurança.
+- **Registro de segurança** (Configurações → Segurança): entradas, senhas e códigos errados, bloqueios, pedidos de nova senha, "Ver como", backups e mudanças de conta, por 180 dias.
 
 O painel avançado do Django (`/admin/`) continua disponível em **Administração (avançado)**.
 

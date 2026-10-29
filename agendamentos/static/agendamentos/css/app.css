@@ -374,6 +374,8 @@ option:disabled { color: var(--texto-suave); }
 .lista-manutencao li + li { padding-top: .75rem; border-top: 1px solid var(--borda); }
 .lista-manutencao strong { display: block; }
 .lista-manutencao li > div { flex: 1 1 16rem; }
+.form-backup { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+.form-backup input { width: 12rem; max-width: 100%; }
 
 /* ---------- Meu perfil: cartão "Senha" com o botão ---------- */
 

@@ -511,3 +511,44 @@ class OfertaHorario(models.Model):
 
     def __str__(self):
         return f'{self.usuario} — {self.ambiente} {self.data:%d/%m/%Y} {self.horario} ({self.get_situacao_display()})'
+
+
+class EventoSeguranca(models.Model):
+    """Registro de segurança (Configurações → Segurança): entradas, falhas, bloqueios, backups etc.
+    Guardado por 180 dias; a tarefa diária apaga o mais antigo."""
+
+    ENTRADA = 'entrada'
+    FALHA = 'falha'
+    BLOQUEIO = 'bloqueio'
+    CODIGO_ERRADO = 'codigo_errado'
+    SENHA_PEDIDA = 'senha_pedida'
+    VER_COMO = 'ver_como'
+    BACKUP = 'backup'
+    CONTA = 'conta'
+    TIPOS = [
+        (ENTRADA, 'Entrou no sistema'),
+        (FALHA, 'Senha errada'),
+        (BLOQUEIO, 'Bloqueado por tentativas'),
+        (CODIGO_ERRADO, 'Código de acesso errado'),
+        (SENHA_PEDIDA, 'Pediu nova senha'),
+        (VER_COMO, 'Ver como'),
+        (BACKUP, 'Baixou o backup'),
+        (CONTA, 'Conta alterada'),
+    ]
+    DIAS_GUARDADOS = 180
+
+    quando = models.DateTimeField(auto_now_add=True, db_index=True)
+    tipo = models.CharField(max_length=20, choices=TIPOS, db_index=True)
+    usuario = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name='eventos_seguranca',
+                                help_text='Quem fez (vazio quando a pessoa não entrou)')
+    alvo = models.CharField(max_length=150, blank=True, help_text='E-mail digitado ou conta afetada')
+    detalhe = models.CharField(max_length=200, blank=True)
+    ip = models.CharField('endereço de internet', max_length=45, blank=True)
+
+    class Meta:
+        ordering = ['-quando']
+        verbose_name = 'evento de segurança'
+        verbose_name_plural = 'registro de segurança'
+
+    def __str__(self):
+        return f'{self.quando:%d/%m/%Y %H:%M} {self.get_tipo_display()} {self.alvo}'

@@ -9,6 +9,7 @@ from datetime import timedelta
 from ..config import horarios_em_uso
 from ..dias import ambientes_bloqueados, dias_sem_aula, esta_fechado
 from ..forms import FiltroPeriodoForm
+from ..utils import celula_csv_segura
 from ..models import Agendamento, Ambiente, Horario
 from ..services.pdf import gerar_pdf_agendamentos
 from .comum import _escopo
@@ -202,9 +203,9 @@ def exportar_csv(request):
     escritor = csv.writer(resposta, delimiter=';')
     escritor.writerow(['Data', 'Dia', 'Início', 'Fim', 'Turno', 'Ambiente', 'Turma', 'Segmento', 'Aula', 'Professor'])
     for a in agendamentos.order_by('data', 'horario__inicio', 'ambiente__nome'):
-        escritor.writerow([
+        escritor.writerow([celula_csv_segura(valor) for valor in (
             a.data.strftime('%d/%m/%Y'), DIAS_SEMANA[a.data.weekday()], a.horario.inicio.strftime('%H:%M'),
             a.horario.fim.strftime('%H:%M'), a.get_turno_display(), a.ambiente.nome, a.turma.nome,
             a.get_segmento_extenso(), a.aula, a.professor,
-        ])
+        )])
     return resposta

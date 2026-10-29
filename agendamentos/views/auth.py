@@ -7,6 +7,7 @@ from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.models import User
+from django.contrib.auth.views import PasswordResetView
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -14,7 +15,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from ..forms import LoginForm, PerfilForm
-from ..models import PerfilUsuario
+from ..models import EventoSeguranca, PerfilUsuario
 from ..services import mfa, seguranca
 from . import cadastro
 from ..usuarios import nome_exibicao
@@ -36,6 +37,7 @@ def _destino_seguro(request, destino):
 
 def _concluir_login(request, usuario, destino):
     login(request, usuario)
+    seguranca.registrar(request, EventoSeguranca.ENTRADA, usuario=usuario, alvo=usuario.email or usuario.username)
     messages.success(request, f'Bem-vindo(a), {usuario.first_name or nome_exibicao(usuario)}!')
     return redirect(_destino_seguro(request, destino))
 
@@ -48,6 +50,7 @@ def fazer_login(request):
     if request.method == 'POST':
         username = request.POST.get('username', '')
         if seguranca.esta_bloqueado(request, username):
+            seguranca.registrar_bloqueio_uma_vez(request, username)
             messages.error(
                 request,
                 f'Muitas tentativas sem sucesso. Tente novamente em {settings.LOGIN_BLOQUEIO_MINUTOS} minutos '
@@ -83,6 +86,7 @@ def fazer_login(request):
             if retomada:
                 return retomada
             seguranca.registrar_falha(request, username)
+            seguranca.registrar(request, EventoSeguranca.FALHA, alvo=username)
             exibir_erros_formulario(request, form)
 
     return render(request, 'agendamentos/auth/login.html', {'form': form})
@@ -115,6 +119,7 @@ def verificar_codigo(request):
             if request.POST.get('confiar') == '1':
                 mfa.marcar_navegador_confiavel(resposta, usuario)
             return resposta
+        seguranca.registrar(request, EventoSeguranca.CODIGO_ERRADO, usuario=usuario, alvo=usuario.email, detalhe=erro)
         messages.error(request, erro)
 
     return render(request, 'agendamentos/auth/verificar_codigo.html', {
@@ -199,3 +204,27 @@ def perfil_usuario(request):
     return render(request, 'agendamentos/perfil.html', {
         'form': form, 'form_senha': form_senha, 'perfil': perfil, 'link_calendario': link_calendario,
     })
+
+
+class RecuperarSenhaView(PasswordResetView):
+    """ "Esqueci minha senha" com limite: 3 pedidos por e-mail e 10 por endereço de internet a cada hora.
+    Passou do limite, a tela responde igual ("enviamos um e-mail"), mas nada é enviado; assim ninguém
+    usa a página para encher a caixa de alguém nem descobre quais e-mails existem."""
+
+    POR_EMAIL = 3
+    POR_IP = 10
+
+    def form_valid(self, form):
+        from django.core.cache import cache
+        email = form.cleaned_data['email'].strip().lower()
+        chaves = [(f'senha-pedidos-email:{email}', self.POR_EMAIL),
+                  (f'senha-pedidos-ip:{seguranca._ip(self.request)}', self.POR_IP)]
+        if any(cache.get(chave, 0) >= limite for chave, limite in chaves):
+            seguranca.registrar(self.request, EventoSeguranca.SENHA_PEDIDA, alvo=email,
+                                detalhe='Limite de pedidos por hora: e-mail não enviado')
+            return redirect(self.get_success_url())
+        for chave, _ in chaves:
+            cache.add(chave, 0, 3600)
+            cache.incr(chave)
+        seguranca.registrar(self.request, EventoSeguranca.SENHA_PEDIDA, alvo=email)
+        return super().form_valid(form)

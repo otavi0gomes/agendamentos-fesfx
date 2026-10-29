@@ -36,3 +36,10 @@ def requisicao_ajax(request):
         request.headers.get('X-Requested-With') == 'XMLHttpRequest'
         or 'application/json' in request.headers.get('Accept', '')
     )
+
+
+def celula_csv_segura(valor):
+    """Texto que o Excel ou o Google Sheets leriam como fórmula (=, +, -, @, tabulação) ganha um
+    apóstrofo na frente e aparece como texto. Evita que uma "aula" digitada como =HIPERLINK(...) rode."""
+    texto = '' if valor is None else str(valor)
+    return "'" + texto if texto[:1] in ('=', '+', '-', '@', '\t', '\r') else texto

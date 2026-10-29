@@ -7,6 +7,7 @@ from django.utils import timezone
 from .models import (Agendamento, Ambiente, CodigoVerificacao, DiaSemAula, HistoricoReserva, Horario, InteresseHorario,
                      Segmento, Turma)
 from .services import historico
+from .utils import celula_csv_segura
 
 
 @admin.register(Ambiente)
@@ -57,10 +58,10 @@ def exportar_csv(modeladmin, request, queryset):
     escritor = csv.writer(resposta, delimiter=';')
     escritor.writerow(['Data', 'Horário', 'Turno', 'Ambiente', 'Professor', 'Turma', 'Aula', 'Segmento', 'Recorrência'])
     for a in queryset.select_related('ambiente', 'horario', 'turma__segmento'):
-        escritor.writerow([
+        escritor.writerow([celula_csv_segura(valor) for valor in (
             a.data.strftime('%d/%m/%Y'), str(a.horario), a.get_turno_display(), a.ambiente.nome,
             a.professor, a.turma.nome, a.aula, a.get_segmento_display(), a.get_recorrencia_display(),
-        ])
+        )])
     return resposta
 
 

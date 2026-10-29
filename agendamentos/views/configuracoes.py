@@ -11,7 +11,7 @@ from django.views.decorators.http import require_POST
 
 from ..config import regras, regras_do_env
 from ..forms_config import AmbienteForm, ConfiguracaoForm
-from ..models import Agendamento, Ambiente, Configuracao, Horario
+from ..models import Agendamento, Ambiente, Configuracao, EventoSeguranca, Horario
 from ..utils import exibir_erros_formulario
 from .usuarios import superusuario_obrigatorio
 
@@ -69,6 +69,32 @@ def configuracoes(request):
 def manutencao(request):
     """Aba "Backup e administração" de Configurações"""
     return render(request, 'agendamentos/manutencao.html')
+
+
+@superusuario_obrigatorio
+def registro_seguranca(request):
+    """Aba "Segurança" de Configurações: o registro de segurança, com busca e filtro"""
+    from datetime import timedelta
+    from django.core.paginator import Paginator
+    eventos = EventoSeguranca.objects.select_related('usuario')
+    busca = request.GET.get('busca', '').strip()
+    tipo = request.GET.get('tipo', '').strip()
+    if tipo in dict(EventoSeguranca.TIPOS):
+        eventos = eventos.filter(tipo=tipo)
+    else:
+        tipo = ''
+    if busca:
+        eventos = eventos.filter(Q(alvo__icontains=busca) | Q(ip__icontains=busca) | Q(detalhe__icontains=busca)
+                                 | Q(usuario__email__icontains=busca) | Q(usuario__first_name__icontains=busca)
+                                 | Q(usuario__last_name__icontains=busca))
+    alertas = EventoSeguranca.objects.filter(
+        tipo__in=[EventoSeguranca.FALHA, EventoSeguranca.CODIGO_ERRADO],
+        quando__gte=timezone.now() - timedelta(hours=24)).count()
+    return render(request, 'agendamentos/registro_seguranca.html', {
+        'pagina': Paginator(eventos, 50).get_page(request.GET.get('page')),
+        'busca': busca, 'tipo': tipo, 'tipos': EventoSeguranca.TIPOS, 'alertas': alertas,
+        'dias': EventoSeguranca.DIAS_GUARDADOS,
+    })
 
 
 @superusuario_obrigatorio

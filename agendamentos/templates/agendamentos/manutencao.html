@@ -18,9 +18,14 @@
       <li>
          <div>
             <strong>Baixar backup</strong>
-            <span class="campo-ajuda">Cópia dos usuários, turmas, configurações e reservas num arquivo, para guardar fora do servidor.</span>
+            <span class="campo-ajuda">Cópia dos usuários, turmas, configurações e reservas num arquivo, para guardar fora do servidor. O arquivo traz todas as contas: confirme a sua senha e guarde-o em lugar seguro.</span>
          </div>
-         <a class="botao" href="{% url 'baixar_backup' %}">Baixar backup</a>
+         <form method="post" action="{% url 'baixar_backup' %}" class="form-backup">
+            {% csrf_token %}
+            <label class="sr-only" for="senha-backup">Sua senha</label>
+            <input type="password" id="senha-backup" name="senha" placeholder="Sua senha" autocomplete="current-password" required>
+            <button type="submit" class="botao">Baixar backup</button>
+         </form>
       </li>
       <li>
          <div>

@@ -7,6 +7,17 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-10-29c',
+        'titulo': 'Mais segurança',
+        'data': '29/10/2026',
+        'itens': [
+            ('todos', '"Esqueci minha senha" aceita até 3 pedidos por hora para o mesmo e-mail.'),
+            ('coordenacao', 'Na planilha dos Relatórios, um texto que começa com "=" aparece como texto e não vira fórmula no Excel.'),
+            ('administrador', 'Configurações → Segurança: quem entrou, senhas erradas, bloqueios, "Ver como", backups e mudanças de conta.'),
+            ('administrador', 'Para baixar o backup, confirme a sua senha.'),
+        ],
+    },
+    {
         'id': '2026-10-29b',
         'titulo': 'Novidades no rodapé',
         'data': '29/10/2026',
@@ -82,6 +93,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.56.0-alfa', '29/10/2026', 'Mais segurança: registro de segurança, backup com senha, limite no "Esqueci minha senha" e planilha sem fórmulas.'),
     ('0.55.0-alfa', '29/10/2026', 'Correções de um teste de qualidade: links quebrados, contraste no tema escuro e mensagens mais claras.'),
     ('0.54.0-alfa', '29/10/2026', 'Versões numeradas como alfa: o sistema ainda está em fase de teste.'),
     ('0.53.0-alfa', '29/10/2026', 'Novidades e o histórico de versões no rodapé da página; o nome do sistema passa a ser FESFX.'),

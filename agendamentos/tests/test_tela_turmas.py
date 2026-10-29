@@ -3,7 +3,7 @@ import json
 from django.urls import reverse
 
 from ..models import Segmento, Turma
-from .base import BaseTestCase
+from .base import SENHA, BaseTestCase
 
 
 class AcessoTelaTurmasTest(BaseTestCase):
@@ -130,7 +130,7 @@ class BackupComTurmasTest(BaseTestCase):
     def test_backup_inclui_turmas_e_segmentos(self):
         self.criar_agendamento(turma=self.turma_ef2)
         self.entrar(self.admin)
-        dados = json.loads(self.client.get(reverse('baixar_backup')).content)
+        dados = json.loads(self.client.post(reverse('baixar_backup'), {'senha': SENHA}).content)
         modelos = {item['model'] for item in dados}
         self.assertIn('agendamentos.segmento', modelos)
         self.assertIn('agendamentos.turma', modelos)
