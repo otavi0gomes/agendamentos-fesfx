@@ -1,0 +1,29 @@
+{% extends 'agendamentos/base_app.html' %}
+
+{% block titulo %}Novidades{% endblock %}
+{% block classe_pagina %}pagina-estreita{% endblock %}
+
+{% block conteudo %}
+<div class="cabecalho-pagina">
+   <div>
+      <h1>Novidades</h1>
+      <p>O que mudou no sistema, da mais nova para a mais antiga.</p>
+   </div>
+</div>
+
+<div class="lista-novidades" data-novidades-vistas="{{ mais_recente }}">
+   {% for bloco in blocos %}
+   <section class="cartao novidade{% if forloop.first %} novidade-recente{% endif %}" aria-labelledby="novidade-{{ bloco.id }}">
+      <div class="novidade-topo">
+         <h2 id="novidade-{{ bloco.id }}">{{ bloco.titulo }}</h2>
+         <span class="texto-suave">{{ bloco.data }}</span>
+      </div>
+      <ul>
+         {% for item in bloco.itens %}<li>{{ item }}</li>{% endfor %}
+      </ul>
+   </section>
+   {% empty %}
+   <div class="vazio"><h3>Nada novo por enquanto</h3></div>
+   {% endfor %}
+</div>
+{% endblock %}

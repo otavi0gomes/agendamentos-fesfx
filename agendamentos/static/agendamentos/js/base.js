@@ -913,5 +913,18 @@
       });
    });
 
+   // ----- Novidades: um ponto no menu até a pessoa ver a mais nova (guardado neste navegador) -----
+   (function () {
+      var link = document.querySelector('[data-link-novidades]');
+      if (!link) return;
+      var recente = link.dataset.novidade;
+      var pagina = document.querySelector('[data-novidades-vistas]');
+      if (pagina) guardar('novidades-vistas', recente);
+      var vista = null;
+      try { vista = localStorage.getItem('novidades-vistas'); } catch (e) { vista = recente; }
+      var tem = recente && vista !== recente;
+      document.querySelectorAll('.ponto-novidade').forEach(function (ponto) { ponto.hidden = !tem; });
+   })();
+
    window.Agenda = { abrirModal: abrirModal, fecharModal: fecharModal, avisar: avisar };
 })();

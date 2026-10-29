@@ -35,12 +35,7 @@
             <th scope="row">{{ linha.horario.inicio|time:"H:i" }}<span>{{ linha.horario.fim|time:"H:i" }}</span></th>
             {% for celula in linha.celulas %}
             <td>
-               {% if celula.equipamento %}
-                  <div class="{% if celula.equipamento.livres and not linha.encerrado %}painel-livre{% else %}painel-ocupado{% endif %}">
-                     {% for r in celula.equipamento.reservas %}<span>{{ r.turma }} · {{ r.unidades }} un.</span>{% endfor %}
-                     {% if not linha.encerrado %}<strong>{% if celula.equipamento.livres %}Livre: {{ celula.equipamento.livres }} de {{ celula.equipamento.total }}{% else %}Sem unidades{% endif %}</strong>{% endif %}
-                  </div>
-               {% elif celula.ocupado %}
+               {% if celula.ocupado %}
                   <div class="painel-ocupado">
                      {% if celula.agendamento %}<strong>{{ celula.agendamento.turma }}</strong><span>{{ celula.agendamento.professor }}</span>{% else %}<strong>Ocupado</strong>{% endif %}
                   </div>

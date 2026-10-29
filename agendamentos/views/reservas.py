@@ -23,7 +23,7 @@ from ..models import Agendamento, Ambiente, HistoricoReserva, Horario, Interesse
 from ..permissoes import pode_agendar, pode_alterar, pode_excluir
 from ..services import avisos, historico
 from ..usuarios import nome_exibicao, primeiro_nome, saudacao
-from ..ocupacao import cabe, guardados, proxima_vaga, travar, uso_dos_horarios
+from ..ocupacao import guardados, ocupados as reservados
 from ..services import lista_espera
 from ..utils import requisicao_ajax
 
@@ -80,9 +80,8 @@ def situacao_do_dia(ambiente, agora=None, horarios=None, usuario=None):
     if fechado or ambiente is None:
         return {'fechado': fechado, 'turnos': []}
 
-    # Ocupado: não cabe mais ninguém (equipamento: sem unidade sobrando) ou guardado para a lista de espera
-    uso = uso_dos_horarios([hoje], [ambiente.pk])
-    ocupados = {h for (_d, _a, h), item in uso.items() if not cabe(ambiente, item['unidades'], 1)}
+    # Ocupado: já tem reserva ou está guardado para a lista de espera
+    ocupados = {h for (_d, _a, h) in reservados([hoje], [ambiente.pk])}
     ocupados |= {h for (_d, _a, h) in guardados([hoje], [ambiente.pk], usuario)}
     bloquear = regras().horario_bloqueia_ao_iniciar
     nomes = dict(Horario.TURNO_CHOICES)
@@ -429,7 +428,7 @@ MINUTOS_PARA_DESFAZER = 10
 
 
 _CAMPOS_RESERVA = ('data', 'ambiente_id', 'horario_id', 'turma_id', 'aula', 'professor', 'usuario_id', 'recorrencia',
-                   'unidades', 'uso')
+                   'uso')
 
 
 def _guardar_para_desfazer(request, agendamentos):
@@ -459,12 +458,11 @@ def desfazer_exclusao(request):
     restaurados, perdidos = [], 0
     for item in guardado['itens']:
         dados = dict(item, data=datetime.strptime(item['data'], '%Y-%m-%d').date())
-        dados.setdefault('unidades', 1)
+        for antigo in ('unidades', 'vaga'):  # guardados por versões com equipamentos
+            dados.pop(antigo, None)
         ambiente = Ambiente.objects.filter(pk=dados['ambiente_id']).first()
         chave = (dados['data'], dados['ambiente_id'], dados['horario_id'])
-        uso = uso_dos_horarios([chave[0]], [chave[1]], [chave[2]]).get(chave, {'unidades': 0, 'vagas': set()})
-        ocupado = ambiente is None or not cabe(ambiente, uso['unidades'], dados['unidades'])
-        dados['vaga'] = proxima_vaga(uso['vagas'], ambiente) if ambiente else 1
+        ocupado = ambiente is None or chave in reservados([chave[0]], [chave[1]], [chave[2]])
         horario = Horario.objects.filter(pk=dados['horario_id']).first()
         passou = horario is None or dados['data'] < agora.date() or (
             dados['data'] == agora.date() and horario_passou(horario, agora.time()))
@@ -473,13 +471,6 @@ def desfazer_exclusao(request):
             continue
         try:
             with transaction.atomic():
-                if ambiente.eh_equipamento:
-                    # Confere de novo com o equipamento travado
-                    travar(ambiente)
-                    uso = uso_dos_horarios([chave[0]], [chave[1]], [chave[2]]).get(chave, {'unidades': 0, 'vagas': set()})
-                    if not cabe(ambiente, uso['unidades'], dados['unidades']):
-                        raise IntegrityError('o equipamento encheu')
-                    dados['vaga'] = proxima_vaga(uso['vagas'], ambiente)
                 restaurados.append(Agendamento.objects.create(**dados))
         except IntegrityError:
             perdidos += 1  # alguém reservou o mesmo horário agora há pouco
@@ -534,9 +525,9 @@ def editar_agendamento(request, pk):
                 # O administrador passou a reserva para outro professor
                 salvo.usuario = novo_dono
                 salvo.professor = nome_exibicao(novo_dono)
-            motivo = _salvar_com_trava(salvo)
+            motivo = _salvar_edicao(salvo)
             if motivo:
-                # Equipamento: alguém reservou unidades enquanto a pessoa editava
+                # Outra pessoa reservou esse horário enquanto a pessoa editava
                 form.add_error(None, motivo)
                 if not parcial:
                     messages.error(request, motivo)
@@ -579,22 +570,14 @@ def _render_edicao(request, form, agendamento, resumo, voltar, parcial):
     return render(request, 'agendamentos/editar.html', contexto)
 
 
-def _salvar_com_trava(salvo):
-    """Grava a edição. Equipamento: com ele travado, confere de novo as unidades (devolve o motivo se não couber)"""
-    from django.db import transaction
-    from ..ocupacao import motivo_conflito, travar
-    with transaction.atomic():
-        if salvo.ambiente.eh_equipamento:
-            travar(salvo.ambiente)
-            motivo = motivo_conflito(salvo.data, salvo.ambiente, salvo.horario, salvo.unidades, salvo.usuario,
-                                     excluir=[salvo.pk])
-            if motivo:
-                return motivo
-            chave = (salvo.data, salvo.ambiente_id, salvo.horario_id)
-            uso = uso_dos_horarios([chave[0]], [chave[1]], [chave[2]], excluir=[salvo.pk]).get(chave)
-            if uso and salvo.vaga in uso['vagas']:
-                salvo.vaga = proxima_vaga(uso['vagas'], salvo.ambiente)
-        salvo.save()
+def _salvar_edicao(salvo):
+    """Grava a edição. Se outra pessoa reservou o horário nesse meio-tempo, devolve o motivo"""
+    try:
+        with transaction.atomic():
+            salvo.save()
+    except IntegrityError:
+        return (f'{salvo.ambiente} acabou de ser reservado por outra pessoa em {salvo.data:%d/%m}, '
+                f'{salvo.horario.inicio:%H:%M}. Escolha outro horário.')
     return None
 
 

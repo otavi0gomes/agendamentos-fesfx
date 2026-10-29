@@ -1,4 +1,4 @@
-"""Usei / Não usei, lista de espera com o horário guardado e equipamentos com unidades"""
+"""Usei / Não usei, lista de espera com o horário guardado e a confirmação de uso ao entrar"""
 from datetime import timedelta
 
 from django.core import mail
@@ -133,89 +133,6 @@ class ListaDeEsperaTests(BaseTestCase):
         self.excluir()
         self.entrar(self.outro_professor)
         self.assertEqual(self.client.post(reverse('recusar_oferta', args=[OfertaHorario.objects.get().pk])).status_code, 404)
-
-    def test_equipamento_nao_tem_fila_avisa_todos(self):
-        Ambiente.objects.filter(pk=self.lab.pk).update(unidades=30)
-        self.excluir()
-        self.assertFalse(OfertaHorario.objects.exists())
-        self.assertEqual(sorted(m.to[0] for m in mail.outbox), sorted([self.professor.email, self.outro_professor.email]))
-
-
-class EquipamentoTests(BaseTestCase):
-    def setUp(self):
-        self.notebooks = Ambiente.objects.create(codigo='NOTEBOOKS', nome='Carrinho de notebooks', unidades=30)
-
-    def reservar(self, usuario, unidades, **campos):
-        self.entrar(usuario)
-        return self.client.post(reverse('home'), self.dados_formulario(
-            ambiente=self.notebooks.pk, unidades=unidades, confirmar_simultaneo='on', **campos))
-
-    def test_duas_turmas_dividem_e_a_terceira_nao_cabe(self):
-        self.reservar(self.professor, 15)
-        self.reservar(self.outro_professor, 15, turma=self.turma('3C').pk)
-        reservas = Agendamento.objects.filter(ambiente=self.notebooks).order_by('vaga')
-        self.assertEqual([(r.unidades, r.vaga) for r in reservas], [(15, 1), (15, 2)])
-        resposta = self.reservar(self.admin, 1)
-        self.assertContains(resposta, 'não tem unidades livres')
-        self.assertEqual(Agendamento.objects.filter(ambiente=self.notebooks).count(), 2)
-
-    def test_pede_mais_do_que_sobrou(self):
-        self.reservar(self.professor, 20)
-        resposta = self.reservar(self.outro_professor, 15)
-        self.assertContains(resposta, 'só 10 de 30 unidades livres')
-
-    def test_mais_do_que_o_total_e_sem_unidades(self):
-        self.assertContains(self.reservar(self.professor, 31), 'tem 30 unidades')
-        self.assertContains(self.reservar(self.professor, ''), 'Diga quantas unidades')
-        self.assertFalse(Agendamento.objects.exists())
-
-    def test_agenda_e_api_mostram_o_que_sobra(self):
-        self.reservar(self.professor, 12)
-        self.entrar(self.outro_professor)
-        agenda = self.client.get(reverse('disponibilidade'), {'data': self.daqui_5.isoformat(), 'visao': 'grade'})
-        self.assertContains(agenda, 'Livre: 18 de 30')
-        self.assertContains(agenda, 'Reservado · 12 un.')
-        api = self.client.get(reverse('api_horarios_ocupados'), {'data': self.daqui_5.isoformat(), 'ambiente': self.notebooks.pk}).json()
-        self.assertEqual(api['livres'], {str(self.manha_2.pk): 18})
-        self.assertNotIn(self.manha_2.pk, api['ocupados'])
-
-    def test_editar_aumentando_as_unidades(self):
-        self.reservar(self.professor, 10)
-        self.reservar(self.outro_professor, 15)
-        minha = Agendamento.objects.get(usuario=self.professor)
-        self.entrar(self.professor)
-        dados = self.dados_formulario(ambiente=self.notebooks.pk, unidades=16, confirmar_simultaneo='on')
-        self.assertContains(self.client.post(reverse('editar_agendamento', args=[minha.pk]), dados), 'só 15 de 30')
-        dados['unidades'] = 15
-        self.client.post(reverse('editar_agendamento', args=[minha.pk]), dados)
-        minha.refresh_from_db()
-        self.assertEqual(minha.unidades, 15)
-
-    def test_ambiente_comum_ignora_unidades_e_o_banco_recusa_duas(self):
-        self.entrar(self.professor)
-        self.client.post(reverse('home'), self.dados_formulario(unidades=7))
-        reserva = Agendamento.objects.get()
-        self.assertEqual((reserva.unidades, reserva.vaga), (1, 1))
-        with self.assertRaises(IntegrityError), transaction.atomic():
-            self.criar_agendamento(horario=self.manha_2, usuario=self.outro_professor)
-
-    def test_configuracoes_ambientes_aceita_unidades(self):
-        self.entrar(self.admin)
-        self.client.post(reverse('editar_ambiente', args=[self.notebooks.pk]), {'nome': self.notebooks.nome, 'unidades': 25})
-        self.notebooks.refresh_from_db()
-        self.assertEqual(self.notebooks.unidades, 25)
-        resposta = self.client.post(reverse('editar_ambiente', args=[self.notebooks.pk]), {'nome': self.notebooks.nome, 'unidades': 1})
-        self.assertContains(resposta, 'pelo menos 2 unidades')
-
-    def test_desfazer_volta_se_couber(self):
-        self.reservar(self.professor, 20)
-        minha = Agendamento.objects.get()
-        self.entrar(self.professor)
-        self.client.post(reverse('deletar_agendamento', args=[minha.pk]))
-        self.reservar(self.outro_professor, 15)
-        self.entrar(self.professor)
-        self.client.post(reverse('desfazer_exclusao'))
-        self.assertFalse(Agendamento.objects.filter(usuario=self.professor).exists())  # 20 + 15 passaria de 30
 
 
 @override_settings(CONFIRMAR_USO_NO_LOGIN=True)

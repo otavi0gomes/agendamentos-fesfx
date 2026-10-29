@@ -4,14 +4,6 @@
    <section class="classica-coluna" aria-label="{{ nome }}">
       <h2 class="classica-turno">{{ nome }}</h2>
       {% for linha in linhas_turno %}{% with celula=linha.celulas.0 %}
-      {% if celula.equipamento %}
-      <div class="classica-bloco{% if celula.equipamento.livres and not linha.encerrado %} classica-livre-bloco{% else %} classica-ocupado{% endif %}">
-         <div class="classica-hora">
-            <span>{{ linha.horario.inicio|time:"H:i" }}</span><span class="texto-suave">{{ linha.horario.fim|time:"H:i" }}</span>
-         </div>
-         <div class="classica-dados">{% include 'agendamentos/partials/celula_equipamento.html' %}</div>
-      </div>
-      {% else %}
       <div class="classica-bloco{% if celula.agendamento %} classica-ocupado{% if celula.agendamento.usuario_id == user.id %} classica-minha{% endif %}{% elif fechado or celula.bloqueado %} classica-fechado{% elif linha.encerrado %} classica-encerrado{% else %} classica-livre-bloco{% endif %}">
          <div class="classica-hora">
             <span>{{ linha.horario.inicio|time:"H:i" }}</span><span class="texto-suave">{{ linha.horario.fim|time:"H:i" }}</span>
@@ -59,7 +51,6 @@
             {% endif %}
          </div>
       </div>
-      {% endif %}
       {% endwith %}{% endfor %}
    </section>
    {% endfor %}

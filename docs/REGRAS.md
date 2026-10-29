@@ -128,7 +128,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 4. Se a pessoa reservar, o horário é dela. Se clicar em **Não preciso** ou o prazo acabar, o horário passa para o próximo da fila, com o mesmo prazo; sem ninguém na fila, fica livre para todos.
 5. Cada pessoa recebe a oferta uma vez: o pedido dela sai da fila quando o horário é oferecido.
 6. Se faltarem menos de 15 minutos para a aula, não há como guardar: todos da fila recebem o e-mail e quem reservar primeiro fica com o horário (como antes).
-7. Não avisa quando o horário que liberou já passou, quando o dia ou o ambiente ficou fechado, nem quem excluiu a própria reserva. Equipamentos (abaixo) não têm fila: quem pediu recebe o e-mail quando liberar alguma unidade.
+7. Não avisa quando o horário que liberou já passou, quando o dia ou o ambiente ficou fechado, nem quem excluiu a própria reserva.
 8. Clicar de novo em **Avise-me se liberar** sai da fila. Os pedidos de dias que já passaram são apagados pela tarefa diária.
 
 ### Usei / Não usei
@@ -141,15 +141,6 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 6. Vale uma vez por login: uma aula que termina enquanto a pessoa está no sistema não bloqueia nada (aparece no card e fica para o próximo login). O modo "Ver como" do administrador não é bloqueado.
 7. Dá para desligar em **Configurações → Regras** ("Pedir a confirmação de uso ao entrar"). Enquanto a tela nunca foi salva, vale o `.env` (`CONFIRMAR_USO_NO_LOGIN`).
 8. Em **Relatórios**, a coordenação e o administrador veem a tabela **Não usadas por professor**: para cada professor, as aulas que já terminaram no filtro, quantas foram usadas, não usadas e sem resposta, em ordem de mais não usadas.
-
-### Equipamentos com quantidade
-
-1. Um ambiente pode ser um **equipamento com unidades** (ex.: carrinho com 30 notebooks). Em **Configurações → Ambientes**, preencha "Unidades"; vazio é um ambiente comum (uma reserva por horário).
-2. Na reserva de um equipamento, a pessoa diz **quantas unidades** quer (de 1 até o total). Várias turmas podem usar o mesmo equipamento no mesmo horário, desde que a soma não passe do total.
-3. A Agenda mostra quem já reservou e quantas unidades sobram ("Livre: 15 de 30"). O horário só fica ocupado quando não sobra nenhuma unidade.
-4. Nas séries e em "+ Adicionar horário", todas as reservas pedem a mesma quantidade; onde não couber, é conflito.
-5. Diminuir as unidades de um equipamento não cancela reservas: as que já existem continuam, e as novas só entram se couberem no novo total.
-6. Duas pessoas reservando o mesmo equipamento no mesmo instante: a segunda espera a primeira terminar de gravar e confere de novo o que sobrou, para a soma nunca passar do total.
 
 ### QR code na porta
 

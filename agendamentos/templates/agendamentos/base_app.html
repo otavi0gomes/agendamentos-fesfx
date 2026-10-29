@@ -46,7 +46,7 @@
                     aria-haspopup="true" aria-expanded="false" aria-controls="menu-usuario-lista"
                     aria-label="Menu do usuário: {% firstof user.first_name user.email user.username %}">
                <svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
-               <span class="usuario-nome">{% firstof user.first_name user.email user.username %}</span>
+               <span class="ponto-novidade ponto-no-menu" hidden aria-hidden="true"></span><span class="usuario-nome">{% firstof user.first_name user.email user.username %}</span>
                <svg class="icone-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </button>
             <div class="menu-usuario-lista" id="menu-usuario-lista" hidden>
@@ -55,6 +55,7 @@
                   <span>{% if user.is_superuser %}Administrador{% elif user.is_staff %}Coordenação{% elif pode_agendar %}Professor{% else %}Aguardando liberação{% endif %} · {% if user.is_superuser %}{{ user.username }}{% else %}{{ user.email }}{% endif %}</span>
                </div>
                <a href="{% url 'perfil' %}" class="{% if nome == 'perfil' %}ativo{% endif %}">Meu perfil</a>
+               <a href="{% url 'novidades' %}" class="{% if nome == 'novidades' %}ativo{% endif %}" data-link-novidades data-novidade="{{ novidade_recente }}">Novidades <span class="ponto-novidade" hidden aria-label="(tem novidade)"></span></a>
                {% if pode_ver_todos and not user.is_superuser %}
                {# Para o administrador, fica numa aba de Configurações #}
                <a href="{% url 'historico_alteracoes' %}" class="{% if nome == 'historico_alteracoes' %}ativo{% endif %}">Alterações de reservas</a>

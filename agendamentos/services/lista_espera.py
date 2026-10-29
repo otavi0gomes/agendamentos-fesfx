@@ -30,8 +30,7 @@ def _ainda_da(data, ambiente, horario):
 def oferecer(data, ambiente, horario, exceto_usuario_id=None):
     """Um horário liberou: guarda para o primeiro da fila daquele ambiente, dia e turno.
 
-    Equipamentos não têm fila (várias pessoas cabem no mesmo horário) e, perto da aula, não dá
-    para guardar: nesses casos todos da fila recebem o e-mail e quem reservar primeiro fica.
+    Perto da aula não dá para guardar: aí todos da fila recebem o e-mail e quem reservar primeiro fica.
     Devolve a oferta criada, ou None.
     """
     from ..models import InteresseHorario, OfertaHorario
@@ -44,7 +43,7 @@ def oferecer(data, ambiente, horario, exceto_usuario_id=None):
         return None
     agora = timezone.now()
     inicio = _inicio_da_aula(data, horario)
-    if ambiente.eh_equipamento or inicio - agora < MINIMO:
+    if inicio - agora < MINIMO:
         for interesse in fila:
             avisar_liberacao(interesse.usuario, data, ambiente, horario)
         InteresseHorario.objects.filter(pk__in=[i.pk for i in fila]).delete()

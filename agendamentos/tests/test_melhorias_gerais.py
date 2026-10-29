@@ -496,3 +496,31 @@ class SegmentoPorExtensoTests(BaseTestCase):
             'nome': 'EF I', 'nome_completo': 'Anos Iniciais', 'cor': self.ef1.cor, 'ordem': self.ef1.ordem, 'ativo': 'on'})
         self.ef1.refresh_from_db()
         self.assertEqual(self.ef1.por_extenso, 'Anos Iniciais')
+
+
+class NovidadesTests(BaseTestCase):
+    """Página Novidades: o que mudou, em linguagem simples, para cada papel"""
+
+    def test_professor_ve_so_o_que_vale_para_ele(self):
+        self.entrar(self.professor)
+        resposta = self.client.get(reverse('novidades'))
+        self.assertContains(resposta, 'Novidades')
+        self.assertContains(resposta, 'horários do dia aparecem como botões')
+        self.assertNotContains(resposta, 'segmentos por extenso')        # da coordenação
+        self.assertNotContains(resposta, 'QR code para a porta')         # do administrador
+
+    def test_coordenacao_e_administrador_veem_mais(self):
+        self.entrar(self.coordenador)
+        resposta = self.client.get(reverse('novidades'))
+        self.assertContains(resposta, 'segmentos por extenso')
+        self.assertNotContains(resposta, 'QR code para a porta')
+        self.entrar(self.admin)
+        self.assertContains(self.client.get(reverse('novidades')), 'QR code para a porta')
+
+    def test_menu_tem_o_link_com_a_novidade_mais_recente(self):
+        from ..novidades import mais_recente
+        self.entrar(self.professor)
+        self.assertContains(self.client.get(reverse('home')), f'data-novidade="{mais_recente()}"')
+
+    def test_precisa_entrar(self):
+        self.assertEqual(self.client.get(reverse('novidades')).status_code, 302)

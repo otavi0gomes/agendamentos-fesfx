@@ -1,6 +1,7 @@
 from django.conf import settings
 
 from .config import regras
+from .novidades import mais_recente
 from .permissoes import pode_agendar, pode_ver_todos
 
 
@@ -16,6 +17,8 @@ def permissoes(request):
         'pode_agendar': logado and pode_agendar(usuario),
         'pode_ver_todos': logado and pode_ver_todos(usuario),
         'versao': settings.VERSAO,
+        # Página Novidades: o menu mostra um ponto até a pessoa ver a mais nova (base.js)
+        'novidade_recente': mais_recente(),
         # Card obrigatório "Confirme o uso" (logo depois do login; ver confirmar_uso.py)
         'uso_obrigatorio': getattr(request, 'uso_obrigatorio', None),
         # Só quem não entrou precisa do link para os horários públicos (consulta lida só se usada)

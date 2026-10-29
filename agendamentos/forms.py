@@ -218,13 +218,11 @@ class AgendamentoForm(forms.ModelForm):
    class Meta:
       model = Agendamento
       # recorrencia, quantidade e pular_fim_de_semana são tratados pelo serviço de criação
-      fields = ('data', 'ambiente', 'horario', 'unidades', 'turma', 'aula')
+      fields = ('data', 'ambiente', 'horario', 'turma', 'aula')
       widgets = {
          'data': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
-         'unidades': forms.NumberInput(attrs={'min': 1, 'inputmode': 'numeric'}),
       }
-      labels = {'ambiente': 'Ambiente', 'turma': 'Turma', 'aula': 'Aula', 'unidades': 'Unidades'}
-      help_texts = {'unidades': 'Quantas unidades do equipamento você vai usar.'}
+      labels = {'ambiente': 'Ambiente', 'turma': 'Turma', 'aula': 'Aula'}
       field_classes = {'ambiente': CampoEmMemoria, 'turma': CampoEmMemoria}
 
    def __init__(self, *args, usuario=None, **kwargs):
@@ -253,9 +251,6 @@ class AgendamentoForm(forms.ModelForm):
       self.fields['turma'].widget.attrs['class'] = 'lista-agrupada'
       self.fields['ambiente'].queryset = ambientes.distinct()
       self.fields['ambiente'].empty_label = None
-      # Só equipamentos (ambiente com unidades) pedem a quantidade; o JavaScript mostra o campo
-      self.fields['unidades'].required = False
-      self.fields['unidades'].initial = 1
       # Nova reserva já vem com o ambiente e a turma da última reserva da pessoa
       # (o professor costuma repetir); sem histórico, o ambiente padrão (AMBIENTE_PADRAO).
       # O que já veio escolhido (ex.: atalho da grade de disponibilidade) não muda.
@@ -348,10 +343,8 @@ class AgendamentoForm(forms.ModelForm):
       """Próximos horários livres nesse dia e ambiente (os de hoje que já passaram ficam de fora)"""
       if not data or not ambiente:
          return
-      from .ocupacao import cabe, guardados, uso_dos_horarios
-      pedidas = self._unidades_pedidas(ambiente)
-      uso = uso_dos_horarios([data], [ambiente.pk], excluir=[self.instance.pk])
-      ocupados = {h for (_d, _a, h), item in uso.items() if not cabe(ambiente, item['unidades'], pedidas)}
+      from .ocupacao import guardados, ocupados as reservados
+      ocupados = {h for (_d, _a, h) in reservados([data], [ambiente.pk], excluir=[self.instance.pk])}
       ocupados |= {h for (_d, _a, h) in guardados([data], [ambiente.pk], self._dono())}
       agora = timezone.localtime()
       livres = [h for h in self.fields['horario'].objetos()
@@ -360,34 +353,16 @@ class AgendamentoForm(forms.ModelForm):
 
    def sugerir_ambientes(self, data, horario):
       """Outros ambientes livres no mesmo dia e horário"""
-      from .ocupacao import cabe, guardados, uso_dos_horarios
+      from .ocupacao import guardados, ocupados
       ambientes = self.fields['ambiente'].objetos()
-      uso = uso_dos_horarios([data], [a.pk for a in ambientes], [horario.pk], excluir=[self.instance.pk])
+      reservados = {a for (_d, a, _h) in ocupados([data], [a.pk for a in ambientes], [horario.pk], excluir=[self.instance.pk])}
       presos = {a for (_d, a, _h) in guardados([data], [a.pk for a in ambientes], self._dono()) if _h == horario.pk}
-      self.sugestoes['ambientes'] = [
-         (a.pk, a.nome) for a in ambientes
-         if a.pk not in presos and cabe(a, uso.get((data, a.pk, horario.pk), {'unidades': 0})['unidades'],
-                                        self._unidades_pedidas(a))
-      ]
+      self.sugestoes['ambientes'] = [(a.pk, a.nome) for a in ambientes if a.pk not in presos and a.pk not in reservados]
 
    def _dono(self):
       """Em nome de quem a reserva fica (o administrador escolhe em "Professor")"""
       dados = getattr(self, 'cleaned_data', None) or {}
       return dados.get('para') or (self.instance.usuario if self.instance.pk else None) or self.usuario
-
-   def _unidades_pedidas(self, ambiente):
-      if not ambiente or not ambiente.eh_equipamento:
-         return 1
-      dados = getattr(self, 'cleaned_data', None) or {}
-      return dados.get('unidades') or 1
-
-   def equipamentos(self):
-      """{id do ambiente: unidades} dos equipamentos, para o JavaScript mostrar o campo Unidades"""
-      return {a.pk: a.unidades for a in self.fields['ambiente'].objetos() if a.eh_equipamento}
-
-   def equipamentos_json(self):
-      import json
-      return json.dumps({str(pk): total for pk, total in self.equipamentos().items()})
 
    def turmas_por_segmento(self):
       """Turmas agrupadas por segmento (o JavaScript separa os grupos e mostra o segmento da escolhida)"""
@@ -477,49 +452,24 @@ class AgendamentoForm(forms.ModelForm):
          if turma.ano != data.year:
             self.add_error('turma', f'A turma {turma.nome} é do ano letivo {turma.ano}. Escolha uma turma de {data.year}.')
 
-      # Equipamento: quantas unidades (de 1 até o total); ambiente comum usa sempre 1
-      if ambiente and ambiente.eh_equipamento:
-         unidades = cleaned_data.get('unidades')
-         if not unidades:
-            self.add_error('unidades', f'Diga quantas unidades vai usar (de 1 a {ambiente.unidades}).')
-         elif unidades > ambiente.unidades:
-            self.add_error('unidades', f'{ambiente} tem {ambiente.unidades} unidades. Peça no máximo {ambiente.unidades}.')
-      else:
-         cleaned_data['unidades'] = 1
-
       if not self.errors:
          self.verificar_simultaneo(cleaned_data)
 
       # Conflito de um agendamento único; com vários horários ou datas o serviço lista todos os conflitos
       data, ambiente = cleaned_data.get('data'), cleaned_data.get('ambiente')
-      if data and ambiente and horario and not self.errors.get('unidades') \
+      if data and ambiente and horario \
             and cleaned_data.get('quantidade', 1) == 1 and len(cleaned_data['horarios']) == 1:
          from .ocupacao import motivo_conflito
          mesmo_lugar = self.instance.pk and (data, ambiente.pk, horario.pk) == (
             self.instance.data, self.instance.ambiente_id, self.instance.horario_id)
-         # Na edição, sem mudar de lugar nem pedir mais unidades, não há o que conferir
-         if not (mesmo_lugar and cleaned_data['unidades'] <= self.instance.unidades):
-            motivo = motivo_conflito(data, ambiente, horario, cleaned_data['unidades'], self._dono(),
-                                     excluir=[self.instance.pk])
+         # Na edição, sem mudar de lugar, não há o que conferir
+         if not mesmo_lugar:
+            motivo = motivo_conflito(data, ambiente, horario, self._dono(), excluir=[self.instance.pk])
             if motivo:
                self.sugerir_ambientes(data, horario)
                self.sugerir_horarios(data, ambiente)
                raise forms.ValidationError(motivo)
       return cleaned_data
-
-   def save(self, commit=True):
-      """Na edição, se a reserva mudou de lugar, ganha a vaga livre do horário novo"""
-      agendamento = super().save(commit=False)
-      if agendamento.pk:
-         from .ocupacao import proxima_vaga, uso_dos_horarios
-         chave = (agendamento.data, agendamento.ambiente_id, agendamento.horario_id)
-         uso = uso_dos_horarios([chave[0]], [chave[1]], [chave[2]], excluir=[agendamento.pk]).get(chave)
-         vagas = uso['vagas'] if uso else set()
-         if agendamento.vaga in vagas or not agendamento.ambiente.eh_equipamento:
-            agendamento.vaga = proxima_vaga(vagas, agendamento.ambiente)
-      if commit:
-         agendamento.save()
-      return agendamento
 
    def verificar_simultaneo(self, dados):
       """Avisa se a turma ou o professor da reserva já está em outro ambiente no mesmo dia e horário.

@@ -18,7 +18,6 @@
    <div class="formulario formulario-2col">
       {% include 'agendamentos/partials/campo.html' with campo=form.nome %}
       {% include 'agendamentos/partials/campo.html' with campo=form.capacidade %}
-      {% include 'agendamentos/partials/campo.html' with campo=form.unidades %}
       {% include 'agendamentos/partials/campo.html' with campo=form.descricao largo=True %}
       {% include 'agendamentos/partials/campo.html' with campo=form.computadores largo=True %}
    </div>
@@ -33,7 +32,7 @@
    <div class="tabela-rolagem">
       <table class="tabela">
          <thead>
-            <tr><th scope="col">Nome</th><th scope="col">Lugares</th><th scope="col">Unidades</th><th scope="col">Situação</th><th scope="col">Reservas futuras</th><th scope="col"><span class="sr-only">Ações</span></th></tr>
+            <tr><th scope="col">Nome</th><th scope="col">Lugares</th><th scope="col">Situação</th><th scope="col">Reservas futuras</th><th scope="col"><span class="sr-only">Ações</span></th></tr>
          </thead>
          <tbody>
             {% for ambiente in ambientes %}
@@ -44,7 +43,6 @@
                   {% if ambiente.descricao %}<div class="campo-ajuda">{{ ambiente.descricao }}</div>{% endif %}
                </td>
                <td>{{ ambiente.capacidade|default:"—" }}</td>
-               <td>{% if ambiente.unidades %}{{ ambiente.unidades }} <span class="etiqueta etiqueta-neutra">equipamento</span>{% else %}—{% endif %}</td>
                <td><span class="situacao situacao-{% if ambiente.ativo %}ativo{% else %}desativado{% endif %}">{% if ambiente.ativo %}Ativo{% else %}Desativado{% endif %}</span></td>
                <td>{% if ambiente.reservas_futuras %}<a href="{% url 'home' %}?ambiente_filtro={{ ambiente.codigo }}&amp;todos=1">{{ ambiente.reservas_futuras }}</a>{% else %}0{% endif %}</td>
                <td class="celula-acoes">

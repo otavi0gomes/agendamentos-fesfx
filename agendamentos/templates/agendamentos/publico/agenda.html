@@ -81,7 +81,7 @@
                            <div class="celula-livre"><span class="texto-suave">—</span></div>
                         {% else %}
                            <div class="celula-livre">
-                              <a href="{{ celula.entrar }}" aria-label="Entrar para reservar {{ celula.ambiente.nome }}, {{ linha.horario }}{% if linha.em_andamento %} (aula em andamento){% endif %}">Livre{% if celula.equipamento %}: {{ celula.equipamento.livres }} de {{ celula.equipamento.total }}{% endif %}{% if linha.em_andamento %}<small class="celula-andamento">em andamento</small>{% endif %}</a>
+                              <a href="{{ celula.entrar }}" aria-label="Entrar para reservar {{ celula.ambiente.nome }}, {{ linha.horario }}{% if linha.em_andamento %} (aula em andamento){% endif %}">Livre{% if linha.em_andamento %}<small class="celula-andamento">em andamento</small>{% endif %}</a>
                            </div>
                         {% endif %}
                      </td>

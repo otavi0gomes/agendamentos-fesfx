@@ -39,3 +39,14 @@ class PoliticaDeConteudoTest(BaseTestCase):
         resposta = self.client.get('/nao-existe/')
         self.assertEqual(resposta.status_code, 404)
         self.assertIn('Content-Security-Policy', resposta.headers)
+
+    def test_erro_500_tem_o_nonce_no_script_do_tema(self):
+        from unittest import mock
+        self.client.raise_request_exception = False
+        with mock.patch('agendamentos.views.novidades.render', side_effect=RuntimeError('falha')):
+            self.entrar(self.professor)
+            resposta = self.client.get(reverse('novidades'))
+        self.assertEqual(resposta.status_code, 500)
+        nonce = re.search(r"'nonce-([^']+)'", resposta.headers['Content-Security-Policy']).group(1)
+        self.assertContains(resposta, f'<script nonce="{nonce}">', status_code=500)
+        self.assertContains(resposta, 'Algo deu errado', status_code=500)

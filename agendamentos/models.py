@@ -14,12 +14,6 @@ class Ambiente(models.Model):
     codigo = models.SlugField(max_length=20, unique=True, help_text='Identificador curto, ex.: LAB_INFO')
     nome = models.CharField(max_length=100)
     capacidade = models.PositiveIntegerField(null=True, blank=True)
-    # Equipamento com unidades (ex.: carrinho com 30 notebooks): várias reservas no mesmo horário,
-    # desde que a soma das unidades caiba. Vazio: ambiente comum, uma reserva por horário.
-    unidades = models.PositiveSmallIntegerField(
-        null=True, blank=True,
-        help_text='Só para equipamentos (ex.: 30 notebooks). Vazio: uma reserva por horário.',
-    )
     descricao = models.TextField(blank=True)
     # Ligar os computadores antes da aula (Wake-on-LAN): o endereço MAC de cada um, um por linha
     computadores = models.TextField(
@@ -37,19 +31,10 @@ class Ambiente(models.Model):
     def __str__(self):
         return self.nome
 
-    @property
-    def eh_equipamento(self):
-        return bool(self.unidades)
-
     def lista_macs(self):
         """Os endereços MAC da lista de computadores, no formato AA:BB:CC:DD:EE:FF"""
         from .services.wol import macs_do_texto
         return macs_do_texto(self.computadores)
-
-    @property
-    def total_unidades(self):
-        """Quantas unidades cabem num horário (ambiente comum: 1)"""
-        return self.unidades or 1
 
 
 class Horario(models.Model):
@@ -370,10 +355,6 @@ class Agendamento(models.Model):
         null=True, blank=True, db_index=True,
         help_text='Agendamentos criados juntos por recorrência compartilham o mesmo valor',
     )
-    # Equipamentos: quantas unidades a reserva usa. A "vaga" só separa as reservas do mesmo horário
-    # no banco (ambiente comum tem sempre a vaga 1, então continua uma reserva por horário).
-    unidades = models.PositiveSmallIntegerField(default=1)
-    vaga = models.PositiveSmallIntegerField(default=1, editable=False)
     # Usei / Não usei: o professor confirma depois da aula
     USOU = 'USOU'
     NAO_USOU = 'NAO_USOU'
@@ -391,7 +372,7 @@ class Agendamento(models.Model):
         verbose_name = 'agendamento'
         verbose_name_plural = 'agendamentos'
         constraints = [
-            models.UniqueConstraint(fields=['data', 'ambiente', 'horario', 'vaga'], name='agendamento_unico_por_vaga'),
+            models.UniqueConstraint(fields=['data', 'ambiente', 'horario'], name='agendamento_unico_por_horario'),
         ]
         indexes = [
             models.Index(fields=['usuario', 'data'], name='agendamento_usuario_data'),

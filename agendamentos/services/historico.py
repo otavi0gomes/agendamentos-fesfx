@@ -15,7 +15,6 @@ CAMPOS = [
     ('ambiente', 'Ambiente', lambda a: a.ambiente.nome),
     ('turma', 'Turma', lambda a: f'{a.turma.nome} · {a.turma.segmento.nome}'),
     ('aula', 'Aula', lambda a: a.aula),
-    ('unidades', 'Unidades', lambda a: str(a.unidades) if a.ambiente.eh_equipamento else '1'),
     ('professor', 'Professor', lambda a: a.professor),
 ]
 

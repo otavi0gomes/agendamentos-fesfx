@@ -6,6 +6,20 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.52.0] - 2026-10-29
+
+### Adicionado
+- **Página Novidades** (menu com o nome da pessoa): o que mudou no sistema, em linguagem simples, da mais nova para a mais antiga. Cada pessoa vê só o que vale para o seu papel. Um ponto no menu avisa quando há novidade ainda não vista.
+
+### Removido
+- **Equipamentos com unidades:** saíram o campo "Unidades" do ambiente e da reserva, a célula de equipamento da Agenda e o "· N un." dos cards. Cada ambiente volta a ter uma reserva por dia e horário.
+
+### Corrigido
+- A página de erro 500 bloqueava o próprio script do tema (faltava o nonce da política de segurança).
+
+### Para publicar
+- Migração **0034**. Antes de mexer no banco, ela confere se há horário com mais de uma reserva; se houver, para sem apagar nada e lista quais são.
+
 ## [2.51.0] - 2026-10-28
 
 ### Alterado
