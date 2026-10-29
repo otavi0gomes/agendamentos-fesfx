@@ -25,5 +25,14 @@
    {% empty %}
    <div class="vazio"><h3>Nada novo por enquanto</h3></div>
    {% endfor %}
+
+   <details class="cartao versoes" id="versoes">
+      <summary>Todas as versões ({{ versoes|length }}), da primeira até hoje</summary>
+      <ol class="lista-versoes" reversed>
+         {% for numero, data, texto in versoes %}
+         <li><span class="versao-numero" title="{{ data }}">{{ numero }}</span><span>{{ texto }}</span></li>
+         {% endfor %}
+      </ol>
+   </details>
 </div>
 {% endblock %}

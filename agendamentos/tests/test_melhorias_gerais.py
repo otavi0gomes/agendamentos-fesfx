@@ -114,7 +114,7 @@ class CalendarioAssinaturaTests(BaseTestCase):
         resposta = self.client.get(reverse('calendario_assinatura', args=[token]))
         self.assertEqual(resposta['Content-Type'], 'text/calendar; charset=utf-8')
         ics = resposta.content.decode()
-        self.assertIn('X-WR-CALNAME:Reservas CSFX', ics)
+        self.assertIn('X-WR-CALNAME:Reservas FESFX', ics)
         self.assertIn('Robótica', ics)
 
     def test_link_novo_invalida_o_antigo_e_desligar(self):
@@ -335,9 +335,9 @@ class MelhoriasDeInterfaceTests(BaseTestCase):
         from datetime import timedelta
         self.criar_agendamento(data=self.hoje - timedelta(days=1))  # aula passada sem "Usei/Não usei"
         self.entrar(self.professor)
-        self.assertContains(self.client.get(reverse('home')), '<title>(1) Reservas · CSFX</title>', html=False)
+        self.assertContains(self.client.get(reverse('home')), '<title>(1) Reservas · FESFX</title>', html=False)
         self.entrar(self.outro_professor)
-        self.assertContains(self.client.get(reverse('home')), '<title>Reservas · CSFX</title>', html=False)
+        self.assertContains(self.client.get(reverse('home')), '<title>Reservas · FESFX</title>', html=False)
 
     def test_tela_vazia_oferece_o_proximo_passo(self):
         self.entrar(self.admin)
@@ -403,7 +403,7 @@ class ContagemDoSininhoTests(BaseTestCase):
         for dias in (1, 2, 3):  # três aulas passadas sem "Usei/Não usei"
             self.criar_agendamento(data=self.hoje - timedelta(days=dias))
         self.entrar(self.professor)
-        self.assertContains(self.client.get(reverse('home')), '<title>(3) Reservas · CSFX</title>', html=False)
+        self.assertContains(self.client.get(reverse('home')), '<title>(3) Reservas · FESFX</title>', html=False)
         dados = self.client.get(reverse('api_pendencias')).json()
         self.assertEqual(dados['total'], 3)
         self.assertEqual(len(dados['itens']), 1)  # numa linha só: "3 aulas para confirmar o uso"
@@ -517,10 +517,35 @@ class NovidadesTests(BaseTestCase):
         self.entrar(self.admin)
         self.assertContains(self.client.get(reverse('novidades')), 'QR code para a porta')
 
-    def test_menu_tem_o_link_com_a_novidade_mais_recente(self):
+    def test_rodape_tem_o_link_com_a_novidade_mais_recente_e_a_versao(self):
+        import re
+        from django.conf import settings
         from ..novidades import mais_recente
         self.entrar(self.professor)
-        self.assertContains(self.client.get(reverse('home')), f'data-novidade="{mais_recente()}"')
+        html = self.client.get(reverse('home')).content.decode()
+        rodape = re.search(r'<footer class="rodape">(.*?)</footer>', html, re.S).group(1)
+        self.assertIn(f'data-novidade="{mais_recente()}"', rodape)
+        self.assertIn(f'versão {settings.VERSAO}', rodape)
+        # Saiu do menu do usuário
+        menu = re.search(r'id="menu-usuario-lista"(.*?)</div>\s*</div>', html, re.S).group(1)
+        self.assertNotIn('data-link-novidades', menu)
+
+    def test_historico_de_versoes_inclui_a_versao_atual_e_a_primeira(self):
+        from django.conf import settings
+        from ..novidades import VERSOES
+        numeros = [numero for numero, _, _ in VERSOES]
+        self.assertIn(settings.VERSAO, numeros, 'acrescente a versão nova no topo de VERSOES')
+        self.assertEqual(len(numeros), len(set(numeros)))
+        self.entrar(self.professor)
+        resposta = self.client.get(reverse('novidades'))
+        self.assertContains(resposta, 'Todas as versões')
+        self.assertContains(resposta, 'Primeira versão.')
+
+    def test_nome_do_sistema_e_fesfx(self):
+        self.entrar(self.professor)
+        resposta = self.client.get(reverse('home'))
+        self.assertContains(resposta, 'Sistema de Agendamentos · FESFX')
+        self.assertNotContains(resposta, 'CSFX')
 
     def test_precisa_entrar(self):
         self.assertEqual(self.client.get(reverse('novidades')).status_code, 302)

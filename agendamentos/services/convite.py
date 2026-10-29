@@ -31,7 +31,7 @@ def _dobrar(linha):
 def gerar_ics(agendamentos, nome=None):
     """nome: título do calendário quando ele é assinado (o Google Agenda e o Outlook mostram)"""
     agora = timezone.now().strftime('%Y%m%dT%H%M%SZ')
-    linhas = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//CSFX//Sistema de Agendamentos//PT-BR',
+    linhas = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//FESFX//Sistema de Agendamentos//PT-BR',
               'CALSCALE:GREGORIAN', 'METHOD:PUBLISH']
     if nome:
         # Pede para os aplicativos buscarem de novo a cada hora

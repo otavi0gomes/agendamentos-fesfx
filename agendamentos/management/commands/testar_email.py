@@ -16,7 +16,7 @@ class Command(BaseCommand):
             self.stdout.write(f'Servidor SMTP: {settings.EMAIL_HOST}:{settings.EMAIL_PORT} (TLS: {settings.EMAIL_USE_TLS})')
         try:
             enviados = send_mail(
-                'Teste do Sistema de Agendamentos CSFX',
+                'Teste do Sistema de Agendamentos FESFX',
                 'Se você recebeu esta mensagem, o envio de e-mail está funcionando e o código de acesso vai chegar.\n',
                 None,
                 [opcoes['destino']],

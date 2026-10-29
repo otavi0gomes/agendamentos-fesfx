@@ -6,6 +6,15 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
+## [2.53.0] - 2026-10-29
+
+### Alterado
+- **Novidades no rodapé:** o link saiu do menu com o nome da pessoa e foi para o rodapé de todas as páginas, com o número da versão ("Novidades · versão 2.53.0") e o ponto vermelho quando há novidade não vista.
+- **FESFX no lugar de CSFX** em todos os textos: título das abas, rodapés, e-mails, convite de calendário, Modo TV, placa do QR code, administração e documentação. Os endereços de e-mail (`@csfx.com.br`) e o nome do repositório não mudaram.
+
+### Adicionado
+- **Todas as versões** no fim da página Novidades: uma linha simples para cada versão, da 1.0.0 até a atual (lista `VERSOES` em `agendamentos/novidades.py`; um teste avisa quando falta a versão nova).
+
 ## [2.52.0] - 2026-10-29
 
 ### Adicionado

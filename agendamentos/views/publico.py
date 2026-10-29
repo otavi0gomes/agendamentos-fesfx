@@ -60,7 +60,7 @@ def manifesto(request):
     icones = [{'src': static(f'agendamentos/images/icone-{t}.png'), 'sizes': f'{t}x{t}', 'type': 'image/png',
                'purpose': 'any maskable'} for t in (192, 512)]
     resposta = JsonResponse({
-        'name': 'Agendamentos CSFX',
+        'name': 'Agendamentos FESFX',
         'short_name': 'Agendamentos',
         'description': 'Reserva de laboratório, sala invertida e anfiteatro',
         'lang': 'pt-BR',

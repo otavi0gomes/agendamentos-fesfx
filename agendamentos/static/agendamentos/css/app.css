@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Sistema de Agendamentos CSFX
+   Sistema de Agendamentos FESFX
    Tema claro/escuro por variáveis: o escuro vale com [data-tema="escuro"]
    no <html>, ou automaticamente pela preferência do sistema.
    ========================================================================== */
@@ -1642,4 +1642,9 @@ kbd {
 .novidade-recente { border-color: var(--cor-primaria); box-shadow: inset 4px 0 0 var(--cor-primaria); }
 .ponto-novidade { display: inline-block; width: .5rem; height: .5rem; margin-left: .3rem; border-radius: 50%; background: var(--cor-perigo); vertical-align: .1em; }
 .ponto-novidade[hidden] { display: none; }
-.ponto-no-menu { margin: 0 -.1rem 0 0; }
+.link-rodape { color: inherit; }
+.link-rodape:hover { color: var(--cor-primaria); }
+.versoes summary { cursor: pointer; font-weight: 600; }
+.lista-versoes { margin: .8rem 0 0; padding: 0; list-style: none; display: grid; gap: .45rem; }
+.lista-versoes li { display: grid; grid-template-columns: 4.5rem 1fr; gap: .6rem; }
+.lista-versoes .versao-numero { font-variant-numeric: tabular-nums; color: var(--texto-suave); }

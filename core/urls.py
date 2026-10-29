@@ -9,8 +9,8 @@ from django.templatetags.static import static
 from django.middleware.csp import get_nonce
 from django.urls import include, path, reverse
 
-admin.site.site_header = 'Agendamentos CSFX'
-admin.site.site_title = 'Agendamentos CSFX'
+admin.site.site_header = 'Agendamentos FESFX'
+admin.site.site_title = 'Agendamentos FESFX'
 admin.site.index_title = 'Administração'
 
 

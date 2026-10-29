@@ -110,7 +110,7 @@ def avisar_criacao(dono, agendamentos, autor):
         'Reserva feita para você' if len(agendamentos) == 1 else f'{len(agendamentos)} reservas feitas para você',
         f'Olá{", " + dono.first_name if dono.first_name else ""}!\n\n'
         f'{nome_exibicao(autor)} fez {"esta reserva" if len(agendamentos) == 1 else "estas reservas"} '
-        f'em seu nome no Sistema de Agendamentos CSFX:\n\n{lista}\n\n'
+        f'em seu nome no Sistema de Agendamentos FESFX:\n\n{lista}\n\n'
         'Ela aparece em Minhas reservas, e você pode editar ou excluir como qualquer reserva sua.\n\n' + CONVITE,
         [anexo(agendamentos)],
     )
@@ -189,7 +189,7 @@ def avisar_alteracao(dono, antes, depois, autor):
         dono,
         'Sua reserva foi alterada',
         f'Olá{", " + dono.first_name if dono.first_name else ""}!\n\n'
-        f'{nome_exibicao(autor)} alterou uma reserva sua no Sistema de Agendamentos CSFX.\n\n'
+        f'{nome_exibicao(autor)} alterou uma reserva sua no Sistema de Agendamentos FESFX.\n\n'
         f'Antes:  {antes}\nAgora:  {descrever(depois)}\n\n'
         'Se tiver dúvidas, fale com quem fez a alteração ou com a coordenação.\n',
     )
@@ -208,6 +208,6 @@ def avisar_exclusao(agendamentos, autor):
             'Reserva excluída' if len(linhas) == 1 else f'{len(linhas)} reservas excluídas',
             f'Olá{", " + dono.first_name if dono.first_name else ""}!\n\n'
             f'{nome_exibicao(autor)} excluiu {"esta reserva sua" if len(linhas) == 1 else "estas reservas suas"} '
-            f'no Sistema de Agendamentos CSFX:\n\n{lista}\n\n'
+            f'no Sistema de Agendamentos FESFX:\n\n{lista}\n\n'
             'O horário ficou livre. Se precisar dele, faça uma nova reserva.\n',
         )

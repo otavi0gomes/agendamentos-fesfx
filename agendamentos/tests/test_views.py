@@ -497,7 +497,7 @@ class NomesDasPaginasTest(BaseTestCase):
     def test_reservas_e_agenda_no_menu_e_nos_titulos(self):
         self.entrar(self.professor)
         reservas = self.client.get(reverse('home'))
-        self.assertContains(reservas, '<title>Reservas · CSFX</title>', html=False)
+        self.assertContains(reservas, '<title>Reservas · FESFX</title>', html=False)
         self.assertContains(reservas, f'<h1>Olá, {self.professor.first_name or self.professor.email.split("@")[0]}! Bom dia.</h1>')
         self.assertContains(reservas, '<strong class="cabecalho-contexto">Minhas reservas</strong>')
         self.assertContains(reservas, '>Reservas</a>')

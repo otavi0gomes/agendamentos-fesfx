@@ -45,17 +45,17 @@ TROCA_EMAIL = CodigoVerificacao.TROCA_EMAIL
 _MENSAGENS = {
     LOGIN: (
         '{codigo} é o seu código de acesso',
-        'Seu código para entrar no Sistema de Agendamentos CSFX é:',
+        'Seu código para entrar no Sistema de Agendamentos FESFX é:',
         'Se não foi você que tentou entrar, troque sua senha: alguém pode conhecê-la.',
     ),
     CADASTRO: (
         '{codigo} é o código para confirmar seu cadastro',
-        'Para confirmar o seu cadastro no Sistema de Agendamentos CSFX, use o código:',
+        'Para confirmar o seu cadastro no Sistema de Agendamentos FESFX, use o código:',
         'Se você não se cadastrou, ignore este e-mail: a conta não será ativada.',
     ),
     TROCA_EMAIL: (
         '{codigo} é o código para confirmar seu novo e-mail',
-        'Para passar a usar este endereço no Sistema de Agendamentos CSFX, use o código:',
+        'Para passar a usar este endereço no Sistema de Agendamentos FESFX, use o código:',
         'Se você não pediu a troca, ignore este e-mail: nada será alterado.',
     ),
 }

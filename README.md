@@ -1,4 +1,4 @@
-# Sistema de Agendamentos CSFX
+# Sistema de Agendamentos FESFX
 
 Reserva de ambientes da escola (Laboratório de Informática, Sala Invertida, Anfiteatro e outros que forem cadastrados) por data, turno e horário de aula.
 

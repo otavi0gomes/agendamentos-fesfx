@@ -7,7 +7,7 @@
 
 ## O que é
 
-Sistema de Agendamentos CSFX: reserva de ambientes da escola (laboratório, sala invertida, anfiteatro) por data e horário de aula. Django 6, Python 3.13+. Telas principais: **Reservas** (endereço `/`), **Agenda** (a grade do dia, endereço `/disponibilidade/`), Calendário, Histórico e Relatórios; cada uma tem seu arquivo em `agendamentos/views/`. O administrador tem também Usuários e grupos, Turmas e segmentos, Dias sem aula, Configurações e Alterações de reservas.
+Sistema de Agendamentos FESFX: reserva de ambientes da escola (laboratório, sala invertida, anfiteatro) por data e horário de aula. Django 6, Python 3.13+. Telas principais: **Reservas** (endereço `/`), **Agenda** (a grade do dia, endereço `/disponibilidade/`), Calendário, Histórico e Relatórios; cada uma tem seu arquivo em `agendamentos/views/`. O administrador tem também Usuários e grupos, Turmas e segmentos, Dias sem aula, Configurações e Alterações de reservas.
 
 Código no GitHub (privado): https://github.com/otaviogomes1000-debug/agendamentos-csfx. Ao começar, `git pull`; ao terminar, commit e `git push`. Instalação em outro computador: `docs/TRABALHAR_EM_CASA.md`.
 
@@ -38,7 +38,7 @@ Os testes rodam com o relógio fixo numa quarta-feira às 06:30 (`core/executor_
 
 - Rode os testes antes de cada commit; todos precisam passar. Cada mudança nova ganha testes.
 - Mudanças de regra entram primeiro em `docs/REGRAS.md`.
-- Mudança que os professores vão notar: acrescente também um bloco no topo de `agendamentos/novidades.py` (página Novidades, em linguagem simples, por papel).
+- Mudança que os professores vão notar: acrescente também um bloco no topo de `NOVIDADES` em `agendamentos/novidades.py` (página Novidades, em linguagem simples, por papel). Toda entrega: uma linha da versão no topo de `VERSOES`, no mesmo arquivo.
 - A versão fica em `VERSAO` (`core/settings/base.py`) e vai no endereço do CSS/JS para o navegador baixar os arquivos novos. A cada entrega: escrever no `CHANGELOG.md` a seção da versão e rodar `python scripts/entregar.py X.Y.Z "resumo"`, que troca `VERSAO`, roda os testes, faz o commit, a tag, o pacote e o envio.
 - Pacote para publicar: `git archive --format=zip --prefix=agendamentos/ -o publicar/agendamentos-vX.Y.Z.zip vX.Y.Z`. O passo a passo da publicação no PythonAnywhere (SQLite) está em `docs/PUBLICAR_PYTHONANYWHERE.md`.
 - Migrações que mexem em dados precisam funcionar em SQLite (produção) e MySQL, e ter caminho de volta. Antes de migrar um banco com dados reais, faça backup.

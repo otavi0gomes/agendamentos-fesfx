@@ -22,11 +22,11 @@ def link_definir_senha(request, usuario):
 def enviar_link_definir_senha(request, usuario, conta_nova=False):
     """E-mail com link para a pessoa escolher a própria senha. Devolve False se o envio falhar."""
     if conta_nova:
-        assunto = 'Sua conta no Sistema de Agendamentos CSFX'
-        abertura = 'Uma conta foi criada para você no Sistema de Agendamentos CSFX.'
+        assunto = 'Sua conta no Sistema de Agendamentos FESFX'
+        abertura = 'Uma conta foi criada para você no Sistema de Agendamentos FESFX.'
     else:
-        assunto = 'Defina uma nova senha - Sistema de Agendamentos CSFX'
-        abertura = 'A administração pediu que você defina uma nova senha no Sistema de Agendamentos CSFX.'
+        assunto = 'Defina uma nova senha - Sistema de Agendamentos FESFX'
+        abertura = 'A administração pediu que você defina uma nova senha no Sistema de Agendamentos FESFX.'
     try:
         send_mail(
             assunto,

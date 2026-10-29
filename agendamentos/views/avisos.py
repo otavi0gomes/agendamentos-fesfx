@@ -70,7 +70,7 @@ def calendario_assinatura(request, token):
     desde = timezone.localdate() - timezone.timedelta(days=30)
     reservas = (Agendamento.objects.com_relacionados().filter(usuario=perfil.usuario, data__gte=desde)
                 .order_by('data', 'horario__inicio')[:1000])
-    resposta = HttpResponse(gerar_ics(reservas, nome='Reservas CSFX'), content_type=TIPO)
+    resposta = HttpResponse(gerar_ics(reservas, nome='Reservas FESFX'), content_type=TIPO)
     resposta['Content-Disposition'] = 'inline; filename="reservas-csfx.ics"'
     resposta['Cache-Control'] = 'no-cache'
     return resposta
