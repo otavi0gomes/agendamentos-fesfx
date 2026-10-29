@@ -456,7 +456,7 @@ class ReservaPelaDisponibilidadeTest(BaseTestCase):
         self.entrar(self.professor)
         resposta = self.client.post(self.url(), self.dados_formulario(ambiente=self.sala.pk), follow=True)
         self.assertRedirects(resposta, self.url())
-        self.assertContains(resposta, 'Agendamento criado com sucesso')
+        self.assertContains(resposta, 'Reserva criada com sucesso')
         self.assertTrue(Agendamento.objects.filter(aula='Robótica', ambiente=self.sala).exists())
 
     def test_erro_reabre_a_janela_na_propria_grade(self):

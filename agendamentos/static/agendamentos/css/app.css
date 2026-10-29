@@ -228,7 +228,10 @@ p { margin: 0 0 .75rem; }
 
 .botao-primario { background: var(--cor-primaria); border-color: var(--cor-primaria); color: #fff; }
 .botao-primario:hover { background: var(--cor-primaria-forte); border-color: var(--cor-primaria-forte); }
-:root[data-tema="escuro"] .botao-primario { color: #0b1626; }
+:root[data-tema="escuro"] .botao-primario,
+:root[data-tema="escuro"] .chip-horario[aria-pressed="true"],
+:root[data-tema="escuro"] .pular-conteudo,
+:root[data-tema="escuro"] .sino-contador { color: #0b1626; }
 
 .botao-perigo { background: var(--cor-perigo); border-color: var(--cor-perigo); color: #fff; }
 .botao-perigo:hover { filter: brightness(.92); background: var(--cor-perigo); }
@@ -418,6 +421,8 @@ option:disabled { color: var(--texto-suave); }
 button.link-pilula { border: 0; background: none; font-family: inherit; cursor: pointer; }
 .link-pilula svg { transition: transform .15s ease; }
 .link-pilula:hover svg { transform: translateX(2px); }
+/* "Modo TV" e "Imprimir" juntos, na mesma altura dos botões ao lado */
+.atalhos-agenda { display: flex; align-items: center; gap: .25rem; align-self: center; }
 .card-hoje-fechado { margin: 0; font-size: .84rem; }
 
 /* Uma linha por turno: o nome à esquerda, os horários (ou o aviso) à direita */
@@ -426,8 +431,8 @@ button.link-pilula { border: 0; background: none; font-family: inherit; cursor: 
 .card-hoje-turno-nome {
    padding-top: .2rem; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
 }
-.card-hoje-turno-nome.turno-MATUTINO { color: #b07d00; }
-.card-hoje-turno-nome.turno-VESPERTINO { color: #1f9d74; }
+.card-hoje-turno-nome.turno-MATUTINO { color: #8a6100; }
+.card-hoje-turno-nome.turno-VESPERTINO { color: #157a59; }
 .card-hoje-turno-nome.turno-NOTURNO { color: #6d55c7; }
 :root[data-tema="escuro"] .card-hoje-turno-nome.turno-MATUTINO { color: #f2c66d; }
 :root[data-tema="escuro"] .card-hoje-turno-nome.turno-VESPERTINO { color: #6fd7ad; }
@@ -1494,7 +1499,7 @@ kbd {
    font: inherit; font-size: .85rem; font-weight: 600; font-variant-numeric: tabular-nums;
    color: var(--cor-sucesso); background: var(--superficie); border: 1px dashed var(--cor-sucesso);
 }
-.chip-horario:hover:not(:disabled) { background: var(--cor-sucesso-suave); border-style: solid; }
+.chip-horario:hover:not(:disabled):not([aria-pressed="true"]) { background: var(--cor-sucesso-suave); border-style: solid; }
 .chip-horario[aria-pressed="true"] { color: #fff; background: var(--cor-primaria); border: 1px solid var(--cor-primaria); }
 .chip-horario:disabled { cursor: not-allowed; color: var(--texto-suave); border-color: var(--borda); border-style: solid; opacity: .5; }
 .chip-horario.chip-ocupado:disabled { text-decoration: line-through; }
@@ -1642,7 +1647,7 @@ kbd {
 .novidade-recente { border-color: var(--cor-primaria); box-shadow: inset 4px 0 0 var(--cor-primaria); }
 .ponto-novidade { display: inline-block; width: .5rem; height: .5rem; margin-left: .3rem; border-radius: 50%; background: var(--cor-perigo); vertical-align: .1em; }
 .ponto-novidade[hidden] { display: none; }
-.link-rodape { color: inherit; }
+.link-rodape { color: inherit; white-space: nowrap; }
 .link-rodape:hover { color: var(--cor-primaria); }
 .versoes summary { cursor: pointer; font-weight: 600; }
 .lista-versoes { margin: .8rem 0 0; padding: 0; list-style: none; display: grid; gap: .45rem; }

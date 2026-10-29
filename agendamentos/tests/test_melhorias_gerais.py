@@ -549,3 +549,58 @@ class NovidadesTests(BaseTestCase):
 
     def test_precisa_entrar(self):
         self.assertEqual(self.client.get(reverse('novidades')).status_code, 302)
+
+
+class AchadosDoQaTests(BaseTestCase):
+    """Defeitos encontrados no teste de QA da simulação de produção (versão 0.55.0-alfa)"""
+
+    def _css(self):
+        from pathlib import Path
+        from django.conf import settings
+        return (Path(settings.BASE_DIR) / 'agendamentos/static/agendamentos/css/app.css').read_text(encoding='utf-8')
+
+    def test_link_de_nova_reserva_com_ambiente_ou_horario_invalido_nao_derruba_a_pagina(self):
+        self.entrar(self.professor)
+        for consulta in ('novo=1&ambiente=abc', 'novo=1&horario=abc', 'novo=1&data=abc&ambiente=abc&horario=abc',
+                         'novo=1&ambiente=-1', 'novo=1&ambiente=%20'):
+            self.assertEqual(self.client.get(reverse('home') + '?' + consulta).status_code, 200, consulta)
+
+    def test_link_de_nova_reserva_valido_continua_preenchendo(self):
+        self.entrar(self.professor)
+        resposta = self.client.get(reverse('home'), {'novo': '1', 'ambiente': self.sala.pk})
+        self.assertEqual(resposta.context['form'].initial['ambiente'], self.sala)
+
+    def test_agenda_com_data_no_limite_do_calendario_abre_no_dia_de_hoje(self):
+        from django.utils import timezone
+        self.entrar(self.professor)
+        for data in ('9999-12-31', '0001-01-01', '1899-12-31', '3000-01-01'):
+            resposta = self.client.get(reverse('disponibilidade'), {'data': data})
+            self.assertEqual(resposta.status_code, 200, data)
+            self.assertEqual(resposta.context['data'], timezone.localdate(), data)
+
+    def test_horario_escolhido_continua_legivel_com_o_mouse_em_cima(self):
+        css = self._css()
+        self.assertIn('.chip-horario:hover:not(:disabled):not([aria-pressed="true"])', css)
+
+    def test_tema_escuro_usa_letra_escura_sobre_o_azul_e_o_vermelho_claros(self):
+        css = self._css()
+        for seletor in ('.chip-horario[aria-pressed="true"]', '.pular-conteudo', '.sino-contador'):
+            self.assertIn(f':root[data-tema="escuro"] {seletor}', css)
+
+    def test_modo_tv_e_imprimir_ficam_juntos(self):
+        self.entrar(self.professor)
+        html = self.client.get(reverse('disponibilidade')).content.decode()
+        self.assertRegex(html, r'<div class="atalhos-agenda">\s*<a class="link-pilula link-painel"')
+
+    def test_mensagens_falam_reserva(self):
+        self.entrar(self.professor)
+        reserva = self.criar_agendamento()
+        resposta = self.client.post(reverse('deletar_agendamento', args=[reserva.pk]), follow=True)
+        self.assertContains(resposta, 'Reserva excluída.')
+        self.assertNotContains(resposta, 'Agendamento excluído')
+
+    def test_aviso_de_erro_do_campo_some_ao_corrigir(self):
+        from pathlib import Path
+        from django.conf import settings
+        js = (Path(settings.BASE_DIR) / 'agendamentos/static/agendamentos/js/base.js').read_text(encoding='utf-8')
+        self.assertIn("document.addEventListener('input', limparErroDoCampo)", js)

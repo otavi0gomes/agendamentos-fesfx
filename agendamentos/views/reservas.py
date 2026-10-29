@@ -27,7 +27,7 @@ from ..ocupacao import guardados, ocupados as reservados
 from ..services import lista_espera
 from ..utils import requisicao_ajax
 
-from .comum import _aplicar_filtros, _criar, _escopo, _parse_data, _voltar_seguro
+from .comum import _aplicar_filtros, _criar, _escopo, _id_da_url, _parse_data, _voltar_seguro
 
 
 def _proxima_semana(data):
@@ -264,10 +264,10 @@ def home_agendamento(request):
     elif request.GET.get('novo') == '1':
         # Atalho vindo da grade de disponibilidade, já com data/ambiente/horário escolhidos
         inicial = {'data': _parse_data(request.GET.get('data')) or timezone.localdate()}
-        horario = Horario.objects.filter(pk=request.GET.get('horario') or 0).first()
+        horario = Horario.objects.filter(pk=_id_da_url(request.GET.get('horario'))).first()
         if horario:
             inicial['horario'] = horario
-        ambiente = Ambiente.objects.filter(pk=request.GET.get('ambiente') or 0).first()
+        ambiente = Ambiente.objects.filter(pk=_id_da_url(request.GET.get('ambiente'))).first()
         if ambiente:
             inicial['ambiente'] = ambiente
         form = AgendamentoForm(initial=inicial, usuario=request.user)
@@ -497,8 +497,8 @@ def editar_agendamento(request, pk):
     parcial = request.GET.get('parcial') == '1'
     if agendamento.ja_passou:
         if parcial:
-            return JsonResponse({'erro': 'Agendamentos que já aconteceram não podem ser editados.'}, status=409)
-        messages.warning(request, 'Agendamentos que já aconteceram não podem ser editados.')
+            return JsonResponse({'erro': 'Reservas que já aconteceram não podem ser editadas.'}, status=409)
+        messages.warning(request, 'Reservas que já aconteceram não podem ser editadas.')
         return redirect('historico')
 
     # Resumo guardado antes da validação, que altera a instância com os dados enviados
@@ -544,7 +544,7 @@ def editar_agendamento(request, pk):
                 avisos.avisar_criacao(novo_dono, [salvo], request.user)
             else:
                 avisos.avisar_alteracao(salvo.usuario, antes, salvo, request.user)
-            messages.success(request, 'Agendamento atualizado.')
+            messages.success(request, 'Reserva atualizada.')
             if parcial:
                 return JsonResponse({'ok': True})
             return redirect(voltar)
@@ -599,10 +599,10 @@ def deletar_agendamento(request, pk):
     if request.method == 'POST':
         if request.POST.get('serie') == '1' and agendamento.serie:
             excluidos = list(restantes_serie.distinct())
-            mensagem = f'{len(excluidos)} agendamento(s) da série excluídos.'
+            mensagem = f'{len(excluidos)} reserva(s) da série excluídas.'
         else:
             excluidos = [agendamento]
-            mensagem = 'Agendamento excluído.'
+            mensagem = 'Reserva excluída.'
         _guardar_para_desfazer(request, excluidos)
         historico.registrar(excluidos, HistoricoReserva.EXCLUIDA, request.user,
                             'Série a partir desta data' if len(excluidos) > 1 else '')

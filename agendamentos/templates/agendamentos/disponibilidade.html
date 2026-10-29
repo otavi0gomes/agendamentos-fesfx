@@ -10,8 +10,10 @@
       <h1>Agenda</h1>
       <p>{% if ambiente_escolhido %}{{ ambiente_escolhido.nome }}{% else %}Todos os ambientes{% endif %} em {{ data|date:"l, j \d\e F \d\e Y"|lower }}.{% if pode_agendar and not fechado %} Clique em um horário livre para reservar.{% endif %}{% if not pode_ver_todos %} Reservas de outros professores aparecem só como "Reservado".{% endif %}</p>
    </div>
-   <a class="link-pilula link-painel" href="{% url 'painel' %}" title="O dia de hoje em tela cheia, para a TV da sala dos professores">Modo TV</a>
-   <button type="button" class="link-pilula link-imprimir" data-imprimir title="A grade do dia numa folha A4, para fixar na sala dos professores">Imprimir</button>
+   <div class="atalhos-agenda">
+      <a class="link-pilula link-painel" href="{% url 'painel' %}" title="O dia de hoje em tela cheia, para a TV da sala dos professores">Modo TV</a>
+      <button type="button" class="link-pilula link-imprimir" data-imprimir title="A grade do dia numa folha A4, para fixar na sala dos professores">Imprimir</button>
+   </div>
    {# Só aparece na folha impressa #}
    <p class="so-impressao titulo-impressao">Agenda · {% if ambiente_escolhido %}{{ ambiente_escolhido.nome }} · {% endif %}{{ data|date:"l, j \d\e F \d\e Y"|capfirst }} · impressa em {% now "d/m/Y H:i" %}</p>
    <div class="seletor" role="group" aria-label="Visualização da agenda">

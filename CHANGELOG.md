@@ -17,6 +17,21 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.55.0-alfa] - 2026-10-29
+
+Correções de um teste de QA na simulação de produção (5 papéis, cerca de 3.500 páginas abertas, fluxos no navegador, celular e contraste).
+
+### Corrigido
+- **Reservas caía (erro 500)** quando o link de nova reserva trazia ambiente ou horário que não é número (`?novo=1&ambiente=abc`). Agora a janela abre sem esse campo preenchido.
+- **Agenda caía (erro 500)** com data no limite do calendário (ano 1 ou 9999). Datas fora de 1900 a 2999 passam a valer como inválidas e a página abre no dia de hoje.
+- **Horário escolhido ilegível com o mouse em cima** (letra branca sobre verde-claro) na nova reserva.
+- **"Modo TV" e "Imprimir"** da Agenda ficam juntos e na mesma altura dos botões ao lado.
+- **Contraste no tema escuro:** horário escolhido, número do sininho e o link "Pular para o conteúdo" passam a ter letra escura (contraste de 2,7 para 6,7).
+- **Contraste de "Matutino" e "Vespertino"** no card Hoje, no tema claro.
+- **Mensagens falam "reserva":** "Reserva criada", "2 reservas criadas", "Reserva atualizada", "Reserva excluída" e o total do PDF, no lugar de "agendamento".
+- O aviso "Este campo é obrigatório" (e a borda vermelha) some assim que a pessoa corrige o campo.
+- O link "Novidades · versão..." do rodapé não quebra mais no meio, no celular.
+
 ## [0.54.0-alfa] - 2026-10-29
 
 ### Alterado

@@ -88,7 +88,7 @@ def gerar_pdf_agendamentos(agendamentos, usuario, descricao_filtro, incluir_prof
         ]))
         elementos.append(tabela)
         elementos.append(Spacer(1, 0.3 * cm))
-        elementos.append(Paragraph(f'Total: {len(linhas) - 1} agendamento(s)', estilos['Normal']))
+        elementos.append(Paragraph(f'Total: {len(linhas) - 1} reserva(s)', estilos['Normal']))
 
     doc.build(elementos)
     return buffer.getvalue()

@@ -86,7 +86,7 @@
          .then(function (r) {
             origem.classList.remove('carregando');
             if (r.ok && r.json && r.corpo.ok) {
-               // Recarrega no mesmo ponto da página, com o aviso "Agendamento atualizado"
+               // Recarrega no mesmo ponto da página, com o aviso "Reserva atualizada"
                try {
                   sessionStorage.setItem('rolagem-depois-da-acao', JSON.stringify({
                      caminho: location.pathname, y: window.scrollY, quando: Date.now(),

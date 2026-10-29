@@ -41,10 +41,19 @@ def _paginar(request, queryset, por_pagina=10):
 
 
 def _parse_data(valor):
+    """Data do endereço (AAAA-MM-DD). Fora de 1900 a 2999 vale como inválida: no limite do calendário
+    (ano 1 ou 9999) o dia anterior/seguinte da Agenda não existe e a página caía."""
     try:
-        return datetime.strptime(valor, '%Y-%m-%d').date()
+        data = datetime.strptime(valor, '%Y-%m-%d').date()
     except (TypeError, ValueError):
         return None
+    return data if 1900 <= data.year <= 2999 else None
+
+
+def _id_da_url(valor):
+    """Número de um cadastro vindo do endereço (?ambiente=3); qualquer outra coisa vira None"""
+    valor = (valor or '').strip()
+    return int(valor) if valor.isdigit() else None
 
 
 def _aplicar_filtros(request, queryset):
@@ -118,7 +127,7 @@ def _criar(request, form, destino='home'):
 
     dados = form.cleaned_data
     if dados['recorrencia'] != Agendamento.NENHUMA and not pode_criar_recorrencia(request.user):
-        messages.error(request, 'Somente administradores podem criar agendamentos recorrentes.')
+        messages.error(request, 'Somente administradores podem criar reservas recorrentes.')
         return redirect(destino)
 
     # O administrador pode reservar em nome de outro professor
@@ -134,9 +143,9 @@ def _criar(request, form, destino='home'):
     historico.registrar(resultado.criados, HistoricoReserva.CRIADA, request.user,
                         f'Em nome de {nome_exibicao(dono)}' if em_nome else '')
     if len(resultado.criados) == 1:
-        messages.success(request, f'Agendamento criado com sucesso{em_nome}!')
+        messages.success(request, f'Reserva criada com sucesso{em_nome}!')
     elif resultado.criados:
-        msg = f'{len(resultado.criados)} agendamentos criados{em_nome}.'
+        msg = f'{len(resultado.criados)} reservas criadas{em_nome}.'
         if resultado.conflitos:
             msg += f' {len(resultado.conflitos)} horário(s) já ocupado(s) foram pulados.'
         messages.success(request, msg)

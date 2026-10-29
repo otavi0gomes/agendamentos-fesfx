@@ -204,7 +204,7 @@ class AgendamentoForm(forms.ModelForm):
    quantidade = forms.IntegerField(
       required=False, min_value=1, max_value=365, initial=1,
       label='Quantidade de repetições',
-      help_text='Quantas vezes o agendamento se repete (contando a primeira).',
+      help_text='Quantas vezes a reserva se repete (contando a primeira).',
    )
    pular_fim_de_semana = forms.BooleanField(
       required=False, initial=True, label='Pular sábados e domingos',

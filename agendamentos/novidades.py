@@ -82,6 +82,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.55.0-alfa', '29/10/2026', 'Correções de um teste de qualidade: links quebrados, contraste no tema escuro e mensagens mais claras.'),
     ('0.54.0-alfa', '29/10/2026', 'Versões numeradas como alfa: o sistema ainda está em fase de teste.'),
     ('0.53.0-alfa', '29/10/2026', 'Novidades e o histórico de versões no rodapé da página; o nome do sistema passa a ser FESFX.'),
     ('0.52.0-alfa', '29/10/2026', 'Página Novidades; cada ambiente volta a ter uma reserva por horário (saíram os equipamentos com unidades).'),

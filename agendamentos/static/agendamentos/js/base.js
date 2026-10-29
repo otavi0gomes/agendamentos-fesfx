@@ -926,5 +926,15 @@
       document.querySelectorAll('.ponto-novidade').forEach(function (ponto) { ponto.hidden = !tem; });
    })();
 
+   // ----- Aviso de erro de um campo some quando a pessoa corrige o campo -----
+   function limparErroDoCampo(evento) {
+      var caixa = evento.target.closest && evento.target.closest('.campo.com-erro');
+      if (!caixa) return;
+      caixa.classList.remove('com-erro');
+      caixa.querySelectorAll('.campo-erro').forEach(function (e) { e.remove(); });
+   }
+   document.addEventListener('input', limparErroDoCampo);
+   document.addEventListener('change', limparErroDoCampo);
+
    window.Agenda = { abrirModal: abrirModal, fecharModal: fecharModal, avisar: avisar };
 })();
