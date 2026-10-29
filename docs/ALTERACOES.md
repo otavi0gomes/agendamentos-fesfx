@@ -1,14 +1,14 @@
 # Alterações em relação ao projeto original
 
-Comparação entre o projeto como foi recebido (antes de qualquer alteração, em 19/10/2026) e a versão atual (**2.9.1**).
+Comparação entre o projeto como foi recebido (antes de qualquer alteração, em 19/10/2026) e a versão atual (**0.9.1-alfa**).
 
-O projeto original não estava sob controle de versão. A tag `v1.0.0` já inclui as primeiras correções (seção 1). Por isso, o `git diff v1.0.0 v2.9.1` mostra tudo, **exceto** essas correções.
+O projeto original não estava sob controle de versão. A tag `v0.0.1-alfa` já inclui as primeiras correções (seção 1). Por isso, o `git diff v0.0.1-alfa v0.9.1-alfa` mostra tudo, **exceto** essas correções.
 
 ## Resumo
 
 | | Original | Atual |
 |---|---|---|
-| Versionamento | nenhum | git, com tags `v1.0.0`, `v2.0.0`, `v2.0.1`, `v2.1.0`, `v2.1.1`, `v2.2.0`, `v2.3.0`, `v2.4.0`, `v2.5.0`, `v2.6.0`, `v2.7.0`, `v2.8.0`, `v2.9.0` e `v2.9.1` |
+| Versionamento | nenhum | git, com tags `v0.0.1-alfa`, `v0.0.2-alfa`, `v0.0.3-alfa`, `v0.1.0-alfa`, `v0.1.1-alfa`, `v0.2.0-alfa`, `v0.3.0-alfa`, `v0.4.0-alfa`, `v0.5.0-alfa`, `v0.6.0-alfa`, `v0.7.0-alfa`, `v0.8.0-alfa`, `v0.9.0-alfa` e `v0.9.1-alfa` |
 | Testes automatizados | 20 | 135 |
 | Python (`.py`) | ~1.550 linhas | ~2.130 linhas |
 | Templates (`.html`) | ~2.800 linhas, 9 páginas independentes | ~780 linhas: 3 layouts base, 14 páginas e 7 partes reaproveitadas |
@@ -142,5 +142,5 @@ Migrações novas: `0008` a `0015` (a `0012` faz o login interno de cada usuári
 
 ```bash
 git log --oneline --decorate
-git diff --stat v1.0.0 v2.11.0
+git diff --stat v0.0.1-alfa v0.11.0-alfa
 ```

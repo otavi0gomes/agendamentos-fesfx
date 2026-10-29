@@ -1,6 +1,6 @@
 # Regras do Sistema de Agendamentos
 
-**Rascunho para a coordenação revisar.** Este documento descreve, em linguagem da escola, como o sistema funciona hoje (versão 2.22). Toda regra nova deve entrar aqui **antes** de entrar no sistema. As perguntas que ainda precisam de decisão estão no fim, em "Para decidir".
+**Rascunho para a coordenação revisar.** Este documento descreve, em linguagem da escola, como o sistema funciona hoje (versão 0.22). Toda regra nova deve entrar aqui **antes** de entrar no sistema. As perguntas que ainda precisam de decisão estão no fim, em "Para decidir".
 
 Os números marcados com ⚙ podem ser mudados pelo administrador em **Configurações**, sem mexer no sistema.
 

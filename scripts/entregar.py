@@ -2,10 +2,10 @@
 
 Uso (na pasta do projeto, com o ambiente virtual ativo):
 
-    python scripts/entregar.py 2.26.0 "Resumo da versão"
-    python scripts/entregar.py 2.26.0 -F mensagem.txt     (mensagem de várias linhas, lida do arquivo)
+    python scripts/entregar.py 0.54.0-alfa "Resumo da versão"
+    python scripts/entregar.py 0.54.0-alfa -F mensagem.txt     (mensagem de várias linhas, lida do arquivo)
 
-Antes, escreva no CHANGELOG.md a seção "## [2.26.0] - AAAA-MM-DD". O script:
+Antes, escreva no CHANGELOG.md a seção "## [0.54.0-alfa] - AAAA-MM-DD". O script:
 1. confere que a seção existe e que a versão ainda não tem tag;
 2. troca VERSAO em core/settings/base.py e o nome do pacote no guia de publicação;
 3. roda todos os testes (para tudo se algum falhar);
@@ -39,7 +39,7 @@ def trocar(arquivo, padrao, novo):
 
 def main():
     parser = argparse.ArgumentParser(description='Entrega uma versão do sistema')
-    parser.add_argument('versao', help='Ex.: 2.26.0')
+    parser.add_argument('versao', help='Ex.: 0.54.0-alfa')
     parser.add_argument('mensagem', nargs='?', help='Resumo do commit e da tag')
     parser.add_argument('-F', '--arquivo', help='Lê a mensagem do commit deste arquivo (a 1ª linha vai na tag)')
     parser.add_argument('--sem-push', action='store_true', help='Não envia para o GitHub')
@@ -51,8 +51,8 @@ def main():
     resumo = args.mensagem.splitlines()[0]
 
     versao = args.versao.lstrip('v')
-    if not re.fullmatch(r'\d+\.\d+\.\d+', versao):
-        sys.exit('A versão precisa ser no formato MAIOR.MENOR.CORREÇÃO, ex.: 2.26.0')
+    if not re.fullmatch(r'\d+\.\d+\.\d+(-alfa)?', versao):
+        sys.exit('A versão precisa ser no formato MAIOR.MENOR.CORREÇÃO, com -alfa enquanto o sistema estiver em teste, ex.: 0.54.0-alfa')
     if f'## [{versao}]' not in CHANGELOG.read_text(encoding='utf-8'):
         sys.exit(f'Escreva primeiro no CHANGELOG.md a seção "## [{versao}] - AAAA-MM-DD".')
     tags = subprocess.run(['git', 'tag', '--list', f'v{versao}'], cwd=RAIZ, capture_output=True, text=True).stdout
@@ -60,7 +60,7 @@ def main():
         sys.exit(f'A tag v{versao} já existe.')
 
     trocar(CONFIG, r"VERSAO = '[^']+'", f"VERSAO = '{versao}'")
-    trocar(GUIA, r'agendamentos-v\d+\.\d+\.\d+\.zip', f'agendamentos-v{versao}.zip')
+    trocar(GUIA, r'agendamentos-v\d+\.\d+\.\d+(?:-alfa)?\.zip', f'agendamentos-v{versao}.zip')
 
     rodar(sys.executable, 'manage.py', 'test', 'agendamentos', '--settings=core.settings.test')
 

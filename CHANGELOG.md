@@ -6,16 +6,32 @@ O projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/):
 A comparação completa com o projeto original, incluindo as correções feitas
 antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 
-## [2.53.0] - 2026-10-29
+**Fase alfa.** O sistema ainda está em teste, por isso as versões começam com 0 e terminam
+com `-alfa`. Até a 0.53.0-alfa os números eram outros; as tags foram refeitas com os novos,
+mas as mensagens antigas dos commits ainda citam os números de antes:
+
+| Antes | Agora |
+|---|---|
+| 1.0.0 | 0.0.1-alfa |
+| 2.0.0 | 0.0.2-alfa |
+| 2.0.1 | 0.0.3-alfa |
+| 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
+
+## [0.54.0-alfa] - 2026-10-29
 
 ### Alterado
-- **Novidades no rodapé:** o link saiu do menu com o nome da pessoa e foi para o rodapé de todas as páginas, com o número da versão ("Novidades · versão 2.53.0") e o ponto vermelho quando há novidade não vista.
+- **Numeração da fase alfa:** todas as versões foram renumeradas (tabela acima) no CHANGELOG, na página Novidades, no rodapé, nos documentos e nas tags do GitHub. O script de entrega aceita o formato `0.X.Y-alfa`.
+
+## [0.53.0-alfa] - 2026-10-29
+
+### Alterado
+- **Novidades no rodapé:** o link saiu do menu com o nome da pessoa e foi para o rodapé de todas as páginas, com o número da versão ("Novidades · versão 0.53.0-alfa") e o ponto vermelho quando há novidade não vista.
 - **FESFX no lugar de CSFX** em todos os textos: título das abas, rodapés, e-mails, convite de calendário, Modo TV, placa do QR code, administração e documentação. Os endereços de e-mail (`@csfx.com.br`) e o nome do repositório não mudaram.
 
 ### Adicionado
-- **Todas as versões** no fim da página Novidades: uma linha simples para cada versão, da 1.0.0 até a atual (lista `VERSOES` em `agendamentos/novidades.py`; um teste avisa quando falta a versão nova).
+- **Todas as versões** no fim da página Novidades: uma linha simples para cada versão, da 0.0.1-alfa até a atual (lista `VERSOES` em `agendamentos/novidades.py`; um teste avisa quando falta a versão nova).
 
-## [2.52.0] - 2026-10-29
+## [0.52.0-alfa] - 2026-10-29
 
 ### Adicionado
 - **Página Novidades** (menu com o nome da pessoa): o que mudou no sistema, em linguagem simples, da mais nova para a mais antiga. Cada pessoa vê só o que vale para o seu papel. Um ponto no menu avisa quando há novidade ainda não vista.
@@ -29,7 +45,7 @@ antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 ### Para publicar
 - Migração **0034**. Antes de mexer no banco, ela confere se há horário com mais de uma reserva; se houver, para sem apagar nada e lista quais são.
 
-## [2.51.0] - 2026-10-28
+## [0.51.0-alfa] - 2026-10-28
 
 ### Alterado
 - **Segmento por extenso nos relatórios:** no gráfico "Por segmento", no filtro dos Relatórios, na coluna do PDF e na planilha (CSV), aparecem **Ensino Fundamental 1**, **Ensino Fundamental 2** e **Ensino Médio** em vez de EF I, EF II e EM. As etiquetas curtas continuam nas outras telas. O cabeçalho do PDF também mostra o segmento e a turma filtrados.
@@ -40,7 +56,7 @@ antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 ### Para publicar
 - Migração **0033**: o campo novo, já preenchido para EF I, EF II e EM.
 
-## [2.50.1] - 2026-10-28
+## [0.50.1-alfa] - 2026-10-28
 
 ### Corrigido
 - **Nome do ambiente nas mensagens:** com nomes femininos, os textos ficavam errados ("Guardamos um horário para você no Sala Invertida", "do Sala Invertida"). Agora as frases servem para qualquer nome: "Guardamos um horário para você: Sala Invertida". Vale nos e-mails da lista de espera, no card do horário guardado, no aviso do "Avise-me", no card Hoje, no resumo do mês, na placa do QR da porta e no aviso de turma em dois lugares.
@@ -53,7 +69,7 @@ antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
   - quem cancela a própria reserva não recebe o horário de volta;
   - faltando menos de 15 minutos para a aula, todos da fila são avisados de uma vez.
 
-## [2.50.0] - 2026-10-28
+## [0.50.0-alfa] - 2026-10-28
 
 ### Removido
 - **Troca de horário entre professores:** saíram o link "Propor troca" da Agenda (grade e clássica), a página do pedido, o card "Trocas de horário" da página Reservas, os e-mails de pedido, aceite e recusa, e o item do sininho. As trocas que já aconteceram continuam no histórico de cada reserva ("Trocada com outro professor").
@@ -61,7 +77,7 @@ antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 ### Para publicar
 - Migração **0032**: apaga a tabela de pedidos de troca. Faça o backup antes.
 
-## [2.49.0] - 2026-10-28
+## [0.49.0-alfa] - 2026-10-28
 
 ### Alterado
 - **Reserva durante a aula fecha faltando 15 minutos para terminar:** com "bloquear o horário quando a aula começa" desmarcado em Configurações, o horário de hoje aceitava reserva até o fim da aula. Agora aceita só até **15 minutos antes do fim**. Vale na grade da Agenda, nos horários da nova reserva e na conferência do servidor, que explica o motivo se alguém tentar. Com a opção marcada, continua fechando quando a aula começa.
@@ -69,7 +85,7 @@ antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 ### Adicionado
 - **Excluir no card de edição:** a janela "Editar reserva" (página Reservas) e a página de edição ganharam o botão **Excluir reserva**, que funciona como a exclusão da lista: exclui na hora com **Desfazer** e, numa série, pergunta se as seguintes vão junto. Pela página de edição, depois de excluir, volta para a tela de onde a pessoa veio. No celular, o botão fica numa linha própria no rodapé da janela.
 
-## [2.48.2] - 2026-10-28
+## [0.48.2-alfa] - 2026-10-28
 
 ### Corrigido
 - **Sininho e título da aba com o mesmo número:** com 1 horário guardado e 3 aulas para confirmar, o título dizia "(4)" e o sininho "2", porque o sininho contava as linhas da lista. Agora os dois contam cada aula para confirmar.
@@ -84,7 +100,7 @@ antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
   - **Dia sem aula.**
   - O sistema não avisa quando o dia está fechado e segura as ações de quem tem uso para confirmar, como esperado.
 
-## [2.48.1] - 2026-10-28
+## [0.48.1-alfa] - 2026-10-28
 
 ### Corrigido
 - Agenda: o botão **Imprimir** tinha borda e fundo de botão comum; agora tem o mesmo visual do link "Modo TV" ao lado.
@@ -92,7 +108,7 @@ antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 ### Conferido
 - Simulação com as configurações de produção (`DEBUG` desligado, SQLite, WhiteNoise, cookies seguros e cache no banco), com dados de demonstração. O roteiro passou por 60 ações de professor e de administrador, todas funcionando, entre elas: reservar com vários horários, editar, arrastar, excluir e desfazer, "Usei", lista de espera, troca de horário, exportações, Configurações, computadores, contas, série semanal, ação em lote, dia sem aula, "Ver como", backup, copiar turmas e a tarefa diária.
 
-## [2.48.0] - 2026-10-27
+## [0.48.0-alfa] - 2026-10-27
 
 ### Adicionado
 - **Nova reserva com horários em botões:** os horários do dia aparecem como botões por turno (livres em verde, ocupados riscados, encerrados apagados). O primeiro toque escolhe; os seguintes acrescentam ou tiram horários.
@@ -110,13 +126,13 @@ antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 - **Tour de boas-vindas** no primeiro acesso de quem reserva: 4 balões (Agenda, nova reserva, busca, avisos). Dá para pular e rever pela janela de atalhos ("?").
 - **Páginas de erro:** atalhos para Agenda, Calendário, Histórico e Meu perfil para quem está logado; o botão principal agora diz "Ir para Reservas".
 
-## [2.47.1] - 2026-10-27
+## [0.47.1-alfa] - 2026-10-27
 
 ### Alterado
 - **Busca e filtros sem recarregar a página:** ao digitar na busca (ou trocar uma opção), só a lista de resultados é atualizada. Antes, a página inteira recarregava a cada pausa na digitação. Vale para Reservas, Histórico, Usuários, Turmas e Alterações de reservas. O campo continua com o foco, o endereço acompanha a busca, sem filtros vazios, e os botões "Buscar"/"Filtrar" e o Enter também atualizam no lugar.
 - "Carregar mais" e a seleção em lote da página Reservas continuam funcionando depois de uma busca.
 
-## [2.47.0] - 2026-10-27
+## [0.47.0-alfa] - 2026-10-27
 
 ### Adicionado
 - **Celular**
@@ -138,7 +154,7 @@ antes do versionamento, está em [docs/ALTERACOES.md](docs/ALTERACOES.md).
 - **Página Reservas:** o card "Hoje" e "Confirme o uso" vêm antes dos números.
 - **Telas vazias** com o próximo passo: "Limpar filtros", "+ Novo usuário", "+ Nova turma", "Ver o mês atual" etc.
 
-## [2.46.1] - 2026-10-27
+## [0.46.1-alfa] - 2026-10-27
 
 ### Corrigido
 Revisão da interface. Foram abertas mais de 600 páginas com os quatro papéis, conferidos erros de JavaScript e páginas mais largas que a tela, no computador e no celular.
@@ -152,7 +168,7 @@ Revisão da interface. Foram abertas mais de 600 páginas com os quatro papéis,
 - **Calendário:** o mês nos detalhes do dia saía com maiúscula ("27 de Outubro"); agora sai "27 de outubro".
 - Atalhos de teclado da página Reservas: protegidos contra um erro quando a tecla não vem de um elemento da página.
 
-## [2.46.0] - 2026-10-27
+## [0.46.0-alfa] - 2026-10-27
 
 ### Adicionado
 - **Alto contraste e letra maior:** no menu com o nome da pessoa (topo) e em Meu perfil → Leitura.
@@ -160,28 +176,28 @@ Revisão da interface. Foram abertas mais de 600 páginas com os quatro papéis,
   - **Tamanho da letra:** normal, grande (+12,5%) ou maior (+25%); botões e espaços crescem junto.
   - A escolha fica guardada no navegador e vale em todas as páginas, inclusive login, página pública e Modo TV. Quem já pediu mais contraste no sistema do computador ou celular já abre com o alto contraste.
 
-## [2.45.3] - 2026-10-27
+## [0.45.3-alfa] - 2026-10-27
 
 ### Corrigido
 - **Abas de Configurações** (Regras, Ambientes, Dias sem aula, Alterações de reservas, Backup e administração): não quebram mais em duas linhas. Viraram uma barra de abas numa linha só, com a aba atual sublinhada. No celular, a barra rola de lado e já abre mostrando a aba atual.
 
-## [2.45.2] - 2026-10-27
+## [0.45.2-alfa] - 2026-10-27
 
 ### Alterado
 - **Transição suave entre páginas:** ao trocar de tela, a página antiga esmaece e a nova entra subindo um pouco, enquanto o menu do topo fica parado. Usa a transição do próprio navegador (Chrome e Edge 126+, Safari 18.2+); nos outros, a página só troca, como antes. Com "reduzir movimento" ligado no sistema, não há transição.
 
-## [2.45.1] - 2026-10-27
+## [0.45.1-alfa] - 2026-10-27
 
 ### Alterado
 - **Aparência das mensagens do rodapé:** cartão na cor da página (claro ou escuro) com sombra, faixa lateral e ícone na cor do tipo (✓ sucesso, ✕ erro, ! atenção, i aviso), um título curto ("Pronto", "Não deu certo", "Atenção", "Aviso") e entrada deslizando de baixo. As que somem sozinhas mostram uma barra fina com o tempo restante, que para enquanto o mouse está em cima. No celular ocupam a largura da tela.
 
-## [2.45.0] - 2026-10-27
+## [0.45.0-alfa] - 2026-10-27
 
 ### Alterado
 - **A página não volta mais para o topo depois de uma ação** (salvar, excluir, marcar uso, aceitar troca etc.): quando a ação volta para a mesma página, ela abre no mesmo ponto em que a pessoa estava.
 - **Mensagens no rodapé da tela:** o aviso da ação ("Reserva excluída", "Configurações salvas"...) aparece fixo no rodapé, por cima da página, em vez de no topo. Os de sucesso e informação somem sozinhos em 6 segundos (param enquanto o mouse está em cima); os de erro e atenção, e os que têm botão (como "Desfazer"), ficam até a pessoa fechar. Os avisos fixos de cada página (ex.: dia fechado na Agenda) continuam no lugar.
 
-## [2.44.0] - 2026-10-27
+## [0.44.0-alfa] - 2026-10-27
 
 ### Alterado
 - **Professor ligado a turmas, não mais a segmentos:** o professor (ou a coordenação) vê na nova reserva só as turmas ligadas a ele. Sem nenhuma, continua vendo todas. O vínculo é feito em dois lugares, e mudar num muda no outro:
@@ -191,9 +207,9 @@ Revisão da interface. Foram abertas mais de 600 páginas com os quatro papéis,
 - **Copiar turmas** (virada do ano) leva junto os professores de cada turma. Se nenhuma turma ligada à pessoa estiver ativa no ano atual, ela vê todas, para não ficar sem poder reservar.
 
 ### Para publicar
-- Migração **0031**: troca o vínculo por segmento (da 2.43.0) pelo vínculo por turma. Quem estava ligado a um segmento passa a estar ligado às turmas ativas dele. Faça o backup antes.
+- Migração **0031**: troca o vínculo por segmento (da 0.43.0-alfa) pelo vínculo por turma. Quem estava ligado a um segmento passa a estar ligado às turmas ativas dele. Faça o backup antes.
 
-## [2.43.0] - 2026-10-27
+## [0.43.0-alfa] - 2026-10-27
 
 ### Adicionado
 - **Professor ligado a segmentos:** em Usuários → Editar, o administrador marca um ou mais segmentos da pessoa (EF I, EF II, EM...). Na nova reserva ela vê só as turmas desses segmentos, e o sistema recusa ao salvar uma turma de outro segmento. Sem nenhum segmento marcado, continua vendo todas. Na edição, a turma que a reserva já tinha continua aceita. Vale para professores e coordenação; o administrador vê todas, inclusive quando reserva em nome de outra pessoa.
@@ -202,7 +218,7 @@ Revisão da interface. Foram abertas mais de 600 páginas com os quatro papéis,
 ### Para publicar
 - Migração **0030**: a ligação entre a conta e os segmentos. Faça o backup antes.
 
-## [2.42.0] - 2026-10-27
+## [0.42.0-alfa] - 2026-10-27
 
 ### Adicionado
 - **Comando `importar_professores`:** cadastra os professores a partir de um arquivo de texto, um por linha (só o nome ou "nome; e-mail"). Arruma o nome (Ana Maria de Souza), coloca no grupo Professores e não duplica: rodar de novo atualiza, e com o e-mail certo troca o provisório. Quem vem sem e-mail ganha um provisório (`...@email-pendente.invalid`, que não recebe nada) e só entra depois que o administrador colocar o e-mail em Usuários. Nenhum e-mail é enviado. `--mostrar` só mostra o que faria.
@@ -211,7 +227,7 @@ Revisão da interface. Foram abertas mais de 600 páginas com os quatro papéis,
 ### Para publicar
 - Sem migração. Para cadastrar os professores no site: envie o arquivo com os nomes ao PythonAnywhere e rode `python manage.py importar_professores professores.txt` (backup antes). O arquivo tem dados pessoais: não coloque no git.
 
-## [2.41.0] - 2026-10-27
+## [0.41.0-alfa] - 2026-10-27
 
 ### Adicionado
 - **Troca de horário entre professores:** na Agenda, o horário reservado por outro professor tem o link **Propor troca**. O professor escolhe uma reserva sua para oferecer (as do mesmo dia primeiro) e pode deixar um recado; o outro recebe um e-mail e vê o pedido na página Reservas, com **Aceitar** e **Recusar**. Aceita, as duas reservas trocam de dia, horário e ambiente na hora; cada uma continua com a turma e a aula dela, e a troca entra no histórico das duas. Quem propõe não vê o nome do outro antes (o professor continua vendo só "Reservado"). Só ambientes comuns, aulas que ainda não começaram e uma reserva em um pedido aberto por vez. O pedido deixa de valer se uma das reservas mudar, for excluída ou trocada em outro pedido. Se a turma ou o professor já estiver em outro ambiente no horário novo, o sistema pede "Propor mesmo assim".
@@ -221,7 +237,7 @@ Revisão da interface. Foram abertas mais de 600 páginas com os quatro papéis,
 - Migração **0029**: pedidos de troca, a lista de computadores dos ambientes e os dois campos novos das Configurações. Faça o backup antes.
 - Para ligar os computadores, crie a `WOL_CHAVE` no `.env` (opcional; sem ela, o endereço da API não existe).
 
-## [2.40.0] - 2026-10-27
+## [0.40.0-alfa] - 2026-10-27
 
 ### Adicionado
 - **Configurações → Regras → Uso e lista de espera:** liga ou desliga a confirmação de uso obrigatória ao entrar e muda o **prazo da lista de espera** (de 15 a 240 minutos; padrão 1 hora). Enquanto a tela nunca foi salva, valem `CONFIRMAR_USO_NO_LOGIN` e `PRAZO_LISTA_ESPERA` do `.env`.
@@ -235,18 +251,18 @@ Revisão da interface. Foram abertas mais de 600 páginas com os quatro papéis,
 - Dependência nova: **segno** (gera o QR code; só Python, sem outras dependências). O `pip install -r requirements.txt` do guia já instala.
 - Migração **0028**: os dois campos novos das Configurações. Faça o backup antes.
 
-## [2.39.1] - 2026-10-27
+## [0.39.1-alfa] - 2026-10-27
 
 ### Alterado
 - A confirmação de uso obrigatória virou um **card** por cima da página, em vez de uma página separada. O card não fecha até todas as aulas serem respondidas; cada resposta some da lista sem recarregar, e ele desaparece quando termina. Enquanto está aberto, nada mais é salvo (reservar, excluir etc. esperam as respostas).
 
-## [2.39.0] - 2026-10-27
+## [0.39.0-alfa] - 2026-10-27
 
 ### Adicionado
 - **Confirmação de uso obrigatória ao entrar.** Quem entra no sistema com aulas suas já terminadas nos últimos 14 dias, sem "Usei" ou "Não usei", vai direto para a tela **Confirme o uso** e só segue depois de responder todas (há o botão "Marcar todas como Usei"). Depois de responder, volta para a página que ia abrir.
 - Vale uma vez por login: uma aula que termina com a pessoa já dentro do sistema não bloqueia nada. O modo "Ver como" não é cobrado. Para desligar, use `CONFIRMAR_USO_NO_LOGIN=False` no `.env`.
 
-## [2.38.0] - 2026-10-23
+## [0.38.0-alfa] - 2026-10-23
 
 ### Adicionado
 - **Usei / Não usei.** Depois que a aula começa, o professor marca se usou o ambiente. A página Reservas mostra o card **Confirme o uso** com as aulas dos últimos 14 dias sem resposta. O Histórico ganhou a coluna e o filtro **Uso**, e os Relatórios mostram usadas, não usadas, sem resposta e a **taxa de uso**. A coordenação e o administrador podem marcar por qualquer professor.
@@ -259,18 +275,18 @@ Revisão da interface. Foram abertas mais de 600 páginas com os quatro papéis,
 ### Para publicar
 - Migração **0027**: campos novos e a tabela da lista de espera. A regra do banco "uma reserva por horário" passa a valer por vaga; nos ambientes comuns a vaga é sempre 1, então continua igual. Faça o backup antes.
 
-## [2.37.0] - 2026-10-22
+## [0.37.0-alfa] - 2026-10-22
 
 ### Adicionado
 - **Saudação na tela inicial:** o título de Reservas agora diz "Olá, Ana! Bom dia." (Bom dia das 5h às 11h59, Boa tarde das 12h às 17h59 e Boa noite no resto), com o primeiro nome da pessoa. Sem nome cadastrado, usa a parte do e-mail antes do @.
 - "Minhas reservas" ou "Reservas da escola" passou para a linha de baixo, em negrito.
 
-## [2.36.1] - 2026-10-22
+## [0.36.1-alfa] - 2026-10-22
 
 ### Melhorado
 - **Reservas:** "Meus/Todos", "+ Nova reserva" e o menu de ações ficam sempre na mesma linha, também no celular. O botão "⋯ Mais" virou só o ícone de três pontos (com a dica "Mais ações"), no fim da linha. Em telas muito estreitas o botão aparece como "+ Nova".
 
-## [2.36.0] - 2026-10-22
+## [0.36.0-alfa] - 2026-10-22
 
 ### Melhorado (celular)
 - **Tabelas viram cartões** no celular (Usuários, Grupos, Turmas, Segmentos, Ambientes, Dias sem aula, Histórico, Alterações e a visão Lista de Reservas): cada linha vira um bloco com o nome da coluna à esquerda, sem rolar para o lado.
@@ -282,18 +298,18 @@ Revisão da interface. Foram abertas mais de 600 páginas com os quatro papéis,
 - **Topo** cabe numa linha mesmo em telas de 320 px; margens da página um pouco menores.
 - **Modo TV no celular:** topo em duas linhas e grade com letras menores, sem rolar para o lado.
 
-## [2.35.2] - 2026-10-22
+## [0.35.2-alfa] - 2026-10-22
 
 ### Corrigido
 - **Barra de reservas marcadas** (Reservas, administrador): o botão "Passar" caía para a linha de baixo. Agora "Passar para", a lista de professores e o botão ficam juntos, numa linha só.
 
-## [2.35.1] - 2026-10-22
+## [0.35.1-alfa] - 2026-10-22
 
 ### Adicionado
 - **Modo TV (Painel): botão "← Voltar"** ao lado de "Tela cheia", que leva de volta à Agenda normal e sai da tela cheia.
 - O topo do painel (data, hora e botões) fica fixo, então os botões continuam à vista depois que a tela rola até o horário de agora.
 
-## [2.35.0] - 2026-10-22
+## [0.35.0-alfa] - 2026-10-22
 
 ### Adicionado
 - **Número de cada reserva** (#245), o mesmo número interno do banco de dados. Aparece nos cards e na lista de Reservas, no Histórico, nas Alterações de reservas e na edição.
@@ -304,7 +320,7 @@ Revisão da interface. Foram abertas mais de 600 páginas com os quatro papéis,
 ### Para publicar
 - Migração **0026**: acrescenta o número ao histórico e preenche as linhas que já existem (as de reservas excluídas antes desta versão ficam sem número). Faça o backup antes.
 
-## [2.34.0] - 2026-10-22
+## [0.34.0-alfa] - 2026-10-22
 
 ### Adicionado
 - **Filtros no Histórico**:
@@ -314,17 +330,17 @@ Revisão da interface. Foram abertas mais de 600 páginas com os quatro papéis,
   - professor (só para a coordenação e o administrador).
 - A página mostra quantas reservas foram encontradas e tem o botão "Limpar".
 
-## [2.33.2] - 2026-10-22
+## [0.33.2-alfa] - 2026-10-22
 
 ### Corrigido
-- Agenda: o horário livre com a aula já começada voltou a mostrar "em andamento" embaixo de "Livre", pequeno e em cinza. Desde a 2.32.3 aparecia colado ("Livreem andamento"), porque o estilo tinha saído junto com a limpeza do card Hoje.
+- Agenda: o horário livre com a aula já começada voltou a mostrar "em andamento" embaixo de "Livre", pequeno e em cinza. Desde a 0.32.3-alfa aparecia colado ("Livreem andamento"), porque o estilo tinha saído junto com a limpeza do card Hoje.
 
-## [2.33.1] - 2026-10-22
+## [0.33.1-alfa] - 2026-10-22
 
 ### Alterado
 - Agenda (Grade): a célula de cada reserva mostra a **aula** numa terceira linha, menor e em cinza, abaixo da turma e do professor. Vale para quem já vê os detalhes (coordenação, administrador e o próprio professor); para o professor, as reservas dos colegas continuam como "Reservado".
 
-## [2.33.0] - 2026-10-22
+## [0.33.0-alfa] - 2026-10-22
 
 ### Regras decididas com a coordenação (docs/REGRAS.md)
 - A **coordenação reserva** sempre, mesmo sem estar no grupo Professores.
@@ -347,18 +363,18 @@ Revisão da interface. Foram abertas mais de 600 páginas com os quatro papéis,
 ### Para publicar
 - Migração **0025** (só campos novos, sem mexer nos dados).
 
-## [2.32.5] - 2026-10-22
+## [0.32.5-alfa] - 2026-10-22
 
 ### Alterado
 - Página Reservas: mais espaço entre os dias ("Amanhã · sexta-feira…" não cola mais na lista de cima) e nas linhas da visão em lista.
 - Visão em lista: as colunas têm largura fixa, então ficam alinhadas de um dia para o outro.
 
-## [2.32.4] - 2026-10-22
+## [0.32.4-alfa] - 2026-10-22
 
 ### Alterado
 - Card Hoje: os links viraram rótulos arredondados. "Agenda ›" em cada ambiente e "Agenda completa ›" no topo têm uma setinha e fundo azul claro ao passar o mouse; "Avise-me" tem contorno azul e sininho, e fica verde quando o aviso está ligado.
 
-## [2.32.3] - 2026-10-22
+## [0.32.3-alfa] - 2026-10-22
 
 ### Alterado
 - **Card Hoje mais enxuto**:
@@ -368,17 +384,17 @@ Revisão da interface. Foram abertas mais de 600 páginas com os quatro papéis,
   - ambientes sem borda, sobre um fundo suave.
 - Para leitores de tela, as frases completas continuam ("Sem horários disponíveis no turno (Matutino)", "Horários disponíveis hoje").
 
-## [2.32.2] - 2026-10-21
+## [0.32.2-alfa] - 2026-10-21
 
 ### Alterado
 - Agenda: a reserva da própria pessoa diz **"Você"** no lugar de "Sua reserva" (Grade) e **"Ocupado · você"** no lugar de "Ocupado · sua" (Clássica).
 
-## [2.32.1] - 2026-10-21
+## [0.32.1-alfa] - 2026-10-21
 
 ### Alterado
 - Agenda: as reservas da própria pessoa ficam em **negrito**, para achar rápido. Na Grade, a célula "Sua reserva"; na Clássica, o bloco "Ocupado · sua", com Prof., Turma e Aula em negrito e borda azul.
 
-## [2.32.0] - 2026-10-21
+## [0.32.0-alfa] - 2026-10-21
 
 ### Adicionado
 - **Agenda clássica**: na Agenda, o botão **Grade | Clássica** mostra o dia como a planilha antiga do Google Sheets. É um ambiente por vez (começa no Laboratório), com os turnos em colunas (Matutino, Vespertino e, se ligado, Noturno). Cada horário traz **Ocupado/Livre** e **Prof.**, **Turma** e **Aula**.
@@ -387,47 +403,47 @@ Revisão da interface. Foram abertas mais de 600 páginas com os quatro papéis,
   - Para o professor, as reservas dos colegas continuam aparecendo só como "Reservado".
   - A escolha entre Grade e Clássica fica guardada.
 
-## [2.31.8] - 2026-10-21
+## [0.31.8-alfa] - 2026-10-21
 
 ### Alterado
 - Agenda (e a página sem login): a lista "Todos os ambientes" fica na mesma linha da data, à direita de "Hoje". No celular, desce para a linha de baixo quando não cabe.
 
-## [2.31.7] - 2026-10-21
+## [0.31.7-alfa] - 2026-10-21
 
 ### Alterado
 - **Alterações de reservas** virou uma aba de **Configurações** para o administrador (Regras · Dias sem aula · Alterações de reservas · Backup e administração) e saiu do menu dele. A coordenação, que não tem Configurações, continua com o item no menu.
 
-## [2.31.6] - 2026-10-21
+## [0.31.6-alfa] - 2026-10-21
 
 ### Alterado
 - Card Hoje: o link "Ver na agenda" de cada ambiente virou o botão **Ver agenda**, do mesmo tamanho do "Avise-me se liberar", e os dois cabem numa linha.
 
-## [2.31.5] - 2026-10-21
+## [0.31.5-alfa] - 2026-10-21
 
 ### Alterado
 - Configurações ganhou a aba **Backup e administração** (ao lado de Regras e Dias sem aula), com "Baixar backup" e "Abrir administração". O cartão saiu do fim da aba Regras.
 
-## [2.31.4] - 2026-10-21
+## [0.31.4-alfa] - 2026-10-21
 
 ### Alterado
 - **Dias sem aula** agora fica dentro de **Configurações**, numa aba ao lado de "Regras" (como Usuários e Grupos). O item saiu do menu do usuário; o endereço continua o mesmo. O formulário de marcar dias foi reorganizado em duas colunas.
 
-## [2.31.3] - 2026-10-21
+## [0.31.3-alfa] - 2026-10-21
 
 ### Alterado
 - "Baixar backup" e "Administração (avançado)" saíram do menu do usuário (e o backup, da tela Usuários) e foram para **Configurações**, num cartão "Backup e administração" com uma explicação de cada um.
 
-## [2.31.2] - 2026-10-21
+## [0.31.2-alfa] - 2026-10-21
 
 ### Alterado
 - Meu perfil: os campos de senha saíram da página. Agora há um cartão "Senha" com o botão **Alterar senha**, que abre uma janela com os campos. Se a senha atual estiver errada ou as novas não baterem, a janela volta aberta com o erro.
 
-## [2.31.1] - 2026-10-21
+## [0.31.1-alfa] - 2026-10-21
 
 ### Alterado
 - Card Hoje: o "Avise-me se liberar" foi para o rodapé de cada ambiente, no canto direito, ao lado de "Ver na agenda". Com mais de um turno cheio, cada botão diz o turno.
 
-## [2.31.0] - 2026-10-21
+## [0.31.0-alfa] - 2026-10-21
 
 ### Alterado (página Reservas)
 - **Lista separada por dia**: "Hoje · quarta-feira, 21/10 · 6 reservas", "Amanhã" e assim por diante; o card não repete mais a data.
@@ -441,7 +457,7 @@ Revisão da interface. Foram abertas mais de 600 páginas com os quatro papéis,
 - **Ações em lote** (administrador): marcar várias reservas e excluir (com Desfazer) ou passar para outro professor de uma vez.
 - **Atalhos de teclado**: **N** abre a nova reserva e **/** vai para a busca.
 
-## [2.30.0] - 2026-10-21
+## [0.30.0-alfa] - 2026-10-21
 
 ### Alterado
 - **Animações** curtas e discretas:
@@ -453,18 +469,18 @@ Revisão da interface. Foram abertas mais de 600 páginas com os quatro papéis,
   - na troca de tema claro/escuro, as cores mudam aos poucos.
 - Quem ativou "reduzir movimento" no computador ou no celular não vê nenhuma animação.
 
-## [2.29.1] - 2026-10-21
+## [0.29.1-alfa] - 2026-10-21
 
 ### Alterado
 - Cards de Próximas reservas: o "Excluir" virou um **ícone de lixeira** em vermelho, à esquerda (com a dica e o nome "Excluir reserva" para leitores de tela). A confirmação antes de excluir continua igual.
 
-## [2.29.0] - 2026-10-21
+## [0.29.0-alfa] - 2026-10-21
 
 ### Alterado
 - **Editar na própria página**: em Reservas, o "Editar" de cada card abre a reserva numa janela ali mesmo, em vez de ir para outra página. Salvou, a lista se atualiza com a mensagem "Agendamento atualizado"; se faltar algo, o erro aparece na janela, junto do campo. O histórico da reserva fica num item recolhido no fim da janela.
   - Ctrl+clique (ou se o JavaScript falhar) ainda abre a página de edição, que continua existindo para a Agenda e os links antigos.
 
-## [2.28.0] - 2026-10-21
+## [0.28.0-alfa] - 2026-10-21
 
 ### Alterado
 - **Cards de Próximas reservas** com novo visual:
@@ -474,27 +490,27 @@ Revisão da interface. Foram abertas mais de 600 páginas com os quatro papéis,
   - turma na cor do segmento;
   - botões num rodapé de uma linha só: "Excluir" em texto vermelho à esquerda, "Calendário" virou um ícone, e Editar e Repetir ficam à direita.
 
-## [2.27.4] - 2026-10-21
+## [0.27.4-alfa] - 2026-10-21
 
 ### Corrigido
 - Card "Hoje": trocar o ambiente na lista reabria a janela de nova reserva quando a página tinha sido aberta por um horário do card (o endereço guardava `novo=1`). Agora a troca mantém só os filtros e a página da lista, e o "Avise-me se liberar" também volta sem reabrir a janela.
 
-## [2.27.3] - 2026-10-21
+## [0.27.3-alfa] - 2026-10-21
 
 ### Adicionado
 - Dados de exemplo: `python manage.py popular_demo --realista` enche o mês atual como numa escola de verdade. O laboratório é o mais disputado (cerca de 80% de chance por horário), depois a sala invertida (45%) e o anfiteatro (25%). A manhã tem mais procura que a tarde, a sexta um pouco menos e o sábado quase nada, e os dias mais distantes têm menos reservas. Cada ambiente recebe aulas típicas dele, e alguns professores reservam bem mais que outros.
 
-## [2.27.2] - 2026-10-21
+## [0.27.2-alfa] - 2026-10-21
 
 ### Adicionado
 - Dados de exemplo: `python manage.py popular_demo --ocupacao 70` completa o mês atual até 70% (ou a porcentagem pedida) dos horários de aula em cada ambiente e turno, pela mesma conta da Ocupação em Relatórios. Rodar de novo não passa do alvo, e `--limpar` apaga tudo.
 
-## [2.27.1] - 2026-10-21
+## [0.27.1-alfa] - 2026-10-21
 
 ### Alterado
 - Dados de exemplo (`python manage.py popular_demo`): agora são 12 professores e 80 reservas por padrão, com o total exato pedido em `--quantidade`. Usam só as turmas oficiais do ano (antes inventavam turmas como "3º A"), os horários em uso e os dias de aula, sem feriados, recessos e ambientes bloqueados. O laboratório, a manhã e a tarde são os mais procurados, como na escola.
 
-## [2.27.0] - 2026-10-21
+## [0.27.0-alfa] - 2026-10-21
 
 ### Adicionado
 - **Ver como**: o administrador vê o sistema como outra pessoa, para conferir o que cada papel enxerga. O botão fica na lista de **Usuários** e na tela de edição de cada um.
@@ -502,17 +518,17 @@ Revisão da interface. Foram abertas mais de 600 páginas com os quatro papéis,
   - É só visualização: reservar, editar, excluir ou salvar qualquer coisa é recusado com um aviso.
   - Não vale para outras contas de administrador nem para contas desativadas.
 
-## [2.26.2] - 2026-10-21
+## [0.26.2-alfa] - 2026-10-21
 
 ### Alterado
 - Agenda e página sem login: o "em andamento" saiu da coluna do horário e virou um texto pequeno, em cinza, embaixo de "Livre". No card Hoje, o "em andamento" também ficou em cinza.
 
-## [2.26.1] - 2026-10-21
+## [0.26.1-alfa] - 2026-10-21
 
 ### Alterado
 - Com "bloquear o horário quando a aula começa" desligado em Configurações, o horário de hoje cuja aula já começou continua aceitando reserva até terminar, mas agora aparece **"em andamento"** (em laranja) no card Hoje, na Agenda e na página sem login.
 
-## [2.26.0] - 2026-10-21
+## [0.26.0-alfa] - 2026-10-21
 
 ### Adicionado
 - **Bloquear um ambiente só** (ex.: laboratório em manutenção): a tela **Dias sem aula** ganhou o campo **Ambiente**. Vazio, fecha a escola toda, como antes. Com um ambiente, só ele fica **Indisponível** na Agenda, na página sem login, na nova reserva e no card Hoje; nas séries, o dia bloqueado vira conflito que dá para pular.
@@ -535,27 +551,27 @@ Revisão da interface. Foram abertas mais de 600 páginas com os quatro papéis,
 ### Para publicar
 - Migração **0024** (sem mexer nos dados que já existem). Depois de publicar, crie a **tarefa diária** na aba Tasks e acrescente `SITE_URL`, `ADMINS` e `BACKUP_PASTA` ao `.env` (veja o guia de publicação).
 
-## [2.25.4] - 2026-10-21
+## [0.25.4-alfa] - 2026-10-21
 
 ### Alterado
 - Card "Hoje" da página Reservas: "Ver a agenda completa" virou um **botão**, em vez de link em texto.
 
-## [2.25.3] - 2026-10-21
+## [0.25.3-alfa] - 2026-10-21
 
 ### Alterado
 - Cards da lista de reservas: a data mostra só **dia e mês** ("Qua, 21/10 · 10:40 às 11:30"). A data completa, com o ano, aparece ao passar o mouse.
 
-## [2.25.2] - 2026-10-21
+## [0.25.2-alfa] - 2026-10-21
 
 ### Alterado
 - Cards da lista de reservas: o **horário aparece junto da data** no topo ("Qua, 21/10/2026 · 10:40 às 11:30"), e a linha "Horário" de baixo saiu. No celular, o horário passa inteiro para a linha de baixo, sem quebrar no meio.
 
-## [2.25.1] - 2026-10-21
+## [0.25.1-alfa] - 2026-10-21
 
 ### Corrigido
 - Card "Hoje" da página Reservas: o nome do turno (Matutino, Vespertino, Noturno) fica centralizado na etiqueta.
 
-## [2.25.0] - 2026-10-21
+## [0.25.0-alfa] - 2026-10-21
 
 ### Adicionado
 - Página **Reservas**: card **"Hoje · Laboratório de Informática"** com os horários de hoje, turno por turno. Começa no ambiente padrão das Configurações e tem uma lista para trocar de ambiente (os filtros da página continuam valendo).
@@ -568,25 +584,25 @@ Revisão da interface. Foram abertas mais de 600 páginas com os quatro papéis,
 ### Alterado
 - Listas que atualizam a página ao trocar de opção agora funcionam em qualquer tela (o código saiu da Agenda e foi para o arquivo comum).
 
-## [2.24.3] - 2026-10-21
+## [0.24.3-alfa] - 2026-10-21
 
 ### Alterado
 - Calendário: nos dias em que dá para reservar, **o quadro inteiro do dia abre a nova reserva**. O "+" ficou **sem fundo** (só o sinal em azul, no canto) e serve só de indicação; o dia ganha um fundo azul suave ao passar o mouse.
 - As reservas listadas num dia (e o "+N mais") abrem os detalhes do dia. Em dias passados ou fechados, o quadro continua abrindo os detalhes.
 
-## [2.24.2] - 2026-10-21
+## [0.24.2-alfa] - 2026-10-21
 
 ### Alterado
 - No Calendário, o botão de reservar do dia virou um **"+" redondo**, sem texto. A dica ao passar o mouse diz "Reservar neste dia", e leitores de tela continuam ouvindo "Reservar em 23 de Outubro".
 
-## [2.24.1] - 2026-10-21
+## [0.24.1-alfa] - 2026-10-21
 
 ### Adicionado
 - **Reservar pelo Calendário**: ao passar o mouse sobre um dia (ou chegar nele pelo teclado), aparece o botão **"+ Reservar"**, que abre a janela de nova reserva ali mesmo, já com a data do dia e no primeiro horário livre. Depois de salvar, volta para o mesmo mês.
   - Aparece só nos dias em que a pessoa pode reservar: de hoje até o limite de antecedência, com a escola aberta (sem domingos, feriados e recessos).
   - No celular, onde não existe "passar o mouse", o botão fica sempre visível; o painel de detalhes do dia também tem "+ Reservar neste dia".
 
-## [2.24.0] - 2026-10-21
+## [0.24.0-alfa] - 2026-10-21
 
 **Exige `python manage.py migrate`** (migração 0023, só um campo novo nas configurações).
 
@@ -595,27 +611,27 @@ Revisão da interface. Foram abertas mais de 600 páginas com os quatro papéis,
   - As reservas da noite que já existem continuam valendo, aparecem em Reservas e podem ser editadas.
   - Ao desligar, o sistema avisa quantas reservas futuras da noite existem.
 
-## [2.23.4] - 2026-10-21
+## [0.23.4-alfa] - 2026-10-21
 
 ### Alterado
 - No tema escuro, o **logo FESFX fica branco e sem a caixa branca** que aparecia atrás dele (topo das telas, login, cadastro, páginas de erro e horários públicos). No tema claro continua azul, sobre fundo transparente.
 
-## [2.23.3] - 2026-10-21
+## [0.23.3-alfa] - 2026-10-21
 
 ### Alterado
 - O botão do tema claro/escuro usa **ícones desenhados na cor azul do sistema** (lua no tema claro, sol no escuro) em vez de emojis amarelos, que também mudavam de desenho de um computador para outro.
 
-## [2.23.2] - 2026-10-21
+## [0.23.2-alfa] - 2026-10-21
 
 ### Alterado
 - **Criar conta** pede **Nome** e **Sobrenome** em campos separados, lado a lado (no celular, um embaixo do outro), em vez de um único "Nome". Os dois são obrigatórios e o navegador já sugere o preenchimento.
 
-## [2.23.1] - 2026-10-21
+## [0.23.1-alfa] - 2026-10-21
 
 ### Alterado
 - Na tela de login, o acesso aos horários sem login virou um **botão "Ver horários" com ícone de relógio**, de largura inteira, logo abaixo do "Entrar" (antes era um link pequeno no rodapé).
 
-## [2.23.0] - 2026-10-21
+## [0.23.0-alfa] - 2026-10-21
 
 **Exige `python manage.py migrate`** (migração 0022, só um campo novo nas configurações).
 
@@ -628,7 +644,7 @@ Revisão da interface. Foram abertas mais de 600 páginas com os quatro papéis,
 ### Corrigido
 - Teste do "Repetir" que falhava quando a reserva de exemplo caía num domingo.
 
-## [2.22.1] - 2026-10-20
+## [0.22.1-alfa] - 2026-10-20
 
 ### Alterado
 - **Excluir volta a pedir confirmação**: toda exclusão abre a janela "Tem certeza que deseja excluir esta reserva?" com os dados da reserva (na série, com a opção de levar as seguintes). Depois de confirmar, a mensagem continua trazendo **Desfazer** por 10 minutos.
@@ -636,7 +652,7 @@ Revisão da interface. Foram abertas mais de 600 páginas com os quatro papéis,
 ### Corrigido
 - No painel avançado, a descrição de cada alteração no histórico mostrava a hora em UTC (3 horas a mais). As telas do sistema já mostravam a hora certa.
 
-## [2.22.0] - 2026-10-20
+## [0.22.0-alfa] - 2026-10-20
 
 **Exige `python manage.py migrate`** (migrações 0020 e 0021, só tabelas novas).
 
@@ -647,7 +663,7 @@ Revisão da interface. Foram abertas mais de 600 páginas com os quatro papéis,
   - Página **Alterações de reservas** para a coordenação e o administrador, com busca e filtro por ação.
 - **`docs/REGRAS.md`**: as regras do sistema em linguagem da escola, para a coordenação revisar, com as perguntas que ainda precisam de decisão.
 
-## [2.21.0] - 2026-10-20
+## [0.21.0-alfa] - 2026-10-20
 
 Rodada de usabilidade. Não tem migração nova.
 
@@ -668,9 +684,9 @@ Rodada de usabilidade. Não tem migração nova.
 - Ao reabrir a janela de reserva (Cancelar ou clique na grade), a turma voltava para "Escolha a turma" em vez da que veio preenchida.
 - Com o filtro de segmento, o botão Filtrar de Reservas e dos Relatórios caía para uma segunda linha.
 
-## [2.20.0] - 2026-10-20
+## [0.20.0-alfa] - 2026-10-20
 
-Rodada de melhorias a partir de uma revisão. **Exige `python manage.py migrate`** (migrações 0018 e 0019). Para quem ainda está na 2.10 ou antes, o passo a passo com backup está em `docs/PUBLICAR_PYTHONANYWHERE.md` ("Atualizar da 2.10 para a 2.20").
+Rodada de melhorias a partir de uma revisão. **Exige `python manage.py migrate`** (migrações 0018 e 0019). Para quem ainda está na 0.10 ou antes, o passo a passo com backup está em `docs/PUBLICAR_PYTHONANYWHERE.md` ("Atualizar da 0.10 para a 0.20").
 
 ### Adicionado
 - **Dias sem aula** (menu do administrador): marcar feriados, recessos e férias, um dia ou um período (os domingos já são fechados). Nesses dias a Disponibilidade e o Calendário mostram "Fechado" com o motivo, a nova reserva é recusada e as séries pulam o dia sem contar. Se já houver reservas nos dias marcados, o sistema avisa (elas não são apagadas).
@@ -688,12 +704,12 @@ Rodada de melhorias a partir de uma revisão. **Exige `python manage.py migrate`
 
 ### Testes
 - 291 testes (cobertura de 97%; o cadastro está em 100%). Os testes de JavaScript (`tests_js/`, com `node --test`) rodam junto quando o Node.js está instalado.
-- A atualização da 2.9.1 para esta versão foi ensaiada numa cópia em SQLite com 81 reservas: nenhuma mudou de turma ou de segmento.
+- A atualização da 0.9.1-alfa para esta versão foi ensaiada numa cópia em SQLite com 81 reservas: nenhuma mudou de turma ou de segmento.
 
 ### Dados de desenvolvimento
 - O banco local de desenvolvimento ficou sem os dados de demonstração (professores "demo_" e as reservas fictícias). Não afeta o site publicado.
 
-## [2.19.2] - 2026-10-20
+## [0.19.2-alfa] - 2026-10-20
 
 Rode `python manage.py migrate` para os nomes serem traduzidos.
 
@@ -701,12 +717,12 @@ Rode `python manage.py migrate` para os nomes serem traduzidos.
 - **Permissões em português** nas telas de grupos (a do sistema e a do painel avançado): "Pode adicionar agendamento", "Pode alterar horário", "Pode excluir turma", "Pode ver segmento", em vez de "Can add agendamento". Vale também para as do Django ("Pode adicionar usuário", "Pode ver grupo"). Os nomes são corrigidos a cada `migrate`, inclusive para modelos novos.
 - Os cadastros têm nome com acento no painel avançado (horário, horários).
 
-## [2.19.1] - 2026-10-20
+## [0.19.1-alfa] - 2026-10-20
 
 ### Alterado
 - Na Disponibilidade, **o professor clica na própria reserva para alterar** (horário, data, ambiente, turma ou aula), como o administrador já fazia com qualquer reserva. Depois de salvar, volta para a mesma grade. Reservas de outras pessoas continuam aparecendo só como "Reservado", e as que já terminaram não podem ser alteradas pela grade.
 
-## [2.19.0] - 2026-10-20
+## [0.19.0-alfa] - 2026-10-20
 
 **Exige `python manage.py migrate`** (migração 0016).
 
@@ -718,7 +734,7 @@ Rode `python manage.py migrate` para os nomes serem traduzidos.
   - **Outros** (segmento novo, etiqueta laranja): INTEGRAL, OUTROS, INFANTIL, SINTESE.
 - As turmas antigas (1º A, 7º B, 1º EM A...) foram **desativadas**: não aparecem mais na nova reserva, mas as reservas já feitas continuam com elas no histórico. Dá para reativar alguma pela tela Turmas e segmentos.
 
-## [2.18.1] - 2026-10-20
+## [0.18.1-alfa] - 2026-10-20
 
 ### Adicionado
 - **Domingo fechado.** A escola não abre aos domingos, e o sistema mostra isso em vermelho:
@@ -728,13 +744,13 @@ Rode `python manage.py migrate` para os nomes serem traduzidos.
   - **Séries diárias** pulam o domingo sem contar como repetição (a opção "Pular sábados e domingos" continua pulando também o sábado).
 - `DIAS_FECHADOS` no `.env` define os dias fechados (0 = segunda ... 6 = domingo; padrão `6`). Ex.: `DIAS_FECHADOS=5,6` fecha sábado e domingo.
 
-## [2.17.0] - 2026-10-20
+## [0.17.0-alfa] - 2026-10-20
 
 ### Alterado
 - **Na Disponibilidade, clicar em "Livre" abre a janela de nova reserva ali mesmo**, já com a data, o ambiente e o horário clicados, em vez de ir para a Agenda. Depois de confirmar, a pessoa continua na mesma grade (mesma data e mesmo filtro de ambiente), já com o horário aparecendo como reservado. Se algo der errado (conflito, campo faltando), a janela reabre na própria Disponibilidade.
 - Sem JavaScript, ou abrindo o link em nova aba, o "Livre" continua levando para a Agenda com a reserva preenchida.
 
-## [2.16.0] - 2026-10-20
+## [0.16.0-alfa] - 2026-10-20
 
 ### Alterado
 - **Hoje, horário que já terminou não pode ser reservado.** Na lista de horários, os de hoje que já acabaram aparecem como "(encerrado)" e não podem ser escolhidos; a lista se atualiza sozinha a cada minuto com a janela aberta. O sistema também recusa ao salvar ("Já passou hoje: 07:50..."), inclusive nos horários adicionais. Um horário em andamento ainda pode ser reservado até o fim dele.
@@ -742,18 +758,18 @@ Rode `python manage.py migrate` para os nomes serem traduzidos.
 - Na edição, a reserva que já tem um horário encerrado hoje pode ser salva sem mudar o horário (ex.: corrigir a turma); só a troca para outro horário encerrado é recusada.
 - Quando não sobra nenhum horário livre hoje, o formulário avisa para escolher outra data.
 
-## [2.15.1] - 2026-10-20
+## [0.15.1-alfa] - 2026-10-20
 
 ### Alterado
 - A nova reserva já vem com o **Laboratório de Informática** escolhido no campo Ambiente (antes vinha o primeiro da lista em ordem alfabética, o Anfiteatro). O atalho da grade de Disponibilidade continua abrindo no ambiente clicado, e a edição mantém o ambiente da reserva. Para trocar o padrão, use `AMBIENTE_PADRAO` no `.env` com o código do ambiente.
 
-## [2.15.0] - 2026-10-20
+## [0.15.0-alfa] - 2026-10-20
 
 ### Adicionado
 - **O administrador reserva em nome de um professor.** Na nova reserva, o campo **Professor** vira uma lista com os professores e administradores ativos (começa no próprio administrador). A reserva fica em nome da pessoa escolhida: aparece na agenda dela, ela pode editar e excluir como qualquer reserva sua, e recebe um e-mail avisando quem reservou. Vale também para séries recorrentes e vários horários.
 - Professores e coordenação continuam reservando só em nome próprio. Na edição, a reserva mantém o dono que já tem.
 
-## [2.14.0] - 2026-10-20
+## [0.14.0-alfa] - 2026-10-20
 
 ### Adicionado
 - **Tela "Turmas e segmentos"** (menu do usuário, só para o administrador), no mesmo estilo de "Usuários e grupos":
@@ -764,10 +780,10 @@ Rode `python manage.py migrate` para os nomes serem traduzidos.
   - aba **Segmentos**: criar, renomear, mudar a posição nas listas e desativar.
 
 ### Corrigido
-- **Baixar backup** passa a incluir segmentos e turmas. Desde a 2.13.0 o arquivo não trazia essas tabelas e não poderia ser restaurado.
+- **Baixar backup** passa a incluir segmentos e turmas. Desde a 0.13.0-alfa o arquivo não trazia essas tabelas e não poderia ser restaurado.
 - Testes que às vezes falhavam sem motivo: procuravam textos curtos (ex.: "9Z") que podiam aparecer por acaso no código aleatório da política de segurança.
 
-## [2.13.0] - 2026-10-20
+## [0.13.0-alfa] - 2026-10-20
 
 **Exige `python manage.py migrate`** (migração 0015, que converte as reservas existentes). Faça um backup do banco antes (no PythonAnywhere, uma cópia do `db.sqlite3`).
 
@@ -775,13 +791,13 @@ Rode `python manage.py migrate` para os nomes serem traduzidos.
 - **Turma e segmento agora são cadastros no banco**, como já eram ambientes e horários. Cada turma pertence a um segmento (EF I, EF II, EM) e cada reserva aponta para uma turma; o segmento da reserva vem da turma.
 - **Nova reserva sem o campo Segmento.** A turma é escolhida numa lista, com uma linha suave separando os segmentos, e o segmento da turma escolhida aparece numa etiqueta ao lado de **Turma**.
 - A migração cria os 3 segmentos e uma lista inicial de turmas (1º ao 5º A, 6º ao 9º A, 1º ao 3º EM A) e transforma cada turma já usada nas reservas em cadastro, no segmento em que ela era usada. Nenhuma reserva muda de turma ou de segmento. Dá para voltar com `migrate agendamentos 0014`.
-- Turmas e segmentos são mantidos em **Administração (avançado)** → Turmas / Segmentos (a partir da 2.14.0, também na tela **Turmas e segmentos**). Turma desativada some da nova reserva, mas continua nas reservas antigas; turma com reservas não pode ser excluída.
+- Turmas e segmentos são mantidos em **Administração (avançado)** → Turmas / Segmentos (a partir da 0.14.0-alfa, também na tela **Turmas e segmentos**). Turma desativada some da nova reserva, mas continua nas reservas antigas; turma com reservas não pode ser excluída.
 - A busca da Agenda também encontra pelo segmento (ex.: "EM"). O admin filtra reservas por turma e por segmento.
 
 ### Corrigido
-- `popular_demo --limpar` voltou a apagar as reservas de demonstração (desde a 2.11.0 elas ficavam sem dono em vez de sumir).
+- `popular_demo --limpar` voltou a apagar as reservas de demonstração (desde a 0.11.0-alfa elas ficavam sem dono em vez de sumir).
 
-## [2.12.6] - 2026-10-20
+## [0.12.6-alfa] - 2026-10-20
 
 ### Alterado
 - A lista suspensa de horários passa a ser desenhada pelo sistema (nos navegadores que permitem, como Chrome e Edge recentes), com o visual dos outros campos e uma **linha bem suave** separando os turnos. Nos demais navegadores continua a lista padrão, com a linha do próprio navegador.
@@ -789,33 +805,33 @@ Rode `python manage.py migrate` para os nomes serem traduzidos.
 ### Corrigido
 - Esc com a lista de horários aberta fecha só a lista, e não a janela da reserva inteira.
 
-## [2.12.4] - 2026-10-20
+## [0.12.4-alfa] - 2026-10-20
 
 ### Alterado
 - A linha que separa os turnos na lista de horários ficou bem suave, quase da cor do fundo (no tema escuro, um tom próximo do fundo escuro).
 
-## [2.12.3] - 2026-10-20
+## [0.12.3-alfa] - 2026-10-20
 
 ### Adicionado
 - Na lista de horários da reserva, uma linha fina separa os turnos (entre 11:30 e 13:00 e entre 17:30 e 19:00).
 
-## [2.12.2] - 2026-10-20
+## [0.12.2-alfa] - 2026-10-20
 
 ### Alterado
 - A lista de horários da reserva volta a ser uma lista simples, sem os títulos Matutino, Vespertino e Noturno. O turno continua aparecendo na etiqueta ao lado de **Horário**.
 
-## [2.12.1] - 2026-10-20
+## [0.12.1-alfa] - 2026-10-20
 
 ### Adicionado
 - Ao lado do rótulo **Horário**, na nova reserva e na edição, aparece o turno do horário escolhido (Matutino, Vespertino ou Noturno), com a mesma cor das etiquetas da agenda. Muda na hora em que outro horário é escolhido.
 
-## [2.12.0] - 2026-10-20
+## [0.12.0-alfa] - 2026-10-20
 
 ### Alterado
 - **Nova reserva sem o campo Turno.** A lista de horários mostra todos os horários agrupados em Matutino, Vespertino e Noturno, e o turno da reserva vem do horário escolhido (no banco, cada horário já pertence a um turno). Vale também para a edição.
 - Com "+ Adicionar horário", dá para juntar horários de turnos diferentes no mesmo dia (ex.: uma aula de manhã e outra à tarde). Cada reserva fica no turno do seu horário.
 
-## [2.11.0] - 2026-10-20
+## [0.11.0-alfa] - 2026-10-20
 
 Rodada de melhorias a partir de uma revisão de testes. **Exige `python manage.py migrate`** (migração 0014).
 
@@ -850,12 +866,12 @@ Rodada de melhorias a partir de uma revisão de testes. **Exige `python manage.p
 ### Testes
 - 195 testes (eram 136). Novos casos: corrida entre duas pessoas reservando o mesmo horário, série sem nenhum horário livre, filtro com data inválida, limite de códigos na primeira etapa do login, cookie de navegador confiável adulterado, política de CSP e scripts/estilos inline nas páginas.
 
-## [2.10.0] - 2026-10-20
+## [0.10.0-alfa] - 2026-10-20
 
 ### Adicionado
 - Em desenvolvimento, cada e-mail (inclusive o código de acesso) aparece no terminal do servidor e também fica salvo em `emails_dev/`, um arquivo por mensagem. Assim o código pode ser lido mesmo sem ver o terminal. A pasta está no `.gitignore`. Produção não muda.
 
-## [2.9.1] - 2026-10-19
+## [0.9.1-alfa] - 2026-10-19
 
 ### Corrigido
 - O guia de publicação contava com o MySQL, mas o PythonAnywhere **não oferece MySQL em contas gratuitas** (desde 2026). A publicação gratuita passa a usar **SQLite** (`DB_ENGINE=django.db.backends.sqlite3`).
@@ -864,7 +880,7 @@ Rodada de melhorias a partir de uma revisão de testes. **Exige `python manage.p
 - SQLite pronto para produção: caminho relativo vale a partir da pasta do projeto, e as gravações esperam a vez (até 20 s) em vez de falhar com "database is locked". Os testes usam as mesmas opções.
 - Guia `docs/PUBLICAR_PYTHONANYWHERE.md` reescrito: envio do código por `.zip` ou GitHub, `.env` com SQLite, backup do banco com cópia segura e como migrar para MySQL num plano pago.
 
-## [2.9.0] - 2026-10-19
+## [0.9.0-alfa] - 2026-10-19
 
 Preparação para publicar na web (PythonAnywhere gratuito). Guia em `docs/PUBLICAR_PYTHONANYWHERE.md`.
 
@@ -879,7 +895,7 @@ Preparação para publicar na web (PythonAnywhere gratuito). Guia em `docs/PUBLI
 - O `manage.py` lê o `.env` antes de escolher as configurações, então `DJANGO_SETTINGS_MODULE=core.settings.prod` no `.env` vale também para os comandos.
 - Se o provedor de e-mail falhar no login, aparece um aviso claro em vez de erro 500, e a falha vai para o log.
 
-## [2.8.0] - 2026-10-19
+## [0.8.0-alfa] - 2026-10-19
 
 **Exige `python manage.py migrate`** (tabela de códigos de verificação). Em produção, o **SMTP precisa estar configurado** no `.env`; sem ele, ninguém consegue receber o código e entrar.
 
@@ -894,7 +910,7 @@ Preparação para publicar na web (PythonAnywhere gratuito). Guia em `docs/PUBLI
   - Tudo é configurável no `.env` (`MFA_ATIVO`, `MFA_CODIGO_MINUTOS`, `MFA_MAX_TENTATIVAS`, `MFA_REENVIO_SEGUNDOS`, `MFA_MAX_CODIGOS_POR_HORA`, `MFA_CONFIAR_DIAS`). `MFA_ATIVO=false` desliga a verificação em caso de emergência.
   - O admin mostra quando os códigos foram pedidos e usados (só consulta).
 
-## [2.7.0] - 2026-10-19
+## [0.7.0-alfa] - 2026-10-19
 
 **Exige `python manage.py migrate`**: a migração 0012 converte as contas existentes.
 
@@ -905,14 +921,14 @@ Preparação para publicar na web (PythonAnywhere gratuito). Guia em `docs/PUBLI
 - O menu do usuário, o perfil e o e-mail de recuperação de senha mostram o e-mail em vez do nome de usuário.
 - O comando `criar_usuario_teste` recebe `--email` e `--nome` e cria um professor no grupo Professores. Antes criava com `is_staff`, o que hoje daria acesso de coordenação.
 
-## [2.6.0] - 2026-10-19
+## [0.6.0-alfa] - 2026-10-19
 
 ### Alterado
 - **Menu do usuário** no topo: o ícone de perfil virou um menu com o nome e o papel da pessoa (Administrador, Coordenação, Professor ou Aguardando liberação), e com as opções **Meu perfil**, **Administração** (só coordenação e superusuário) e **Sair**.
 - O link "Administração" saiu do menu principal, e o botão "Sair" agora fica dentro do menu do usuário.
 - O menu fecha ao clicar fora ou com Esc, e pode ser usado pelo teclado (setas para cima e para baixo).
 
-## [2.5.0] - 2026-10-19
+## [0.5.0-alfa] - 2026-10-19
 
 ### Adicionado
 - Botão **"+ Adicionar horário"** na nova reserva: é possível reservar vários horários do mesmo turno, no mesmo dia e ambiente, de uma vez. Cada linha pode ser removida com "×"; horários já escolhidos ou reservados ficam indisponíveis nas outras linhas, e o botão se desativa quando não sobra horário livre. Para o superusuário, os horários adicionais se combinam com a recorrência (ex.: 2 horários × 3 semanas = 6 reservas).
@@ -922,29 +938,29 @@ Preparação para publicar na web (PythonAnywhere gratuito). Guia em `docs/PUBLI
 - Os conflitos passam a ser listados com data e horário (ex.: "30/10 (Sex) às 08:40"). Sempre que a criação envolve mais de uma reserva, dá para criar só as livres.
 - O e-mail de aviso de várias reservas lista cada data e horário criado.
 
-## [2.4.0] - 2026-10-19
+## [0.4.0-alfa] - 2026-10-19
 
 ### Alterado
 - O professor (usuário padrão) vê apenas as próprias reservas em todo o sistema. Na Disponibilidade, os horários reservados por outras pessoas aparecem só como "Reservado", sem turma nem nome; os dele aparecem como "Sua reserva". A coordenação e o superusuário continuam vendo os detalhes.
 - Agenda, Histórico, Calendário, Relatórios e PDF já mostravam ao professor só as reservas dele. Agora há testes que garantem isso, inclusive com `?todos=1` no endereço.
 
-## [2.3.0] - 2026-10-19
+## [0.3.0-alfa] - 2026-10-19
 
 ### Alterado
 - O botão que trocava entre "Ver todos" e "Ver só os meus" virou um seletor único **Meus | Todos**, que mostra qual opção está ativa. Aparece na Agenda, no Histórico, no Calendário e nos Relatórios.
 - O **superusuário** abre essas telas já em "Todos"; a coordenação continua abrindo em "Meus". A escolha é mantida ao filtrar, limpar, paginar e exportar o PDF.
 
-## [2.2.0] - 2026-10-19
+## [0.2.0-alfa] - 2026-10-19
 
 ### Adicionado
 - Na Disponibilidade, o **superusuário** pode clicar num horário ocupado para alterar aquela reserva. Depois de salvar ou cancelar, volta para a grade do mesmo dia. Horários já encerrados não têm o link, e os demais perfis continuam vendo a célula só como informação.
 
-## [2.1.1] - 2026-10-19
+## [0.1.1-alfa] - 2026-10-19
 
 ### Alterado
 - O botão da coordenação "Ver de todos" passou a se chamar "Ver todos".
 
-## [2.1.0] - 2026-10-19
+## [0.1.0-alfa] - 2026-10-19
 
 ### Adicionado
 - Comando `python manage.py popular_demo`: cria 5 professores fictícios (`demo_*`, sem senha utilizável) e cerca de 80 agendamentos em dias úteis, nas 3 semanas anteriores e nas 3 seguintes, com 2 séries semanais. Com `--limpar`, remove só esses dados.
@@ -952,7 +968,7 @@ Preparação para publicar na web (PythonAnywhere gratuito). Guia em `docs/PUBLI
 ### Alterado
 - Os gráficos dos relatórios ficam 2 por linha, em vez de 3 e 1 sozinho embaixo.
 
-## [2.0.1] - 2026-10-19
+## [0.0.3-alfa] - 2026-10-19
 
 Correções encontradas no teste do formulário pelo navegador.
 
@@ -963,7 +979,7 @@ Correções encontradas no teste do formulário pelo navegador.
 - Os erros do formulário apareciam duas vezes (no topo e junto dos campos).
 - A página de edição mostrava no subtítulo a data ainda não salva quando havia erro.
 
-## [2.0.0] - 2026-10-19
+## [0.0.2-alfa] - 2026-10-19
 
 Reestruturação completa. **Exige `python manage.py migrate`**: os agendamentos
 existentes são convertidos automaticamente (faça backup antes).
@@ -1006,7 +1022,7 @@ existentes são convertidos automaticamente (faça backup antes).
 - `criar_usuario_teste.py` com senha fixa, substituído pelo comando
   `python manage.py criar_usuario_teste` (gera senha aleatória).
 
-## [1.0.0] - 2026-10-19
+## [0.0.1-alfa] - 2026-10-19
 
 Primeira versão sob controle de versão, já com as correções de LOGIN_URL,
 recorrência por quantidade de dias, fuso horário, XSS e mensagens de erro do registro.

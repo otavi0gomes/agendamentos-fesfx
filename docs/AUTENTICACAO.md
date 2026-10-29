@@ -24,7 +24,7 @@ No menu do usuário (canto superior direito), **Usuários e grupos** abre `/usua
 
 O painel avançado do Django (`/admin/`) continua disponível em **Administração (avançado)**.
 
-Na migração para a versão 2.0, quem já era professor pela regra antiga (`is_staff`) foi colocado no grupo automaticamente.
+Na migração para a versão 0.0.2-alfa, quem já era professor pela regra antiga (`is_staff`) foi colocado no grupo automaticamente.
 
 ## Ações em lote
 

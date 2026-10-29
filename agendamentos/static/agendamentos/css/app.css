@@ -1646,5 +1646,5 @@ kbd {
 .link-rodape:hover { color: var(--cor-primaria); }
 .versoes summary { cursor: pointer; font-weight: 600; }
 .lista-versoes { margin: .8rem 0 0; padding: 0; list-style: none; display: grid; gap: .45rem; }
-.lista-versoes li { display: grid; grid-template-columns: 4.5rem 1fr; gap: .6rem; }
+.lista-versoes li { display: grid; grid-template-columns: 6.5rem 1fr; gap: .6rem; }
 .lista-versoes .versao-numero { font-variant-numeric: tabular-nums; color: var(--texto-suave); }

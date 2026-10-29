@@ -39,6 +39,7 @@ Os testes rodam com o relógio fixo numa quarta-feira às 06:30 (`core/executor_
 - Rode os testes antes de cada commit; todos precisam passar. Cada mudança nova ganha testes.
 - Mudanças de regra entram primeiro em `docs/REGRAS.md`.
 - Mudança que os professores vão notar: acrescente também um bloco no topo de `NOVIDADES` em `agendamentos/novidades.py` (página Novidades, em linguagem simples, por papel). Toda entrega: uma linha da versão no topo de `VERSOES`, no mesmo arquivo.
+- Fase alfa: as versões são `0.X.Y-alfa` (ex.: `python scripts/entregar.py 0.55.0-alfa "resumo"`).
 - A versão fica em `VERSAO` (`core/settings/base.py`) e vai no endereço do CSS/JS para o navegador baixar os arquivos novos. A cada entrega: escrever no `CHANGELOG.md` a seção da versão e rodar `python scripts/entregar.py X.Y.Z "resumo"`, que troca `VERSAO`, roda os testes, faz o commit, a tag, o pacote e o envio.
 - Pacote para publicar: `git archive --format=zip --prefix=agendamentos/ -o publicar/agendamentos-vX.Y.Z.zip vX.Y.Z`. O passo a passo da publicação no PythonAnywhere (SQLite) está em `docs/PUBLICAR_PYTHONANYWHERE.md`.
 - Migrações que mexem em dados precisam funcionar em SQLite (produção) e MySQL, e ter caminho de volta. Antes de migrar um banco com dados reais, faça backup.
