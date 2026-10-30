@@ -17,6 +17,21 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.58.0-alfa] - 2026-10-30
+
+### Adicionado
+Horários sem login no celular:
+- **Dias em botões** no lugar do campo de data. São os próximos 14 dias em que a escola abre, cada um com quantos horários livres tem ("Ter 03/11 · 36 livres"). Fins de semana e feriados não aparecem, a não ser que seja o dia escolhido. O dia escolhido fica centralizado.
+- **Próximo horário livre** no topo, com botão "Reservar". Em outro dia que não hoje, aparece "Primeiro horário livre".
+- **Filtro de turno** (Todos · Matutino · Vespertino · Noturno). O sistema lembra a escolha naquele celular, e a contagem de cada cartão acompanha o filtro.
+- **Barra presa no topo** ao rolar, com os dias, o turno e o botão de compartilhar.
+- **Atualiza sozinha** a cada 3 minutos e ao voltar para a aba depois de 1 minuto fora. Só os dados são trocados: a página não pisca e não perde a rolagem. Embaixo aparece "Atualizado às HH:MM".
+- **Compartilhar** (ícone): abre o menu de compartilhar do celular. No computador, copia o link.
+- **Contagem guardada por 30 segundos** para todos os visitantes (menos consultas no servidor). A contagem é feita com poucas consultas, sem montar a grade de cada dia.
+
+### Alterado
+- No celular, o campo de data, as setas e o "Hoje" saem de vista, porque a faixa de dias faz o mesmo papel. As setas continuam funcionando para o deslizar do dedo. O seletor de ambiente ocupa a largura toda.
+
 ## [0.57.0-alfa] - 2026-10-30
 
 ### Alterado

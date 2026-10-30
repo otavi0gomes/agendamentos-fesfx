@@ -112,6 +112,12 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 3. Para reservar é preciso entrar; depois do login, a reserva abre no horário escolhido.
 4. O administrador pode desligar a página em **Configurações** ⚙.
 5. No celular, cada ambiente vira um cartão com os horários livres em botões, separados por turno. Os ocupados aparecem só como contagem e os que já passaram não aparecem. Deslizar o dedo para o lado troca o dia.
+6. No celular, o topo da página traz:
+   - os próximos 14 dias em que a escola abre, em botões, cada um com quantos horários livres tem (fim de semana e feriado não aparecem);
+   - o filtro de turno, lembrado naquele celular;
+   - o botão de compartilhar o link do dia;
+   - o "próximo horário livre", com botão para reservar.
+   A barra fica presa ao rolar. A página se atualiza sozinha a cada 3 minutos e ao voltar para ela. A contagem de livres por dia é guardada por 30 segundos; a reserva sempre confere o horário de novo.
 
 ### Card "Hoje" na página Reservas
 

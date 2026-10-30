@@ -428,7 +428,7 @@ button.link-pilula { border: 0; background: none; font-family: inherit; cursor: 
 .card-hoje-fechado { margin: 0; font-size: .84rem; }
 
 /* Horários sem login no celular: cartões por ambiente no lugar da tabela */
-.publico-cartoes { display: none; }
+.publico-cartoes, .publico-barra, .publico-proximo, .publico-atualizado { display: none; }
 @media (max-width: 640px) {
    .publico-cartoes { display: grid; gap: .75rem; }
    .publico-tabela { display: none; }
@@ -442,6 +442,50 @@ button.link-pilula { border: 0; background: none; font-family: inherit; cursor: 
    .publico-cartao .card-hoje-turno { grid-template-columns: 1fr; gap: .35rem; }
    .publico-cartao .card-hoje-turno-nome { padding-top: 0; }
    .publico-cartao .card-hoje-turno-conteudo { gap: .45rem; }
+   .publico-cartao[hidden], .publico-cartao .card-hoje-turno[hidden] { display: none; }
+
+   /* Barra presa logo abaixo do topo: dias em botões, turno e Compartilhar */
+   .publico-barra {
+      display: grid; gap: .5rem; position: sticky; top: var(--altura-topo, 3.4rem); z-index: 40;
+      margin: 0 -.85rem .75rem; padding: .5rem .85rem .6rem; background: var(--fundo);
+      border-bottom: 1px solid var(--borda);
+   }
+   .publico-dias { display: flex; gap: .4rem; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding-bottom: .1rem; }
+   .publico-dias::-webkit-scrollbar { display: none; }
+   .publico-dia {
+      flex: 0 0 auto; scroll-snap-align: center; display: grid; justify-items: center; gap: .05rem; min-width: 4.1rem;
+      padding: .35rem .5rem; border: 1px solid var(--borda); border-radius: var(--raio-pequeno);
+      background: var(--superficie); color: var(--texto); text-decoration: none; line-height: 1.15;
+   }
+   .publico-dia-nome { font-size: .72rem; color: var(--texto-suave); }
+   .publico-dia strong { font-size: .95rem; font-variant-numeric: tabular-nums; }
+   .publico-dia small { font-size: .68rem; color: var(--cor-sucesso); font-weight: 600; }
+   .publico-dia.fechado small { color: var(--texto-suave); font-weight: 400; }
+   .publico-dia.escolhido { border-color: var(--cor-primaria); background: var(--cor-primaria); color: #fff; }
+   .publico-dia.escolhido .publico-dia-nome, .publico-dia.escolhido small { color: #fff; }
+   :root[data-tema="escuro"] .publico-dia.escolhido,
+   :root[data-tema="escuro"] .publico-dia.escolhido .publico-dia-nome,
+   :root[data-tema="escuro"] .publico-dia.escolhido small { color: #0b1626; }
+   .publico-barra-linha { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+   .publico-turnos .seletor-opcao { padding: .35rem .6rem; font-size: .8rem; border: 0; font-family: inherit; cursor: pointer; }
+   .publico-compartilhar { flex: none; display: inline-grid; place-items: center; width: 2.6rem; height: 2.4rem; padding: 0; }
+
+   /* Próximo horário livre: um toque para reservar */
+   .publico-proximo {
+      display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .1rem .75rem; margin-bottom: .75rem;
+      padding: .75rem .9rem; text-decoration: none; color: var(--texto); border-color: var(--cor-sucesso);
+      box-shadow: inset 4px 0 0 var(--cor-sucesso);
+   }
+   .publico-proximo .texto-suave { font-size: .78rem; grid-column: 1; }
+   .publico-proximo strong { grid-column: 1; font-size: 1.05rem; }
+   .publico-proximo strong small { font-weight: 400; font-size: .75rem; color: var(--texto-suave); }
+   .publico-proximo .botao { grid-column: 2; grid-row: 1 / span 2; min-height: 2.75rem; }
+   .publico-sem-turno { margin: 0 0 .75rem; }
+   /* A faixa de dias substitui o campo de data e as setas (que continuam para o deslizar do dedo) */
+   .pagina-publica .navegacao-data > :not(select):not(noscript) { display: none; }
+   .pagina-publica .navegacao-data { width: 100%; }
+   .pagina-publica .navegacao-data select { flex: 1 1 100%; width: 100%; max-width: none; }
+   .publico-atualizado { display: block; margin: .75rem 0 0; text-align: center; font-size: .75rem; }
 }
 
 /* Uma linha por turno: o nome à esquerda, os horários (ou o aviso) à direita */

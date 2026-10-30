@@ -12,6 +12,8 @@ NOVIDADES = [
         'data': '30/10/2026',
         'itens': [
             ('todos', 'Na página de horários aberta a todos (botão "Ver horários" na tela de entrada), o celular mostra um cartão por ambiente com os horários livres em botões. Deslize o dedo para trocar o dia.'),
+            ('todos', 'No topo: os próximos dias de aula em botões, com quantos horários livres cada um tem, o próximo horário livre para reservar com um toque e o filtro de turno.'),
+            ('todos', 'O ícone de compartilhar manda o link do dia, por exemplo para o grupo dos professores.'),
         ],
     },
     {
@@ -101,6 +103,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.58.0-alfa', '30/10/2026', 'Horários sem login no celular: dias em botões, próximo horário livre, filtro de turno e compartilhar.'),
     ('0.57.0-alfa', '30/10/2026', 'Horários sem login mais fáceis no celular: um cartão por ambiente com os horários livres em botões.'),
     ('0.56.0-alfa', '29/10/2026', 'Mais segurança: registro de segurança, backup com senha, limite no "Esqueci minha senha" e planilha sem fórmulas.'),
     ('0.55.0-alfa', '29/10/2026', 'Correções de um teste de qualidade: links quebrados, contraste no tema escuro e mensagens mais claras.'),

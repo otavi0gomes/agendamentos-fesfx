@@ -156,3 +156,95 @@ class AgendaPublicaNoCelularTest(BaseTestCase):
         self.assertContains(resposta, 'data-deslizar="anterior"')
         self.assertContains(resposta, 'data-deslizar="proximo"')
         self.assertContains(resposta, 'escolha um horário livre')
+
+
+class AgendaPublicaAtalhosDoCelularTest(BaseTestCase):
+    """Dias em botões com contagem, próximo livre, turnos, partes que se atualizam e a contagem guardada"""
+
+    def setUp(self):
+        from django.core.cache import cache
+        cache.clear()
+
+    def _get(self, **params):
+        params.setdefault('data', self.daqui_5.isoformat())
+        return self.client.get(reverse('agenda_publica'), params)
+
+    def test_faixa_de_dias_com_quantos_livres(self):
+        from ..config import horarios_em_uso
+        from ..models import Ambiente
+        self.criar_agendamento(ambiente=self.lab, horario=self.manha_1, data=self.daqui_5)
+        resposta = self._get()
+        faixa = resposta.context['faixa_dias']
+        self.assertEqual(faixa[0]['data'], self.hoje)
+        self.assertTrue(faixa[0]['hoje'])
+        dia = next(d for d in faixa if d['data'] == self.daqui_5)
+        self.assertTrue(dia['escolhido'])
+        total = Ambiente.objects.filter(ativo=True).count() * len(list(horarios_em_uso()))
+        self.assertEqual(dia['livres'], total - 1)
+        self.assertContains(resposta, 'aria-current="date"')
+
+    def test_dias_fechados_nao_aparecem_na_faixa(self):
+        from datetime import timedelta
+        from ..models import DiaSemAula
+        feriado = self.amanha
+        DiaSemAula.objects.create(data=feriado, descricao='Feriado')
+        faixa = self._get().context['faixa_dias']
+        self.assertEqual(len(faixa), 14)
+        self.assertFalse([d for d in faixa if d['fechado']])
+        self.assertNotIn(feriado, [d['data'] for d in faixa])
+        self.assertNotIn(6, [d['data'].weekday() for d in faixa if not d['hoje']])  # domingo
+        # O dia escolhido aparece mesmo fechado, para a pessoa saber onde está
+        faixa = self._get(data=feriado.isoformat()).context['faixa_dias']
+        escolhido = next(d for d in faixa if d['escolhido'])
+        self.assertEqual((escolhido['data'], escolhido['fechado']), (feriado, True))
+
+    def test_contagem_respeita_o_ambiente_escolhido_e_o_bloqueio(self):
+        from ..config import horarios_em_uso
+        from ..models import DiaSemAula
+        DiaSemAula.objects.create(data=self.daqui_5, descricao='Manutenção', ambiente=self.lab)
+        resposta = self._get(ambiente=self.lab.pk)
+        dia = next(d for d in resposta.context['faixa_dias'] if d['data'] == self.daqui_5)
+        self.assertEqual(dia['livres'], 0)
+        resposta = self._get(ambiente=self.sala.pk)
+        dia = next(d for d in resposta.context['faixa_dias'] if d['data'] == self.daqui_5)
+        self.assertEqual(dia['livres'], len(list(horarios_em_uso())))
+
+    def test_data_longe_comeca_a_faixa_tres_dias_antes(self):
+        from datetime import timedelta
+        longe = self.hoje + timedelta(days=40)
+        faixa = self._get(data=longe.isoformat()).context['faixa_dias']
+        self.assertGreaterEqual(faixa[0]['data'], longe - timedelta(days=3))
+        self.assertLessEqual(faixa[0]['data'], longe)
+        self.assertIn(longe, [d['data'] for d in faixa])
+        self.assertEqual(len(faixa), 14)
+
+    def test_contagem_fica_guardada_30_segundos(self):
+        from datetime import timedelta
+        from ..models import Ambiente
+        from ..views.publico import _faixa_de_dias
+        self._get()
+        ambientes = list(Ambiente.objects.filter(ativo=True))
+        # Segunda visita: a contagem vem guardada, sem consultar o banco
+        with self.assertNumQueries(0):
+            _faixa_de_dias(self.daqui_5, self.hoje, self.hoje + timedelta(days=120), ambientes)
+
+    def test_proximo_livre_e_o_mais_cedo(self):
+        self.criar_agendamento(ambiente=self.anfiteatro, horario=self.manha_1, data=self.daqui_5)
+        self.criar_agendamento(ambiente=self.lab, horario=self.manha_1, data=self.daqui_5)
+        self.criar_agendamento(ambiente=self.sala, horario=self.manha_1, data=self.daqui_5)
+        resposta = self._get()
+        proximo = resposta.context['proximo_livre']
+        self.assertEqual(proximo['horario'], self.manha_2)
+        self.assertContains(resposta, 'Primeiro horário livre')
+        self.assertTrue(proximo['entrar'].startswith(reverse('login')))
+
+    def test_turnos_do_dia_e_partes_que_se_atualizam(self):
+        resposta = self._get()
+        codigos = [codigo for codigo, _ in resposta.context['turnos_do_dia']]
+        self.assertEqual(codigos[0], self.manha_1.turno)
+        self.assertEqual(len(codigos), len(set(codigos)))
+        for parte in ('faixa', 'cartoes', 'tabela'):
+            self.assertContains(resposta, f'data-atualizar-parte="{parte}"')
+        self.assertContains(resposta, 'data-filtro-turno=""')
+        self.assertContains(resposta, 'data-compartilhar')
+        self.assertContains(resposta, 'js/publico.js')

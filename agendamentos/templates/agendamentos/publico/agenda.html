@@ -18,7 +18,7 @@
    </div>
 </header>
 
-<main class="pagina" id="conteudo">
+<main class="pagina pagina-publica" id="conteudo">
    <div class="cabecalho-pagina">
       <div>
          <h1>Horários dos ambientes</h1>
@@ -54,14 +54,47 @@
    </div>
    {% endif %}
 
+   {# Celular: barra presa no topo com os dias em botões, o filtro de turno e "Compartilhar" #}
+   <div class="publico-barra" data-sem-deslizar>
+      <nav class="publico-dias" aria-label="Escolher o dia" data-atualizar-parte="faixa">
+         {% for dia in faixa_dias %}
+         <a class="publico-dia{% if dia.escolhido %} escolhido{% endif %}{% if dia.fechado %} fechado{% endif %}" href="{% querystring data=dia.data|date:'Y-m-d' %}"{% if dia.escolhido %} aria-current="date"{% endif %}>
+            <span class="publico-dia-nome">{% if dia.hoje %}Hoje{% else %}{{ dia.nome }}{% endif %}</span>
+            <strong>{{ dia.data|date:"d/m" }}</strong>
+            <small>{% if dia.fechado %}fechado{% elif dia.livres %}{{ dia.livres }} livre{{ dia.livres|pluralize }}{% else %}lotado{% endif %}</small>
+         </a>
+         {% endfor %}
+      </nav>
+      <div class="publico-barra-linha">
+         {% if turnos_do_dia|length > 1 %}
+         <div class="seletor publico-turnos" role="group" aria-label="Mostrar só um turno">
+            <button type="button" class="seletor-opcao ativo" data-filtro-turno="" aria-pressed="true">Todos</button>
+            {% for codigo, nome in turnos_do_dia %}<button type="button" class="seletor-opcao" data-filtro-turno="{{ codigo }}" aria-pressed="false">{{ nome }}</button>{% endfor %}
+         </div>
+         {% endif %}
+         <button type="button" class="botao botao-pequeno publico-compartilhar" data-compartilhar data-titulo="Horários dos ambientes · {{ data|date:'d/m' }}" title="Compartilhar o link deste dia" aria-label="Compartilhar o link deste dia"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
+      </div>
+   </div>
+
    {# Celular: um cartão por ambiente, com os horários livres em botões (a tabela fica para telas largas) #}
+   <div data-atualizar-parte="cartoes">
    {% if ambientes and linhas and not fechado %}
+   {% with p=proximo_livre %}
+   {% if p %}
+   <a class="cartao publico-proximo" href="{{ p.entrar }}" aria-label="Reservar o próximo horário livre: {{ p.horario }}, {{ p.ambiente.nome }}">
+      <span class="texto-suave">{% if data == hoje %}Próximo horário livre{% else %}Primeiro horário livre{% endif %}</span>
+      <strong>{{ p.horario.inicio|time:"H:i" }} · {{ p.ambiente.nome }}{% if p.em_andamento %} <small>(em andamento)</small>{% endif %}</strong>
+      <span class="botao botao-primario botao-pequeno">Reservar</span>
+   </a>
+   {% endif %}
+   {% endwith %}
+   <p class="vazio publico-sem-turno" hidden data-sem-turno>Nenhum horário livre neste turno.</p>
    <div class="publico-cartoes">
       {% for cartao in cartoes %}
       <section class="cartao publico-cartao" aria-labelledby="publico-ambiente-{{ cartao.ambiente.pk }}">
          <div class="publico-cartao-topo">
             <h2 id="publico-ambiente-{{ cartao.ambiente.pk }}">{{ cartao.ambiente.nome }}</h2>
-            {% if not cartao.bloqueado %}<span class="texto-suave">{% if cartao.livres %}{{ cartao.livres }} livre{{ cartao.livres|pluralize }}{% else %}Sem horários livres{% endif %}</span>{% endif %}
+            {% if not cartao.bloqueado %}<span class="texto-suave" data-livres-cartao>{% if cartao.livres %}{{ cartao.livres }} livre{{ cartao.livres|pluralize }}{% else %}Sem horários livres{% endif %}</span>{% endif %}
          </div>
          {% if cartao.bloqueado %}
             <p class="texto-suave publico-cartao-aviso">Indisponível. {{ cartao.bloqueado }}</p>
@@ -70,7 +103,7 @@
          {% else %}
          <ul class="card-hoje-turnos">
             {% for turno in cartao.turnos %}
-            <li class="card-hoje-turno">
+            <li class="card-hoje-turno" data-turno="{{ turno.codigo }}" data-livres="{{ turno.livres|length }}">
                <span class="card-hoje-turno-nome turno-{{ turno.codigo }}">{{ turno.nome }}</span>
                <span class="card-hoje-turno-conteudo">
                   {% for livre in turno.livres %}
@@ -89,8 +122,10 @@
       {% endfor %}
    </div>
    {% endif %}
+   <p class="texto-suave publico-atualizado" data-atualizado>Atualizado às {{ atualizado_em|time:"H:i" }}</p>
+   </div>
 
-   <section class="cartao publico-tabela">
+   <section class="cartao publico-tabela" data-atualizar-parte="tabela">
       {% if ambientes and linhas %}
       <div class="tabela-rolagem">
          <table class="tabela disponibilidade{% if ambientes|length == 1 %} disponibilidade-um{% endif %}">
@@ -138,4 +173,5 @@
 
 {% block scripts %}
 <script src="{% static 'agendamentos/js/disponibilidade.js' %}?v={{ versao }}"></script>
+<script src="{% static 'agendamentos/js/publico.js' %}?v={{ versao }}"></script>
 {% endblock %}

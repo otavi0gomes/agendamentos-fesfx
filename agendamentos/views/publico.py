@@ -13,12 +13,19 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 
-from ..config import regras
+from django.core.cache import cache
+
+from ..config import horarios_em_uso, regras
+from ..dias import ambientes_bloqueados, dias_sem_aula, horario_passou, motivo_fechado
+from ..models import Agendamento
 from .agenda import montar_grade
 from .comum import _parse_data
 
 # Quantos dias à frente a página pública mostra (o passado não aparece)
 DIAS_A_FRENTE = 120
+# Faixa de dias em botões (celular) e por quanto tempo a contagem de livres fica guardada
+DIAS_NA_FAIXA = 14
+SEGUNDOS_GUARDADOS = 30
 
 
 def agenda_publica(request):
@@ -42,9 +49,15 @@ def agenda_publica(request):
             celula['entrar'] = f"{reverse('login')}?" + urlencode({'next': destino})
 
     padrao = next((a.pk for a in grade['todos_ambientes'] if a.codigo == regras().ambiente_padrao), None)
+    cartoes = _cartoes_por_ambiente(grade)
     return render(request, 'agendamentos/publico/agenda.html', {
         **grade,
-        'cartoes': _cartoes_por_ambiente(grade),
+        'cartoes': cartoes,
+        'proximo_livre': _proximo_livre(cartoes),
+        'faixa_dias': _faixa_de_dias(data, hoje, limite, grade['ambientes']),
+        # Turnos que existem no dia, na ordem, para o filtro do celular
+        'turnos_do_dia': list(dict.fromkeys((l['horario'].turno, l['horario'].get_turno_display()) for l in grade['linhas'])),
+        'atualizado_em': timezone.localtime(),
         'hoje': hoje,
         'pode_voltar': data > hoje,
         'pode_avancar': data < limite,
@@ -78,6 +91,74 @@ def _cartoes_por_ambiente(grade):
         cartoes.append({'ambiente': ambiente, 'bloqueado': bloqueado, 'turnos': visiveis,
                         'livres': sum(len(t['livres']) for t in visiveis)})
     return cartoes
+
+
+def _proximo_livre(cartoes):
+    """O primeiro horário livre do dia, em qualquer ambiente (o mais cedo; empate: ordem dos ambientes)"""
+    candidatos = [(livre['horario'].inicio, indice, livre, cartao['ambiente'])
+                  for indice, cartao in enumerate(cartoes) for turno in cartao['turnos'] for livre in turno['livres']]
+    if not candidatos:
+        return None
+    _, _, livre, ambiente = min(candidatos, key=lambda c: (c[0], c[1]))
+    return {**livre, 'ambiente': ambiente}
+
+
+def _faixa_de_dias(data, hoje, limite, ambientes):
+    """Os próximos 14 dias em que a escola abre, em botões, cada um com quantos horários livres tem.
+    Dias fechados (fim de semana, feriado) não aparecem, a não ser o escolhido. Começa hoje; se a data
+    escolhida ficar fora desses 14, começa 3 dias antes dela."""
+    agora = timezone.localtime()
+    ids = sorted(a.pk for a in ambientes)
+
+    def abertos_a_partir(inicio):
+        # Janela de calendário folgada para achar 14 dias abertos mesmo com feriados e recessos
+        fim = min(inicio + timedelta(days=DIAS_NA_FAIXA * 3), limite)
+        # A contagem é igual para todos os visitantes: fica guardada 30 segundos (alivia o servidor)
+        chave = f'publico-faixa:{inicio}:{fim}:{"-".join(map(str, ids))}:{agora:%H%M}'
+        contagem = cache.get(chave)
+        if contagem is None:
+            contagem = _contar_livres(inicio, fim, ids, agora)
+            cache.set(chave, contagem, SEGUNDOS_GUARDADOS)
+        return [item for item in contagem if not item[2] or item[0] == data][:DIAS_NA_FAIXA]
+
+    dias = abertos_a_partir(hoje)
+    if data not in [dia for dia, _, _ in dias]:
+        dias = abertos_a_partir(max(hoje, data - timedelta(days=3)))
+    nomes = ('Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom')
+    return [{'data': dia, 'nome': nomes[dia.weekday()], 'livres': livres, 'fechado': fechado,
+             'escolhido': dia == data, 'hoje': dia == hoje}
+            for dia, livres, fechado in dias]
+
+
+def _contar_livres(inicio, fim, ids_ambientes, agora):
+    """[(data, livres, fechado)] de inicio a fim, com poucas consultas (não monta a grade de cada dia)"""
+    horarios = list(horarios_em_uso())
+    ids_horarios = {h.pk for h in horarios}
+    sem_aula = dias_sem_aula(inicio, fim)
+    bloqueios = ambientes_bloqueados(inicio, fim)
+    ocupados = {}
+    for dia, amb, hor in Agendamento.objects.filter(data__range=(inicio, fim), ambiente_id__in=ids_ambientes)             .values_list('data', 'ambiente_id', 'horario_id'):
+        if hor in ids_horarios and (dia, amb) not in bloqueios:
+            ocupados[dia] = ocupados.get(dia, 0) + 1
+    bloquear = regras().horario_bloqueia_ao_iniciar
+    resultado = []
+    dia = inicio
+    while dia <= fim:
+        if motivo_fechado(dia, sem_aula):
+            resultado.append((dia, 0, True))
+        else:
+            validos = [h for h in horarios if not (dia == agora.date() and horario_passou(h, agora.time(), bloquear))]
+            if dia == agora.date():
+                # Hoje, reservas em horários que já passaram não contam
+                validos_ids = {h.pk for h in validos}
+                ocupados_hoje = Agendamento.objects.filter(data=dia, ambiente_id__in=ids_ambientes,
+                                                           horario_id__in=validos_ids)                     .exclude(ambiente_id__in=[a for (d, a) in bloqueios if d == dia]).count()
+            else:
+                ocupados_hoje = ocupados.get(dia, 0)
+            abertos = [a for a in ids_ambientes if (dia, a) not in bloqueios]
+            resultado.append((dia, max(len(abertos) * len(validos) - ocupados_hoje, 0), False))
+        dia += timedelta(days=1)
+    return resultado
 
 
 def manifesto(request):
