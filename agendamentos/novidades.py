@@ -7,6 +7,19 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-10-30b',
+        'titulo': 'Repetir a semana e resumo por e-mail',
+        'data': '30/10/2026',
+        'itens': [
+            ('todos', 'Em Reservas, no menu ⋯, "Repetir a semana" copia as suas reservas da semana passada para esta (ou desta para a próxima). Antes de confirmar, você vê quais dão certo e desmarca o que não quer.'),
+            ('todos', 'No domingo chega um e-mail com as suas reservas da semana, com o arquivo para o calendário. Para não receber, desligue o lembrete em Meu perfil.'),
+            ('todos', 'Se um ambiente for bloqueado e a sua reserva cancelada, o e-mail mostra os outros ambientes livres no mesmo horário.'),
+            ('todos', 'Errar a senha de outra pessoa da escola não trava mais a sua entrada: o bloqueio agora é por conta.'),
+            ('coordenacao', 'Em Relatórios, o "Mapa de uso" mostra quais horários e dias da semana ficam mais cheios e quais nunca são reservados.'),
+            ('administrador', 'O backup diário chega no seu e-mail (pode desligar em Configurações). O endereço /saude/ diz se o site está no ar, para ligar um aviso de queda.'),
+        ],
+    },
+    {
         'id': '2026-10-30',
         'titulo': 'Horários sem login no celular',
         'data': '30/10/2026',
@@ -103,6 +116,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.59.0-alfa', '30/10/2026', 'Repetir a semana, resumo da semana por e-mail, mapa de uso, backup por e-mail e bloqueio de login por conta.'),
     ('0.58.0-alfa', '30/10/2026', 'Horários sem login no celular: dias em botões, próximo horário livre, filtro de turno e compartilhar.'),
     ('0.57.0-alfa', '30/10/2026', 'Horários sem login mais fáceis no celular: um cartão por ambiente com os horários livres em botões.'),
     ('0.56.0-alfa', '29/10/2026', 'Mais segurança: registro de segurança, backup com senha, limite no "Esqueci minha senha" e planilha sem fórmulas.'),

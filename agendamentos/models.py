@@ -188,6 +188,16 @@ class Configuracao(models.Model):
         help_text='Cada professor recebe por e-mail, na véspera, as reservas do próximo dia de aula, '
                   'com o convite para o calendário. Precisa da tarefa diária ligada no servidor.',
     )
+    resumo_semanal = models.BooleanField(
+        'resumo da semana', default=True,
+        help_text='No domingo, cada professor recebe por e-mail as reservas da semana que começa, '
+                  'com o convite para o calendário. Precisa da tarefa diária ligada no servidor.',
+    )
+    backup_por_email = models.BooleanField(
+        'enviar o backup por e-mail', default=True,
+        help_text='Depois do backup diário, uma cópia compactada vai para o e-mail de cada administrador, '
+                  'para ter o banco guardado fora do servidor. O arquivo traz todas as contas: guarde o e-mail com cuidado.',
+    )
     confirmar_uso_no_login = models.BooleanField(
         'pedir a confirmação de uso ao entrar', default=True,
         help_text='Quem tem aulas dos últimos 14 dias sem "Usei/Não usei" vê o card "Confirme o uso" ao entrar '
@@ -252,8 +262,8 @@ class PerfilUsuario(models.Model):
     )
     # Preferências de e-mail (tela Meu perfil)
     receber_lembrete = models.BooleanField(
-        'lembrete na véspera', default=True,
-        help_text='E-mail na véspera com as reservas do próximo dia de aula.',
+        'lembrete na véspera e resumo da semana', default=True,
+        help_text='E-mail na véspera com as reservas do próximo dia de aula e, no domingo, as reservas da semana.',
     )
     receber_avisos = models.BooleanField(
         'avisos de alteração', default=True,

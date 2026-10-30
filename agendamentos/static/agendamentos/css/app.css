@@ -1716,3 +1716,26 @@ kbd {
 .lista-versoes { margin: .8rem 0 0; padding: 0; list-style: none; display: grid; gap: .45rem; }
 .lista-versoes li { display: grid; grid-template-columns: 6.5rem 1fr; gap: .6rem; }
 .lista-versoes .versao-numero { font-variant-numeric: tabular-nums; color: var(--texto-suave); }
+
+/* Repetir a semana */
+.lista-repetir { list-style: none; margin: 0; padding: 0; }
+.lista-repetir li { padding: .7rem 0; border-bottom: 1px solid var(--borda); }
+.lista-repetir li:last-child { border-bottom: 0; }
+.lista-repetir .caixa-selecao { align-items: flex-start; gap: .6rem; }
+.lista-repetir input { margin-top: .25rem; }
+.repetir-bloqueada { color: var(--texto-suave); }
+.repetir-motivo { display: block; margin-top: .2rem; font-size: .85rem; color: var(--cor-perigo, #b42318); }
+
+/* Mapa de uso (Relatórios) */
+.tabela-mapa-uso th, .tabela-mapa-uso td { text-align: center; font-variant-numeric: tabular-nums; }
+.tabela-mapa-uso th[scope="row"] { text-align: left; white-space: nowrap; font-weight: 500; }
+.tabela-mapa-uso td { min-width: 3.4rem; }
+.mapa-nivel-0 { color: var(--texto-suave); }
+.mapa-nivel-1 { background: #e6f0fb; }
+.mapa-nivel-2 { background: #bcd6f3; }
+.mapa-nivel-3 { background: #7fb0e6; color: #0b1626; }
+.mapa-nivel-4 { background: #0b5cad; color: #fff; }
+:root[data-tema="escuro"] .mapa-nivel-1 { background: #16304d; }
+:root[data-tema="escuro"] .mapa-nivel-2 { background: #1f4a78; }
+:root[data-tema="escuro"] .mapa-nivel-3 { background: #3a78bd; color: #fff; }
+:root[data-tema="escuro"] .mapa-nivel-4 { background: #7fb6ef; color: #0b1626; }

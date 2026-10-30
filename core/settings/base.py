@@ -195,6 +195,9 @@ EMAIL_EM_SEGUNDO_PLANO = env_bool('EMAIL_EM_SEGUNDO_PLANO', True)
 # Proteção contra força bruta no login
 LOGIN_MAX_TENTATIVAS = int(os.environ.get('LOGIN_MAX_TENTATIVAS', '5'))
 LOGIN_BLOQUEIO_MINUTOS = int(os.environ.get('LOGIN_BLOQUEIO_MINUTOS', '15'))
+# A mesma conta de qualquer rede, e a rede inteira (a escola toda sai pelo mesmo endereço)
+LOGIN_MAX_POR_CONTA = int(os.environ.get('LOGIN_MAX_POR_CONTA', '15'))
+LOGIN_MAX_POR_REDE = int(os.environ.get('LOGIN_MAX_POR_REDE', '100'))
 
 CACHES = {
     'default': {
@@ -228,6 +231,10 @@ NOTURNO_ATIVO = env_bool('NOTURNO_ATIVO', True)
 
 # Lembrete por e-mail na véspera (enviado pela tarefa diária: python manage.py tarefas_diarias)
 LEMBRETE_VESPERA = env_bool('LEMBRETE_VESPERA', True)
+# Domingo: cada professor recebe as reservas da semana que começa
+RESUMO_SEMANAL = env_bool('RESUMO_SEMANAL', True)
+# Depois do backup diário, uma cópia compactada vai para o e-mail dos administradores
+BACKUP_POR_EMAIL = env_bool('BACKUP_POR_EMAIL', True)
 
 # Endereço do site, para os links nos e-mails enviados fora de uma página (lembrete, "avise-me")
 SITE_URL = os.environ.get('SITE_URL', '').strip().rstrip('/')
@@ -252,4 +259,4 @@ GRUPO_PROFESSORES = 'Professores'
 
 # Versão do sistema (ver CHANGELOG.md). Vai no endereço do CSS/JS para o
 # navegador baixar os arquivos novos a cada versão em vez de usar o cache.
-VERSAO = '0.58.0-alfa'
+VERSAO = '0.59.0-alfa'

@@ -223,7 +223,7 @@ pip install -r requirements.txt && python manage.py migrate && python manage.py 
 
 ### Atualizar da 0.10 (ou anterior) para a 0.20 ou mais nova
 
-Esta atualização tem **22 migrações**, e quatro delas mexem nos dados. Siga na ordem e não pule o backup.
+Esta atualização tem **23 migrações**, e quatro delas mexem nos dados. Siga na ordem e não pule o backup.
 
 | Migração | O que faz |
 |---|---|
@@ -249,6 +249,7 @@ Esta atualização tem **22 migrações**, e quatro delas mexem nos dados. Siga 
 | 0033 | Nome por extenso do segmento (Ensino Fundamental 1...) para os relatórios |
 | 0034 | Retira os equipamentos com unidades. Para (sem apagar nada) se houver horário com mais de uma reserva |
 | 0035 | Cria a tabela do registro de segurança |
+| 0036 | Opções "Resumo da semana" e "Enviar o backup por e-mail" em Configurações |
 
 **1. Backup do banco** (no Bash do PythonAnywhere):
 
@@ -258,10 +259,10 @@ cd ~/agendamentos && workon agendamentos && python -c "import sqlite3; o=sqlite3
 
 O arquivo `backup-antes-2.20.sqlite3` precisa aparecer na listagem, com tamanho maior que zero.
 
-**2. Código novo.** Na aba **Files**, envie `agendamentos-v0.58.0-alfa.zip` para a pasta `publicar`. Depois, no Bash:
+**2. Código novo.** Na aba **Files**, envie `agendamentos-v0.59.0-alfa.zip` para a pasta `publicar`. Depois, no Bash:
 
 ```bash
-cd ~ && unzip -o -q publicar/agendamentos-v0.58.0-alfa.zip
+cd ~ && unzip -o -q publicar/agendamentos-v0.59.0-alfa.zip
 ```
 
 O `-o` sobrescreve os arquivos do sistema; o `.env` e o `db.sqlite3` não estão no pacote e continuam como estão.
@@ -272,7 +273,7 @@ O `-o` sobrescreve os arquivos do sistema; o `.env` e o `db.sqlite3` não estão
 cd ~/agendamentos && workon agendamentos && pip install -r requirements.txt && python manage.py migrate && python manage.py collectstatic --noinput
 ```
 
-No fim do `migrate` devem aparecer as linhas `Applying agendamentos.0014...` até `0035... OK`, sem erro.
+No fim do `migrate` devem aparecer as linhas `Applying agendamentos.0014...` até `0036... OK`, sem erro.
 
 **4. Conferir antes de abrir para todos:**
 
@@ -296,14 +297,15 @@ Devem aparecer **56 turmas ativas** e o mesmo número de reservas que havia ante
 cd ~/agendamentos && cp backup-antes-2.20.sqlite3 db.sqlite3 && cd ~ && unzip -o -q publicar/PACOTE-ANTERIOR.zip
 ```
 
-(Troque `PACOTE-ANTERIOR.zip` pelo nome do pacote que estava publicado antes, por exemplo `agendamentos-v0.58.0-alfa.zip`.)
+(Troque `PACOTE-ANTERIOR.zip` pelo nome do pacote que estava publicado antes, por exemplo `agendamentos-v0.59.0-alfa.zip`.)
 
 ### Tarefa diária: backup, lembretes e limpeza
 
-A conta gratuita permite **uma tarefa agendada por dia**, e ela faz três coisas:
-1. **backup do banco**, guardando as últimas 7 cópias em `BACKUP_PASTA`;
+A conta gratuita permite **uma tarefa agendada por dia**, e ela faz estas coisas:
+1. **backup do banco**, guardando as últimas 7 cópias em `BACKUP_PASTA`, e uma **cópia compactada por e-mail** para cada administrador (pode ser desligada em **Configurações**);
 2. **lembrete por e-mail** a cada professor com as reservas do próximo dia de aula, com o convite para o calendário (pode ser desligado em **Configurações**);
-3. limpeza dos pedidos de "Avise-me se liberar" de dias que já passaram.
+3. no **domingo**, o **resumo da semana** de cada professor (pode ser desligado em **Configurações**);
+4. limpeza dos pedidos de "Avise-me se liberar" de dias que já passaram e do registro de segurança com mais de 180 dias.
 
 Na aba **Tasks**, em "Scheduled tasks", crie uma tarefa diária, de preferência no fim da tarde (o horário da tela é UTC: 21:00 UTC = 18:00 em Brasília), com o comando:
 
@@ -321,7 +323,25 @@ A tarefa diária já guarda as últimas 7 cópias. Para fazer uma cópia na hora
 cd ~/agendamentos && workon agendamentos && python manage.py backup_banco
 ```
 
-As cópias ficam no PythonAnywhere: de vez em quando (por exemplo, todo mês), baixe uma delas pela aba **Files** e guarde fora dele.
+As cópias ficam no PythonAnywhere. Com **Enviar o backup por e-mail** ligado em Configurações, cada administrador recebe todo dia uma cópia compactada (`.zip`), guardada fora do servidor. Sem isso, de vez em quando baixe uma cópia pela aba **Files**.
+
+### Restaurar um backup
+
+Use quando o banco estragar ou for preciso voltar a um dia anterior.
+
+1. Descompacte o `.zip` do e-mail (ou baixe a cópia da pasta `BACKUP_PASTA`). Dentro há um arquivo `agendamentos-AAAAMMDD-HHMMSS.sqlite3`.
+2. Na aba **Files**, envie esse arquivo para `/home/SEUUSUARIO/agendamentos/`.
+3. No **Bash**, guarde o banco atual e coloque a cópia no lugar (troque o nome do arquivo):
+
+```bash
+cd ~/agendamentos && cp db.sqlite3 db-antes-de-restaurar.sqlite3 && cp agendamentos-AAAAMMDD-HHMMSS.sqlite3 db.sqlite3 && workon agendamentos && python manage.py migrate
+```
+
+4. Na aba **Web**, clique em **Reload**. As reservas feitas depois do horário do backup se perdem.
+
+### Saber se o site caiu
+
+O endereço `https://SEUUSUARIO.pythonanywhere.com/saude/` responde sem login: `"situacao": "ok"` quando o site e o banco estão no ar, e há quantas horas foi o último backup. Para receber um aviso quando o site cair, cadastre esse endereço num monitor gratuito, por exemplo o **UptimeRobot** (monitor do tipo HTTP(s), a cada 5 minutos, aviso por e-mail). A página não mostra nenhum dado de reserva nem de conta.
 
 ### Se o e-mail parar de funcionar
 

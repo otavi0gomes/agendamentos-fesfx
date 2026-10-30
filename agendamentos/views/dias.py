@@ -37,7 +37,7 @@ def lista_dias_sem_aula(request):
                 motivo = form.cleaned_data['descricao']
                 historico.registrar(reservas, HistoricoReserva.EXCLUIDA, request.user, f'Dia sem aula: {motivo}')
                 Agendamento.objects.filter(pk__in=[r.pk for r in reservas]).delete()
-                avisos.avisar_cancelamento_dia_sem_aula(reservas, motivo)
+                avisos.avisar_cancelamento_dia_sem_aula(reservas, motivo, sugerir_outros=bool(ambiente))
                 messages.warning(request, f'{texto} {len(reservas)} reserva(s) desses dias foram canceladas, '
                                           'e os professores receberam um e-mail.')
             else:

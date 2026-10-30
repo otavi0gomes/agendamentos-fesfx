@@ -116,6 +116,39 @@
 </section>
 {% endif %}
 
+{% if mapa_uso and mapa_uso.linhas and mapa_uso.dias %}
+<section class="cartao mt" aria-labelledby="titulo-mapa-uso">
+   <div class="cartao-titulo">
+      <h2 id="titulo-mapa-uso">Mapa de uso</h2>
+      <span class="texto-suave">{% if mapa_uso.ambiente %}{{ mapa_uso.ambiente.nome }}{% else %}Todos os ambientes{% endif %} · {{ ocupacao.inicio|date:"d/m/Y" }} a {{ ocupacao.fim|date:"d/m/Y" }}</span>
+   </div>
+   <p class="texto-suave">Parte reservada de cada horário em cada dia da semana. Quanto mais forte a cor, mais cheio.</p>
+   <div class="tabela-rolagem">
+      <table class="tabela tabela-mapa-uso">
+         <thead>
+            <tr><th scope="col">Horário</th>{% for dia in mapa_uso.dias %}<th scope="col">{{ dia }}</th>{% endfor %}</tr>
+         </thead>
+         <tbody>
+            {% for linha in mapa_uso.linhas %}
+            <tr>
+               <th scope="row">{{ linha.horario.inicio|time:"H:i" }}<span class="etiqueta etiqueta-turno etiqueta-{{ linha.horario.turno }}">{{ linha.horario.get_turno_display|slice:":1" }}</span></th>
+               {% for celula in linha.celulas %}
+               <td class="mapa-nivel-{{ celula.nivel }}" title="{{ celula.reservas }} de {{ celula.capacidade }} reservados">{{ celula.porcentagem }}%</td>
+               {% endfor %}
+            </tr>
+            {% endfor %}
+         </tbody>
+      </table>
+   </div>
+   {% if mapa_uso.sem_reserva %}
+   <details class="mt">
+      <summary>Horários sem nenhuma reserva no período ({{ mapa_uso.sem_reserva|length }})</summary>
+      <p class="texto-suave">{{ mapa_uso.sem_reserva|join:" · " }}</p>
+   </details>
+   {% endif %}
+</section>
+{% endif %}
+
 {% if total %}
 <section class="grade grade-2 mt">
    <div class="cartao">

@@ -25,6 +25,7 @@
             <a href="{% url 'home' %}?repetir={{ ultima_reserva.pk }}"
                title="Mesma reserva na próxima semana: {{ ultima_reserva.turma }}, {{ ultima_reserva.ambiente.nome }}, {{ ultima_reserva.data|date:'l'|lower }} {{ ultima_reserva.horario.inicio|time:'H:i' }}">↻ Repetir a última reserva</a>
             {% endif %}
+            {% if pode_agendar %}<a href="{% url 'repetir_semana' %}">↻ Repetir a semana</a>{% endif %}
             {% if pode_agendar %}<a href="{% url 'convite_minhas_reservas' %}">Minhas reservas no calendário (.ics)</a>{% endif %}
          </div>
       </details>

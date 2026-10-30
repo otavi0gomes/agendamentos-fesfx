@@ -17,6 +17,24 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.59.0-alfa] - 2026-10-30
+
+### Adicionado
+- **Repetir a semana** (página Reservas, menu ⋯): mostra as suas reservas da semana passada no mesmo dia e horário desta semana (ou desta para a próxima). Cada linha diz se pode ser repetida e por quê não (já reservado, dia fechado, já passou, limite de dias, turma desativada). Você desmarca o que não quer e confirma.
+- **Resumo da semana**: no domingo, cada professor recebe por e-mail as reservas da semana que começa, com o arquivo de calendário. Liga e desliga em Configurações; quem desligou o lembrete em Meu perfil não recebe.
+- **Ambiente bloqueado sugere outro**: quando o administrador bloqueia um ambiente e reservas são canceladas, o e-mail de cada professor traz os outros ambientes livres no mesmo dia e horário, com o link para reservar.
+- **Mapa de uso** em Relatórios (coordenação e administrador): horários × dias da semana, com a parte reservada de cada um e a cor mais forte quanto mais cheio, e a lista dos horários sem nenhuma reserva no período.
+- **Backup por e-mail**: depois do backup diário, cada administrador recebe a cópia compactada (.zip), guardada fora do servidor. Acima de 15 MB vai só o aviso. Liga e desliga em Configurações; cada envio fica no registro de segurança.
+- **/saude/**: endereço sem login que diz se o site e o banco estão no ar e há quantas horas foi o último backup (código 503 quando o banco cai), para um monitor como o UptimeRobot avisar.
+- Guia de publicação: "Restaurar um backup" e "Saber se o site caiu".
+
+### Alterado
+- **Bloqueio de login por conta**: 5 senhas erradas bloqueiam só aquela conta naquela rede; 15 bloqueiam a conta de qualquer rede; a rede inteira só é bloqueada com 100 erros (antes, 20 erros de qualquer pessoa da escola travavam todo mundo). A senha certa zera a contagem da conta. Novos ajustes no `.env`: `LOGIN_MAX_POR_CONTA` e `LOGIN_MAX_POR_REDE`.
+- "Ambiente bloqueado" em REGRAS.md agora diz o que o sistema já fazia: as reservas do ambiente nos dias bloqueados são canceladas, com e-mail.
+
+### Verificado
+- Índices do banco: com 25 mil reservas, todas as telas abrem em até 0,13 s; as consultas que percorrem a tabela inteira são as somas da escola toda e levam até 13 ms. Nenhum índice novo foi preciso.
+
 ## [0.58.0-alfa] - 2026-10-30
 
 ### Adicionado

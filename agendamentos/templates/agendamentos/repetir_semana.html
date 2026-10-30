@@ -1,0 +1,53 @@
+{% extends 'agendamentos/base_app.html' %}
+
+{% block titulo %}Repetir a semana{% endblock %}
+{% block classe_pagina %}pagina-estreita{% endblock %}
+
+{% block conteudo %}
+<div class="cabecalho-pagina">
+   <div>
+      <h1>Repetir a semana</h1>
+      <p>Suas reservas de {{ origem|date:"d/m" }} a {{ origem_fim|date:"d/m" }}, no mesmo dia e horário de {{ destino|date:"d/m" }} a {{ destino_fim|date:"d/m" }}.</p>
+   </div>
+   <div class="seletor" role="group" aria-label="Qual semana repetir">
+      <a class="seletor-opcao{% if para == 'esta' %} ativo{% endif %}" href="?para=esta"{% if para == 'esta' %} aria-current="true"{% endif %}>Semana passada → esta</a>
+      <a class="seletor-opcao{% if para == 'proxima' %} ativo{% endif %}" href="?para=proxima"{% if para == 'proxima' %} aria-current="true"{% endif %}>Esta → próxima</a>
+   </div>
+</div>
+
+<section class="cartao" aria-labelledby="titulo-repetir">
+   <h2 id="titulo-repetir" class="sr-only">Reservas para repetir</h2>
+   {% if not plano %}
+   <p class="texto-suave">Você não tem reservas de {{ origem|date:"d/m" }} a {{ origem_fim|date:"d/m" }}.</p>
+   <a class="botao mt" href="{% url 'home' %}">Voltar para Reservas</a>
+   {% else %}
+   <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="para" value="{{ para }}">
+      <ul class="lista-repetir">
+         {% for item in plano %}
+         <li class="{% if item.motivo %}repetir-bloqueada{% endif %}">
+            <label class="caixa-selecao">
+               <input type="checkbox" name="reserva" value="{{ item.original.pk }}"{% if item.motivo %} disabled{% else %} checked{% endif %}>
+               <span>
+                  <strong>{{ item.data|date:"l"|capfirst }}, {{ item.data|date:"d/m" }} · {{ item.original.horario.inicio|time:"H:i" }}–{{ item.original.horario.fim|time:"H:i" }}</strong>
+                  <span class="etiqueta etiqueta-turno etiqueta-{{ item.original.horario.turno }}">{{ item.original.horario.get_turno_display }}</span><br>
+                  {{ item.original.ambiente.nome }} · {{ item.original.turma }} · {{ item.original.aula }}
+                  {% if item.motivo %}<span class="repetir-motivo">Não dá para repetir: {{ item.motivo }}</span>{% endif %}
+               </span>
+            </label>
+         </li>
+         {% endfor %}
+      </ul>
+      <div class="acoes mt">
+         {% if podem %}
+         <button type="submit" class="botao botao-primario">Repetir as marcadas</button>
+         {% else %}
+         <p class="texto-suave">Nenhuma dessas reservas pode ser repetida.</p>
+         {% endif %}
+         <a class="botao" href="{% url 'home' %}">Cancelar</a>
+      </div>
+   </form>
+   {% endif %}
+</section>
+{% endblock %}

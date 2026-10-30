@@ -61,6 +61,57 @@ def fazer_backup(pasta=None, manter=None):
     return destino
 
 
+# Acima disso o e-mail sai sem anexo (o Gmail e a maioria dos servidores recusam mais de 20-25 MB)
+MAX_ANEXO_MB = 15
+
+
+def administradores_com_email():
+    from django.contrib.auth.models import User
+    return list(User.objects.filter(is_active=True, is_superuser=True).exclude(email='').order_by('pk'))
+
+
+def enviar_backup_por_email(caminho):
+    """Manda a cópia compactada (.zip) para cada administrador ativo. Devolve quantos e-mails saíram."""
+    import io
+    import zipfile
+    from django.urls import reverse
+    from ...models import EventoSeguranca
+    from ...services import seguranca
+    from ...services.avisos import link
+    from ...services.envio import enviar_agora
+
+    destinos = administradores_com_email()
+    if not destinos:
+        return 0
+    caminho = Path(caminho)
+    memoria = io.BytesIO()
+    with zipfile.ZipFile(memoria, 'w', zipfile.ZIP_DEFLATED) as pacote:
+        pacote.write(caminho, caminho.name)
+    conteudo = memoria.getvalue()
+    tamanho_mb = len(conteudo) / (1024 * 1024)
+    quando = timezone.localtime()
+    endereco = link(reverse('manutencao'))
+    tamanho = f'{tamanho_mb:.1f} MB'.replace('.', ',') if tamanho_mb >= 1 else f'{len(conteudo) // 1024 or 1} KB'
+    if tamanho_mb <= MAX_ANEXO_MB:
+        anexos = [(f'{caminho.stem}.zip', conteudo, 'application/zip')]
+        corpo = (f'Segue a cópia do banco de {quando:%d/%m/%Y às %H:%M} ({tamanho} compactado).\n\n'
+                 'Guarde este e-mail: se o servidor tiver problema, o sistema pode ser refeito a partir deste arquivo '
+                 '(veja "Restaurar um backup" em docs/PUBLICAR_PYTHONANYWHERE.md).\n\n'
+                 'O arquivo traz todas as contas e reservas. Não encaminhe para ninguém.\n')
+    else:
+        anexos = []
+        corpo = (f'O backup de {quando:%d/%m/%Y às %H:%M} foi feito, mas ficou grande demais para o e-mail '
+                 f'({tamanho} compactado). Baixe em Configurações → Backup.\n'
+                 + (f'\n{endereco}\n' if endereco else ''))
+    enviados = 0
+    for admin in destinos:
+        if enviar_agora(f'Backup do sistema de agendamentos — {quando:%d/%m/%Y}', corpo, [admin.email], anexos):
+            enviados += 1
+            seguranca.registrar(None, EventoSeguranca.BACKUP, usuario=admin, alvo=admin.email,
+                                detalhe='Cópia enviada por e-mail' if anexos else 'Aviso por e-mail (arquivo grande demais)')
+    return enviados
+
+
 class Command(BaseCommand):
     help = 'Faz uma cópia de segurança do banco e mantém só as mais recentes'
 

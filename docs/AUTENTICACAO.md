@@ -21,6 +21,8 @@ No menu do usuário (canto superior direito), **Usuários e grupos** abre `/usua
 - **Grupos**: criar, renomear, escolher membros e permissões. O grupo **Professores** é o que dá o direito de agendar e não pode ser excluído nem renomeado.
 - O sistema não deixa o administrador tirar o próprio acesso nem rebaixar ou desativar o último administrador.
 - **Baixar backup** (Configurações → Backup e administração) gera um JSON com usuários, grupos, ambientes, horários, turmas, segmentos e reservas, que pode ser restaurado com `python manage.py loaddata`. O administrador confirma a própria senha antes de baixar, e cada download fica no registro de segurança.
+- **Backup por e-mail** (Configurações → Regras, ligado de fábrica): a tarefa diária manda a cópia compactada do banco só para os **administradores** ativos. O arquivo traz todas as contas.
+- **/saude/** responde sem login se o site e o banco estão no ar, sem nenhum dado de conta ou reserva.
 - **Registro de segurança** (Configurações → Segurança): entradas, senhas e códigos errados, bloqueios, pedidos de nova senha, "Ver como", backups e mudanças de conta, por 180 dias.
 
 O painel avançado do Django (`/admin/`) continua disponível em **Administração (avançado)**.
@@ -49,7 +51,11 @@ O administrador confere o que cada papel enxerga pelo botão **Ver como**, na li
 - `/login/` com **e-mail e senha** (sem diferenciar maiúsculas).
 - Só o **administrador** (superusuário) tem nome de usuário: pode entrar com ele ou com o e-mail. Um nome de usuário digitado por quem não é administrador é recusado.
 - Internamente o Django exige um nome de usuário único; para usuários comuns ele é preenchido automaticamente com o e-mail e acompanha o e-mail quando ele muda no perfil. A migração 0012 converteu as contas que já existiam.
-- Depois de **5 tentativas erradas** (`LOGIN_MAX_TENTATIVAS`), o login daquele usuário fica bloqueado por **15 minutos** (`LOGIN_BLOQUEIO_MINUTOS`), nesse navegador/IP.
+- Senhas erradas bloqueiam o login por **15 minutos** (`LOGIN_BLOQUEIO_MINUTOS`) em três casos:
+  - **5** na mesma conta, da mesma rede (`LOGIN_MAX_TENTATIVAS`): bloqueia só essa conta nessa rede;
+  - **15** na mesma conta, de qualquer rede (`LOGIN_MAX_POR_CONTA`);
+  - **100** de uma mesma rede, em qualquer conta (`LOGIN_MAX_POR_REDE`).
+  A escola toda sai para a internet pelo mesmo endereço: assim, os erros de uma pessoa não travam as outras. Entrar com a senha certa zera a contagem daquela conta.
 - O bloqueio fica no cache em memória do processo. Com vários processos em produção, troque `CACHES` por um cache compartilhado (Redis ou banco).
 
 ## Verificação em duas etapas (código por e-mail)

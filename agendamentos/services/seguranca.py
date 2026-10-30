@@ -9,15 +9,24 @@ def _ip(request):
 
 
 def _chaves(request, username):
+    """Três contagens: a conta nesta rede, a conta em qualquer rede e a rede inteira"""
     username = (username or '').strip().lower()
-    return f'login-falhas:{username}:{_ip(request)}', f'login-falhas-ip:{_ip(request)}'
+    ip = _ip(request)
+    return f'login-falhas:{username}:{ip}', f'login-falhas-conta:{username}', f'login-falhas-ip:{ip}'
+
+
+def _limites():
+    """(conta nesta rede, conta em qualquer rede, rede inteira).
+    A escola toda sai pelo mesmo endereço: o limite da rede é bem maior, para os erros de
+    uma pessoa não travarem a entrada das outras."""
+    por_conta_e_rede = settings.LOGIN_MAX_TENTATIVAS
+    return (por_conta_e_rede,
+            getattr(settings, 'LOGIN_MAX_POR_CONTA', por_conta_e_rede * 3),
+            getattr(settings, 'LOGIN_MAX_POR_REDE', por_conta_e_rede * 20))
 
 
 def esta_bloqueado(request, username):
-    chave_usuario, chave_ip = _chaves(request, username)
-    limite = settings.LOGIN_MAX_TENTATIVAS
-    # Um mesmo IP tentando vários usuários também é bloqueado, com limite maior
-    return cache.get(chave_usuario, 0) >= limite or cache.get(chave_ip, 0) >= limite * 4
+    return any(cache.get(chave, 0) >= limite for chave, limite in zip(_chaves(request, username), _limites()))
 
 
 def registrar_falha(request, username):
@@ -31,7 +40,8 @@ def registrar_falha(request, username):
 
 
 def limpar_falhas(request, username):
-    cache.delete(_chaves(request, username)[0])
+    """Senha certa: zera a contagem da conta (a da rede continua, para não apagar um ataque)"""
+    cache.delete_many(_chaves(request, username)[:2])
 
 
 # ----- Registro de segurança -----

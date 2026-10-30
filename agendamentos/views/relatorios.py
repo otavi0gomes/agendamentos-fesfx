@@ -72,6 +72,52 @@ def ocupacao(inicio, fim, ambiente=None):
     return {'turnos': turnos, 'linhas': linhas, 'inicio': inicio, 'fim': fim, 'dias': len(abertos)}
 
 
+def _nivel(porcentagem):
+    """0 a 4, para a cor do mapa de uso (mais forte = mais cheio)"""
+    if porcentagem <= 0:
+        return 0
+    return min(4, 1 + porcentagem // 25)
+
+
+def mapa_de_uso(inicio, fim, ambiente=None):
+    """Horários x dias da semana: a parte reservada de cada um no período (somando os ambientes,
+    ou só o do filtro). Também devolve os horários que não tiveram nenhuma reserva."""
+    datas = [inicio + timedelta(days=n) for n in range((fim - inicio).days + 1)]
+    sem_aula = dias_sem_aula(inicio, fim)
+    abertos = [d for d in datas if not esta_fechado(d, sem_aula)]
+    bloqueados = ambientes_bloqueados(inicio, fim)
+    ambientes = [ambiente] if ambiente else list(Ambiente.objects.filter(ativo=True))
+    ids = [a.pk for a in ambientes]
+    horarios = list(horarios_em_uso().order_by('inicio'))
+
+    # Quantos ambientes abertos cada dia da semana somou no período
+    capacidade_dia = [0] * 7
+    for data in abertos:
+        capacidade_dia[data.weekday()] += sum(1 for pk in ids if (data, pk) not in bloqueados)
+    dias = [n for n in range(7) if capacidade_dia[n]]
+
+    reservas = {}
+    for data, horario_id, n in (Agendamento.objects.filter(data__in=abertos, ambiente_id__in=ids)
+                                .values('data', 'horario').annotate(n=Count('pk'))
+                                .values_list('data', 'horario', 'n')):
+        chave = (data.weekday(), horario_id)
+        reservas[chave] = reservas.get(chave, 0) + n
+
+    linhas, sem_reserva = [], []
+    for horario in horarios:
+        celulas = []
+        for dia in dias:
+            n = reservas.get((dia, horario.pk), 0)
+            porcentagem = round(100 * n / capacidade_dia[dia]) if capacidade_dia[dia] else 0
+            celulas.append({'reservas': n, 'capacidade': capacidade_dia[dia], 'porcentagem': porcentagem,
+                            'nivel': _nivel(porcentagem)})
+            if not n:
+                sem_reserva.append(f'{DIAS_SEMANA[dia]} {horario.inicio:%H:%M}')
+        linhas.append({'horario': horario, 'celulas': celulas})
+    return {'dias': [DIAS_SEMANA[n] for n in dias], 'linhas': linhas, 'sem_reserva': sem_reserva,
+            'ambiente': ambiente}
+
+
 def _periodo_ocupacao(form):
     """O período do filtro ou, sem ele, o mês atual"""
     hoje = timezone.localdate()
@@ -149,6 +195,7 @@ def relatorios(request):
         'query_pdf': request.GET.urlencode(),
         # Ocupação é da escola toda: só para quem vê as reservas de todos
         'ocupacao': ocupacao(*_periodo_ocupacao(form)) if ver_todos else None,
+        'mapa_uso': mapa_de_uso(*_periodo_ocupacao(form)) if ver_todos else None,
     })
 
 

@@ -79,7 +79,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 1. Na tela **Dias sem aula**, o administrador pode escolher um **ambiente**: só ele fica fechado no dia (ou período), e os outros continuam abertos.
 2. Ninguém reserva o ambiente bloqueado; na Agenda ele aparece como **Indisponível**, com o motivo.
 3. Numa série (reserva que se repete), o dia bloqueado aparece como conflito e pode ser pulado.
-4. Reservas que já existiam no dia não são apagadas: a tela avisa quantas são, para a coordenação falar com os professores.
+4. Reservas que já existiam no ambiente nesses dias são canceladas (como no item 3 de "Dias sem aula"). O e-mail de cada professor traz, para cada reserva cancelada, os **outros ambientes livres no mesmo dia e horário**, com o link para reservar.
 
 ## 6. Turmas e segmentos
 
@@ -97,13 +97,19 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 
 1. O cadastro pede nome, sobrenome, e-mail e senha, e só vale depois de confirmar o e-mail com um código (válido por 1 hora). O cadastro pode ser limitado a e-mails da escola ⚙.
 2. Para entrar: e-mail, senha e um código enviado por e-mail. O navegador pode ser marcado como confiável por 30 dias.
-3. Depois de 5 tentativas erradas, o login fica bloqueado por 15 minutos.
+3. **Bloqueio por tentativas erradas**, por 15 minutos:
+   - 5 senhas erradas na mesma conta, a partir da mesma rede: bloqueia só essa conta nessa rede;
+   - 15 senhas erradas na mesma conta, de qualquer rede: bloqueia essa conta;
+   - 100 senhas erradas de uma mesma rede, em qualquer conta: bloqueia a rede inteira.
+   Como toda a escola sai para a internet pelo mesmo endereço, os erros de uma pessoa não travam a entrada das outras. Entrar com a senha certa zera a contagem daquela conta.
 4. A sessão termina ao fechar o navegador ou depois de 8 horas sem uso.
 5. **Ver como:** o administrador pode ver o sistema como qualquer conta ativa que não seja de administrador (botão **Ver como** em Usuários). É só visualização: nenhum formulário é salvo, e uma faixa no topo lembra o modo. "Voltar a ser administrador" ou "Sair" encerram o modo.
 6. **Backup:** o arquivo de backup traz todas as contas, por isso o administrador confirma a própria senha antes de baixar. Cada download fica no registro de segurança.
 7. **"Esqueci minha senha":** no máximo 3 pedidos por e-mail e 10 por endereço de internet a cada hora. A resposta é sempre a mesma, exista ou não a conta, para ninguém descobrir quais e-mails estão cadastrados.
 8. **Registro de segurança** (Configurações → Segurança, só o administrador): entradas no sistema, senhas ou códigos errados, bloqueios por tentativas, pedidos de nova senha, "Ver como", downloads de backup e trocas de papel ou de situação das contas. Cada linha diz quando, quem, o quê e de qual endereço de internet. O sistema guarda 180 dias e apaga o mais antigo na tarefa diária.
 9. **Planilha (CSV):** texto que começa com `=`, `+`, `-`, `@` ou tabulação ganha um apóstrofo na frente, para o Excel mostrar como texto e não executar como fórmula.
+10. **Cópia do backup por e-mail** ⚙: depois do backup diário, a tarefa diária manda o arquivo compactado para o e-mail de cada administrador ativo. Se o arquivo compactado passar de 15 MB, o e-mail sai sem anexo, avisando para baixar em Configurações → Backup. Cada envio fica no registro de segurança.
+11. **Sistema funcionando:** o endereço `/saude/` responde, sem login, se o site e o banco estão no ar (código 200 quando está tudo certo, 503 quando o banco não responde) e há quantas horas foi o último backup. Não mostra nenhum dado de reserva nem de conta. Serve para um serviço de monitoramento avisar quando o site cair.
 
 ## 8. Horários sem login
 
@@ -170,11 +176,20 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 
 1. Na véspera, cada professor recebe por e-mail as reservas do próximo dia de aula, com um arquivo de calendário (.ics) anexo. Liga e desliga em **Configurações**; depende da tarefa diária no servidor.
 2. Cada reserva tem o botão **Calendário**, que baixa o arquivo para o Google Agenda, Outlook ou celular. As reservas feitas pelo administrador em nome de alguém já levam o arquivo no e-mail.
+3. **Resumo da semana** ⚙: no domingo, a tarefa diária manda a cada professor as reservas dele da semana que começa (segunda a sábado), com o arquivo de calendário. Quem não tem reservas na semana não recebe nada. Quem desligou o lembrete em **Meu perfil** também não recebe o resumo.
+
+### Repetir a semana passada
+
+1. Na página **Reservas**, o botão **Repetir a semana passada** mostra as reservas da própria pessoa na semana anterior (segunda a sábado), cada uma levada para o mesmo dia e horário desta semana.
+2. Antes de criar, cada linha diz se pode ser repetida. Não pode quando o horário já está reservado ou guardado para a lista de espera, o dia ou o ambiente está fechado, o horário já passou, passa do limite de dias à frente, ou a turma está desativada ou é de outro ano letivo.
+3. As que podem vêm marcadas; a pessoa desmarca o que não quer e confirma. Se outra pessoa reservar um horário nesse meio-tempo, só aquela reserva fica de fora, e a tela avisa.
+4. A coordenação e o administrador repetem só as próprias reservas, como os professores.
 
 ### Ocupação (Relatórios)
 
 1. A coordenação e o administrador veem, em **Relatórios**, a parte dos horários de aula que foi reservada em cada ambiente e turno.
 2. A conta usa todas as reservas do período (o filtro De/Até; sem filtro, o mês atual). Ficam de fora os dias sem aula e os dias em que o ambiente esteve bloqueado.
+3. **Mapa de uso:** uma tabela com os horários nas linhas e os dias da semana nas colunas, com a parte reservada de cada um (somando os ambientes, ou só o ambiente do filtro). A cor fica mais forte quanto mais cheio. Embaixo, a lista dos horários que **não tiveram nenhuma reserva** no período.
 
 ## 9. Registro de tudo
 

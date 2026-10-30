@@ -35,6 +35,8 @@ def _configuracao_atual():
         minutos_ligar_antes=env.minutos_ligar_antes,
         noturno_ativo=env.noturno_ativo,
         lembrete_vespera=env.lembrete_vespera,
+        resumo_semanal=env.resumo_semanal,
+        backup_por_email=env.backup_por_email,
     ), False
 
 

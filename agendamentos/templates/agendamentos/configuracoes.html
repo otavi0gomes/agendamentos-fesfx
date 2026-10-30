@@ -34,6 +34,14 @@
          <label class="caixa-selecao">{{ form.lembrete_vespera }} {{ form.lembrete_vespera.label|capfirst }}</label>
          <span class="campo-ajuda">{{ form.lembrete_vespera.help_text }}</span>
       </div>
+      <div class="campo">
+         <label class="caixa-selecao">{{ form.resumo_semanal }} {{ form.resumo_semanal.label|capfirst }}</label>
+         <span class="campo-ajuda">{{ form.resumo_semanal.help_text }}</span>
+      </div>
+      <div class="campo">
+         <label class="caixa-selecao">{{ form.backup_por_email }} {{ form.backup_por_email.label|capfirst }}</label>
+         <span class="campo-ajuda">{{ form.backup_por_email.help_text }}</span>
+      </div>
       {% include 'agendamentos/partials/campo.html' with campo=form.ambiente_padrao %}
 
       <fieldset class="campo">

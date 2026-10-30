@@ -2,7 +2,7 @@ from django.contrib.auth import views as auth_views
 from django.urls import path, reverse_lazy
 
 from . import views
-from .views import avisos, configuracoes, dias, novidades, painel, publico, turmas, usuarios, ver_como
+from .views import avisos, configuracoes, dias, novidades, painel, publico, repetir, saude, turmas, usuarios, ver_como
 from .views import historico as historico_views
 from .views.auth import RecuperarSenhaView
 
@@ -12,6 +12,8 @@ urlpatterns = [
     path('', views.home_agendamento, name='home'),
     path('agenda-publica/', publico.agenda_publica, name='agenda_publica'),
     path('manifest.json', publico.manifesto, name='manifesto'),
+    path('saude/', saude.saude, name='saude'),
+    path('reservas/repetir-semana/', repetir.repetir_semana, name='repetir_semana'),
     path('disponibilidade/', views.disponibilidade, name='disponibilidade'),
     path('painel/', painel.painel, name='painel'),
     path('novidades/', novidades.novidades, name='novidades'),
