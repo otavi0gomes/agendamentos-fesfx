@@ -427,6 +427,23 @@ button.link-pilula { border: 0; background: none; font-family: inherit; cursor: 
 .atalhos-agenda { display: flex; align-items: center; gap: .25rem; align-self: center; }
 .card-hoje-fechado { margin: 0; font-size: .84rem; }
 
+/* Horários sem login no celular: cartões por ambiente no lugar da tabela */
+.publico-cartoes { display: none; }
+@media (max-width: 640px) {
+   .publico-cartoes { display: grid; gap: .75rem; }
+   .publico-tabela { display: none; }
+   .publico-cartao { padding: .85rem .9rem; }
+   .publico-cartao-topo { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; margin-bottom: .6rem; }
+   .publico-cartao-topo h2 { margin: 0; font-size: 1rem; }
+   .publico-cartao-topo .texto-suave { font-size: .8rem; }
+   .publico-cartao-aviso { margin: 0; font-size: .85rem; }
+   /* Botões maiores para o dedo (mínimo de 44 px de altura) */
+   .publico-livre { display: inline-flex; align-items: center; gap: .25rem; min-height: 2.75rem; padding: .3rem .8rem; font-size: .95rem; }
+   .publico-cartao .card-hoje-turno { grid-template-columns: 1fr; gap: .35rem; }
+   .publico-cartao .card-hoje-turno-nome { padding-top: 0; }
+   .publico-cartao .card-hoje-turno-conteudo { gap: .45rem; }
+}
+
 /* Uma linha por turno: o nome à esquerda, os horários (ou o aviso) à direita */
 .card-hoje-turnos { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
 .card-hoje-turno { display: grid; grid-template-columns: 4.9rem 1fr; align-items: start; gap: .5rem; font-size: .84rem; }

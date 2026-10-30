@@ -44,12 +44,40 @@ def agenda_publica(request):
     padrao = next((a.pk for a in grade['todos_ambientes'] if a.codigo == regras().ambiente_padrao), None)
     return render(request, 'agendamentos/publico/agenda.html', {
         **grade,
+        'cartoes': _cartoes_por_ambiente(grade),
         'hoje': hoje,
         'pode_voltar': data > hoje,
         'pode_avancar': data < limite,
         'ambiente_preferido': padrao,
         'entrar': f"{reverse('login')}?" + urlencode({'next': reverse('disponibilidade')}),
     })
+
+
+def _cartoes_por_ambiente(grade):
+    """Visão do celular: um cartão por ambiente, uma linha por turno com os horários livres em botões.
+    Horários que já passaram não aparecem; os ocupados viram só uma contagem."""
+    cartoes = []
+    for indice, ambiente in enumerate(grade['ambientes']):
+        turnos = {}
+        bloqueado = ''
+        for linha in grade['linhas']:
+            celula = linha['celulas'][indice]
+            horario = linha['horario']
+            turno = turnos.setdefault(horario.turno, {
+                'codigo': horario.turno, 'nome': horario.get_turno_display(), 'livres': [], 'ocupados': 0, 'passados': 0})
+            if celula.get('bloqueado'):
+                bloqueado = celula['bloqueado']
+            elif linha['encerrado']:
+                turno['passados'] += 1
+            elif celula.get('ocupado'):
+                turno['ocupados'] += 1
+            else:
+                turno['livres'].append({'horario': horario, 'entrar': celula['entrar'], 'em_andamento': linha['em_andamento']})
+        # Turno que já acabou inteiro não aparece
+        visiveis = [t for t in turnos.values() if t['livres'] or t['ocupados']]
+        cartoes.append({'ambiente': ambiente, 'bloqueado': bloqueado, 'turnos': visiveis,
+                        'livres': sum(len(t['livres']) for t in visiveis)})
+    return cartoes
 
 
 def manifesto(request):

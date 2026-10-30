@@ -22,13 +22,13 @@
    <div class="cabecalho-pagina">
       <div>
          <h1>Horários dos ambientes</h1>
-         <p>{% if ambiente_escolhido %}{{ ambiente_escolhido.nome }}{% else %}Todos os ambientes{% endif %} em {{ data|date:"l, j \d\e F \d\e Y"|lower }}. Para reservar um horário livre, clique nele e entre com sua conta.</p>
+         <p>{% if ambiente_escolhido %}{{ ambiente_escolhido.nome }}{% else %}Todos os ambientes{% endif %} em {{ data|date:"l, j \d\e F \d\e Y"|lower }}. Para reservar, escolha um horário livre e entre com sua conta.</p>
       </div>
       <form method="get" class="navegacao-data" aria-label="Escolher data e ambiente"{% if ambiente_preferido %} data-ambiente-preferido="{{ ambiente_preferido }}"{% endif %}>
-         {% if pode_voltar %}<a class="botao" href="{% querystring data=anterior|date:'Y-m-d' %}" aria-label="Dia anterior">‹</a>{% endif %}
+         {% if pode_voltar %}<a class="botao" href="{% querystring data=anterior|date:'Y-m-d' %}" aria-label="Dia anterior" data-deslizar="anterior">‹</a>{% endif %}
          <label class="sr-only" for="data">Data</label>
          <input type="date" id="data" name="data" value="{{ data|date:'Y-m-d' }}" min="{{ hoje|date:'Y-m-d' }}" data-enviar-ao-mudar>
-         {% if pode_avancar %}<a class="botao" href="{% querystring data=proximo|date:'Y-m-d' %}" aria-label="Próximo dia">›</a>{% endif %}
+         {% if pode_avancar %}<a class="botao" href="{% querystring data=proximo|date:'Y-m-d' %}" aria-label="Próximo dia" data-deslizar="proximo">›</a>{% endif %}
          <a class="botao" href="{% querystring data=None %}">Hoje</a>
          <label class="sr-only" for="ambiente">Ambiente</label>
          <select id="ambiente" name="ambiente" data-enviar-ao-mudar>
@@ -54,7 +54,43 @@
    </div>
    {% endif %}
 
-   <section class="cartao">
+   {# Celular: um cartão por ambiente, com os horários livres em botões (a tabela fica para telas largas) #}
+   {% if ambientes and linhas and not fechado %}
+   <div class="publico-cartoes">
+      {% for cartao in cartoes %}
+      <section class="cartao publico-cartao" aria-labelledby="publico-ambiente-{{ cartao.ambiente.pk }}">
+         <div class="publico-cartao-topo">
+            <h2 id="publico-ambiente-{{ cartao.ambiente.pk }}">{{ cartao.ambiente.nome }}</h2>
+            {% if not cartao.bloqueado %}<span class="texto-suave">{% if cartao.livres %}{{ cartao.livres }} livre{{ cartao.livres|pluralize }}{% else %}Sem horários livres{% endif %}</span>{% endif %}
+         </div>
+         {% if cartao.bloqueado %}
+            <p class="texto-suave publico-cartao-aviso">Indisponível. {{ cartao.bloqueado }}</p>
+         {% elif not cartao.turnos %}
+            <p class="texto-suave publico-cartao-aviso">Os horários de hoje já terminaram.</p>
+         {% else %}
+         <ul class="card-hoje-turnos">
+            {% for turno in cartao.turnos %}
+            <li class="card-hoje-turno">
+               <span class="card-hoje-turno-nome turno-{{ turno.codigo }}">{{ turno.nome }}</span>
+               <span class="card-hoje-turno-conteudo">
+                  {% for livre in turno.livres %}
+                  <a class="card-hoje-livre publico-livre{% if livre.em_andamento %} card-hoje-andamento{% endif %}" href="{{ livre.entrar }}"
+                     aria-label="Entrar para reservar {{ cartao.ambiente.nome }}, {{ livre.horario }}{% if livre.em_andamento %} (aula em andamento){% endif %}">{{ livre.horario.inicio|time:"H:i" }}{% if livre.em_andamento %} <small>agora</small>{% endif %}</a>
+                  {% empty %}
+                  <span class="card-hoje-aviso">Sem horários livres</span>
+                  {% endfor %}
+                  {% if turno.livres and turno.ocupados %}<span class="card-hoje-mais">· {{ turno.ocupados }} ocupado{{ turno.ocupados|pluralize }}</span>{% endif %}
+               </span>
+            </li>
+            {% endfor %}
+         </ul>
+         {% endif %}
+      </section>
+      {% endfor %}
+   </div>
+   {% endif %}
+
+   <section class="cartao publico-tabela">
       {% if ambientes and linhas %}
       <div class="tabela-rolagem">
          <table class="tabela disponibilidade{% if ambientes|length == 1 %} disponibilidade-um{% endif %}">

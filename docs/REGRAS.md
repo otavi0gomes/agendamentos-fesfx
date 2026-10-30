@@ -111,6 +111,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 2. Ela **não mostra** turma, aula nem professor de nenhuma reserva.
 3. Para reservar é preciso entrar; depois do login, a reserva abre no horário escolhido.
 4. O administrador pode desligar a página em **Configurações** ⚙.
+5. No celular, cada ambiente vira um cartão com os horários livres em botões, separados por turno. Os ocupados aparecem só como contagem e os que já passaram não aparecem. Deslizar o dedo para o lado troca o dia.
 
 ### Card "Hoje" na página Reservas
 

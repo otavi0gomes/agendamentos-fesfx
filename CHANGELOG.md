@@ -17,6 +17,15 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.57.0-alfa] - 2026-10-30
+
+### Alterado
+- **Horários sem login no celular** (`/agenda-publica/`): em telas de até 640 px, a tabela dá lugar a um cartão por ambiente, no estilo do card "Hoje", com os horários livres em botões por turno ("09:50 agora", "10:40"...). Os ocupados aparecem como contagem ("· 2 ocupados") e os que já passaram somem. Com "Todos os ambientes", nada fica escondido à direita: antes a tabela passava da largura da tela e o terceiro ambiente só aparecia rolando para o lado.
+  - Botões com 44 px de altura, bons para o dedo.
+  - Deslizar o dedo para o lado troca o dia, como na Agenda.
+  - O texto diz "escolha um horário livre", no lugar de "clique".
+  - No computador, a tabela continua igual.
+
 ## [0.56.0-alfa] - 2026-10-29
 
 Melhorias de segurança.
