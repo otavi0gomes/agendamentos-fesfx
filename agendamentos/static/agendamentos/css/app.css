@@ -1740,7 +1740,18 @@ kbd {
 :root[data-tema="escuro"] .mapa-nivel-3 { background: #3a78bd; color: #fff; }
 :root[data-tema="escuro"] .mapa-nivel-4 { background: #7fb6ef; color: #0b1626; }
 
-/* Item do menu do usuário com ícone (Configurações) */
-.menu-usuario-lista > a.item-com-icone { display: flex; align-items: center; gap: .5rem; }
-.menu-usuario-lista > a.item-com-icone svg { flex: none; color: var(--texto-suave); }
-.menu-usuario-lista > a.item-com-icone.ativo svg { color: currentColor; }
+/* Menu do usuário: inicial no topo, ícone em cada item e o grupo "Administração" */
+.menu-usuario-cabecalho { grid-template-columns: auto 1fr; align-items: center; column-gap: .65rem; }
+.menu-usuario-cabecalho > div { display: grid; gap: .1rem; min-width: 0; }
+.menu-usuario-cabecalho .menu-usuario-avatar {
+   width: 2.25rem; height: 2.25rem; border-radius: 50%; display: grid; place-items: center;
+   background: var(--cor-primaria-suave); color: var(--cor-primaria); font-weight: 700; font-size: 1rem;
+}
+.menu-usuario-lista .item-com-icone { display: flex; align-items: center; gap: .6rem; }
+.menu-usuario-lista .item-com-icone svg { flex: none; color: var(--texto-suave); }
+.menu-usuario-lista .item-com-icone:hover svg, .menu-usuario-lista .item-com-icone.ativo svg { color: currentColor; }
+.menu-usuario-lista form button.item-com-icone svg { color: currentColor; }
+.menu-usuario-grupo {
+   margin: .45rem .65rem .15rem; font-size: .72rem; font-weight: 600; text-transform: uppercase;
+   letter-spacing: .04em; color: var(--texto-suave);
+}
