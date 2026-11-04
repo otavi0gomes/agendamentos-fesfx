@@ -42,6 +42,18 @@ class MenuUsuarioTest(BaseTestCase):
         # ... e não ficam mais no fim da aba Regras
         self.assertNotContains(self.client.get(reverse('configuracoes')), f'href="{reverse("baixar_backup")}"')
 
+    def test_engrenagem_e_modo_escuro_ficam_dentro_do_menu(self):
+        self.entrar(self.admin)
+        html = self.client.get(reverse('home')).content.decode()
+        topo, menu = html.split('id="menu-usuario-lista"')
+        menu = menu.split('</form>')[0]
+        # O topo não tem mais o botão de tema; dentro do menu ele é o interruptor "Modo escuro"
+        self.assertNotIn('data-alternar-tema', topo)
+        self.assertIn('data-alternar-tema', menu)
+        self.assertIn('Modo escuro', menu)
+        # Configurações aparece com a engrenagem
+        self.assertRegex(menu, r'class="item-com-icone[^"]*"><svg[^>]*>.*?</svg>Configurações</a>')
+
     def test_coordenacao_nao_ve_administracao(self):
         # No admin a coordenação não tem permissão para nada; quem gerencia contas é o administrador
         principal, do_usuario = self.partes(self.coordenador)

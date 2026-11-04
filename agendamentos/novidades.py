@@ -7,6 +7,15 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-11-04',
+        'titulo': 'Modo escuro no menu',
+        'data': '04/11/2026',
+        'itens': [
+            ('todos', 'O modo escuro saiu do topo da tela: agora é o interruptor "Modo escuro" no menu com o seu nome, junto de Alto contraste e Tamanho da letra.'),
+            ('administrador', 'Configurações também fica nesse menu, com o ícone de engrenagem.'),
+        ],
+    },
+    {
         'id': '2026-10-30b',
         'titulo': 'Repetir a semana e resumo por e-mail',
         'data': '30/10/2026',

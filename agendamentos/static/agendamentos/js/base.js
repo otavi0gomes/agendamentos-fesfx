@@ -19,6 +19,11 @@
    function aplicarTema(tema) {
       document.documentElement.dataset.tema = tema;
       document.querySelectorAll('[data-alternar-tema]').forEach(function (botao) {
+         // No menu é um interruptor "Modo escuro"; na página pública, um botão de ícone
+         if (botao.getAttribute('role') === 'switch') {
+            botao.setAttribute('aria-checked', tema === 'escuro' ? 'true' : 'false');
+            return;
+         }
          botao.innerHTML = tema === 'escuro' ? ICONE_SOL : ICONE_LUA;
          botao.setAttribute('aria-label', tema === 'escuro' ? 'Usar tema claro' : 'Usar tema escuro');
          botao.title = tema === 'escuro' ? 'Usar tema claro' : 'Usar tema escuro';

@@ -2,6 +2,11 @@
 <div class="acessibilidade" role="group" aria-label="Acessibilidade">
    <span class="acessibilidade-titulo">Acessibilidade</span>
    <div class="acessibilidade-linha">
+      <span id="rotulo-tema{{ sufixo }}">Modo escuro</span>
+      <button type="button" class="interruptor" role="switch" aria-checked="false"
+              aria-labelledby="rotulo-tema{{ sufixo }}" data-alternar-tema></button>
+   </div>
+   <div class="acessibilidade-linha">
       <span id="rotulo-contraste{{ sufixo }}">Alto contraste</span>
       <button type="button" class="interruptor" role="switch" aria-checked="false"
               aria-labelledby="rotulo-contraste{{ sufixo }}" data-alternar-contraste></button>

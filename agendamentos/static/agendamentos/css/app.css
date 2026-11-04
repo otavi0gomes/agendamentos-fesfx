@@ -1739,3 +1739,8 @@ kbd {
 :root[data-tema="escuro"] .mapa-nivel-2 { background: #1f4a78; }
 :root[data-tema="escuro"] .mapa-nivel-3 { background: #3a78bd; color: #fff; }
 :root[data-tema="escuro"] .mapa-nivel-4 { background: #7fb6ef; color: #0b1626; }
+
+/* Item do menu do usuário com ícone (Configurações) */
+.menu-usuario-lista > a.item-com-icone { display: flex; align-items: center; gap: .5rem; }
+.menu-usuario-lista > a.item-com-icone svg { flex: none; color: var(--texto-suave); }
+.menu-usuario-lista > a.item-com-icone.ativo svg { color: currentColor; }
