@@ -37,9 +37,13 @@ def enviar(macs, broadcast, porta):
 
 
 def perguntar(site, chave):
+    # Só endereços web: evita abrir arquivos locais (file://) por engano na configuração
+    if not site.lower().startswith(('https://', 'http://')):
+        raise SystemExit(f'Endereço do site inválido: {site}. Use https://...')
     pedido = urllib.request.Request(site.rstrip('/') + '/api/computadores-para-ligar/',
                                     headers={'Authorization': f'Bearer {chave}'})
-    with urllib.request.urlopen(pedido, timeout=20) as resposta:
+    # O esquema (http/https) foi conferido acima
+    with urllib.request.urlopen(pedido, timeout=20) as resposta:  # nosec B310
         return json.load(resposta)
 
 

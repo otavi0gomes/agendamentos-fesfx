@@ -35,8 +35,8 @@ def erro_500(request):
 handler500 = erro_500
 
 urlpatterns = [
-    path('admin/login/', login_do_admin),
-    path('admin/', admin.site.urls),
+    path(f'{settings.ADMIN_URL}login/', login_do_admin),
+    path(settings.ADMIN_URL, admin.site.urls),
     path('favicon.ico', favicon),
     path('', include('agendamentos.urls')),
 ]

@@ -110,6 +110,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 9. **Planilha (CSV):** texto que começa com `=`, `+`, `-`, `@` ou tabulação ganha um apóstrofo na frente, para o Excel mostrar como texto e não executar como fórmula.
 10. **Cópia do backup por e-mail** ⚙: depois do backup diário, a tarefa diária manda o arquivo compactado para o e-mail de cada administrador ativo. Se o arquivo compactado passar de 15 MB, o e-mail sai sem anexo, avisando para baixar em Configurações → Backup. Cada envio fica no registro de segurança.
 11. **Sistema funcionando:** o endereço `/saude/` responde, sem login, se o site e o banco estão no ar (código 200 quando está tudo certo, 503 quando o banco não responde) e há quantas horas foi o último backup. Não mostra nenhum dado de reserva nem de conta. Serve para um serviço de monitoramento avisar quando o site cair.
+12. **Senhas:** guardadas com Argon2. As senhas antigas continuam valendo e são convertidas no próximo login de cada pessoa, sem ninguém precisar trocar.
 
 ## 8. Horários sem login
 

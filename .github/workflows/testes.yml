@@ -30,6 +30,11 @@ jobs:
       - name: Bibliotecas com falhas conhecidas
         run: pip install pip-audit && pip-audit -r requirements.txt --progress-spinner off
 
+      # Procura padrões perigosos no código (SQL montado com texto, HTML sem escape, segredos...).
+      # Só falha com problema de gravidade média ou alta; os pontos revisados levam "# nosec" com o motivo.
+      - name: Análise de segurança do código
+        run: pip install bandit && bandit -r agendamentos core scripts -x "*/tests/*,*/migrations/*" -ll -q
+
       # Os testes usam SQLite em memória; os de JavaScript usam o Node que já vem na máquina
       - name: Testes
         run: python manage.py test agendamentos --settings=core.settings.test

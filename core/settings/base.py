@@ -96,7 +96,12 @@ DATABASES = {
 }
 if 'mysql' in DATABASES['default']['ENGINE']:
     # Acentos e emojis em qualquer servidor MySQL, mesmo que o banco tenha sido criado com latin1
-    DATABASES['default']['OPTIONS'] = {'charset': 'utf8mb4'}
+    DATABASES['default']['OPTIONS'] = {
+        'charset': 'utf8mb4',
+        # Modo estrito: texto grande demais ou data inválida dão erro, em vez de serem cortados sem aviso
+        # (acrescentado aos modos que o servidor já usa, sem tirar nenhum)
+        'init_command': "SET sql_mode=CONCAT_WS(',', @@SESSION.sql_mode, 'STRICT_TRANS_TABLES')",
+    }
 elif 'sqlite' in DATABASES['default']['ENGINE']:
     # SQLite: um arquivo só (usado no PythonAnywhere gratuito, que não oferece MySQL).
     # Caminho relativo vale a partir da pasta do projeto.
@@ -111,6 +116,15 @@ elif 'sqlite' in DATABASES['default']['ENGINE']:
     }
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Senhas guardadas com Argon2 (o mais resistente a quem tentar adivinhar a partir do banco).
+# As senhas antigas (PBKDF2) continuam valendo e são convertidas no próximo login de cada pessoa.
+PASSWORD_HASHERS = [
+    'django.contrib.auth.hashers.Argon2PasswordHasher',
+    'django.contrib.auth.hashers.PBKDF2PasswordHasher',
+    'django.contrib.auth.hashers.PBKDF2SHA1PasswordHasher',
+    'django.contrib.auth.hashers.ScryptPasswordHasher',
+]
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
@@ -153,6 +167,8 @@ SESSION_SAVE_EVERY_REQUEST = True
 AUTHENTICATION_BACKENDS = ['agendamentos.backends.EmailOuUsuarioBackend']
 
 LOGIN_URL = 'login'
+# Endereço das telas internas do Django (padrão admin/). Um nome menos óbvio afasta robôs que procuram /admin/.
+ADMIN_URL = os.environ.get('ADMIN_URL', 'admin').strip('/') + '/'
 LOGIN_REDIRECT_URL = 'home'
 LOGOUT_REDIRECT_URL = 'login'
 
@@ -259,4 +275,4 @@ GRUPO_PROFESSORES = 'Professores'
 
 # Versão do sistema (ver CHANGELOG.md). Vai no endereço do CSS/JS para o
 # navegador baixar os arquivos novos a cada versão em vez de usar o cache.
-VERSAO = '0.59.0-alfa'
+VERSAO = '0.60.0-alfa'

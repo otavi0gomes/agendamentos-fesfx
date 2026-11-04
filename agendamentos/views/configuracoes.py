@@ -156,8 +156,10 @@ def qr_ambiente(request, pk):
     endereco = _endereco_da_porta(request, ambiente)
     qr = segno.make(endereco, error='m')
     svg = qr.svg_inline(scale=10, border=2, svgclass='qr-porta', lineclass=None, omitsize=True, dark='#102646')
+    # O SVG é gerado aqui pelo segno, sem nenhum dado digitado: pode ir sem escape
+    svg = mark_safe(svg)  # nosec
     return render(request, 'agendamentos/qr_ambiente.html', {
-        'ambiente': ambiente, 'endereco': endereco, 'svg': mark_safe(svg),  # SVG gerado aqui, sem dado digitado
+        'ambiente': ambiente, 'endereco': endereco, 'svg': svg,
     })
 
 

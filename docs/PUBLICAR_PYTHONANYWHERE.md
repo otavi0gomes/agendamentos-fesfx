@@ -259,10 +259,10 @@ cd ~/agendamentos && workon agendamentos && python -c "import sqlite3; o=sqlite3
 
 O arquivo `backup-antes-2.20.sqlite3` precisa aparecer na listagem, com tamanho maior que zero.
 
-**2. Código novo.** Na aba **Files**, envie `agendamentos-v0.59.0-alfa.zip` para a pasta `publicar`. Depois, no Bash:
+**2. Código novo.** Na aba **Files**, envie `agendamentos-v0.60.0-alfa.zip` para a pasta `publicar`. Depois, no Bash:
 
 ```bash
-cd ~ && unzip -o -q publicar/agendamentos-v0.59.0-alfa.zip
+cd ~ && unzip -o -q publicar/agendamentos-v0.60.0-alfa.zip
 ```
 
 O `-o` sobrescreve os arquivos do sistema; o `.env` e o `db.sqlite3` não estão no pacote e continuam como estão.
@@ -297,7 +297,7 @@ Devem aparecer **56 turmas ativas** e o mesmo número de reservas que havia ante
 cd ~/agendamentos && cp backup-antes-2.20.sqlite3 db.sqlite3 && cd ~ && unzip -o -q publicar/PACOTE-ANTERIOR.zip
 ```
 
-(Troque `PACOTE-ANTERIOR.zip` pelo nome do pacote que estava publicado antes, por exemplo `agendamentos-v0.59.0-alfa.zip`.)
+(Troque `PACOTE-ANTERIOR.zip` pelo nome do pacote que estava publicado antes, por exemplo `agendamentos-v0.60.0-alfa.zip`.)
 
 ### Tarefa diária: backup, lembretes e limpeza
 
@@ -338,6 +338,11 @@ cd ~/agendamentos && cp db.sqlite3 db-antes-de-restaurar.sqlite3 && cp agendamen
 ```
 
 4. Na aba **Web**, clique em **Reload**. As reservas feitas depois do horário do backup se perdem.
+
+### Mais segurança (recomendado)
+
+- **Force HTTPS:** na aba **Web**, em "Security", ligue **Force HTTPS**. Assim quem digitar `http://` vai sempre para `https://`.
+- **Endereço do admin:** acrescente ao `.env` uma linha como `ADMIN_URL=painel-interno` (escolha o seu nome) e clique em **Reload**. As telas internas passam para `https://SEUUSUARIO.pythonanywhere.com/painel-interno/`; o botão "Abrir administração" em Configurações já leva para o endereço novo.
 
 ### Saber se o site caiu
 

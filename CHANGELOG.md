@@ -17,6 +17,23 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.60.0-alfa] - 2026-11-04
+
+Revisão de segurança com a lista de requisitos para Django e MySQL. A maior parte já estava atendida; o que faltava:
+
+### Alterado
+- **Senhas com Argon2**, o hash mais resistente a quem tentar adivinhar senhas a partir de uma cópia do banco. As senhas antigas continuam valendo e são convertidas no próximo login de cada pessoa. Nova biblioteca: `argon2-cffi` (o `pip install -r requirements.txt` da atualização já instala).
+- **MySQL em modo estrito** também pela configuração do sistema: texto grande demais ou data inválida dão erro, em vez de serem cortados sem aviso.
+
+### Adicionado
+- **Endereço do admin configurável** (`ADMIN_URL` no `.env`; padrão `admin`), para os robôs que procuram `/admin/` não acharem.
+- **Dependabot**: toda segunda-feira o GitHub confere se há versão nova das bibliotecas e abre um pull request com a atualização.
+- **Análise do código (bandit)** a cada envio ao GitHub, junto com os testes: falha se aparecer padrão perigoso de gravidade média ou alta.
+- Guia de publicação: "Mais segurança" (Force HTTPS e endereço do admin).
+
+### Corrigido
+- O programa de ligar os computadores só aceita endereço `http://` ou `https://` para o site.
+
 ## [0.59.0-alfa] - 2026-10-30
 
 ### Adicionado

@@ -1,0 +1,20 @@
+# Dependabot: uma vez por semana confere se há versão nova das bibliotecas (requirements.txt)
+# e das ações do GitHub, e abre um pull request com a atualização. Os testes rodam sozinhos
+# no pull request; com ✅, é só revisar e aceitar.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "Dependências"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: "GitHub Actions"

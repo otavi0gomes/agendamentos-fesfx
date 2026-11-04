@@ -22,6 +22,8 @@ No menu do usuário (canto superior direito), **Usuários e grupos** abre `/usua
 - O sistema não deixa o administrador tirar o próprio acesso nem rebaixar ou desativar o último administrador.
 - **Baixar backup** (Configurações → Backup e administração) gera um JSON com usuários, grupos, ambientes, horários, turmas, segmentos e reservas, que pode ser restaurado com `python manage.py loaddata`. O administrador confirma a própria senha antes de baixar, e cada download fica no registro de segurança.
 - **Backup por e-mail** (Configurações → Regras, ligado de fábrica): a tarefa diária manda a cópia compactada do banco só para os **administradores** ativos. O arquivo traz todas as contas.
+- **Senhas** guardadas com **Argon2** (`PASSWORD_HASHERS`); as antigas, em PBKDF2, são convertidas no próximo login.
+- **Telas internas do Django** em `/admin/`, ou no endereço de `ADMIN_URL` no `.env` (ex.: `ADMIN_URL=painel-interno`). O login delas é o do sistema, com o código por e-mail.
 - **/saude/** responde sem login se o site e o banco estão no ar, sem nenhum dado de conta ou reserva.
 - **Registro de segurança** (Configurações → Segurança): entradas, senhas e códigos errados, bloqueios, pedidos de nova senha, "Ver como", backups e mudanças de conta, por 180 dias.
 
