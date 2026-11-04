@@ -17,7 +17,7 @@
       <dt>E-mail de acesso</dt><dd>{{ user.email|default:"—" }}</dd>
       <dt>Cadastro</dt><dd>{{ user.date_joined|date:"d/m/Y \à\s H:i" }}</dd>
       <dt>Último acesso</dt><dd>{{ user.last_login|date:"d/m/Y \à\s H:i"|default:"—" }}</dd>
-      <dt>Grupos</dt><dd>{% for grupo in user.groups.all %}{{ grupo.name }}{% if not forloop.last %}, {% endif %}{% empty %}nenhum{% endfor %}</dd>
+      <dt>Grupo</dt><dd>{% for grupo in user.groups.all %}{{ grupo.name }}{% if not forloop.last %}, {% endif %}{% empty %}nenhum{% endfor %}</dd>
    </dl>
 </section>
 
