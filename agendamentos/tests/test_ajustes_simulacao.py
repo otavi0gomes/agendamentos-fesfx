@@ -23,3 +23,7 @@ class AjustesDaSimulacaoTests(BaseTestCase):
         for nome in ('tema', 'contraste', 'compacto'):
             self.assertIn(f'<label id="rotulo-{nome}-menu" for="interruptor-{nome}-menu">', html)
             self.assertIn(f'id="interruptor-{nome}-menu"', html)
+
+    def test_filtros_do_relatorio_com_largura_minima(self):
+        self.client.force_login(self.professor)
+        self.assertContains(self.client.get(reverse('relatorios')), 'class="filtros filtros-5 filtros-relatorio"')

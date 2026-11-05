@@ -1819,3 +1819,6 @@ kbd {
    .celula-livre a, .celula-livre span { display: flex; flex-direction: column; justify-content: center; min-height: 2.75rem; }
    .so-computador-agenda { display: none; }
 }
+
+/* Relatórios: cada filtro com pelo menos 11,5rem (o texto "Todos os ambientes" cabe); quando não cabem, quebram de linha */
+.filtros.filtros-relatorio { grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); }
