@@ -15,7 +15,7 @@ from ..permissoes import pode_agendar, pode_criar_recorrencia, pode_ver_todos
 from ..services import avisos, historico
 from ..services.recorrencia import criar_agendamentos
 from ..usuarios import nome_exibicao
-from ..utils import normalizar_texto
+from ..utils import normalizar_texto, plural
 
 
 def _escopo(request):
@@ -147,7 +147,8 @@ def _criar(request, form, destino='home'):
     elif resultado.criados:
         msg = f'{len(resultado.criados)} reservas criadas{em_nome}.'
         if resultado.conflitos:
-            msg += f' {len(resultado.conflitos)} horário(s) já ocupado(s) foram pulados.'
+            n = len(resultado.conflitos)
+            msg += f' {plural(n, "horário já ocupado foi pulado", "horários já ocupados foram pulados")}.'
         messages.success(request, msg)
     else:
         messages.warning(request, 'Nenhum horário livre: nada foi criado.')

@@ -192,8 +192,8 @@ class VariasTurmasTest(BaseTestCase):
         }, follow=True)
         novas = list(Turma.objects.filter(ano=ano, segmento=self.em, nome__startswith='X').values_list('nome', flat=True))
         self.assertEqual(sorted(novas), ['X2', 'X3', 'X4'])
-        self.assertContains(resposta, '3 turma(s) cadastrada(s)')
-        self.assertContains(resposta, '1 já existia(m)')
+        self.assertContains(resposta, '3 turmas cadastradas')
+        self.assertContains(resposta, '1 já existia e foi ignorada')
 
     def test_lista_vazia_e_recusada(self):
         self.entrar(self.admin)

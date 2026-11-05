@@ -10,7 +10,7 @@ from django.views.decorators.http import require_POST
 
 from ..forms_turmas import SegmentoForm, TurmaForm, VariasTurmasForm, _anos_letivos
 from ..models import Segmento, Turma
-from ..utils import exibir_erros_formulario, normalizar_texto
+from ..utils import exibir_erros_formulario, normalizar_texto, plural
 from .usuarios import superusuario_obrigatorio
 
 SITUACOES = [('', 'Ativas'), ('inativas', 'Inativas'), ('todas', 'Todas')]
@@ -67,9 +67,9 @@ def varias_turmas(request):
             novas = [n for n in form.cleaned_data['nomes'] if n.lower() not in existentes]
             Turma.objects.bulk_create([Turma(nome=n, ano=ano, segmento=segmento) for n in novas])
             ignoradas = len(form.cleaned_data['nomes']) - len(novas)
-            texto = f'{len(novas)} turma(s) cadastrada(s) em {segmento} {ano}.'
+            texto = f'{plural(len(novas), "turma cadastrada", "turmas cadastradas")} em {segmento} {ano}.'
             if ignoradas:
-                texto += f' {ignoradas} já existia(m) e foi(ram) ignorada(s).'
+                texto += f' {plural(ignoradas, "já existia e foi ignorada", "já existiam e foram ignoradas")}.'
             messages.success(request, texto)
             return redirect(f"{reverse('lista_turmas')}?ano={ano}&segmento={segmento.pk}")
         exibir_erros_formulario(request, form)
@@ -96,7 +96,7 @@ def copiar_turmas(request):
         perfis = list(antiga.perfis.all())
         if perfis and antiga.nome in novas_por_nome:
             novas_por_nome[antiga.nome].perfis.add(*perfis)
-    messages.success(request, f'{len(novas)} turma(s) copiada(s) de {origem} para {destino}. '
+    messages.success(request, f'{plural(len(novas), "turma copiada", "turmas copiadas")} de {origem} para {destino}. '
                               f'As reservas de {destino} já usam as turmas novas; as de {origem} continuam com as antigas.')
     return redirect(f"{reverse('lista_turmas')}?ano={destino}")
 
@@ -143,7 +143,7 @@ def excluir_turma(request, pk):
     turma = get_object_or_404(Turma, pk=pk)
     total = turma.agendamentos.count()
     if total:
-        messages.error(request, f'"{turma.nome}" tem {total} reserva(s) e não pode ser excluída. Desative a turma.')
+        messages.error(request, f'"{turma.nome}" tem {plural(total, "reserva")} e não pode ser excluída. Desative a turma.')
         return redirect('editar_turma', pk=turma.pk)
     if request.method == 'POST':
         turma.delete()
@@ -179,7 +179,7 @@ def excluir_segmento(request, pk):
     segmento = get_object_or_404(Segmento, pk=pk)
     total = segmento.turmas.count()
     if total:
-        messages.error(request, f'"{segmento.nome}" tem {total} turma(s) e não pode ser excluído. Desative o segmento.')
+        messages.error(request, f'"{segmento.nome}" tem {plural(total, "turma")} e não pode ser excluído. Desative o segmento.')
         return redirect('editar_segmento', pk=segmento.pk)
     if request.method == 'POST':
         segmento.delete()

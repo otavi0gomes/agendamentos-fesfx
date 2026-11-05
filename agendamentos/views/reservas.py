@@ -25,7 +25,7 @@ from ..services import avisos, historico
 from ..usuarios import nome_exibicao, primeiro_nome, saudacao
 from ..ocupacao import guardados, ocupados as reservados
 from ..services import lista_espera
-from ..utils import requisicao_ajax
+from ..utils import plural, requisicao_ajax
 
 from .comum import _aplicar_filtros, _criar, _escopo, _id_da_url, _parse_data, _voltar_seguro
 
@@ -614,7 +614,7 @@ def deletar_agendamento(request, pk):
     if request.method == 'POST':
         if request.POST.get('serie') == '1' and agendamento.serie:
             excluidos = list(restantes_serie.distinct())
-            mensagem = f'{len(excluidos)} reserva(s) da série excluídas.'
+            mensagem = f'{plural(len(excluidos), "reserva excluída", "reservas excluídas")} da série.'
         else:
             excluidos = [agendamento]
             mensagem = 'Reserva excluída.'
@@ -661,7 +661,7 @@ def acoes_em_lote(request):
         historico.registrar(reservas, HistoricoReserva.EXCLUIDA, request.user, 'Exclusão em lote')
         Agendamento.objects.filter(pk__in=[r.pk for r in reservas]).delete()
         avisos.avisar_exclusao(reservas, request.user)
-        messages.success(request, f'{len(reservas)} reserva(s) excluída(s).', extra_tags='desfazer')
+        messages.success(request, f'{plural(len(reservas), "reserva excluída", "reservas excluídas")}.', extra_tags='desfazer')
     elif acao == 'transferir':
         novo = next((u for u in _professores_para_lote() if str(u.pk) == request.POST.get('para')), None)
         if novo is None:
@@ -681,8 +681,8 @@ def acoes_em_lote(request):
                 if antigo is not None:
                     avisos.avisar_transferencia_lote(antigo, lista, novo, request.user)
         puladas = len(reservas) - len(mudam)
-        messages.success(request, f'{len(mudam)} reserva(s) passada(s) para {nome_exibicao(novo)}.'
-                         + (f' {puladas} ficaram como estavam (já passaram ou já eram dele).' if puladas else ''))
+        messages.success(request, f'{plural(len(mudam), "reserva passada", "reservas passadas")} para {nome_exibicao(novo)}.'
+                         + (f' {plural(puladas, "ficou como estava", "ficaram como estavam")} (já passou ou já era dele).' if puladas else ''))
     else:
         messages.error(request, 'Ação desconhecida.')
     return redirect(voltar)

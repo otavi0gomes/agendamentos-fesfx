@@ -3,6 +3,11 @@ import unicodedata
 from django.contrib import messages
 
 
+def plural(n, singular, plural=None):
+    """ "1 reserva", "2 reservas" (sem o "reserva(s)"). Plural irregular: plural('horário já ocupado' ...)."""
+    return f'{n} {singular if n == 1 else (plural or singular + "s")}'
+
+
 def normalizar_texto(texto):
     """Minúsculas e sem acentos, para buscas como 'informatica' acharem 'Informática'"""
     return unicodedata.normalize('NFKD', str(texto)).encode('ascii', 'ignore').decode('ascii').lower().strip()

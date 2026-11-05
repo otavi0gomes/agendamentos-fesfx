@@ -20,7 +20,7 @@ from django.views.decorators.http import require_POST
 from ..forms_usuarios import AJUDA_PAPEIS, PAPEIS, PENDENTE, PROFESSOR, GrupoForm, UsuarioForm, aplicar_papel, papel_de
 from ..models import Agendamento, EventoSeguranca, PerfilUsuario
 from ..services import contas, seguranca
-from ..utils import exibir_erros_formulario, normalizar_texto
+from ..utils import exibir_erros_formulario, normalizar_texto, plural
 
 ROTULOS_PAPEL = dict(PAPEIS)
 from ..usuarios import DOMINIO_PROVISORIO
@@ -186,7 +186,8 @@ def desativar_usuario(request, pk):
         seguranca.registrar(request, EventoSeguranca.CONTA, alvo=usuario.email or usuario.username, detalhe='Conta desativada')
         msg = f'Conta de {usuario.get_full_name() or usuario.email} desativada. O histórico foi mantido.'
         if excluidas:
-            msg += f' {excluidas} reserva(s) futura(s) foram excluídas e os horários liberados.'
+            msg += (f' {plural(excluidas, "reserva futura foi excluída", "reservas futuras foram excluídas")}'
+                    ' e os horários liberados.')
         messages.success(request, msg)
         return redirect('lista_usuarios')
     return render(request, 'agendamentos/usuarios/desativar.html', {

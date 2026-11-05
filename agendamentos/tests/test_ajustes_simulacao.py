@@ -27,3 +27,35 @@ class AjustesDaSimulacaoTests(BaseTestCase):
     def test_filtros_do_relatorio_com_largura_minima(self):
         self.client.force_login(self.professor)
         self.assertContains(self.client.get(reverse('relatorios')), 'class="filtros filtros-5 filtros-relatorio"')
+
+
+class AjustesDaSimulacaoDoAdminTests(BaseTestCase):
+    """Achados na simulação do administrador: plurais sem "(s)", mensagem de bloqueio sem gênero,
+    link da agenda pública só quando ela está ligada"""
+
+    def test_plural(self):
+        from ..utils import plural
+        self.assertEqual(plural(1, 'reserva'), '1 reserva')
+        self.assertEqual(plural(2, 'reserva'), '2 reservas')
+        self.assertEqual(plural(0, 'turma'), '0 turmas')
+        self.assertEqual(plural(3, 'horário já ocupado foi pulado', 'horários já ocupados foram pulados'),
+                         '3 horários já ocupados foram pulados')
+
+    def test_bloqueio_de_ambiente_sem_genero(self):
+        from datetime import timedelta
+        self.entrar(self.admin)
+        dia = self.hoje + timedelta(days=30)
+        resposta = self.client.post(reverse('lista_dias_sem_aula'),
+                                    {'inicio': dia.isoformat(), 'descricao': 'Manutenção', 'ambiente': self.sala.pk},
+                                    follow=True)
+        self.assertContains(resposta, f'Bloqueio salvo: {self.sala.nome} em {dia:%d/%m/%Y}.')
+
+    def test_link_da_agenda_publica_so_quando_ligada(self):
+        from ..models import Configuracao
+        Configuracao.objects.update_or_create(pk=1, defaults={'agenda_publica': False})
+        self.entrar(self.admin)
+        html = self.client.get(reverse('configuracoes')).content.decode()
+        self.assertNotIn('href="/agenda-publica/"', html)
+        self.assertIn('passa a funcionar quando você marcar e salvar', html)
+        Configuracao.objects.filter(pk=1).update(agenda_publica=True)
+        self.assertIn('href="/agenda-publica/"', self.client.get(reverse('configuracoes')).content.decode())

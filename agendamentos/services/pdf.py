@@ -11,6 +11,7 @@ from reportlab.lib.units import cm
 from reportlab.platypus import Image, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from ..usuarios import nome_exibicao
+from ..utils import plural
 
 AZUL = colors.HexColor('#0b5cad')
 AZUL_CLARO = colors.HexColor('#eaf2fb')
@@ -88,7 +89,7 @@ def gerar_pdf_agendamentos(agendamentos, usuario, descricao_filtro, incluir_prof
         ]))
         elementos.append(tabela)
         elementos.append(Spacer(1, 0.3 * cm))
-        elementos.append(Paragraph(f'Total: {len(linhas) - 1} reserva(s)', estilos['Normal']))
+        elementos.append(Paragraph(f'Total: {plural(len(linhas) - 1, "reserva")}', estilos['Normal']))
 
     doc.build(elementos)
     return buffer.getvalue()

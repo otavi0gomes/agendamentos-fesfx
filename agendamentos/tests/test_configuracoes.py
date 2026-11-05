@@ -146,7 +146,7 @@ class TurnoNoturnoTest(BaseTestCase):
         self.entrar(self.admin)
         resposta = self.client.post(reverse('configuracoes'), dados(), follow=True)  # noturno desmarcado
         self.assertFalse(regras().noturno_ativo)
-        self.assertContains(resposta, 'Já existem 1 reserva(s) futuras à noite')
+        self.assertContains(resposta, 'Já existem 1 reserva futura à noite')
         resposta = self.client.post(reverse('configuracoes'), dados(noturno_ativo='on'), follow=True)
         self.assertTrue(regras().noturno_ativo)
         self.assertNotContains(resposta, 'futuras à noite')

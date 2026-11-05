@@ -186,7 +186,7 @@
       td.setAttribute('role', 'button');
       // Domingo, feriado ou recesso: o motivo aparece no dia (ex.: "Tiradentes")
       var fechado = Regras.motivoFechado(a, m, dia, fechados, semAulaDe(a, m));
-      td.setAttribute('aria-label', dia + ' de ' + MESES[m].toLowerCase() + ', ' + itens.length + ' reserva(s)' +
+      td.setAttribute('aria-label', dia + ' de ' + MESES[m].toLowerCase() + ', ' + itens.length + (itens.length === 1 ? ' reserva' : ' reservas') +
          (fechado ? ', fechado: ' + fechado : ''));
       if (dia === hoje.getDate() && m === hoje.getMonth() && a === hoje.getFullYear()) td.classList.add('hoje');
       if (itens.length) td.classList.add('tem-itens');
@@ -227,7 +227,7 @@
       if (reservavel) {
          td.classList.add('reservavel');
          td.title = 'Reservar neste dia';
-         td.setAttribute('aria-label', 'Reservar em ' + dia + ' de ' + MESES[m].toLowerCase() + ' (' + itens.length + ' reserva(s) no dia)');
+         td.setAttribute('aria-label', 'Reservar em ' + dia + ' de ' + MESES[m].toLowerCase() + ' (' + itens.length + (itens.length === 1 ? ' reserva' : ' reservas') + ' no dia)');
          // O "+" só indica: quem recebe o clique é o quadro do dia
          var sinal = el('span', 'reservar-dia', '+');
          sinal.setAttribute('aria-hidden', 'true');

@@ -147,7 +147,7 @@
       barra.hidden = !selecionados.length;
       if (selecionados.length) {
          var horarios = selecionados.map(function (l) { return l.dataset.rotuloHorario; }).join(', ');
-         resumo.textContent = selecionados.length + ' horário(s) em ' + selecionados[0].dataset.nomeAmbiente + ': ' + horarios;
+         resumo.textContent = selecionados.length + (selecionados.length === 1 ? ' horário em ' : ' horários em ') + selecionados[0].dataset.nomeAmbiente + ': ' + horarios;
       }
    }
 

@@ -9,7 +9,7 @@ from django.views.decorators.http import require_POST
 from ..forms_turmas import DiasSemAulaForm
 from ..models import Agendamento, DiaSemAula, HistoricoReserva
 from ..services import avisos, historico
-from ..utils import exibir_erros_formulario
+from ..utils import exibir_erros_formulario, plural
 from .usuarios import superusuario_obrigatorio
 
 
@@ -24,8 +24,9 @@ def lista_dias_sem_aula(request):
                 DiaSemAula.objects.update_or_create(data=data, ambiente=ambiente,
                                                     defaults={'descricao': form.cleaned_data['descricao']})
             if ambiente:
-                texto = (f'{ambiente.nome} bloqueado em {len(datas)} dias.' if len(datas) > 1
-                         else f'{ambiente.nome} bloqueado no dia.')
+                # Sem "bloqueado/bloqueada": o nome do ambiente pode ser masculino ou feminino
+                texto = (f'Bloqueio salvo: {ambiente.nome} em {len(datas)} dias.' if len(datas) > 1
+                         else f'Bloqueio salvo: {ambiente.nome} em {datas[0]:%d/%m/%Y}.')
             else:
                 texto = f'{len(datas)} dias marcados sem aula.' if len(datas) > 1 else 'Dia marcado sem aula.'
             # As reservas desses dias são canceladas (fica o histórico) e cada professor recebe um e-mail
@@ -38,7 +39,7 @@ def lista_dias_sem_aula(request):
                 historico.registrar(reservas, HistoricoReserva.EXCLUIDA, request.user, f'Dia sem aula: {motivo}')
                 Agendamento.objects.filter(pk__in=[r.pk for r in reservas]).delete()
                 avisos.avisar_cancelamento_dia_sem_aula(reservas, motivo, sugerir_outros=bool(ambiente))
-                messages.warning(request, f'{texto} {len(reservas)} reserva(s) desses dias foram canceladas, '
+                messages.warning(request, f'{texto} {plural(len(reservas), "reserva foi cancelada", "reservas foram canceladas")}, '
                                           'e os professores receberam um e-mail.')
             else:
                 messages.success(request, texto)

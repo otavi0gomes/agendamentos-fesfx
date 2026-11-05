@@ -72,7 +72,7 @@
       <h2>Página pública</h2>
       <div class="campo">
          <label class="caixa-selecao">{{ form.agenda_publica }} {{ form.agenda_publica.label|capfirst }}</label>
-         <span class="campo-ajuda">{{ form.agenda_publica.help_text }} Endereço: <a href="{% url 'agenda_publica' %}">{{ request.scheme }}://{{ request.get_host }}{% url 'agenda_publica' %}</a></span>
+         <span class="campo-ajuda">{{ form.agenda_publica.help_text }} {% if form.agenda_publica.value %}Endereço: <a href="{% url 'agenda_publica' %}">{{ request.scheme }}://{{ request.get_host }}{% url 'agenda_publica' %}</a>{% else %}Desligada: o endereço {{ request.scheme }}://{{ request.get_host }}{% url 'agenda_publica' %} passa a funcionar quando você marcar e salvar.{% endif %}</span>
       </div>
 
       <h2>Cadastro</h2>

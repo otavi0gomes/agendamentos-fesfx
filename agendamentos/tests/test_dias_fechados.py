@@ -125,7 +125,7 @@ class TelaDiasSemAulaTest(BaseTestCase):
         # Decisão da coordenação: as reservas do período são canceladas e o professor recebe um e-mail
         from django.core import mail
         from ..models import HistoricoReserva
-        self.assertContains(resposta, '1 reserva(s) desses dias foram canceladas')
+        self.assertContains(resposta, '1 reserva foi cancelada')
         self.assertFalse(Agendamento.objects.exists())
         self.assertIn('dia sem aula', mail.outbox[0].subject)
         self.assertIn('Recesso', mail.outbox[0].body)

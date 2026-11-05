@@ -12,7 +12,7 @@ from django.views.decorators.http import require_POST
 from ..config import regras, regras_do_env
 from ..forms_config import AmbienteForm, ConfiguracaoForm
 from ..models import Agendamento, Ambiente, Configuracao, EventoSeguranca, Horario
-from ..utils import exibir_erros_formulario
+from ..utils import exibir_erros_formulario, plural
 from .usuarios import superusuario_obrigatorio
 
 
@@ -54,7 +54,7 @@ def configuracoes(request):
             if noturno_antes and not config.noturno_ativo:
                 noite = Agendamento.objects.futuros().filter(horario__turno=Horario.NOTURNO).count()
                 if noite:
-                    messages.warning(request, f'Turno da noite desligado. Já existem {noite} reserva(s) futuras à noite: '
+                    messages.warning(request, f'Turno da noite desligado. Já existem {plural(noite, "reserva futura", "reservas futuras")} à noite: '
                                               'elas continuam valendo e aparecem em Reservas.')
             return redirect('configuracoes')
         exibir_erros_formulario(request, form)
@@ -134,7 +134,8 @@ def alternar_ambiente(request, pk):
         futuras = Agendamento.objects.filter(ambiente=ambiente, data__gte=timezone.localdate()).count()
         texto = f'{ambiente.nome} desativado: não aparece mais para novas reservas.'
         if futuras:
-            texto += f' As {futuras} reserva(s) futuras dele continuam valendo.'
+            texto += (' A reserva futura dele continua valendo.' if futuras == 1
+                      else f' As {futuras} reservas futuras dele continuam valendo.')
         if ambiente.codigo == regras().ambiente_padrao:
             texto += ' Ele era o ambiente padrão: escolha outro na aba Regras.'
         messages.warning(request, texto)

@@ -35,7 +35,7 @@
 
 <section class="cartao mt" data-parte-filtro="resultados">
    {% if alertas %}
-   <p class="mensagem mensagem-warning" role="status"><span class="mensagem-texto"><strong>Atenção:</strong> {{ alertas }} senha(s) ou código(s) errado(s) nas últimas 24 horas.</span></p>
+   <p class="mensagem mensagem-warning" role="status"><span class="mensagem-texto"><strong>Atenção:</strong> {% if alertas == 1 %}1 senha ou código errado{% else %}{{ alertas }} senhas ou códigos errados{% endif %} nas últimas 24 horas.</span></p>
    {% endif %}
    {% if pagina.object_list %}
    <div class="tabela-rolagem tabela-longa">
