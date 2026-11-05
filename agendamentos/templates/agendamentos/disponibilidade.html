@@ -8,7 +8,7 @@
 <div class="cabecalho-pagina">
    <div>
       <h1>Agenda</h1>
-      <p>{% if ambiente_escolhido %}{{ ambiente_escolhido.nome }}{% else %}Todos os ambientes{% endif %} em {{ data|date:"l, j \d\e F \d\e Y"|lower }}.{% if pode_agendar and not fechado %} Clique em um horário livre para reservar.{% endif %}{% if not pode_ver_todos %} Reservas de outros professores aparecem só como "Reservado".{% endif %}</p>
+      <p>{{ data|date:"l, j \d\e F"|lower|capfirst }} · {% if ambiente_escolhido %}{{ ambiente_escolhido.nome }}{% else %}todos os ambientes{% endif %}</p>
    </div>
    <div class="atalhos-agenda">
       <a class="link-pilula link-painel" href="{% url 'painel' %}" title="O dia de hoje em tela cheia, para a TV da sala dos professores">Modo TV</a>
@@ -16,7 +16,7 @@
    </div>
    {# Só aparece na folha impressa #}
    <p class="so-impressao titulo-impressao">Agenda · {% if ambiente_escolhido %}{{ ambiente_escolhido.nome }} · {% endif %}{{ data|date:"l, j \d\e F \d\e Y"|capfirst }} · impressa em {% now "d/m/Y H:i" %}</p>
-   <div class="seletor" role="group" aria-label="Visualização da agenda">
+   <div class="seletor seletor-visao-agenda" data-visao="{{ visao }}" role="group" aria-label="Visualização da agenda">
       <a class="seletor-opcao{% if visao == 'grade' %} ativo{% endif %}" href="{% querystring visao='grade' ambiente=None %}"{% if visao == 'grade' %} aria-current="true"{% endif %} title="Todos os ambientes lado a lado">Grade</a>
       <a class="seletor-opcao{% if visao == 'classica' %} ativo{% endif %}" href="{% querystring visao='classica' %}"{% if visao == 'classica' %} aria-current="true"{% endif %} title="Como a planilha: um ambiente, os turnos em colunas">Clássica</a>
    </div>
@@ -62,7 +62,7 @@
    {% include 'agendamentos/partials/agenda_classica.html' %}
    {% else %}
    <div class="tabela-rolagem">
-      <table class="tabela disponibilidade{% if ambientes|length == 1 %} disponibilidade-um{% endif %}">
+      <table class="tabela disponibilidade{% if ambientes|length == 1 %} disponibilidade-um{% endif %}{% if recolher_passados %} ocultar-passados{% endif %}">
          <thead>
             <tr>
                <th scope="col">Horário</th>
@@ -70,12 +70,17 @@
             </tr>
          </thead>
          <tbody>
+            {% if recolher_passados %}
+            <tr class="linha-passados"><td colspan="{{ ambientes|length|add:1 }}">
+               <button type="button" class="botao-link" data-mostrar-passados aria-expanded="false">Mostrar {{ recolher_passados }} horários que já passaram</button>
+            </td></tr>
+            {% endif %}
             {% for linha in linhas %}
                {% ifchanged linha.horario.turno %}
-               <tr class="linha-turno"><th colspan="{{ ambientes|length|add:1 }}"><span class="turno-rotulo">{{ linha.horario.get_turno_display }}</span></th></tr>
+               <tr class="linha-turno{% if linha.horario.turno in turnos_encerrados %} turno-encerrado{% endif %}"><th colspan="{{ ambientes|length|add:1 }}"><span class="turno-rotulo">{{ linha.horario.get_turno_display }}</span></th></tr>
                {% endifchanged %}
                <tr{% if linha.encerrado %} class="linha-encerrada"{% elif linha.em_andamento %} class="linha-andamento"{% endif %}>
-                  <td>{{ linha.horario }}{% if linha.em_andamento %}{% endif %}</td>
+                  <td><span class="hora-inicio">{{ linha.horario.inicio|time:"H:i" }}</span><span class="hora-fim"> às {{ linha.horario.fim|time:"H:i" }}</span></td>
                   {% for celula in linha.celulas %}
                   <td>
                      {% if celula.agendamento %}
@@ -114,10 +119,10 @@
                            <a href="{% url 'home' %}?novo=1&data={{ data|date:'Y-m-d' }}&ambiente={{ celula.ambiente.pk }}&horario={{ linha.horario.pk }}"
                               data-reservar data-data="{{ data|date:'Y-m-d' }}" data-ambiente="{{ celula.ambiente.pk }}" data-horario="{{ linha.horario.pk }}"
                               data-nome-ambiente="{{ celula.ambiente.nome }}" data-rotulo-horario="{{ linha.horario.inicio|time:'H:i' }}"
-                              aria-label="Reservar {{ celula.ambiente.nome }}, {{ linha.horario }}{% if linha.em_andamento %} (aula em andamento){% endif %}"{% if linha.em_andamento %} title="A aula já começou; dá para reservar até {{ linha.horario.fim|time:'H:i' }}"{% endif %}>Livre{% if linha.em_andamento %}<small class="celula-andamento">em andamento</small>{% endif %}</a>
+                              aria-label="Reservar {{ celula.ambiente.nome }}, {{ linha.horario }}{% if linha.em_andamento %} (a aula já começou){% endif %}"{% if linha.em_andamento %} class="celula-ja-comecou" title="A aula começou às {{ linha.horario.inicio|time:'H:i' }}; dá para reservar até {{ linha.horario.fim|time:'H:i' }}"{% endif %}>Livre{% if linha.em_andamento %}<small class="celula-andamento">já começou</small>{% endif %}</a>
                         </div>
                      {% else %}
-                        <div class="celula-livre"><span>Livre{% if linha.em_andamento %}<small class="celula-andamento">em andamento</small>{% endif %}</span></div>
+                        <div class="celula-livre"><span{% if linha.em_andamento %} class="celula-ja-comecou"{% endif %}>Livre{% if linha.em_andamento %}<small class="celula-andamento">já começou</small>{% endif %}</span></div>
                      {% endif %}
                   </td>
                   {% endfor %}

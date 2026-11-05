@@ -6,5 +6,7 @@
    <li><span class="amostra amostra-guardada" aria-hidden="true"></span>Guardado para a fila</li>
    <li><span class="amostra amostra-fechada" aria-hidden="true"></span>Fechado ou indisponível</li>
    <li><span class="amostra amostra-agora" aria-hidden="true"></span>Agora</li>
-   {% if pode_agendar %}<li class="legenda-dica">Dica: arraste uma reserva sua para um horário livre para mudá-la de lugar.</li>{% endif %}
+   {% if pode_agendar and not fechado %}<li class="legenda-dica">Clique em um horário livre para reservar.</li>{% endif %}
+   {% if not pode_ver_todos %}<li class="legenda-dica">Reservas de outros professores aparecem só como "Reservado".</li>{% endif %}
+   {% if pode_agendar %}<li class="legenda-dica so-computador-agenda">Dica: arraste uma reserva sua para um horário livre para mudá-la de lugar.</li>{% endif %}
 </ul>

@@ -424,7 +424,7 @@ button.link-pilula { border: 0; background: none; font-family: inherit; cursor: 
 .link-pilula svg { transition: transform .15s ease; }
 .link-pilula:hover svg { transform: translateX(2px); }
 /* "Modo TV" e "Imprimir" juntos, na mesma altura dos botões ao lado */
-.atalhos-agenda { display: flex; align-items: center; gap: .25rem; align-self: center; }
+.atalhos-agenda { display: flex; align-items: center; gap: .25rem; align-self: center; margin-left: auto; }
 .card-hoje-fechado { margin: 0; font-size: .84rem; }
 
 /* Horários sem login no celular: cartões por ambiente no lugar da tabela */
@@ -1477,7 +1477,7 @@ a.celula-editavel.carregando::before { display: none; }
 .legenda { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; margin: 0; padding: 0; list-style: none; font-size: .8rem; color: var(--texto-suave); }
 .legenda li { display: inline-flex; align-items: center; gap: .4rem; }
 .legenda .legenda-dica { flex-basis: 100%; font-style: italic; }
-@media (hover: none) { .legenda .legenda-dica { display: none; } }  /* arrastar é só com mouse */
+@media (hover: none) { .legenda .so-computador-agenda { display: none; } }  /* arrastar é só com mouse */
 .amostra {
    display: inline-grid; place-items: center; width: 1.1rem; height: .85rem; border-radius: 3px;
    border: 1px solid var(--borda); font-size: .7rem; font-weight: 700; line-height: 1;
@@ -1791,4 +1791,27 @@ kbd {
    body:has(.barra-inferior-nova) .botao-nova-topo { display: none; }
    .seletor-visao[data-visao="cards"] { display: none; }
    .rodape { padding: .75rem 1rem; font-size: .72rem; }
+}
+
+/* ---------- Página Agenda: passados recolhidos, "já começou" e celular ---------- */
+.disponibilidade.ocultar-passados .linha-encerrada,
+.disponibilidade.ocultar-passados .turno-encerrado { display: none; }
+.disponibilidade .linha-passados td { text-align: center; padding: .35rem; background: var(--superficie-2); }
+.disponibilidade .linha-passados .botao-link { font-size: .82rem; }
+.celula-livre .celula-ja-comecou { border-color: #b7791f; color: #8a5a00; background: #fff8e6; }
+.celula-livre .celula-ja-comecou .celula-andamento { color: inherit; }
+:root[data-tema="escuro"] .celula-livre .celula-ja-comecou { border-color: #d9a441; color: #f0c674; background: #3a2c10; }
+@media print {
+   .disponibilidade .linha-passados { display: none; }
+   .disponibilidade.ocultar-passados .linha-encerrada, .disponibilidade.ocultar-passados .turno-encerrado { display: table-row; }
+}
+@media (max-width: 640px) {
+   .atalhos-agenda { display: none; }
+   .seletor-visao-agenda[data-visao="grade"] { display: none; }
+   .disponibilidade-um thead { display: none; }
+   .disponibilidade .hora-inicio { display: block; font-weight: 600; }
+   .disponibilidade .hora-fim { display: block; font-size: .75rem; color: var(--texto-suave); }
+   .disponibilidade th:first-child, .disponibilidade td:first-child { width: 4.6rem; }
+   .celula-livre a, .celula-livre span { display: flex; flex-direction: column; justify-content: center; min-height: 2.75rem; }
+   .so-computador-agenda { display: none; }
 }

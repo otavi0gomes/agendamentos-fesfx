@@ -1,0 +1,54 @@
+"""Página Agenda: cabeçalho curto, horários passados recolhidos, "já começou" e ajustes do celular"""
+from datetime import datetime, timedelta
+from unittest import mock
+
+from django.urls import reverse
+from django.utils import timezone
+
+from .base import BaseTestCase
+
+
+class PaginaAgendaTests(BaseTestCase):
+    def abrir(self, usuario, quando=None, **parametros):
+        self.client.force_login(usuario)
+        if quando is None:
+            return self.client.get(reverse('disponibilidade'), parametros).content.decode()
+        with mock.patch('django.utils.timezone.now', return_value=quando):
+            return self.client.get(reverse('disponibilidade'), parametros).content.decode()
+
+    def as_14h(self):
+        return timezone.make_aware(datetime.combine(timezone.localdate(), self.tarde_1.inicio)) + timedelta(hours=1)
+
+    def test_cabecalho_curto_e_dicas_na_legenda(self):
+        html = self.abrir(self.professor)
+        cabecalho = html.split('<div class="cabecalho-pagina">')[1].split('</form>')[0]
+        self.assertNotIn('Clique em um horário livre', cabecalho)
+        self.assertIn('todos os ambientes', cabecalho)
+        legenda = html.split('aria-label="Legenda da Agenda"')[1].split('</ul>')[0]
+        self.assertIn('Clique em um horário livre para reservar.', legenda)
+        self.assertIn('aparecem só como "Reservado"', legenda)
+        # A coordenação vê tudo: a dica do "Reservado" não vale para ela
+        self.assertNotIn('aparecem só como "Reservado"', self.abrir(self.coordenador))
+
+    def test_horarios_que_passaram_ficam_recolhidos_hoje(self):
+        html = self.abrir(self.professor, self.as_14h())
+        self.assertIn('ocultar-passados', html)
+        self.assertRegex(html, r'Mostrar \d+ horários que já passaram')
+        self.assertIn('linha-turno turno-encerrado', html)  # a manhã inteira já passou
+        self.assertIn('data-mostrar-passados', html)
+
+    def test_cedo_ou_em_outro_dia_nada_e_recolhido(self):
+        self.assertNotIn('data-mostrar-passados', self.abrir(self.professor))  # 06:30: nada passou
+        ontem = (timezone.localdate() - timedelta(days=1)).isoformat()
+        html = self.abrir(self.professor, self.as_14h(), data=ontem)
+        self.assertNotIn('data-mostrar-passados', html)
+        self.assertNotIn('turno-encerrado', html)
+
+    def test_coluna_de_horario_separa_inicio_e_fim(self):
+        html = self.abrir(self.professor)
+        self.assertIn('<span class="hora-inicio">07:00</span><span class="hora-fim"> às 07:50</span>', html)
+
+    def test_marcas_do_celular(self):
+        html = self.abrir(self.professor)
+        self.assertIn('class="seletor seletor-visao-agenda" data-visao="grade"', html)
+        self.assertIn('so-computador-agenda', html)

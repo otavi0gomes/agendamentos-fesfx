@@ -119,8 +119,16 @@ def montar_grade(request, data, so_ocupacao=False):
             celulas.append(celula)
         linhas.append({'horario': horario, 'encerrado': encerrado, 'em_andamento': andamento, 'celulas': celulas})
 
+    # Hoje, os horários que já passaram ficam recolhidos (um clique mostra); turno inteiro passado some junto
+    hoje = data == agora.date()
+    passados = sum(1 for linha in linhas if linha['encerrado']) if hoje else 0
+    turnos_encerrados = {codigo for codigo, _ in Horario.TURNO_CHOICES
+                         if hoje and any(linha['horario'].turno == codigo for linha in linhas)
+                         and all(linha['encerrado'] for linha in linhas if linha['horario'].turno == codigo)}
     return {
         'data': data,
+        'recolher_passados': passados if passados >= 2 else 0,
+        'turnos_encerrados': turnos_encerrados,
         'anterior': data - timedelta(days=1),
         'proximo': data + timedelta(days=1),
         'ambientes': ambientes,

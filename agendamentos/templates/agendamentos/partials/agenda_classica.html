@@ -7,7 +7,7 @@
       <div class="classica-bloco{% if celula.agendamento %} classica-ocupado{% if celula.agendamento.usuario_id == user.id %} classica-minha{% endif %}{% elif fechado or celula.bloqueado %} classica-fechado{% elif linha.encerrado %} classica-encerrado{% else %} classica-livre-bloco{% endif %}">
          <div class="classica-hora">
             <span>{{ linha.horario.inicio|time:"H:i" }}</span><span class="texto-suave">{{ linha.horario.fim|time:"H:i" }}</span>
-            {% if linha.em_andamento %}<small class="texto-suave">em andamento</small>{% endif %}
+            {% if linha.em_andamento %}<small class="texto-suave">já começou</small>{% endif %}
          </div>
          <div class="classica-dados">
             {% if celula.agendamento %}
