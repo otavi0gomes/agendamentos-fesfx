@@ -41,8 +41,18 @@ def lista_turmas(request):
         termo = normalizar_texto(busca)
         turmas = turmas.filter(pk__in=[t.pk for t in Turma.objects.only('pk', 'nome') if termo in normalizar_texto(t.nome)])
 
+    paginador = Paginator(turmas, 50)
+    destaque = request.GET.get('destaque', '')
+    destaque = int(destaque) if destaque.isdigit() else None
+    numero_pagina = request.GET.get('page')
+    if destaque and not numero_pagina:
+        # Abre direto na página em que a turma destacada está
+        pks = list(turmas.values_list('pk', flat=True))
+        if destaque in pks:
+            numero_pagina = pks.index(destaque) // paginador.per_page + 1
     return render(request, 'agendamentos/turmas/lista.html', {
-        'pagina': Paginator(turmas, 50).get_page(request.GET.get('page')),
+        'pagina': paginador.get_page(numero_pagina),
+        'destaque': destaque,
         'segmentos': Segmento.objects.all(),
         'situacoes': SITUACOES,
         'situacao': situacao,
@@ -116,7 +126,10 @@ def editar_turma(request, pk=None):
             messages.success(request, f'Turma "{salva.nome}" salva.')
             if 'salvar_e_nova' in request.POST:
                 return redirect(f"{request.path}?segmento={salva.segmento_id}&ano={salva.ano}")
-            return redirect(f"{reverse('lista_turmas')}?ano={salva.ano}")
+            # Volta para a lista do segmento dela, na página certa, com a linha destacada
+            situacao = '' if salva.ativo else '&situacao=todas'
+            return redirect(f"{reverse('lista_turmas')}?ano={salva.ano}&segmento={salva.segmento_id}"
+                            f"{situacao}&destaque={salva.pk}#turma-{salva.pk}")
         exibir_erros_formulario(request, form)
     return render(request, 'agendamentos/turmas/form.html', {
         'form': form, 'turma': turma,

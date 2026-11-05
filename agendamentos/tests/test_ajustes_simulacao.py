@@ -59,3 +59,35 @@ class AjustesDaSimulacaoDoAdminTests(BaseTestCase):
         self.assertIn('passa a funcionar quando você marcar e salvar', html)
         Configuracao.objects.filter(pk=1).update(agenda_publica=True)
         self.assertIn('href="/agenda-publica/"', self.client.get(reverse('configuracoes')).content.decode())
+
+
+class TabelasDoAdminETurmaNovaTests(BaseTestCase):
+    """Tabelas do admin sem rolagem dupla e mais largas; turma salva aparece destacada na lista"""
+
+    def test_turma_salva_volta_destacada_na_pagina_certa(self):
+        from ..models import Turma
+        self.entrar(self.admin)
+        ano = self.hoje.year
+        for i in range(60):  # mais que uma página (50) no mesmo segmento
+            Turma.objects.create(nome=f'A{i:02d}', segmento=self.em, ano=ano)
+        resposta = self.client.post(reverse('nova_turma'), {'nome': 'ZZ1', 'segmento': self.em.pk, 'ano': ano, 'ativo': 'on'})
+        nova = Turma.objects.get(nome='ZZ1', ano=ano)
+        destino = f"{reverse('lista_turmas')}?ano={ano}&segmento={self.em.pk}&destaque={nova.pk}#turma-{nova.pk}"
+        self.assertRedirects(resposta, destino, fetch_redirect_response=False)
+        lista = self.client.get(destino)
+        self.assertEqual(lista.context['pagina'].number, 2)
+        self.assertContains(lista, f'<tr id="turma-{nova.pk}" class="linha-destaque">')
+
+    def test_turma_inativa_salva_tambem_aparece(self):
+        from ..models import Turma
+        self.entrar(self.admin)
+        self.client.post(reverse('nova_turma'), {'nome': 'ZZ2', 'segmento': self.em.pk, 'ano': self.hoje.year})
+        nova = Turma.objects.get(nome='ZZ2')
+        self.assertFalse(nova.ativo)
+        lista = self.client.get(f"{reverse('lista_turmas')}?ano={self.hoje.year}&segmento={self.em.pk}&situacao=todas&destaque={nova.pk}")
+        self.assertContains(lista, 'class="linha-destaque"')
+
+    def test_paginas_de_tabela_mais_largas(self):
+        self.entrar(self.admin)
+        for nome in ('historico_alteracoes', 'registro_seguranca'):
+            self.assertContains(self.client.get(reverse(nome)), 'pagina-estreita pagina-tabela')

@@ -71,7 +71,7 @@
             {% ifchanged t.segmento_id %}
             <tr class="linha-grupo"><th colspan="6" scope="colgroup">{{ t.segmento.nome }} · {{ t.ano }}</th></tr>
             {% endifchanged %}
-            <tr>
+            <tr id="turma-{{ t.pk }}"{% if t.pk == destaque %} class="linha-destaque"{% endif %}>
                <td><a href="{% url 'editar_turma' t.pk %}">{{ t.nome }}</a></td>
                <td><span class="etiqueta etiqueta-cor-{{ t.segmento.cor }}">{{ t.segmento.nome }}</span></td>
                <td><span class="situacao situacao-{{ t.ativo|yesno:'ativo,desativado' }}">{{ t.ativo|yesno:'Ativa,Inativa' }}</span></td>

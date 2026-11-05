@@ -44,8 +44,9 @@ class TelaTurmasTest(BaseTestCase):
 
     def test_cria_turma_e_ja_aparece_na_reserva(self):
         resposta = self.client.post(reverse('nova_turma'), {'nome': '  8º   C ', 'segmento': self.ef2.pk, 'ano': self.hoje.year, 'ativo': 'on'})
-        self.assertRedirects(resposta, reverse('lista_turmas') + f'?ano={self.hoje.year}')
         turma = Turma.objects.get(nome='8º C')
+        self.assertRedirects(resposta, reverse('lista_turmas') + f'?ano={self.hoje.year}&segmento={self.ef2.pk}'
+                             f'&destaque={turma.pk}#turma-{turma.pk}')
         self.assertEqual(turma.segmento, self.ef2)
         grupos = self.client.get(reverse('home')).context['form'].turmas_por_segmento()
         self.assertIn('8º C', [t['rotulo'] for g in grupos for t in g['turmas']])

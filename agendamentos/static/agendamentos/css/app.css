@@ -1822,3 +1822,12 @@ kbd {
 
 /* Relatórios: cada filtro com pelo menos 11,5rem (o texto "Todos os ambientes" cabe); quando não cabem, quebram de linha */
 .filtros.filtros-relatorio { grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); }
+
+/* Tabelas longas: sem altura máxima, a página rola (sem uma segunda barra dentro da caixa).
+   A rolagem para o lado continua, para nenhuma coluna ficar cortada. */
+.tabela-rolagem.tabela-longa { max-height: none; overflow-y: visible; }
+/* Alterações e Registro de segurança: tabelas com 5 colunas precisam de mais espaço que as outras abas */
+.pagina-estreita.pagina-tabela { max-width: 1100px; }
+/* Linha que acabou de ser salva (ex.: turma nova) */
+.linha-destaque td { background: var(--cor-sucesso-suave); }
+.linha-destaque { scroll-margin-top: 6rem; }
