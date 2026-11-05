@@ -145,6 +145,15 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 2. Os números (próximos 7 dias, este mês, próxima aula) só aparecem quando a pessoa tem alguma reserva; sem nenhuma, seriam só zeros.
 3. A busca só aparece para quem já tem alguma reserva (futura ou passada) ou está buscando.
 4. O título da lista diz de quem são: "Minhas próximas reservas" ou "Próximas reservas da escola".
+5. A troca **Cards / Lista** só aparece quando há reservas na lista.
+6. No celular (tela de até 640 px):
+   - o card Hoje fica compacto: o nome do ambiente numa linha e os horários logo abaixo, sem caixa em volta;
+   - o título mostra o turno atual ("Hoje · Matutino") e o botão "Ver todos os turnos" fica na mesma linha;
+   - o "Próximo livre" sai do topo do card; o próximo horário livre ganha destaque na linha do seu ambiente;
+   - os horários têm pelo menos 40 px de altura, para o dedo;
+   - o botão "+ Nova reserva" do topo some, porque o "+" da barra de baixo faz o mesmo;
+   - a troca Cards / Lista só aparece para quem está na Lista (para poder voltar aos Cards);
+   - o rodapé fica menor.
 
 ### "Avise-me se liberar"
 

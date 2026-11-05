@@ -200,3 +200,30 @@ class MelhoriasDaTelaReservasTest(BaseTestCase):
         self.criar_agendamento()
         self.assertNotIn('Buscar turma, aula, professor', self.html(self.professor))
         self.assertIn('Buscar turma, aula, professor ou ambiente', self.html(self.coordenador, todos='1'))
+
+
+class ReservasNoCelularTest(BaseTestCase):
+    """Página Reservas no celular: card Hoje compacto, próximo livre destacado na linha,
+    sem botão "+ Nova reserva" repetido e sem a troca Cards / Lista quando a lista está vazia"""
+
+    def html(self, usuario):
+        self.entrar(usuario)
+        return self.client.get(reverse('home')).content.decode()
+
+    def test_titulo_do_card_mostra_o_turno_atual(self):
+        html = self.html(self.professor)  # relógio dos testes: quarta, 06:30 (manhã)
+        self.assertIn('<span class="card-hoje-titulo-turno"> · Matutino</span>', html)
+
+    def test_proximo_livre_fica_so_no_computador_e_ganha_destaque_na_linha(self):
+        html = self.html(self.professor)
+        self.assertIn('card-hoje-proximo so-computador', html)
+        card = html.split('id="card-hoje-colunas"')[1].split('</section>')[0]
+        self.assertEqual(card.count('card-hoje-o-proximo'), 1)
+
+    def test_botao_do_topo_pode_sumir_no_celular(self):
+        self.assertIn('botao-nova-topo', self.html(self.professor))
+
+    def test_troca_cards_lista_so_com_reservas(self):
+        self.assertNotIn('seletor-visao', self.html(self.professor))
+        self.criar_agendamento()
+        self.assertIn('class="seletor seletor-visao" data-visao="cards"', self.html(self.professor))

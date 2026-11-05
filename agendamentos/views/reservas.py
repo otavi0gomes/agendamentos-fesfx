@@ -160,6 +160,7 @@ def _card_de_hoje(request):
     return {
         'data': hoje, 'colunas': colunas, 'proximo_livre': proximo,
         'turno_atual': turno_atual,
+        'turno_atual_nome': dict(Horario.TURNO_CHOICES).get(turno_atual, ''),
         'tem_outros_turnos': any(t['codigo'] != turno_atual for c in colunas for t in c['turnos']),
         'fechado': colunas[0]['fechado'] if colunas and all(c['fechado'] for c in colunas) else None,
         # Para o "Avise-me" voltar à mesma lista, sem reabrir janelas

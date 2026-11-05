@@ -2,7 +2,7 @@
 <section class="cartao mt card-hoje" aria-labelledby="card-hoje-titulo">
    <div class="card-hoje-topo">
       <div>
-         <h2 id="card-hoje-titulo">Hoje</h2>
+         <h2 id="card-hoje-titulo">Hoje{% if card.turno_atual_nome and not card.fechado %}<span class="card-hoje-titulo-turno"> · {{ card.turno_atual_nome }}</span>{% endif %}</h2>
          <span class="texto-suave card-hoje-total">{% if total_hoje %}{{ total_hoje }} reserva{{ total_hoje|pluralize }} {% if ver_todos %}na escola{% else %}sua{{ total_hoje|pluralize }}{% endif %} ainda hoje{% else %}Nenhuma reserva {% if ver_todos %}na escola{% else %}sua{% endif %} ainda hoje{% endif %}
 </span>
       </div>
@@ -12,10 +12,10 @@
       {% endif %}
       {% with p=card.proximo_livre %}
       {% if p and pode_agendar %}
-      <a class="botao botao-pequeno card-hoje-proximo" href="{% url 'home' %}?novo=1&amp;data={{ card.data|date:'Y-m-d' }}&amp;horario={{ p.horario.pk }}&amp;ambiente={{ p.ambiente.pk }}"
+      <a class="botao botao-pequeno card-hoje-proximo so-computador" href="{% url 'home' %}?novo=1&amp;data={{ card.data|date:'Y-m-d' }}&amp;horario={{ p.horario.pk }}&amp;ambiente={{ p.ambiente.pk }}"
          title="Reservar {{ p.horario }} · {{ p.ambiente.nome }}">Próximo livre: <strong>{{ p.horario.inicio|time:"H:i" }}</strong> · {{ p.ambiente.nome }}{% if p.em_andamento %} <small>(já começou)</small>{% endif %}</a>
       {% elif p %}
-      <span class="card-hoje-proximo-texto">Próximo livre: <strong>{{ p.horario.inicio|time:"H:i" }}</strong> no {{ p.ambiente.nome }}</span>
+      <span class="card-hoje-proximo-texto so-computador">Próximo livre: <strong>{{ p.horario.inicio|time:"H:i" }}</strong> no {{ p.ambiente.nome }}</span>
       {% elif not card.fechado %}
       <span class="texto-suave">Sem horários livres hoje</span>
       {% endif %}
@@ -65,14 +65,14 @@
                   <span class="texto-suave">Encerrado</span>
                {% else %}
                   <span class="sr-only">{% if turno.situacao == 'livres' %}Horários disponíveis hoje:{% else %}Alguns horários disponíveis hoje:{% endif %}</span>
-                  {% for h in turno.livres %}
+                  {% for h in turno.livres %}{% with p=card.proximo_livre %}
                      {% if pode_agendar %}
-                     <a class="card-hoje-livre{% if h.pk in turno.em_andamento %} card-hoje-andamento{% endif %}" href="{% url 'home' %}?novo=1&amp;data={{ card.data|date:'Y-m-d' }}&amp;horario={{ h.pk }}&amp;ambiente={{ coluna.ambiente.pk }}"
+                     <a class="card-hoje-livre{% if h.pk in turno.em_andamento %} card-hoje-andamento{% endif %}{% if p and p.horario.pk == h.pk and p.ambiente.pk == coluna.ambiente.pk %} card-hoje-o-proximo{% endif %}" href="{% url 'home' %}?novo=1&amp;data={{ card.data|date:'Y-m-d' }}&amp;horario={{ h.pk }}&amp;ambiente={{ coluna.ambiente.pk }}"
                         title="{% if h.pk in turno.em_andamento %}A aula começou às {{ h.inicio|time:'H:i' }}; ainda dá para reservar até {{ h.fim|time:'H:i' }}{% else %}Reservar {{ h }} no {{ coluna.ambiente.nome }}{% endif %}">{{ h.inicio|time:"H:i" }}{% if h.pk in turno.em_andamento %} <small>já começou</small>{% endif %}</a>
                      {% else %}
-                     <span class="card-hoje-livre{% if h.pk in turno.em_andamento %} card-hoje-andamento{% endif %}">{{ h.inicio|time:"H:i" }}{% if h.pk in turno.em_andamento %} <small>já começou</small>{% endif %}</span>
+                     <span class="card-hoje-livre{% if h.pk in turno.em_andamento %} card-hoje-andamento{% endif %}{% if p and p.horario.pk == h.pk and p.ambiente.pk == coluna.ambiente.pk %} card-hoje-o-proximo{% endif %}">{{ h.inicio|time:"H:i" }}{% if h.pk in turno.em_andamento %} <small>já começou</small>{% endif %}</span>
                      {% endif %}
-                  {% endfor %}
+                  {% endwith %}{% endfor %}
                   {% if turno.mais_livres %}<span class="card-hoje-mais" title="Mais {{ turno.mais_livres }} horário{{ turno.mais_livres|pluralize }} livre{{ turno.mais_livres|pluralize }}">+{{ turno.mais_livres }}</span>{% endif %}
                {% endif %}
                </span>

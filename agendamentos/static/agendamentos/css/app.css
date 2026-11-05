@@ -1765,3 +1765,30 @@ kbd {
 .card-hoje-livre.card-hoje-andamento small { color: inherit; }
 :root[data-tema="escuro"] .card-hoje-livre.card-hoje-andamento { border-color: #d9a441; color: #f0c674; background: #3a2c10; }
 .lista-topo .cabecalho-contexto { font-weight: inherit; }
+
+/* ---------- Página Reservas no celular ---------- */
+.card-hoje-titulo-turno { display: none; font-weight: 500; color: var(--texto-suave); }
+@media (max-width: 640px) {
+   /* Título, turno e "Ver todos os turnos" numa linha só; o "Próximo livre" vira destaque na linha do ambiente */
+   .card-hoje-topo { flex-wrap: nowrap; align-items: flex-start; }
+   .card-hoje-topo > div:first-child { min-width: 0; }
+   .card-hoje:not(.todos-turnos) .card-hoje-titulo-turno { display: inline; }
+   .card-hoje .so-computador { display: none; }
+   .card-hoje [data-alternar-turnos] { white-space: nowrap; font-size: .8rem; min-height: 2.25rem; }
+   /* Ambientes sem caixa: nome numa linha, horários embaixo, separados por um fio */
+   .card-hoje .card-hoje-colunas { gap: 0; margin-top: .5rem; }
+   .card-hoje .card-hoje-coluna { padding: .6rem 0; background: none; border-radius: 0; border-top: 1px solid var(--borda); }
+   .card-hoje .card-hoje-coluna-topo { align-items: center; margin-bottom: .35rem; }
+   .card-hoje-ver-agenda { display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0 .25rem; }
+   .card-hoje .card-hoje-turno { grid-template-columns: 1fr; gap: .3rem; }
+   .card-hoje .card-hoje-turno-nome { padding-top: 0; }
+   .card-hoje:not(.todos-turnos) .card-hoje-turno-nome { display: none; }
+   /* Horários maiores para o dedo */
+   .card-hoje .card-hoje-turno-conteudo { gap: .4rem; }
+   .card-hoje .card-hoje-livre { display: inline-flex; align-items: center; gap: .3rem; min-height: 2.5rem; padding: .3rem .75rem; font-size: .92rem; }
+   .card-hoje-livre.card-hoje-o-proximo { box-shadow: 0 0 0 2px var(--cor-sucesso); }
+   /* O "+" da barra de baixo já abre a nova reserva */
+   body:has(.barra-inferior-nova) .botao-nova-topo { display: none; }
+   .seletor-visao[data-visao="cards"] { display: none; }
+   .rodape { padding: .75rem 1rem; font-size: .72rem; }
+}

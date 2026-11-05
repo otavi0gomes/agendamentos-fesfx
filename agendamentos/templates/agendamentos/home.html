@@ -12,7 +12,7 @@
    <div class="acoes acoes-reservas">
       {% include 'agendamentos/partials/alternar_todos.html' %}
       {% if pode_agendar %}
-      <button type="button" class="botao botao-primario" data-abrir-modal="modal-novo" title="Atalho: tecla N">+ Nova<span class="texto-nova-reserva"> reserva</span></button>
+      <button type="button" class="botao botao-primario botao-nova-topo" data-abrir-modal="modal-novo" title="Atalho: tecla N">+ Nova<span class="texto-nova-reserva"> reserva</span></button>
       {% endif %}
       {# Ações menos usadas ficam no menu de três pontos, no fim da linha #}
       <details class="menu-mais" data-menu-mais>
@@ -209,10 +209,12 @@
          {% if agendamentos.paginator.count %}
          <span class="texto-suave" data-contador>Mostrando <span data-mostrando>{% if agendamentos.number > 1 %}{{ agendamentos.start_index }}–{% endif %}{{ agendamentos.end_index }}</span> de {{ agendamentos.paginator.count }}</span>
          {% endif %}
-         <div class="seletor" role="group" aria-label="Exibição da lista">
+         {% if agendamentos.paginator.count %}
+         <div class="seletor seletor-visao" data-visao="{{ visao }}" role="group" aria-label="Exibição da lista">
             <a class="seletor-opcao{% if visao == 'cards' %} ativo{% endif %}" href="{{ endereco_cards }}"{% if visao == 'cards' %} aria-current="true"{% endif %}>Cards</a>
             <a class="seletor-opcao{% if visao == 'lista' %} ativo{% endif %}" href="{{ endereco_lista }}"{% if visao == 'lista' %} aria-current="true"{% endif %}>Lista</a>
          </div>
+         {% endif %}
       </div>
    </div>
 

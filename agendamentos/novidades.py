@@ -14,6 +14,7 @@ NOVIDADES = [
             ('todos', 'O card Hoje mostra só o turno de agora (de manhã, a manhã). "Ver todos os turnos" mostra o resto.'),
             ('todos', 'Horário cuja aula já começou aparece com borda tracejada e "já começou".'),
             ('todos', 'Suas reservas aparecem mais para cima. Quem ainda não reservou não vê mais números zerados nem a busca vazia.'),
+            ('todos', 'No celular, o card Hoje ficou compacto e os horários ficaram maiores para o dedo. O próximo horário livre ganha um contorno verde, e a nova reserva fica no "+" da barra de baixo.'),
         ],
     },
     {
