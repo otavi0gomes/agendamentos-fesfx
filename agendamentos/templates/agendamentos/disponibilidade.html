@@ -52,10 +52,18 @@
 
 <section class="cartao">
    {% if ambientes and linhas %}
-   {% if pode_agendar and not fechado %}
+   {% if pode_agendar and not fechado or recolher_passados and visao != 'classica' %}
    <div class="barra-grade">
+      {% if pode_agendar and not fechado %}
       <button type="button" class="botao botao-pequeno" data-modo-selecao aria-pressed="false">Selecionar vários horários</button>
       <span class="texto-suave" data-dica-selecao hidden>Clique nos horários livres de um mesmo ambiente.</span>
+      {% endif %}
+      {% if recolher_passados and visao != 'classica' %}
+      {# Hoje, os horários que já passaram começam escondidos #}
+      <button type="button" class="botao botao-pequeno botao-passados" data-mostrar-passados aria-pressed="false"
+              data-texto-mostrar="Mostrar passados ({{ recolher_passados }})" data-texto-ocultar="Ocultar passados"
+              title="Os {{ recolher_passados }} horários de hoje que já passaram"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-texto-passados>Mostrar passados ({{ recolher_passados }})</span></button>
+      {% endif %}
    </div>
    {% endif %}
    {% if visao == 'classica' %}
@@ -70,11 +78,6 @@
             </tr>
          </thead>
          <tbody>
-            {% if recolher_passados %}
-            <tr class="linha-passados"><td colspan="{{ ambientes|length|add:1 }}">
-               <button type="button" class="botao-link" data-mostrar-passados aria-expanded="false">Mostrar {{ recolher_passados }} horários que já passaram</button>
-            </td></tr>
-            {% endif %}
             {% for linha in linhas %}
                {% ifchanged linha.horario.turno %}
                <tr class="linha-turno{% if linha.horario.turno in turnos_encerrados %} turno-encerrado{% endif %}"><th colspan="{{ ambientes|length|add:1 }}"><span class="turno-rotulo">{{ linha.horario.get_turno_display }}</span></th></tr>

@@ -1798,13 +1798,11 @@ kbd {
 /* ---------- Página Agenda: passados recolhidos, "já começou" e celular ---------- */
 .disponibilidade.ocultar-passados .linha-encerrada,
 .disponibilidade.ocultar-passados .turno-encerrado { display: none; }
-.disponibilidade .linha-passados td { text-align: center; padding: .35rem; background: var(--superficie-2); }
-.disponibilidade .linha-passados .botao-link { font-size: .82rem; }
+.botao-passados { display: inline-flex; align-items: center; gap: .35rem; }
 .celula-livre .celula-ja-comecou { border-color: #b7791f; color: #8a5a00; background: #fff8e6; }
 .celula-livre .celula-ja-comecou .celula-andamento { color: inherit; }
 :root[data-tema="escuro"] .celula-livre .celula-ja-comecou { border-color: #d9a441; color: #f0c674; background: #3a2c10; }
 @media print {
-   .disponibilidade .linha-passados { display: none; }
    .disponibilidade.ocultar-passados .linha-encerrada, .disponibilidade.ocultar-passados .turno-encerrado { display: table-row; }
 }
 @media (max-width: 640px) {

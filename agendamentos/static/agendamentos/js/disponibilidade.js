@@ -218,14 +218,14 @@
       if (modoSelecao) { alternar(link); return; }
       abrirReserva(link.dataset.data, link.dataset.ambiente, [link.dataset.horario]);
    });
-   // ----- Hoje: "Mostrar N horários que já passaram" -----
+   // ----- Hoje: botão "Mostrar passados" / "Ocultar passados" -----
    document.addEventListener('click', function (evento) {
       var botao = evento.target.closest('[data-mostrar-passados]');
-      if (!botao) return;
-      var tabela = botao.closest('table');
+      var tabela = document.querySelector('table.disponibilidade');
+      if (!botao || !tabela) return;
       var oculto = tabela.classList.toggle('ocultar-passados');
-      botao.setAttribute('aria-expanded', oculto ? 'false' : 'true');
-      if (!botao.dataset.textoMostrar) botao.dataset.textoMostrar = botao.textContent;
-      botao.textContent = oculto ? botao.dataset.textoMostrar : 'Esconder os horários que já passaram';
+      botao.setAttribute('aria-pressed', oculto ? 'false' : 'true');
+      botao.querySelector('[data-texto-passados]').textContent =
+         oculto ? botao.dataset.textoMostrar : botao.dataset.textoOcultar;
    });
 })();

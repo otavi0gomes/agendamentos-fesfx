@@ -33,7 +33,8 @@ class PaginaAgendaTests(BaseTestCase):
     def test_horarios_que_passaram_ficam_recolhidos_hoje(self):
         html = self.abrir(self.professor, self.as_14h())
         self.assertIn('ocultar-passados', html)
-        self.assertRegex(html, r'Mostrar \d+ horários que já passaram')
+        self.assertRegex(html, r'Mostrar passados \(\d+\)')
+        self.assertIn('data-texto-ocultar="Ocultar passados"', html)
         self.assertIn('linha-turno turno-encerrado', html)  # a manhã inteira já passou
         self.assertIn('data-mostrar-passados', html)
 

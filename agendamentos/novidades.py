@@ -15,7 +15,7 @@ NOVIDADES = [
             ('todos', 'Horário cuja aula já começou aparece com borda tracejada e "já começou".'),
             ('todos', 'Suas reservas aparecem mais para cima. Quem ainda não reservou não vê mais números zerados nem a busca vazia.'),
             ('todos', 'No celular, o card Hoje ficou compacto e os horários ficaram maiores para o dedo. O primeiro horário livre de cada ambiente aparece marcado com "próximo", e a nova reserva fica no "+" da barra de baixo.'),
-            ('todos', 'Agenda: os horários de hoje que já passaram ficam recolhidos ("Mostrar horários que já passaram"), e a aula que já começou aparece com borda tracejada amarela.'),
+            ('todos', 'Agenda: os horários de hoje que já passaram começam escondidos (o botão "Mostrar passados" mostra), e a aula que já começou aparece com borda tracejada amarela.'),
             ('todos', 'Agenda no celular: menos botões no topo, horários maiores para o dedo e a hora de início em destaque.'),
         ],
     },
