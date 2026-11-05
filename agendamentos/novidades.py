@@ -7,6 +7,16 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-11-05',
+        'titulo': 'Página Reservas mais enxuta',
+        'data': '05/11/2026',
+        'itens': [
+            ('todos', 'O card Hoje mostra só o turno de agora (de manhã, a manhã). "Ver todos os turnos" mostra o resto.'),
+            ('todos', 'Horário cuja aula já começou aparece com borda tracejada e "já começou".'),
+            ('todos', 'Suas reservas aparecem mais para cima. Quem ainda não reservou não vê mais números zerados nem a busca vazia.'),
+        ],
+    },
+    {
         'id': '2026-11-04',
         'titulo': 'Modo escuro no menu',
         'data': '04/11/2026',

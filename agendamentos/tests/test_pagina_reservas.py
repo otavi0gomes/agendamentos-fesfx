@@ -70,6 +70,7 @@ class ListaTests(BaseTestCase):
         self.assertNotIn('periodo=', semana['url'])
 
     def test_busca_sempre_visivel_e_atalhos(self):
+        self.criar_agendamento()  # a busca só aparece para quem tem alguma reserva
         resposta = self.client.get(reverse('home'))
         self.assertContains(resposta, 'id="busca"')
         self.assertContains(resposta, 'atalho: /')
@@ -87,6 +88,7 @@ class TopoTests(BaseTestCase):
             self.assertContains(resposta, '1 · Laboratório de Informática')
 
     def test_coordenacao_ve_o_total_da_escola(self):
+        self.criar_agendamento()  # sem nenhuma reserva os números não aparecem
         self.client.force_login(self.admin)
         self.assertContains(self.client.get(reverse('home')), 'Futuras')
 
@@ -144,3 +146,57 @@ class LoteTests(BaseTestCase):
         self.client.post(reverse('acoes_em_lote'), {'acao': 'transferir', 'para': self.sem_permissao.pk, 'ids': [self.a.pk]})
         self.a.refresh_from_db()
         self.assertEqual(self.a.usuario, self.professor)
+
+
+class MelhoriasDaTelaReservasTest(BaseTestCase):
+    """Tela Reservas mais enxuta: ajuda antes do card Hoje, nada de zeros nem busca vazia,
+    card Hoje só com o turno atual, "já começou" e exemplo de busca por papel"""
+
+    def html(self, usuario, **params):
+        self.entrar(usuario)
+        return self.client.get(reverse('home'), params).content.decode()
+
+    def test_quem_ainda_nao_reservou_ve_a_ajuda_antes_do_card_hoje_e_sem_zeros(self):
+        html = self.html(self.professor)
+        self.assertLess(html.index('id="titulo-como-reservar"'), html.index('id="card-hoje-titulo"'))
+        self.assertIn('logo abaixo', html)
+        self.assertNotIn('aria-label="Resumo"', html)
+        self.assertNotIn('id="busca"', html)
+        self.assertIn('Minhas próximas reservas', html)
+
+    def test_com_reservas_aparecem_numeros_e_busca(self):
+        self.criar_agendamento()
+        html = self.html(self.professor)
+        self.assertIn('aria-label="Resumo"', html)
+        self.assertIn('id="busca"', html)
+        self.assertNotIn('id="titulo-como-reservar"', html)
+
+    def test_reserva_so_no_passado_mantem_a_busca(self):
+        from datetime import timedelta
+        self.criar_agendamento(data=self.hoje - timedelta(days=7))
+        html = self.html(self.professor)
+        self.assertIn('id="busca"', html)
+
+    def test_card_hoje_mostra_so_o_turno_atual(self):
+        html = self.html(self.professor)  # relógio dos testes: quarta, 06:30 (manhã)
+        card = html.split('id="card-hoje-titulo"')[1].split('</section>')[0]
+        self.assertIn('data-alternar-turnos', card)
+        self.assertIn('Ver todos os turnos', card)
+        self.assertRegex(card, r'data-situacao="\w+">\s*<span class="card-hoje-turno-nome turno-MATUTINO')
+        self.assertRegex(card, r'data-outro-turno>\s*<span class="card-hoje-turno-nome turno-VESPERTINO')
+        self.assertNotIn('Agenda completa', card)
+
+    def test_turno_atual_e_o_primeiro_que_nao_acabou(self):
+        from datetime import datetime
+        from unittest import mock
+        from django.utils import timezone
+        tarde = timezone.make_aware(datetime.combine(timezone.localdate(), self.tarde_1.inicio)) - timezone.timedelta(minutes=30)
+        self.entrar(self.professor)
+        with mock.patch('django.utils.timezone.now', return_value=tarde):
+            card = self.client.get(reverse('home')).context['card_hoje']
+        self.assertEqual(card['turno_atual'], 'VESPERTINO')
+
+    def test_exemplo_da_busca_por_papel(self):
+        self.criar_agendamento()
+        self.assertNotIn('Buscar turma, aula, professor', self.html(self.professor))
+        self.assertIn('Buscar turma, aula, professor ou ambiente', self.html(self.coordenador, todos='1'))

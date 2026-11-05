@@ -8,7 +8,6 @@
 <div class="cabecalho-pagina">
    <div>
       <h1>Olá, {{ primeiro_nome }}! {{ saudacao }}.</h1>
-      <p><strong class="cabecalho-contexto">{% if ver_todos %}Reservas da escola{% else %}Minhas reservas{% endif %}</strong> · reserve laboratórios, salas e o anfiteatro por turno e horário.</p>
    </div>
    <div class="acoes acoes-reservas">
       {% include 'agendamentos/partials/alternar_todos.html' %}
@@ -64,8 +63,19 @@
 </section>
 {% endif %}
 
+{% if pode_agendar and not ultima_reserva %}
+<section class="cartao dica-primeiro-acesso" data-dica-unica="como-reservar" aria-labelledby="titulo-como-reservar">
+   <h2 id="titulo-como-reservar">Como reservar</h2>
+   <ol>
+      <li>Veja os horários livres no card <strong>Hoje</strong>, logo abaixo, ou na <a href="{% url 'disponibilidade' %}">Agenda</a>.</li>
+      <li>Clique num horário livre (ou em <strong>+ Nova reserva</strong>) e escolha a turma.</li>
+      <li>Confirme. A reserva aparece nesta página, onde dá para editar, repetir ou salvar no seu calendário.</li>
+   </ol>
+   <button type="button" class="botao botao-pequeno" data-fechar-dica>Entendi</button>
+</section>
+{% endif %}
 
-{# O que importa hoje vem primeiro: o card do dia e as aulas para confirmar; os números depois #}
+{# O que importa hoje vem primeiro: o card do dia e as aulas para confirmar; depois os números, a busca e a lista #}
 {% include 'agendamentos/partials/card_hoje.html' with card=card_hoje %}
 
 {% if confirmar_uso %}
@@ -90,7 +100,10 @@
 </section>
 {% endif %}
 
-{# Números do topo: clicar filtra a lista (ou abre a próxima aula) #}
+
+
+{# Números: clicar filtra a lista (ou abre a próxima aula). Sem nenhuma reserva, não aparecem (seriam só zeros). #}
+{% if mostrar_numeros %}
 <section class="grade grade-4 mt" aria-label="Resumo">
    <a class="cartao indicador indicador-link" href="{{ endereco_semana }}" title="Ver as reservas dos próximos 7 dias">
       <span class="indicador-rotulo">Próximos 7 dias</span>
@@ -126,26 +139,16 @@
    </div>
    {% endif %}
 </section>
-
-{% if pode_agendar and not ultima_reserva %}
-<section class="cartao mt dica-primeiro-acesso" data-dica-unica="como-reservar" aria-labelledby="titulo-como-reservar">
-   <h2 id="titulo-como-reservar">Como reservar</h2>
-   <ol>
-      <li>Veja os horários livres no card <strong>Hoje</strong>, logo abaixo, ou na <a href="{% url 'disponibilidade' %}">Agenda</a>.</li>
-      <li>Clique num horário livre (ou em <strong>+ Nova reserva</strong>) e escolha a turma.</li>
-      <li>Confirme. A reserva aparece nesta página, onde dá para editar, repetir ou salvar no seu calendário.</li>
-   </ol>
-   <button type="button" class="botao botao-pequeno" data-fechar-dica>Entendi</button>
-</section>
 {% endif %}
 
-{# Busca sempre à vista, filtros rápidos de um clique e o resto em "Mais filtros" #}
+{# Busca: só para quem já tem alguma reserva (com a lista vazia não há o que buscar) #}
+{% if tem_reservas or filtros_ativos %}
 <form method="get" class="cartao mt busca-reservas" data-filtro-automatico aria-label="Buscar e filtrar reservas">
    {% for chave, valor in parametros_lista %}<input type="hidden" name="{{ chave }}" value="{{ valor }}">{% endfor %}
    {% if filtros.periodo %}<input type="hidden" name="periodo" value="{{ filtros.periodo }}">{% endif %}
    <div class="busca-linha">
       <label class="sr-only" for="busca">Buscar</label>
-      <input type="search" id="busca" name="busca" value="{{ filtros.busca }}" placeholder="Buscar turma, aula, professor ou ambiente (atalho: /)" list="sugestoes-busca" autocomplete="off">
+      <input type="search" id="busca" name="busca" value="{{ filtros.busca }}" placeholder="Buscar turma, aula{% if pode_ver_todos %}, professor{% endif %} ou ambiente (atalho: /)" list="sugestoes-busca" autocomplete="off">
       {# Sugestões ao digitar: reservas.js preenche com as turmas do formulário e os ambientes do filtro #}
       <datalist id="sugestoes-busca"></datalist>
       <button type="submit" class="botao botao-primario">Buscar</button>
@@ -194,11 +197,12 @@
       </div>
    </details>
 </form>
+{% endif %}
 
 <section class="cartao mt" aria-labelledby="titulo-lista" data-parte-filtro="resultados">
    <div class="cartao-titulo lista-topo">
       <div>
-         <h2 id="titulo-lista">{% if filtros_ativos %}Resultados{% else %}Próximas reservas{% endif %}</h2>
+         <h2 id="titulo-lista">{% if filtros_ativos %}Resultados{% elif ver_todos %}Próximas reservas <span class="cabecalho-contexto">da escola</span>{% else %}Minhas próximas reservas{% endif %}</h2>
          {% if filtros_ativos %}<span class="texto-suave">inclui reservas que já passaram</span>{% endif %}
       </div>
       <div class="lista-topo-acoes">

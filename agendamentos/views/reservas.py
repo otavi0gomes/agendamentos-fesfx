@@ -152,8 +152,15 @@ def _card_de_hoje(request):
             if turno['livres'] and (proximo is None or turno['livres'][0].inicio < proximo['horario'].inicio):
                 horario = turno['livres'][0]
                 proximo = {'ambiente': ambiente, 'horario': horario, 'em_andamento': horario.pk in turno['em_andamento']}
+    # Turno atual: o primeiro que ainda não acabou em algum ambiente. Os outros ficam escondidos até
+    # a pessoa pedir "Ver todos os turnos" (o card fica com um terço da altura)
+    turno_atual = next((codigo for codigo, _ in Horario.TURNO_CHOICES
+                        if any(t['codigo'] == codigo and t['situacao'] != 'encerrado'
+                               for c in colunas for t in c['turnos'])), None)
     return {
         'data': hoje, 'colunas': colunas, 'proximo_livre': proximo,
+        'turno_atual': turno_atual,
+        'tem_outros_turnos': any(t['codigo'] != turno_atual for c in colunas for t in c['turnos']),
         'fechado': colunas[0]['fechado'] if colunas and all(c['fechado'] for c in colunas) else None,
         # Para o "Avise-me" voltar à mesma lista, sem reabrir janelas
         'endereco': _endereco(request),
@@ -301,6 +308,7 @@ def home_agendamento(request):
         return resposta
 
     proxima = futuros.first()
+    numeros = _numeros(request, base, ver_todos)
     contexto = {
         **contexto_lista,
         'saudacao': saudacao(),
@@ -314,7 +322,10 @@ def home_agendamento(request):
         'proximos': futuros.filter(data__lte=hoje + timedelta(days=1))[:5],
         'ultima_reserva': (Agendamento.objects.filter(usuario=request.user).com_relacionados()
                            .order_by('-criado_em', '-pk').first() if pode_agendar(request.user) else None),
-        **_numeros(request, base, ver_todos),
+        **numeros,
+        # Sem nenhuma reserva os números seriam só zeros, e a busca não teria o que achar
+        'mostrar_numeros': bool(numeros['total_futuros'] or numeros.get('total_mes')),
+        'tem_reservas': base.exists(),
         'filtros': filtros,
         'filtros_ativos': filtros_ativos,
         'filtros_rapidos': _filtros_rapidos(request, filtros),

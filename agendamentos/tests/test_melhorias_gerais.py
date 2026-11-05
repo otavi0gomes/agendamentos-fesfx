@@ -299,6 +299,7 @@ class MelhoriasDeInterfaceTests(BaseTestCase):
         self.assertNotContains(self.client.get(reverse('historico')), 'data-nova-reserva')
 
     def test_filtros_automaticos_e_tabelas_ordenaveis(self):
+        self.criar_agendamento()  # a busca só aparece para quem tem alguma reserva
         self.entrar(self.admin)
         self.assertContains(self.client.get(reverse('home')), 'data-filtro-automatico')
         usuarios = self.client.get(reverse('lista_usuarios'))

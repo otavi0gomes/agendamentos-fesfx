@@ -7,11 +7,13 @@
 </span>
       </div>
       <div class="card-hoje-topo-acoes">
-      <a class="link-pilula" href="{% url 'disponibilidade' %}">Agenda completa<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></a>
+      {% if card.tem_outros_turnos and not card.fechado %}
+      <button type="button" class="link-pilula" data-alternar-turnos aria-expanded="false" aria-controls="card-hoje-colunas">Ver todos os turnos</button>
+      {% endif %}
       {% with p=card.proximo_livre %}
       {% if p and pode_agendar %}
       <a class="botao botao-pequeno card-hoje-proximo" href="{% url 'home' %}?novo=1&amp;data={{ card.data|date:'Y-m-d' }}&amp;horario={{ p.horario.pk }}&amp;ambiente={{ p.ambiente.pk }}"
-         title="Reservar {{ p.horario }} · {{ p.ambiente.nome }}">Próximo livre: <strong>{{ p.horario.inicio|time:"H:i" }}</strong> · {{ p.ambiente.nome }}{% if p.em_andamento %} <small>(em andamento)</small>{% endif %}</a>
+         title="Reservar {{ p.horario }} · {{ p.ambiente.nome }}">Próximo livre: <strong>{{ p.horario.inicio|time:"H:i" }}</strong> · {{ p.ambiente.nome }}{% if p.em_andamento %} <small>(já começou)</small>{% endif %}</a>
       {% elif p %}
       <span class="card-hoje-proximo-texto">Próximo livre: <strong>{{ p.horario.inicio|time:"H:i" }}</strong> no {{ p.ambiente.nome }}</span>
       {% elif not card.fechado %}
@@ -24,7 +26,8 @@
    {% if card.fechado %}
       <p class="texto-suave">Fechado hoje. {{ card.fechado }}</p>
    {% else %}
-   <div class="card-hoje-colunas">
+   {% if not card.turno_atual %}<p class="texto-suave card-hoje-acabou">Os horários de hoje já acabaram.</p>{% endif %}
+   <div class="card-hoje-colunas" id="card-hoje-colunas">
       {% for coluna in card.colunas %}
       <div class="card-hoje-coluna">
          <div class="card-hoje-coluna-topo">
@@ -38,7 +41,7 @@
          {% else %}
          <ul class="card-hoje-turnos">
             {% for turno in coluna.turnos %}
-            <li class="card-hoje-turno" data-situacao="{{ turno.situacao }}">
+            <li class="card-hoje-turno" data-situacao="{{ turno.situacao }}"{% if turno.codigo != card.turno_atual %} data-outro-turno{% endif %}>
                <span class="card-hoje-turno-nome turno-{{ turno.codigo }}">{{ turno.nome }}</span>
                <span class="card-hoje-turno-conteudo">
                {% if turno.situacao == 'cheio' %}
@@ -65,9 +68,9 @@
                   {% for h in turno.livres %}
                      {% if pode_agendar %}
                      <a class="card-hoje-livre{% if h.pk in turno.em_andamento %} card-hoje-andamento{% endif %}" href="{% url 'home' %}?novo=1&amp;data={{ card.data|date:'Y-m-d' }}&amp;horario={{ h.pk }}&amp;ambiente={{ coluna.ambiente.pk }}"
-                        title="{% if h.pk in turno.em_andamento %}Aula já começou ({{ h }}); ainda dá para reservar até {{ h.fim|time:'H:i' }}{% else %}Reservar {{ h }} no {{ coluna.ambiente.nome }}{% endif %}">{{ h.inicio|time:"H:i" }}{% if h.pk in turno.em_andamento %} <small>em andamento</small>{% endif %}</a>
+                        title="{% if h.pk in turno.em_andamento %}A aula começou às {{ h.inicio|time:'H:i' }}; ainda dá para reservar até {{ h.fim|time:'H:i' }}{% else %}Reservar {{ h }} no {{ coluna.ambiente.nome }}{% endif %}">{{ h.inicio|time:"H:i" }}{% if h.pk in turno.em_andamento %} <small>já começou</small>{% endif %}</a>
                      {% else %}
-                     <span class="card-hoje-livre{% if h.pk in turno.em_andamento %} card-hoje-andamento{% endif %}">{{ h.inicio|time:"H:i" }}{% if h.pk in turno.em_andamento %} <small>em andamento</small>{% endif %}</span>
+                     <span class="card-hoje-livre{% if h.pk in turno.em_andamento %} card-hoje-andamento{% endif %}">{{ h.inicio|time:"H:i" }}{% if h.pk in turno.em_andamento %} <small>já começou</small>{% endif %}</span>
                      {% endif %}
                   {% endfor %}
                   {% if turno.mais_livres %}<span class="card-hoje-mais" title="Mais {{ turno.mais_livres }} horário{{ turno.mais_livres|pluralize }} livre{{ turno.mais_livres|pluralize }}">+{{ turno.mais_livres }}</span>{% endif %}

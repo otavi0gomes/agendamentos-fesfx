@@ -189,6 +189,7 @@ class CelularEAcessibilidadeTest(BaseTestCase):
         self.assertEqual(self.client.get(reverse('disponibilidade')).context['ambiente_preferido'], self.lab.pk)
 
     def test_atalho_para_pular_o_menu_e_filtros_recolhiveis(self):
+        self.criar_agendamento()  # a busca só aparece para quem tem alguma reserva
         self.entrar(self.professor)
         resposta = self.client.get(reverse('home'))
         self.assertContains(resposta, 'href="#conteudo">Pular para o conteúdo</a>')

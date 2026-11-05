@@ -1755,3 +1755,13 @@ kbd {
    margin: .45rem .65rem .15rem; font-size: .72rem; font-weight: 600; text-transform: uppercase;
    letter-spacing: .04em; color: var(--texto-suave);
 }
+
+/* Reservas: card Hoje mostra só o turno atual até a pessoa pedir todos */
+.card-hoje:not(.todos-turnos) [data-outro-turno] { display: none; }
+.card-hoje [data-alternar-turnos] { font: inherit; cursor: pointer; }
+.card-hoje-acabou { margin: .25rem 0 .5rem; }
+/* Horário livre cuja aula já começou: borda tracejada e cor de atenção, para não parecer um horário comum */
+.card-hoje-livre.card-hoje-andamento { border-style: dashed; border-color: #b7791f; color: #8a5a00; background: #fff8e6; }
+.card-hoje-livre.card-hoje-andamento small { color: inherit; }
+:root[data-tema="escuro"] .card-hoje-livre.card-hoje-andamento { border-color: #d9a441; color: #f0c674; background: #3a2c10; }
+.lista-topo .cabecalho-contexto { font-weight: inherit; }

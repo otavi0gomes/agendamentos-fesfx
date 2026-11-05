@@ -124,4 +124,13 @@
          if (nova) { evento.preventDefault(); window.Agenda.abrirModal(nova); }
       }
    });
+   // ----- Card Hoje: "Ver todos os turnos" / "Só o turno atual" -----
+   document.addEventListener('click', function (evento) {
+      var botao = evento.target.closest('[data-alternar-turnos]');
+      if (!botao) return;
+      var card = botao.closest('.card-hoje');
+      var todos = card.classList.toggle('todos-turnos');
+      botao.setAttribute('aria-expanded', todos ? 'true' : 'false');
+      botao.textContent = todos ? 'Só o turno atual' : 'Ver todos os turnos';
+   });
 })();

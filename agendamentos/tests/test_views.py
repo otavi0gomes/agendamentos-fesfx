@@ -124,14 +124,16 @@ class HomeTest(BaseTestCase):
         self.entrar(self.admin)
         resposta = self.client.get(reverse('home'))
         self.assertTrue(resposta.context['ver_todos'])
-        self.assertContains(resposta, 'Reservas da escola')
+        self.assertContains(resposta, 'Próximas reservas <span class="cabecalho-contexto">da escola</span>')
         self.assertEqual(set(self.listar()), {self.futuro, self.noturno, self.de_outro})
         # "Meus" continua disponível e é mantido ao filtrar e exportar
         resposta = self.client.get(reverse('home'), {'todos': '0'})
         self.assertFalse(resposta.context['ver_todos'])
         self.assertEqual(list(resposta.context['agendamentos']), [])
-        self.assertContains(resposta, 'name="todos" value="0"')
         self.assertContains(resposta, '/exportar-pdf/?todos=0')
+        # Sem reservas próprias a busca some; buscando, ela aparece e mantém o "Meus"
+        resposta = self.client.get(reverse('home'), {'todos': '0', 'busca': 'x'})
+        self.assertContains(resposta, 'name="todos" value="0"')
 
     def test_superusuario_relatorios_e_historico_comecam_em_todos(self):
         self.entrar(self.admin)
@@ -511,7 +513,7 @@ class NomesDasPaginasTest(BaseTestCase):
         reservas = self.client.get(reverse('home'))
         self.assertContains(reservas, '<title>Reservas · FESFX</title>', html=False)
         self.assertContains(reservas, f'<h1>Olá, {self.professor.first_name or self.professor.email.split("@")[0]}! Bom dia.</h1>')
-        self.assertContains(reservas, '<strong class="cabecalho-contexto">Minhas reservas</strong>')
+        self.assertContains(reservas, 'Minhas próximas reservas')
         self.assertContains(reservas, '>Reservas</a>')
         self.assertContains(reservas, '>Agenda</a>')
         self.assertNotContains(reservas, '>Disponibilidade</a>')

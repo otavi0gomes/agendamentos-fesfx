@@ -134,9 +134,17 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
    - **mais de 2 ocupados**: "Alguns horários disponíveis hoje", com até 3 livres e "e mais N";
    - **nenhum livre**: "Sem horários disponíveis no turno (Matutino/Vespertino/Noturno)";
    - **todos os horários já passaram**: "Turno encerrado por hoje".
-3. Horário que já passou não conta como livre (segue a regra "bloquear ao iniciar" das Configurações). Com essa regra desligada, o horário cuja aula já começou continua livre, marcado "em andamento" (também na Agenda), até faltarem 15 minutos para terminar. O turno da noite só aparece se estiver ligado.
+3. Horário que já passou não conta como livre (segue a regra "bloquear ao iniciar" das Configurações). Com essa regra desligada, o horário cuja aula já começou continua livre, marcado "já começou" (com borda tracejada) (também na Agenda), até faltarem 15 minutos para terminar. O turno da noite só aparece se estiver ligado.
 4. Em domingo, feriado ou recesso, o card diz que a escola está fechada.
 5. Quem pode reservar clica no horário livre e a nova reserva abre já preenchida.
+6. O card mostra só o **turno atual** (o primeiro que ainda não acabou hoje). **Ver todos os turnos** mostra os outros, inclusive os encerrados. Quando todos já acabaram, o card diz "Os horários de hoje já acabaram".
+
+### Página Reservas
+
+1. Ordem: a ajuda "Como reservar" (só para quem ainda não reservou), o card **Hoje**, "Confirme o uso", os números, a busca e a lista.
+2. Os números (próximos 7 dias, este mês, próxima aula) só aparecem quando a pessoa tem alguma reserva; sem nenhuma, seriam só zeros.
+3. A busca só aparece para quem já tem alguma reserva (futura ou passada) ou está buscando.
+4. O título da lista diz de quem são: "Minhas próximas reservas" ou "Próximas reservas da escola".
 
 ### "Avise-me se liberar"
 
