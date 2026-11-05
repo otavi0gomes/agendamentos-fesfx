@@ -255,6 +255,9 @@ p { margin: 0 0 .75rem; }
 }
 .seletor-opcao:hover { color: var(--texto); }
 .seletor-opcao.ativo { background: var(--superficie); color: var(--cor-primaria); box-shadow: 0 1px 2px rgba(16, 38, 70, .12); }
+/* Quando o seletor usa <button> (Calendário: Mês / Semana): sem o fundo e a borda padrão do navegador */
+button.seletor-opcao { border: 0; background: none; font-family: inherit; cursor: pointer; }
+button.seletor-opcao.ativo { background: var(--superficie); }
 .botao-pequeno { padding: .35rem .7rem; font-size: .85rem; }
 .botao-icone { padding: .45rem .6rem; }
 .botao-largo { width: 100%; }
@@ -1400,7 +1403,8 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
 .acessibilidade { display: grid; gap: .5rem; padding: .5rem .75rem; border-top: 1px solid var(--borda); }
 .acessibilidade-titulo { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--texto-suave); }
 .acessibilidade-linha { display: flex; align-items: center; justify-content: space-between; gap: .75rem; font-size: .88rem; }
-.acessibilidade-linha > span { white-space: nowrap; }
+.acessibilidade-linha > span, .acessibilidade-linha > label { white-space: nowrap; }
+.acessibilidade-linha > label { cursor: pointer; }
 .tamanhos-letra { display: inline-flex; border: 1px solid var(--borda); border-radius: var(--raio-pequeno); overflow: hidden; }
 .tamanhos-letra button {
    border: 0; background: var(--superficie); color: var(--texto); cursor: pointer;

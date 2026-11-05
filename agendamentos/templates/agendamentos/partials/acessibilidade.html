@@ -1,20 +1,20 @@
-{# Aparência: modo escuro, alto contraste, modo compacto e tamanho da letra. Fica guardado neste navegador (base.js). #}
+{# Clicar no nome (label) também aciona o interruptor. Aparência: modo escuro, alto contraste, modo compacto e tamanho da letra. Fica guardado neste navegador (base.js). #}
 <div class="acessibilidade" role="group" aria-label="Aparência">
    <span class="acessibilidade-titulo">Aparência</span>
    <div class="acessibilidade-linha">
-      <span id="rotulo-tema{{ sufixo }}">Modo escuro</span>
+      <label id="rotulo-tema{{ sufixo }}" for="interruptor-tema{{ sufixo }}">Modo escuro</label>
       <button type="button" class="interruptor" role="switch" aria-checked="false"
-              aria-labelledby="rotulo-tema{{ sufixo }}" data-alternar-tema></button>
+              id="interruptor-tema{{ sufixo }}" aria-labelledby="rotulo-tema{{ sufixo }}" data-alternar-tema></button>
    </div>
    <div class="acessibilidade-linha">
-      <span id="rotulo-contraste{{ sufixo }}">Alto contraste</span>
+      <label id="rotulo-contraste{{ sufixo }}" for="interruptor-contraste{{ sufixo }}">Alto contraste</label>
       <button type="button" class="interruptor" role="switch" aria-checked="false"
-              aria-labelledby="rotulo-contraste{{ sufixo }}" data-alternar-contraste></button>
+              id="interruptor-contraste{{ sufixo }}" aria-labelledby="rotulo-contraste{{ sufixo }}" data-alternar-contraste></button>
    </div>
    <div class="acessibilidade-linha">
-      <span id="rotulo-compacto{{ sufixo }}">Modo compacto</span>
+      <label id="rotulo-compacto{{ sufixo }}" for="interruptor-compacto{{ sufixo }}">Modo compacto</label>
       <button type="button" class="interruptor" role="switch" aria-checked="false"
-              aria-labelledby="rotulo-compacto{{ sufixo }}" data-alternar-compacto title="Listas e tabelas mais juntas: mais reservas por tela"></button>
+              id="interruptor-compacto{{ sufixo }}" aria-labelledby="rotulo-compacto{{ sufixo }}" data-alternar-compacto title="Listas e tabelas mais juntas: mais reservas por tela"></button>
    </div>
    <div class="acessibilidade-linha">
       <span id="rotulo-letra{{ sufixo }}">Tamanho da letra</span>

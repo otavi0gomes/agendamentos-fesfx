@@ -1,5 +1,5 @@
 {% extends 'agendamentos/base_app.html' %}
-{% load static %}
+{% load static datas %}
 
 {% block titulo %}{% if pendencias %}({{ pendencias }}) {% endif %}Reservas{% endblock %}
 
@@ -91,7 +91,7 @@
    <ul class="lista-confirmar-uso">
       {% for a in confirmar_uso %}
       <li>
-         <span><strong>{% if a.eh_hoje %}Hoje{% else %}{{ a.data|date:"D, d/m"|capfirst }}{% endif %} · {{ a.horario.inicio|time:"H:i" }}</strong>
+         <span><strong>{% if a.eh_hoje %}Hoje{% else %}{{ a.data|dia_curto }}, {{ a.data|date:"d/m" }}{% endif %} · {{ a.horario.inicio|time:"H:i" }}</strong>
             {{ a.ambiente.nome }} · {{ a.turma }}</span>
          {% include 'agendamentos/partials/botoes_uso.html' %}
       </li>
