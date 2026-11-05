@@ -156,7 +156,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 6. No celular (tela de até 640 px):
    - o card Hoje fica compacto: o nome do ambiente numa linha e os horários logo abaixo, sem caixa em volta;
    - o título mostra o turno atual ("Hoje · Matutino") e o botão "Ver todos os turnos" fica na mesma linha;
-   - o "Próximo livre" sai do topo do card; o próximo horário livre ganha a palavra "próximo" na linha do seu ambiente;
+   - o "Próximo livre" sai do topo do card; o primeiro horário livre de cada ambiente ganha a palavra "próximo";
    - os horários têm pelo menos 40 px de altura, para o dedo;
    - o botão "+ Nova reserva" do topo some, porque o "+" da barra de baixo faz o mesmo;
    - a troca Cards / Lista só aparece para quem está na Lista (para poder voltar aos Cards);
