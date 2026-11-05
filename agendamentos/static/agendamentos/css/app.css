@@ -1767,6 +1767,8 @@ kbd {
 .lista-topo .cabecalho-contexto { font-weight: inherit; }
 
 /* ---------- Página Reservas no celular ---------- */
+/* "próximo" dentro do horário: só no celular (no computador há o botão "Próximo livre") */
+.card-hoje-tag-proximo { display: none; font-size: .7rem; font-weight: 400; }
 .card-hoje-titulo-turno { display: none; font-weight: 500; color: var(--texto-suave); }
 @media (max-width: 640px) {
    /* Título, turno e "Ver todos os turnos" numa linha só; o "Próximo livre" vira destaque na linha do ambiente */
@@ -1786,7 +1788,7 @@ kbd {
    /* Horários maiores para o dedo */
    .card-hoje .card-hoje-turno-conteudo { gap: .4rem; }
    .card-hoje .card-hoje-livre { display: inline-flex; align-items: center; gap: .3rem; min-height: 2.5rem; padding: .3rem .75rem; font-size: .92rem; }
-   .card-hoje-livre.card-hoje-o-proximo { box-shadow: 0 0 0 2px var(--cor-sucesso); }
+   .card-hoje-tag-proximo { display: inline; }
    /* O "+" da barra de baixo já abre a nova reserva */
    body:has(.barra-inferior-nova) .botao-nova-topo { display: none; }
    .seletor-visao[data-visao="cards"] { display: none; }

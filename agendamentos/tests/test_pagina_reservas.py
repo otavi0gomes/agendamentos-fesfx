@@ -219,6 +219,7 @@ class ReservasNoCelularTest(BaseTestCase):
         self.assertIn('card-hoje-proximo so-computador', html)
         card = html.split('id="card-hoje-colunas"')[1].split('</section>')[0]
         self.assertEqual(card.count('card-hoje-o-proximo'), 1)
+        self.assertEqual(card.count('<small class="card-hoje-tag-proximo">próximo</small>'), 1)
 
     def test_botao_do_topo_pode_sumir_no_celular(self):
         self.assertIn('botao-nova-topo', self.html(self.professor))
