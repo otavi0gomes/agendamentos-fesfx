@@ -4,6 +4,62 @@
    no <html>, ou automaticamente pela preferência do sistema.
    ========================================================================== */
 
+/* Índice (procure pelo título da seção):
+    1. Barra de navegação
+    2. Estrutura
+    3. Botões
+    4. Formulários
+    5. Mensagens
+    6. Indicadores
+    7. Configurações: backup e administração
+    8. Meu perfil: cartão "Senha" com o botão
+    9. Faixa do modo "Ver como"
+   10. Dica do primeiro acesso
+   11. Card "Hoje no ambiente" (Reservas)
+   12. Ocupação dos ambientes (Relatórios)
+   13. Etiquetas
+   14. Lista de agendamentos
+   15. Tabelas
+   16. Grade de disponibilidade
+   17. Calendário
+   18. Gráficos
+   19. Paginação
+   20. Janela modal
+   21. Telas de acesso (login, registro, senha)
+   22. Usuários e grupos
+   23. Dados do perfil
+   24. Animações
+   25. Página Reservas: menu "Mais", busca, filtros rápidos, dias, lista compacta e lote
+   26. Agenda: visão clássica (como a planilha antiga)
+   27. Painel para a TV (letras grandes, sem menu)
+   28. Celular: ajustes gerais de responsividade
+   29. Transição entre páginas
+   30. Acessibilidade: tamanho da letra e alto contraste (menu do usuário)
+   31. Barra de navegação embaixo (celular)
+   32. Botão esperando o servidor ("Aguarde…")
+   33. Legenda de cores (Agenda e Calendário)
+   34. Agenda: a linha do horário em andamento ("agora")
+   35. Agenda: arrastar uma reserva para um horário livre
+   36. Calendário: visão de semana
+   37. Tabelas grandes: cabeçalho fixo e colunas que ordenam
+   38. Atalhos de teclado
+   39. Nova reserva: horários como botões
+   40. Reserva recém-criada: destaque verde por um instante
+   41. Sininho de avisos
+   42. Próxima aula: contagem regressiva
+   43. Sem conexão
+   44. Celular: deslizar o card da reserva
+   45. Aplicativo instalado: puxar para atualizar
+   46. Ajuda junto dos campos ("?")
+   47. Modo compacto
+   48. Tour de boas-vindas
+   49. Páginas de erro: atalhos para quem está logado
+   50. Imprimir a Agenda do dia (A4, só a grade)
+   51. Página Novidades
+   52. Página Reservas no celular
+   53. Página Agenda: passados recolhidos, "já começou" e celular
+*/
+
 :root {
    --cor-primaria: #0b5cad;
    --cor-primaria-forte: #084785;
@@ -614,17 +670,10 @@ select hr { border: 0; border-top: 1px solid var(--separador-turno); margin: .2r
 .agendamento-data { font-weight: 600; }
 .agendamento-hora { white-space: nowrap; }  /* o horário quebra de linha inteiro, nunca no meio */
 
-/* Data em bloco: dia e mês, com "Hoje", "Amanhã" ou o dia da semana ao lado */
+/* Quando: o horário, o número da reserva e o turno */
 .agendamento-quando { display: flex; align-items: center; gap: .75rem; }
-.agendamento-dia {
-   display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0;
-   width: 3.1rem; height: 3.1rem; border-radius: var(--raio-pequeno); background: var(--superficie-2); line-height: 1.05;
-}
-.agendamento-dia-numero { font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.agendamento-dia-mes { font-size: .68rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--texto-suave); }
 .agendamento-quando-texto { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .agendamento-quando .agendamento-data { font-size: .8rem; font-weight: 500; color: var(--texto-suave); }
-.agendamento-hoje { color: var(--cor-primaria); font-weight: 700; }
 .agendamento-quando .agendamento-hora { font-size: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 .agendamento-titulo { font-weight: 600; font-size: 1.02rem; line-height: 1.3; margin: 0; }
@@ -677,7 +726,7 @@ select hr { border: 0; border-top: 1px solid var(--separador-turno); margin: .2r
 .linha-encerrada td:first-child { opacity: 1; color: var(--texto-suave); }
 .disponibilidade-um { min-width: 0; }
 @media (max-width: 640px) {
-   .disponibilidade th:first-child, .disponibilidade td:first-child { width: 96px; white-space: normal; }
+   .disponibilidade th:first-child, .disponibilidade td:first-child { width: 4.6rem; white-space: normal; }
    .disponibilidade { min-width: 0; table-layout: auto; }
    .disponibilidade th:not(:first-child), .disponibilidade td:not(:first-child) { min-width: 140px; }
 }
@@ -1276,7 +1325,7 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
 .placa-endereco { margin: 0; font-size: .8rem; color: var(--texto-suave); overflow-wrap: anywhere; }
 @media print {
    .topo, .rodape, .nao-imprimir, .mensagens { display: none !important; }
-   body, .pagina-app, .pagina { background: #fff !important; }
+   body, .pagina { background: #fff !important; }
    .placa-porta { border: 0; box-shadow: none; max-width: none; }
    .placa-nome { font-size: 2.6rem; color: #000; }
    .placa-qr .qr-porta { width: 12cm; }
@@ -1683,7 +1732,7 @@ kbd {
    .so-impressao { display: block; }
    .titulo-impressao { margin: 0 0 4mm; font-size: 13pt; font-weight: 600; color: #000; }
    .topo, .rodape, .barra-inferior, .navegacao-data, .seletor, .link-pilula, .barra-grade, .barra-selecao,
-   .legenda-dica, .celula-trocar, .mensagens, .mensagens-flutuantes, .cabecalho-pagina > div:first-child, .sino { display: none !important; }
+   .legenda-dica, .mensagens, .mensagens-flutuantes, .cabecalho-pagina > div:first-child, .sino { display: none !important; }
    body { background: #fff !important; font-size: 9pt; }
    .pagina { max-width: none; padding: 0; }
    .cartao { border: 0; box-shadow: none; padding: 0; }
@@ -1815,7 +1864,6 @@ kbd {
    .disponibilidade-um thead { display: none; }
    .disponibilidade .hora-inicio { display: block; font-weight: 600; }
    .disponibilidade .hora-fim { display: block; font-size: .75rem; color: var(--texto-suave); }
-   .disponibilidade th:first-child, .disponibilidade td:first-child { width: 4.6rem; }
    .celula-livre a, .celula-livre span { display: flex; flex-direction: column; justify-content: center; min-height: 2.75rem; }
    .so-computador-agenda { display: none; }
 }
