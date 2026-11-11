@@ -182,7 +182,7 @@ def desativar_usuario(request, pk):
         return redirect('editar_usuario', pk=pk)
     futuras = contas.reservas_futuras(usuario)
     if request.method == 'POST':
-        excluidas = contas.desativar(usuario, liberar_reservas_futuras=request.POST.get('liberar') == '1')
+        excluidas = contas.desativar(usuario, liberar_reservas_futuras=request.POST.get('liberar') == '1', autor=request.user)
         seguranca.registrar(request, EventoSeguranca.CONTA, alvo=usuario.email or usuario.username, detalhe='Conta desativada')
         msg = f'Conta de {usuario.get_full_name() or usuario.email} desativada. O histórico foi mantido.'
         if excluidas:

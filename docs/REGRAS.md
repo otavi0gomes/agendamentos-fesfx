@@ -17,7 +17,7 @@ Os números marcados com ⚙ podem ser mudados pelo administrador em **Configura
 | **Administrador** | Quem instala o sistema | Tudo o que a coordenação faz, e mais: reservar em nome de um professor, criar reservas que se repetem, reservar sem limite de data, trocar o professor de uma reserva, e cuidar de usuários, turmas, dias sem aula, configurações e backup. |
 
 - A coordenação reserva sempre, mesmo sem estar no grupo **Professores** (decidido em 22/10/2026).
-- Uma conta desativada não entra mais, mas as reservas e o histórico dela continuam.
+- Uma conta desativada não entra mais, mas as reservas e o histórico dela continuam. Se o administrador escolher liberar as reservas futuras dela, cada uma fica em Alterações de reservas como excluída ("Conta desativada"). A pessoa sai das listas de espera, e um horário que estava guardado para ela passa para o próximo da fila.
 
 ## 2. Fazer uma reserva
 
@@ -45,14 +45,14 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 
 1. O professor exclui só as próprias reservas **futuras**. As que já aconteceram fazem parte do histórico, e só a coordenação as exclui.
 2. Numa série, dá para excluir só a reserva escolhida ou ela e as seguintes. As que já aconteceram nunca são excluídas junto.
-3. Excluir uma reserva é na hora, sem janela de confirmação: o aviso no rodapé traz **Desfazer**, que vale por **10 minutos**. Numa série, a janela abre para perguntar se as seguintes vão junto. Sem JavaScript, continua a página de confirmação. A reserva volta só se o horário ainda estiver livre e não tiver passado.
+3. Excluir uma reserva é na hora, sem janela de confirmação: o aviso no rodapé traz **Desfazer**, que vale por **10 minutos**. Numa série, a janela abre para perguntar se as seguintes vão junto. Sem JavaScript, continua a página de confirmação. A reserva volta só se o horário ainda estiver livre e não tiver passado. Horário **guardado para a lista de espera** não conta como livre: se a exclusão já ofereceu o horário a alguém da fila, o "Desfazer" não passa por cima (quem excluiu pode reservar de novo se a pessoa da fila não quiser).
 4. Quando a coordenação exclui a reserva de outra pessoa, o dono recebe um e-mail; se ela desfizer, o dono é avisado de novo.
 
 ## 5. Dias sem aula
 
 1. Domingo é sempre fechado ⚙.
 2. Feriados, recessos e férias são marcados pelo administrador em **Dias sem aula**, um dia ou um período.
-3. Ao marcar um dia (ou um ambiente) sem aula que já tem reservas, essas reservas são **canceladas**: ficam no histórico como excluídas ("Dia sem aula: motivo") e cada professor recebe um e-mail com a lista (decidido em 22/10/2026).
+3. Ao marcar um dia (ou um ambiente) sem aula que já tem reservas, essas reservas são **canceladas**: ficam no histórico como excluídas ("Dia sem aula: motivo") e cada professor recebe um e-mail com a lista (decidido em 22/10/2026). Só as reservas que **ainda não terminaram** são canceladas: marcar um dia que já passou não apaga as aulas que já aconteceram (elas são histórico).
 
 ### Mesma turma ou mesmo professor em dois lugares
 

@@ -30,7 +30,8 @@ def lista_dias_sem_aula(request):
             else:
                 texto = f'{len(datas)} dias marcados sem aula.' if len(datas) > 1 else 'Dia marcado sem aula.'
             # As reservas desses dias são canceladas (fica o histórico) e cada professor recebe um e-mail
-            reservas = Agendamento.objects.com_relacionados().filter(data__in=datas)
+            # Só as que ainda não terminaram: o que já aconteceu é histórico e continua
+            reservas = Agendamento.objects.com_relacionados().filter(data__in=datas).futuros()
             if ambiente:
                 reservas = reservas.filter(ambiente=ambiente)
             reservas = list(reservas)

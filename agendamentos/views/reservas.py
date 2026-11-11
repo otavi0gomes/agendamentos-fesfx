@@ -470,7 +470,7 @@ def desfazer_exclusao(request):
         return redirect(_voltar_seguro(request, 'home'))
 
     agora = timezone.localtime()
-    restaurados, perdidos = [], 0
+    restaurados, perdidos, na_fila = [], 0, 0
     for item in guardado['itens']:
         dados = dict(item, data=datetime.strptime(item['data'], '%Y-%m-%d').date())
         for antigo in ('unidades', 'vaga'):  # guardados por versões com equipamentos
@@ -478,6 +478,11 @@ def desfazer_exclusao(request):
         ambiente = Ambiente.objects.filter(pk=dados['ambiente_id']).first()
         chave = (dados['data'], dados['ambiente_id'], dados['horario_id'])
         ocupado = ambiente is None or chave in reservados([chave[0]], [chave[1]], [chave[2]])
+        # Guardado para outra pessoa da lista de espera não é livre (a exclusão pode ter oferecido o horário)
+        oferta = None if ocupado else guardados([chave[0]], [chave[1]]).get(chave)
+        if oferta is not None and oferta.usuario_id != dados['usuario_id']:
+            ocupado = True
+            na_fila += 1
         horario = Horario.objects.filter(pk=dados['horario_id']).first()
         passou = horario is None or dados['data'] < agora.date() or (
             dados['data'] == agora.date() and horario_passou(horario, agora.time()))
@@ -490,16 +495,19 @@ def desfazer_exclusao(request):
         except IntegrityError:
             perdidos += 1  # alguém reservou o mesmo horário agora há pouco
 
+    motivos = 'o horário foi ocupado por outra pessoa' + (
+        ', está guardado para a lista de espera' if na_fila else '') + ' ou já passou'
     if restaurados:
+        lista_espera.marcar_aceitas(restaurados)  # voltou num horário que estava guardado para o próprio dono
         historico.registrar(Agendamento.objects.com_relacionados().filter(pk__in=[a.pk for a in restaurados]),
                             HistoricoReserva.RESTAURADA, request.user, 'Exclusão desfeita')
         texto = 'Reserva restaurada.' if len(restaurados) == 1 else f'{len(restaurados)} reservas restauradas.'
         if perdidos:
-            texto += f' {perdidos} não puderam voltar: o horário foi ocupado por outra pessoa ou já passou.'
+            texto += f' {perdidos} não puderam voltar: {motivos}.'
         messages.success(request, texto)
         avisos.avisar_restauracao(restaurados, request.user)
     else:
-        messages.warning(request, 'Não foi possível desfazer: o horário foi ocupado por outra pessoa ou já passou.')
+        messages.warning(request, f'Não foi possível desfazer: {motivos}.')
     return redirect(_voltar_seguro(request, 'home'))
 
 
