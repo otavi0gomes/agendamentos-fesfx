@@ -7,6 +7,19 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-11-11',
+        'titulo': 'Mais fácil de ler e de tocar',
+        'data': '11/11/2026',
+        'itens': [
+            ('todos', 'Modo escuro: a página atual, o filtro escolhido e o horário selecionado ficaram com letra escura sobre a cor de destaque, mais fácil de ler.'),
+            ('todos', 'No celular, o número da reserva (#123), "Mais filtros" e os interruptores da Aparência ficaram maiores para o dedo.'),
+            ('todos', 'Quem usa leitor de tela agora ouve a explicação de cada campo dos formulários.'),
+            ('todos', 'Lista de espera: se a reserva excluída já foi oferecida a alguém da fila, o "Desfazer" avisa que o horário está guardado para essa pessoa.'),
+            ('administrador', 'Desativar uma conta liberando as reservas futuras deixa cada uma registrada em Alterações de reservas.'),
+            ('administrador', 'Marcar como "sem aula" um dia que já passou não apaga mais as aulas que aconteceram.'),
+        ],
+    },
+    {
         'id': '2026-11-05',
         'titulo': 'Página Reservas mais enxuta',
         'data': '05/11/2026',
@@ -138,6 +151,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.62.0-alfa', '11/11/2026', 'Revisão geral: correções na lista de espera e no histórico, acessibilidade (leitor de tela, contraste, toque) e testes de ponta a ponta.'),
     ('0.61.0-alfa', '11/11/2026', 'Reservas e Agenda mais limpas, principalmente no celular, e ajustes de duas simulações de uso em produção.'),
     ('0.60.0-alfa', '04/11/2026', 'Revisão de segurança: senhas com Argon2, MySQL estrito, endereço do admin configurável e análise automática do código.'),
     ('0.59.0-alfa', '30/10/2026', 'Repetir a semana, resumo da semana por e-mail, mapa de uso, backup por e-mail e bloqueio de login por conta.'),

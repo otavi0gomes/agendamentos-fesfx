@@ -17,6 +17,27 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.62.0-alfa] - 2026-11-11
+
+Revisão geral: simulação da coordenação e do visitante, leitura do código contra o `docs/REGRAS.md`, auditoria de acessibilidade, limpeza do CSS e os primeiros testes de ponta a ponta. Sem migrações.
+
+### Corrigido
+- **"Desfazer" e a lista de espera**: desfazer uma exclusão não passa mais por cima de um horário que a própria exclusão ofereceu a alguém da fila (antes a reserva voltava e o horário ficava prometido a duas pessoas). A mensagem explica o motivo.
+- **Desativar conta liberando as reservas futuras**: cada reserva liberada fica em Alterações de reservas ("Conta desativada"); a pessoa sai das listas de espera e um horário guardado para ela passa para o próximo da fila.
+- **Dia sem aula num dia que já passou**: só as reservas que ainda não terminaram são canceladas. Antes, as aulas que já tinham acontecido eram apagadas e os professores recebiam e-mail de cancelamento.
+- **Leitor de tela lê a ajuda dos campos**: o texto de ajuda de cada campo ganhou o `id` que o campo já apontava (`aria-describedby`), em todos os formulários.
+- **Contraste no tema escuro**: texto escuro sobre as cores de destaque na página atual da paginação, no filtro ativo, no horário selecionado, no botão de perigo, no "agora" da Agenda e no "+" da barra de baixo (o branco dava contraste 2,7; o mínimo é 4,5).
+- **Alvos de toque no celular**: número da reserva, "Mais filtros", "ver datas" e os interruptores da Aparência com área de toque maior.
+- Horário encerrado na Agenda e nos horários sem login diz "Encerrado" ao leitor de tela (antes só um traço).
+- "Recuperar senha": o campo se chama "E-mail", como no resto do sistema.
+
+### Adicionado
+- **Testes de ponta a ponta** (`agendamentos/tests/test_e2e.py`): um navegador de verdade reserva pela Agenda, altera, exclui e desfaz, troca para o modo escuro, abre os turnos do card Hoje, usa o "+" no celular e entra como visitante. Usam o Playwright com o Edge ou o Chrome já instalados (`pip install -r requirements-dev.txt`); sem ele, são pulados. O GitHub Actions roda junto com os outros.
+- `docs/REGRAS.md`: seis perguntas novas em "Para decidir" (9 a 14), cada uma com as opções e uma recomendação. As oito antigas, já decididas, foram para "Decisões já tomadas".
+
+### Alterado
+- `app.css`: índice com as seções no topo; saíram as regras de 6 classes que nenhuma tela usa e uma largura definida duas vezes. A aparência não mudou (estilos calculados comparados antes e depois).
+
 ## [0.61.0-alfa] - 2026-11-11
 
 Páginas Reservas e Agenda mais limpas, principalmente no celular, e os ajustes de duas simulações de uso (professora e administrador) com as configurações de produção. Sem migrações.

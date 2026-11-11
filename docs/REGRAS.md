@@ -1,6 +1,6 @@
 # Regras do Sistema de Agendamentos
 
-**Rascunho para a coordenação revisar.** Este documento descreve, em linguagem da escola, como o sistema funciona hoje (versão 0.22). Toda regra nova deve entrar aqui **antes** de entrar no sistema. As perguntas que ainda precisam de decisão estão no fim, em "Para decidir".
+**Rascunho para a coordenação revisar.** Este documento descreve, em linguagem da escola, como o sistema funciona hoje (versão 0.62). Toda regra nova deve entrar aqui **antes** de entrar no sistema. As perguntas que ainda precisam de decisão estão no fim, em "Para decidir".
 
 Os números marcados com ⚙ podem ser mudados pelo administrador em **Configurações**, sem mexer no sistema.
 
@@ -228,16 +228,44 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 
 ## Para decidir
 
-Perguntas que o sistema ainda não responde, ou responde de um jeito que talvez não seja o desejado. Anote a decisão ao lado de cada uma.
+Perguntas que o sistema ainda não responde, ou responde de um jeito que talvez não seja o desejado. Cada uma traz como está hoje, as opções e uma recomendação. Anote a decisão na tabela do fim.
 
-1. **Coordenação reserva?** Hoje a coordenação só cria reservas se também estiver no grupo Professores. Ela deveria poder reservar sempre? E reservar em nome de um professor, como o administrador?
-2. **Dia sem aula com reservas:** ao marcar um feriado num dia que já tem reservas, o sistema deveria **cancelar** essas reservas e avisar os professores automaticamente?
-3. **Séries do administrador** podem passar dos 60 dias (por exemplo, uma aula semanal o semestre inteiro). Está certo assim?
-4. **Limite por professor:** deve existir um máximo de horários por semana para cada professor em cada ambiente? Qual?
-5. **Ambientes com aprovação:** algum ambiente (ex.: o Anfiteatro) deve exigir aprovação da coordenação antes de a reserva valer?
-6. **Cancelamento em cima da hora:** deve haver um prazo mínimo para cancelar (ex.: até 2 horas antes)? E registrar quando o professor **não compareceu**?
+9. **Coordenação na grade da Agenda.** Hoje a coordenação altera qualquer reserva pela página Reservas, mas na Agenda as reservas dos outros não são clicáveis para ela (só para o administrador).
+   - (a) Deixar como está.
+   - (b) Liberar o clique para alterar, sem o arrastar.
+   - (c) Liberar o clique e o arrastar, como o administrador.
+   - *Recomendação: (b).* Fica igual ao que ela já pode fazer pela lista, sem o risco de mover uma reserva alheia arrastando sem querer.
+10. **Coordenação no painel de administração (`/admin/`).** Hoje ela consegue abrir o painel, mas ele mostra "Você não tem permissão para ver ou editar nada".
+    - (a) Deixar como está.
+    - (b) Fechar o painel para a coordenação (só o administrador entra).
+    - *Recomendação: (b).* É uma tela a menos exposta e evita a confusão de entrar e não ver nada.
+11. **"Desfazer" e a lista de espera.** Quando alguém exclui uma reserva e há fila, o horário é oferecido na hora ao primeiro da fila. Hoje, se quem excluiu clicar em "Desfazer", a reserva **não volta** (regra 4.3: horário guardado não é livre).
+    - (a) Manter: a fila tem prioridade.
+    - (b) O "Desfazer" ganha: a oferta é cancelada, a pessoa volta para a frente da fila e recebe um e-mail explicando.
+    - *Recomendação: (a).* A pessoa da fila já foi avisada; desfazer a promessa gera mais confusão do que refazer a reserva se ela não quiser o horário.
+12. **Reserva mudada de lugar.** Quando uma reserva muda de dia, horário ou ambiente, o horário antigo fica livre, mas a lista de espera ("Avise-me se liberar") só é avisada quando a reserva é **excluída**.
+    - (a) Deixar como está.
+    - (b) Avisar a fila também quando o horário libera por mudança.
+    - *Recomendação: (b).* Para quem espera, tanto faz por que o horário liberou.
+13. **Dia sem aula marcado no passado.** Desde a 0.62, marcar um dia que já passou não apaga as aulas que já aconteceram (antes apagava e mandava e-mail de cancelamento).
+    - (a) Manter assim.
+    - (b) Apagar também as passadas, sem mandar e-mail.
+    - *Recomendação: (a).* O que aconteceu é histórico; se a aula não houve, o professor marca "Não usei".
+14. **Turmas do ano seguinte na nova reserva.** Depois de "Copiar turmas", a lista de turmas mostra as de 2026 e as de 2027 ("10 (2027)") para todo mundo, e fica com o dobro do tamanho.
+    - (a) Deixar como está.
+    - (b) Mostrar só as turmas do ano da **data escolhida** na reserva.
+    - *Recomendação: (b).* A lista fica curta e some o erro "a turma é de outro ano letivo".
+
+## Decisões já tomadas
+
+1. **Coordenação reserva?** A coordenação só criava reservas se também estivesse no grupo Professores. Ela deveria poder reservar sempre?
+2. **Dia sem aula com reservas:** ao marcar um feriado num dia que já tem reservas, cancelar essas reservas e avisar os professores?
+3. **Séries do administrador** podem passar dos 60 dias (por exemplo, uma aula semanal o semestre inteiro)?
+4. **Limite por professor:** deve existir um máximo de horários por semana para cada professor em cada ambiente?
+5. **Ambientes com aprovação:** algum ambiente deve exigir aprovação da coordenação antes de a reserva valer?
+6. **Cancelamento em cima da hora:** deve haver um prazo mínimo para cancelar?
 7. **Desfazer:** 10 minutos para desfazer uma exclusão é suficiente?
-8. **Quem vê o quê:** professores devem continuar vendo só "Reservado" nas reservas dos colegas, ou ver também a turma e o nome do professor?
+8. **Quem vê o quê:** professores devem continuar vendo só "Reservado" nas reservas dos colegas?
 
 | Pergunta | Decisão | Quem decidiu | Data |
 |---|---|---|---|
@@ -249,3 +277,9 @@ Perguntas que o sistema ainda não responde, ou responde de um jeito que talvez 
 | 6 | Sem prazo mínimo para cancelar | Coordenação | 22/10/2026 |
 | 7 | Sim, 10 minutos | Coordenação | 22/10/2026 |
 | 8 | Continuam vendo só "Reservado" | Coordenação | 22/10/2026 |
+| 9 | | | |
+| 10 | | | |
+| 11 | | | |
+| 12 | | | |
+| 13 | | | |
+| 14 | | | |
