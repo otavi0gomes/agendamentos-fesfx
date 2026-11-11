@@ -17,6 +17,33 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.61.0-alfa] - 2026-11-11
+
+Páginas Reservas e Agenda mais limpas, principalmente no celular, e os ajustes de duas simulações de uso (professora e administrador) com as configurações de produção. Sem migrações.
+
+### Alterado
+- **Página Reservas mais enxuta**: a ajuda "Como reservar" vem antes do card Hoje; os números e a busca só aparecem para quem tem reservas; o título da lista diz de quem são ("Minhas próximas reservas" ou "Próximas reservas da escola"); o cabeçalho ficou numa linha.
+- **Card Hoje** mostra só o turno atual, com o botão "Ver todos os turnos". Saiu o "Agenda completa" (cada ambiente tem o seu link).
+- **Aula que já começou** aparece como "já começou", com borda tracejada amarela, no card Hoje e na Agenda (antes "em andamento").
+- **Reservas no celular**: card Hoje compacto, horários com 40 px de altura, "próximo" no primeiro horário livre de cada ambiente, sem o botão "+ Nova reserva" repetido (fica o "+" da barra de baixo) e rodapé menor. A troca Cards / Lista só aparece quando há reservas.
+- **Página Agenda**: cabeçalho só com o dia e o ambiente (as dicas foram para a legenda); hoje, os horários que já passaram começam escondidos, com o botão "Mostrar passados (N)"; na impressão aparecem todos.
+- **Agenda no celular**: sem "Modo TV" e "Imprimir", Grade / Clássica só para quem está na Clássica, hora de início em destaque e horários livres com 44 px de altura.
+- **Menu do usuário**: inicial do nome, papel, ícones e o grupo "Administração". O modo escuro saiu do topo e virou interruptor nesse menu; Configurações também fica nele.
+- **Tabelas do administrador** (Usuários, Histórico, Alterações, Segurança) sem barra de rolagem própria: só a página rola. Alterações e Registro de segurança ficaram mais largas.
+- **Turma salva** volta para a lista do segmento dela, na página em que está, com a linha destacada.
+- Meu perfil: "Grupos" virou "Grupo".
+
+### Corrigido
+- Clicar no nome "Modo escuro", "Alto contraste" ou "Modo compacto" agora aciona o interruptor (antes só a chavinha funcionava).
+- "Sáb" com acento em Reservas e no "Confirme o uso".
+- Calendário: botões Mês / Semana sem o fundo e a borda padrão do navegador (ficavam cinza no modo escuro).
+- Passeio de boas-vindas em tela média aponta o menu ☰ em vez de pular o passo da Agenda.
+- Relatórios: filtros com largura mínima, sem cortar "Todos os ambientes".
+- Plurais de verdade no lugar de "reserva(s)", "turma(s)" e parecidos, nas mensagens, no PDF e nos textos para leitor de tela.
+- Bloquear um ambiente: a mensagem não erra mais o gênero ("Bloqueio salvo: Sala Invertida em 24/12/2026.").
+- Configurações: o endereço dos horários sem login só vira link quando a opção está ligada (antes levava a uma página não encontrada).
+- Legenda da Agenda no celular: só a dica de arrastar some (antes sumiam todas).
+
 ## [0.60.0-alfa] - 2026-11-04
 
 Revisão de segurança com a lista de requisitos para Django e MySQL. A maior parte já estava atendida; o que faltava:

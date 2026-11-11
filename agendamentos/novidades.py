@@ -138,6 +138,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.61.0-alfa', '11/11/2026', 'Reservas e Agenda mais limpas, principalmente no celular, e ajustes de duas simulações de uso em produção.'),
     ('0.60.0-alfa', '04/11/2026', 'Revisão de segurança: senhas com Argon2, MySQL estrito, endereço do admin configurável e análise automática do código.'),
     ('0.59.0-alfa', '30/10/2026', 'Repetir a semana, resumo da semana por e-mail, mapa de uso, backup por e-mail e bloqueio de login por conta.'),
     ('0.58.0-alfa', '30/10/2026', 'Horários sem login no celular: dias em botões, próximo horário livre, filtro de turno e compartilhar.'),
