@@ -91,3 +91,21 @@ class TabelasDoAdminETurmaNovaTests(BaseTestCase):
         self.entrar(self.admin)
         for nome in ('historico_alteracoes', 'registro_seguranca'):
             self.assertContains(self.client.get(reverse(nome)), 'pagina-estreita pagina-tabela')
+
+
+class AjustesDaSimulacaoDaCoordenacaoTests(BaseTestCase):
+    """Achados simulando a coordenação e o visitante"""
+
+    def test_outro_professor_continua_vendo_so_reservado(self):
+        from django.contrib.auth.models import Group, User
+        reserva = self.criar_agendamento()
+        outro = User.objects.create_user('outro@exemplo.invalid', 'outro@exemplo.invalid', 'x')
+        outro.groups.add(Group.objects.get(name='Professores'))
+        self.entrar(outro)
+        html = self.client.get(reverse('disponibilidade'), {'data': reserva.data.isoformat()}).content.decode()
+        self.assertNotIn(f'/agendamento/{reserva.pk}/editar/', html)
+        self.assertIn('celula-reservada">Reservado', html)
+
+    def test_recuperar_senha_diz_e_mail(self):
+        html = self.client.get('/senha/recuperar/').content.decode()
+        self.assertRegex(html, r'<label[^>]*>\s*E-mail')

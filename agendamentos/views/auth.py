@@ -214,6 +214,13 @@ class RecuperarSenhaView(PasswordResetView):
     POR_EMAIL = 3
     POR_IP = 10
 
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        # O Django escreve "Email"; no resto do sistema é "E-mail"
+        form.fields['email'].label = 'E-mail'
+        form.fields['email'].widget.attrs.setdefault('placeholder', 'seu@email.com')
+        return form
+
     def form_valid(self, form):
         from django.core.cache import cache
         email = form.cleaned_data['email'].strip().lower()
