@@ -23,8 +23,10 @@ Leia antes de mudar regras: `docs/REGRAS.md` (regras de negócio, com perguntas 
 ## Comandos
 
 ```bash
-python manage.py test agendamentos --settings=core.settings.test   # todos os testes (incluem os de JavaScript se houver Node)
+python manage.py test agendamentos --settings=core.settings.test   # todos os testes (os de JavaScript precisam do Node; os de ponta a ponta, do Playwright)
 node --test tests_js/regras.test.js                                 # só os de JavaScript
+pip install -r requirements-dev.txt                                 # uma vez: Playwright, para os testes de ponta a ponta
+python manage.py test agendamentos.tests.test_e2e --settings=core.settings.test   # só os de ponta a ponta (navegador de verdade)
 python manage.py runserver                                          # servidor de desenvolvimento
 python manage.py makemigrations agendamentos && python manage.py migrate
 python manage.py tarefas_diarias                                    # backup, lembretes da véspera e limpeza (tarefa agendada)

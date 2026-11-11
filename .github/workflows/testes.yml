@@ -35,6 +35,10 @@ jobs:
       - name: Análise de segurança do código
         run: pip install bandit && bandit -r agendamentos core scripts -x "*/tests/*,*/migrations/*" -ll -q
 
+      # Testes de ponta a ponta (um navegador clica nas telas): usam o Chrome que já vem na máquina
+      - name: Dependências de teste
+        run: pip install -r requirements-dev.txt
+
       # Os testes usam SQLite em memória; os de JavaScript usam o Node que já vem na máquina
       - name: Testes
         run: python manage.py test agendamentos --settings=core.settings.test

@@ -1,0 +1,207 @@
+"""Testes de ponta a ponta: um navegador de verdade clica nas telas (reservar, alterar, excluir, desfazer...).
+
+Usam o Playwright (pip install -r requirements-dev.txt) com o Edge ou o Chrome já instalados no
+computador. Sem o Playwright ou sem navegador, ficam de fora, como os testes de JavaScript sem o Node.
+Ninguém digita senha: a sessão é criada direto no banco de teste e entregue ao navegador.
+"""
+import os
+from datetime import datetime, time, timedelta
+from unittest import SkipTest
+
+from django.conf import settings
+from django.contrib.auth.models import Group, User
+from django.contrib.staticfiles.testing import StaticLiveServerTestCase
+from django.db import connections
+from django.test import Client
+from django.utils import timezone
+
+from ..dias import proximo_dia_aberto
+from ..models import Agendamento, Ambiente, Configuracao, Horario, Segmento, Turma
+
+try:
+    from playwright.sync_api import expect, sync_playwright
+except ImportError:  # sem o Playwright os testes são pulados
+    sync_playwright = None
+
+CELULAR = {'width': 375, 'height': 812}
+COMPUTADOR = {'width': 1280, 'height': 800}
+
+
+class PontaAPontaTests(StaticLiveServerTestCase):
+    # Os ambientes, horários e segmentos vêm das migrações: voltam depois de cada teste
+    serialized_rollback = True
+
+    @classmethod
+    def setUpClass(cls):
+        if sync_playwright is None:
+            raise SkipTest('Playwright não instalado (pip install -r requirements-dev.txt)')
+        # O Playwright roda um laço assíncrono nesta thread; o Django precisa saber que o banco é usado mesmo assim
+        os.environ.setdefault('DJANGO_ALLOW_ASYNC_UNSAFE', 'true')
+        # Com o laço do Playwright ligado, o Django passa a usar outro objeto de conexão nesta thread
+        # (o banco em memória é o mesmo). Ele precisa da cópia dos dados das migrações para restaurá-los.
+        semente = getattr(connections['default'], '_test_serialized_contents', None)
+        cls._playwright = sync_playwright().start()
+        if semente is not None:
+            connections['default']._test_serialized_contents = semente
+        cls.navegador = None
+        for canal in ('msedge', 'chrome', None):
+            try:
+                cls.navegador = cls._playwright.chromium.launch(channel=canal, headless=True)
+                break
+            except Exception:  # noqa: BLE001 - tenta o próximo navegador
+                continue
+        if cls.navegador is None:
+            cls._playwright.stop()
+            raise SkipTest('Nenhum navegador (Edge, Chrome ou Chromium) para os testes de ponta a ponta')
+        super().setUpClass()
+
+    @classmethod
+    def tearDownClass(cls):
+        super().tearDownClass()
+        cls.navegador.close()
+        cls._playwright.stop()
+
+    def setUp(self):
+        self.lab = Ambiente.objects.get(codigo='LAB_INFO')
+        self.manha_1 = Horario.objects.get(inicio=time(7, 0))
+        self.manha_2 = Horario.objects.get(inicio=time(7, 50))
+        self.hoje = timezone.localdate()
+        self.dia = proximo_dia_aberto(self.hoje + timedelta(days=5))
+        self.turma = Turma.objects.create(nome='2B', segmento=Segmento.objects.get(codigo='EF_II'), ano=self.dia.year)
+        self.professor = User.objects.create_user('ana@example.com', 'ana@example.com', first_name='Ana')
+        self.professor.groups.add(Group.objects.get(name=settings.GRUPO_PROFESSORES))
+        self.contexto = None
+
+    def tearDown(self):
+        if self.contexto:
+            self.contexto.close()
+
+    def abrir(self, usuario=None, tela=COMPUTADOR):
+        """Uma aba nova; com usuário, já entra com a sessão dele (sem digitar senha)"""
+        self.contexto = self.navegador.new_context(viewport=tela, locale='pt-BR', has_touch=tela is CELULAR)
+        self.contexto.set_default_timeout(8000)
+        if usuario:
+            cliente = Client()
+            cliente.force_login(usuario)
+            self.contexto.add_cookies([{'name': settings.SESSION_COOKIE_NAME, 'value': cliente.cookies[settings.SESSION_COOKIE_NAME].value,
+                                        'url': self.live_server_url}])
+        pagina = self.contexto.new_page()
+        # O navegador usa o mesmo relógio fixo dos testes (quarta-feira, 06:30)
+        pagina.clock.install(time=timezone.localtime().replace(tzinfo=None))
+        # Sem o passeio de boas-vindas por cima da página
+        pagina.add_init_script("try { localStorage.setItem('tour-visto', '1'); } catch (e) {}")
+        self.erros = []
+        pagina.on('pageerror', lambda erro: self.erros.append(str(erro)))
+        return pagina
+
+    def ir(self, pagina, caminho):
+        pagina.goto(self.live_server_url + caminho)
+
+    def reservar_pela_agenda(self, pagina, aula='Robótica'):
+        self.ir(pagina, f'/disponibilidade/?data={self.dia.isoformat()}')
+        pagina.click(f'a[data-reservar][data-ambiente="{self.lab.pk}"][data-horario="{self.manha_2.pk}"]')
+        janela = pagina.locator('#modal-novo.aberto')
+        expect(janela).to_be_visible()
+        janela.locator('select[name=turma]').select_option(str(self.turma.pk))
+        janela.locator('input[name=aula]').fill(aula)
+        janela.get_by_role('button', name='Confirmar reserva').click()
+        expect(pagina.locator('.mensagem').first).to_contain_text('Reserva criada')
+
+    # ----- Reservar, alterar, excluir e desfazer -----
+
+    def test_professor_reserva_clicando_num_horario_livre_da_agenda(self):
+        pagina = self.abrir(self.professor)
+        self.reservar_pela_agenda(pagina)
+        reserva = Agendamento.objects.get()
+        self.assertEqual((reserva.usuario, reserva.data, reserva.ambiente, reserva.horario, reserva.turma, reserva.aula),
+                         (self.professor, self.dia, self.lab, self.manha_2, self.turma, 'Robótica'))
+        # A grade mostra a reserva como da própria pessoa
+        celula = pagina.locator('a.celula-minha')
+        expect(celula).to_contain_text('2B')
+        expect(celula).to_contain_text('Você')
+        self.assertEqual(self.erros, [])
+
+    def test_altera_a_reserva_na_janela_da_pagina_reservas(self):
+        reserva = Agendamento.objects.create(usuario=self.professor, professor='Ana', data=self.dia, ambiente=self.lab,
+                                             horario=self.manha_1, turma=self.turma, aula='Antes')
+        pagina = self.abrir(self.professor)
+        self.ir(pagina, '/')
+        pagina.locator(f'[data-reserva="{reserva.pk}"] a[data-editar-na-pagina]').click()
+        janela = pagina.locator('#modal-editar.aberto')
+        expect(janela.locator('input[name=aula]')).to_have_value('Antes')
+        janela.locator('input[name=aula]').fill('Depois')
+        janela.get_by_role('button', name='Salvar alterações').click()
+        expect(pagina.locator(f'[data-reserva="{reserva.pk}"]')).to_contain_text('Depois')
+        reserva.refresh_from_db()
+        self.assertEqual(reserva.aula, 'Depois')
+        self.assertEqual(self.erros, [])
+
+    def test_exclui_e_desfaz(self):
+        reserva = Agendamento.objects.create(usuario=self.professor, professor='Ana', data=self.dia, ambiente=self.lab,
+                                             horario=self.manha_1, turma=self.turma, aula='Vai e volta')
+        pagina = self.abrir(self.professor)
+        self.ir(pagina, '/')
+        pagina.locator(f'[data-reserva="{reserva.pk}"] [data-excluir]').click()
+        desfazer = pagina.get_by_role('button', name='Desfazer')
+        expect(desfazer).to_be_visible()
+        self.assertFalse(Agendamento.objects.filter(pk=reserva.pk).exists())
+        desfazer.click()
+        expect(pagina.locator('.mensagem').first).to_contain_text('Reserva restaurada')
+        self.assertTrue(Agendamento.objects.filter(pk=reserva.pk).exists())  # volta com o mesmo número
+        self.assertEqual(self.erros, [])
+
+    def test_horario_ocupado_por_outra_pessoa_nao_e_clicavel(self):
+        outro = User.objects.create_user('bruno@example.com', 'bruno@example.com', first_name='Bruno')
+        Agendamento.objects.create(usuario=outro, professor='Bruno', data=self.dia, ambiente=self.lab,
+                                   horario=self.manha_2, turma=self.turma, aula='Segredo')
+        pagina = self.abrir(self.professor)
+        self.ir(pagina, f'/disponibilidade/?data={self.dia.isoformat()}')
+        expect(pagina.locator('.celula-reservada').first).to_have_text('Reservado')
+        self.assertEqual(pagina.locator(f'a[data-reservar][data-ambiente="{self.lab.pk}"][data-horario="{self.manha_2.pk}"]').count(), 0)
+        self.assertNotIn('Segredo', pagina.content())
+
+    # ----- Telas -----
+
+    def test_modo_escuro_pelo_nome_do_interruptor_e_fica_guardado(self):
+        pagina = self.abrir(self.professor)
+        self.ir(pagina, '/')
+        self.assertEqual(pagina.locator('html').get_attribute('data-tema'), 'claro')
+        pagina.locator('button[aria-label^="Menu do usuário"]').click()
+        pagina.locator('#rotulo-tema-menu').click()  # clicar no nome, não na chavinha
+        expect(pagina.locator('html')).to_have_attribute('data-tema', 'escuro')
+        expect(pagina.locator('#interruptor-tema-menu')).to_have_attribute('aria-checked', 'true')
+        pagina.reload()
+        expect(pagina.locator('html')).to_have_attribute('data-tema', 'escuro')
+
+    def test_card_hoje_mostra_e_esconde_os_outros_turnos(self):
+        pagina = self.abrir(self.professor)
+        self.ir(pagina, '/')
+        tarde = pagina.locator('.card-hoje .turno-VESPERTINO').first
+        expect(tarde).to_be_hidden()
+        botao = pagina.locator('[data-alternar-turnos]')
+        botao.click()
+        expect(tarde).to_be_visible()
+        expect(botao).to_have_text('Só o turno atual')
+        botao.click()
+        expect(tarde).to_be_hidden()
+
+    def test_no_celular_o_mais_da_barra_de_baixo_abre_a_nova_reserva(self):
+        pagina = self.abrir(self.professor, tela=CELULAR)
+        self.ir(pagina, '/')
+        expect(pagina.locator('.botao-nova-topo')).to_be_hidden()
+        pagina.locator('.barra-inferior-nova').click()
+        expect(pagina.locator('#modal-novo.aberto')).to_be_visible()
+        self.assertEqual(self.erros, [])
+
+    def test_visitante_ve_os_horarios_e_e_levado_ao_login_para_reservar(self):
+        Configuracao.objects.update_or_create(pk=1, defaults={'agenda_publica': True})
+        Agendamento.objects.create(usuario=self.professor, professor='Ana', data=self.dia, ambiente=self.lab,
+                                   horario=self.manha_1, turma=self.turma, aula='Segredo')
+        pagina = self.abrir()
+        self.ir(pagina, f'/agenda-publica/?data={self.dia.isoformat()}')
+        conteudo = pagina.content()
+        self.assertIn('Ocupado', conteudo)
+        self.assertNotIn('Segredo', conteudo)
+        pagina.locator('.celula-livre a').first.click()
+        pagina.wait_for_url('**/login/**')
+        expect(pagina.locator('input[name=username]')).to_be_visible()
