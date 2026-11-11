@@ -58,6 +58,7 @@
    51. Página Novidades
    52. Página Reservas no celular
    53. Página Agenda: passados recolhidos, "já começou" e celular
+   54. Acessibilidade: alvos de toque com pelo menos 24 px de altura
 */
 
 :root {
@@ -284,8 +285,22 @@ p { margin: 0 0 .75rem; }
 
 .botao-primario { background: var(--cor-primaria); border-color: var(--cor-primaria); color: #fff; }
 .botao-primario:hover { background: var(--cor-primaria-forte); border-color: var(--cor-primaria-forte); }
+/* No tema escuro as cores de destaque são claras: o texto sobre elas é escuro (branco não dá contraste) */
 :root[data-tema="escuro"] .botao-primario,
+:root[data-tema="escuro"] .botao-perigo,
 :root[data-tema="escuro"] .chip-horario[aria-pressed="true"],
+:root[data-tema="escuro"] .chip.ativo,
+:root[data-tema="escuro"] .paginacao-links .atual,
+:root[data-tema="escuro"] .celula-livre a.celula-selecionada,
+:root[data-tema="escuro"] .celula-livre a.alvo-soltar,
+:root[data-tema="escuro"] a.classica-livre.celula-selecionada,
+:root[data-tema="escuro"] .publico-dia.escolhido,
+:root[data-tema="escuro"] .publico-dia.escolhido .publico-dia-nome,
+:root[data-tema="escuro"] .publico-dia.escolhido small,
+:root[data-tema="escuro"] .barra-inferior .barra-inferior-nova,
+:root[data-tema="escuro"] .contagem-aula.contagem-agora,
+:root[data-tema="escuro"] .faixa-sem-conexao,
+:root[data-tema="escuro"] .disponibilidade tr.linha-andamento td:first-child::after,
 :root[data-tema="escuro"] .pular-conteudo,
 :root[data-tema="escuro"] .sino-contador { color: #0b1626; }
 
@@ -1879,3 +1894,13 @@ kbd {
 /* Linha que acabou de ser salva (ex.: turma nova) */
 .linha-destaque td { background: var(--cor-sucesso-suave); }
 .linha-destaque { scroll-margin-top: 6rem; }
+
+/* ---------- Acessibilidade: alvos de toque com pelo menos 24 px de altura ---------- */
+/* Interruptor: a área que recebe o toque é maior que o desenho (em qualquer tela) */
+.interruptor::before { content: ''; position: absolute; inset: -.6rem -.35rem; }
+@media (max-width: 640px) {
+   .numero-reserva { padding: .3rem .5rem; }
+   .mais-filtros > summary { padding: .3rem 0; }
+   .agendamento-serie-datas summary { padding: .3rem 0; }
+}
+

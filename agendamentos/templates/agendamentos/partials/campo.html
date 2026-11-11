@@ -2,6 +2,6 @@
 <div class="campo{% if campo.errors %} com-erro{% endif %}{% if largo %} campo-largo{% endif %}">
    <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
    {{ campo }}
-   {% if campo.help_text %}<span class="campo-ajuda">{{ campo.help_text }}</span>{% endif %}
+   {% if campo.help_text %}<span class="campo-ajuda" id="{{ campo.auto_id }}_helptext">{{ campo.help_text }}</span>{% endif %}
    {% for erro in campo.errors %}<span class="campo-erro">{{ erro }}</span>{% endfor %}
 </div>

@@ -24,23 +24,23 @@
       {% include 'agendamentos/partials/campo.html' with campo=form.reserva_max_dias %}
       <div class="campo">
          <label class="caixa-selecao">{{ form.horario_bloqueia_ao_iniciar }} {{ form.horario_bloqueia_ao_iniciar.label|capfirst }}</label>
-         <span class="campo-ajuda">{{ form.horario_bloqueia_ao_iniciar.help_text }}</span>
+         <span class="campo-ajuda" id="{{ form.horario_bloqueia_ao_iniciar.auto_id }}_helptext">{{ form.horario_bloqueia_ao_iniciar.help_text }}</span>
       </div>
       <div class="campo">
          <label class="caixa-selecao">{{ form.noturno_ativo }} {{ form.noturno_ativo.label|capfirst }}</label>
-         <span class="campo-ajuda">{{ form.noturno_ativo.help_text }}</span>
+         <span class="campo-ajuda" id="{{ form.noturno_ativo.auto_id }}_helptext">{{ form.noturno_ativo.help_text }}</span>
       </div>
       <div class="campo">
          <label class="caixa-selecao">{{ form.lembrete_vespera }} {{ form.lembrete_vespera.label|capfirst }}</label>
-         <span class="campo-ajuda">{{ form.lembrete_vespera.help_text }}</span>
+         <span class="campo-ajuda" id="{{ form.lembrete_vespera.auto_id }}_helptext">{{ form.lembrete_vespera.help_text }}</span>
       </div>
       <div class="campo">
          <label class="caixa-selecao">{{ form.resumo_semanal }} {{ form.resumo_semanal.label|capfirst }}</label>
-         <span class="campo-ajuda">{{ form.resumo_semanal.help_text }}</span>
+         <span class="campo-ajuda" id="{{ form.resumo_semanal.auto_id }}_helptext">{{ form.resumo_semanal.help_text }}</span>
       </div>
       <div class="campo">
          <label class="caixa-selecao">{{ form.backup_por_email }} {{ form.backup_por_email.label|capfirst }}</label>
-         <span class="campo-ajuda">{{ form.backup_por_email.help_text }}</span>
+         <span class="campo-ajuda" id="{{ form.backup_por_email.auto_id }}_helptext">{{ form.backup_por_email.help_text }}</span>
       </div>
       {% include 'agendamentos/partials/campo.html' with campo=form.ambiente_padrao %}
 
@@ -49,21 +49,21 @@
          <div class="lista-caixas">
             {% for opcao in form.dias_fechados %}<label class="caixa-selecao">{{ opcao.tag }} {{ opcao.choice_label }}</label>{% endfor %}
          </div>
-         <span class="campo-ajuda">{{ form.dias_fechados.help_text }} <a href="{% url 'lista_dias_sem_aula' %}">Abrir Dias sem aula</a></span>
+         <span class="campo-ajuda" id="{{ form.dias_fechados.auto_id }}_helptext">{{ form.dias_fechados.help_text }} <a href="{% url 'lista_dias_sem_aula' %}">Abrir Dias sem aula</a></span>
          {% for erro in form.dias_fechados.errors %}<span class="campo-erro">{{ erro }}</span>{% endfor %}
       </fieldset>
 
       <h2>Uso e lista de espera</h2>
       <div class="campo">
          <label class="caixa-selecao">{{ form.confirmar_uso_no_login }} {{ form.confirmar_uso_no_login.label|capfirst }}</label>
-         <span class="campo-ajuda">{{ form.confirmar_uso_no_login.help_text }}</span>
+         <span class="campo-ajuda" id="{{ form.confirmar_uso_no_login.auto_id }}_helptext">{{ form.confirmar_uso_no_login.help_text }}</span>
       </div>
       {% include 'agendamentos/partials/campo.html' with campo=form.prazo_lista_espera %}
 
       <h2>Ligar os computadores</h2>
       <div class="campo">
          <label class="caixa-selecao">{{ form.ligar_computadores }} {{ form.ligar_computadores.label|capfirst }}</label>
-         <span class="campo-ajuda">{{ form.ligar_computadores.help_text }}
+         <span class="campo-ajuda" id="{{ form.ligar_computadores.auto_id }}_helptext">{{ form.ligar_computadores.help_text }}
             {% if not wol_chave %}<strong>Falta a chave WOL_CHAVE no .env</strong> (veja docs/LIGAR_COMPUTADORES.md).{% endif %}
             {{ ambientes_com_computadores }} ambiente{{ ambientes_com_computadores|pluralize }} com computadores cadastrados.</span>
       </div>
@@ -72,7 +72,7 @@
       <h2>Página pública</h2>
       <div class="campo">
          <label class="caixa-selecao">{{ form.agenda_publica }} {{ form.agenda_publica.label|capfirst }}</label>
-         <span class="campo-ajuda">{{ form.agenda_publica.help_text }} {% if form.agenda_publica.value %}Endereço: <a href="{% url 'agenda_publica' %}">{{ request.scheme }}://{{ request.get_host }}{% url 'agenda_publica' %}</a>{% else %}Desligada: o endereço {{ request.scheme }}://{{ request.get_host }}{% url 'agenda_publica' %} passa a funcionar quando você marcar e salvar.{% endif %}</span>
+         <span class="campo-ajuda" id="{{ form.agenda_publica.auto_id }}_helptext">{{ form.agenda_publica.help_text }} {% if form.agenda_publica.value %}Endereço: <a href="{% url 'agenda_publica' %}">{{ request.scheme }}://{{ request.get_host }}{% url 'agenda_publica' %}</a>{% else %}Desligada: o endereço {{ request.scheme }}://{{ request.get_host }}{% url 'agenda_publica' %} passa a funcionar quando você marcar e salvar.{% endif %}</span>
       </div>
 
       <h2>Cadastro</h2>

@@ -109,3 +109,27 @@ class AjustesDaSimulacaoDaCoordenacaoTests(BaseTestCase):
     def test_recuperar_senha_diz_e_mail(self):
         html = self.client.get('/senha/recuperar/').content.decode()
         self.assertRegex(html, r'<label[^>]*>\s*E-mail')
+
+
+class AcessibilidadeTests(BaseTestCase):
+    """Auditoria de acessibilidade: ajuda ligada ao campo e horário encerrado dito ao leitor de tela"""
+
+    def test_texto_de_ajuda_tem_o_id_que_o_campo_aponta(self):
+        import re
+        self.entrar(self.admin)
+        for nome in ('configuracoes', 'lista_dias_sem_aula', 'novo_usuario', 'home'):
+            html = self.client.get(reverse(nome)).content.decode()
+            apontados = set(re.findall(r'aria-describedby="([^"]+)"', html))
+            self.assertTrue(apontados, nome)
+            for ident in apontados:
+                self.assertIn(f'id="{ident}"', html, f'{nome}: {ident}')
+
+    def test_horario_encerrado_tem_texto_para_leitor_de_tela(self):
+        from datetime import datetime
+        from unittest import mock
+        from django.utils import timezone
+        tarde = timezone.make_aware(datetime.combine(timezone.localdate(), self.tarde_1.inicio))
+        self.entrar(self.professor)
+        with mock.patch('django.utils.timezone.now', return_value=tarde):
+            html = self.client.get(reverse('disponibilidade')).content.decode()
+        self.assertIn('<span class="texto-suave" aria-hidden="true">—</span><span class="sr-only">Encerrado</span>', html)

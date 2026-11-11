@@ -28,7 +28,7 @@
          <div class="lista-professores-turma" id="lista-professores-turma">
             {% for opcao in form.professores %}<label class="caixa-selecao" data-nome="{{ opcao.choice_label|lower }}">{{ opcao.tag }} {{ opcao.choice_label }}</label>{% endfor %}
          </div>
-         <span class="campo-ajuda">{{ form.professores.help_text }}</span>
+         <span class="campo-ajuda" id="{{ form.professores.auto_id }}_helptext">{{ form.professores.help_text }}</span>
       </fieldset>
    </div>
    <div class="acoes mt">

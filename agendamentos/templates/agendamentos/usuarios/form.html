@@ -53,7 +53,7 @@
 
       <fieldset class="campo{% if form.turmas.errors %} com-erro{% endif %}">
          <legend class="campo-rotulo">{{ form.turmas.label }}</legend>
-         <span class="campo-ajuda">{{ form.turmas.help_text }}</span>
+         <span class="campo-ajuda" id="{{ form.turmas.auto_id }}_helptext">{{ form.turmas.help_text }}</span>
          {% include 'agendamentos/partials/caixas_turmas.html' with grupos=form.turmas_por_segmento nome_campo='turmas' %}
          {% for erro in form.turmas.errors %}<span class="campo-erro">{{ erro }}</span>{% endfor %}
       </fieldset>

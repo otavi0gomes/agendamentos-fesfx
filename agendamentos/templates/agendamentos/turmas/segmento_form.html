@@ -28,7 +28,7 @@
       {% include 'agendamentos/partials/campo.html' with campo=form.ordem %}
       <div class="campo">
          <label class="caixa-selecao">{{ form.ativo }} {{ form.ativo.label }}</label>
-         <span class="campo-ajuda">{{ form.ativo.help_text }}</span>
+         <span class="campo-ajuda" id="{{ form.ativo.auto_id }}_helptext">{{ form.ativo.help_text }}</span>
       </div>
    </div>
    <div class="acoes mt">

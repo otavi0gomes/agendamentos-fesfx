@@ -149,7 +149,7 @@
                         {% elif fechado or celula.bloqueado %}
                            <div class="celula-livre celula-fechada"{% if celula.bloqueado %} title="{{ celula.bloqueado }}"{% endif %}><span>{% if fechado %}Fechado{% else %}Indisponível{% endif %}</span></div>
                         {% elif linha.encerrado %}
-                           <div class="celula-livre"><span class="texto-suave">—</span></div>
+                           <div class="celula-livre"><span class="texto-suave" aria-hidden="true">—</span><span class="sr-only">Encerrado</span></div>
                         {% else %}
                            <div class="celula-livre">
                               <a href="{{ celula.entrar }}" aria-label="Entrar para reservar {{ celula.ambiente.nome }}, {{ linha.horario }}{% if linha.em_andamento %} (aula em andamento){% endif %}">Livre{% if linha.em_andamento %}<small class="celula-andamento">em andamento</small>{% endif %}</a>

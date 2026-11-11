@@ -34,7 +34,7 @@
 
       <fieldset class="campo">
          <legend class="campo-rotulo">{{ form.permissoes.label }}</legend>
-         <span class="campo-ajuda">{{ form.permissoes.help_text }}</span>
+         <span class="campo-ajuda" id="{{ form.permissoes.auto_id }}_helptext">{{ form.permissoes.help_text }}</span>
          <div class="lista-caixas lista-caixas-rolagem">
             {% for opcao in form.permissoes %}<label class="caixa-selecao">{{ opcao.tag }} {{ opcao.choice_label }}</label>{% endfor %}
          </div>
