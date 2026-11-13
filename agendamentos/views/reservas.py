@@ -539,6 +539,7 @@ def editar_agendamento(request, pk):
     antes = avisos.descrever(agendamento)
     retrato_antes = historico.retrato(agendamento)
     dono_antes = agendamento.usuario
+    lugar_antes = (agendamento.data, agendamento.ambiente_id, agendamento.horario_id)
     form = AgendamentoForm(request.POST or None, instance=agendamento, usuario=request.user)
     if request.method == 'POST':
         if form.is_valid():
@@ -557,6 +558,10 @@ def editar_agendamento(request, pk):
                 return _render_edicao(request, form, agendamento, resumo, voltar, parcial)
             salvo = Agendamento.objects.com_relacionados().get(pk=salvo.pk)
             lista_espera.marcar_aceitas([salvo])
+            if lugar_antes != (salvo.data, salvo.ambiente_id, salvo.horario_id):
+                # A reserva mudou de lugar: o horário antigo ficou livre e vai para a lista de espera
+                from ..sinais import horario_liberou
+                horario_liberou(*lugar_antes, exceto_usuario_id=dono_antes.pk if dono_antes else None)
             mudancas = historico.diferencas(retrato_antes, historico.retrato(salvo))
             transferida = novo_dono and novo_dono != dono_antes
             if mudancas or transferida:

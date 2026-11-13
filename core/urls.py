@@ -12,6 +12,9 @@ from django.urls import include, path, reverse
 admin.site.site_header = 'Agendamentos FESFX'
 admin.site.site_title = 'Agendamentos FESFX'
 admin.site.index_title = 'Administração'
+# Só o administrador entra no painel. A coordenação tem is_staff (é como o papel é marcado),
+# mas não tem permissão para nada lá dentro: sem isto, ela abria um painel vazio.
+admin.site.has_permission = lambda request: request.user.is_active and request.user.is_superuser
 
 
 def favicon(request):

@@ -205,3 +205,23 @@ class PontaAPontaTests(StaticLiveServerTestCase):
         pagina.locator('.celula-livre a').first.click()
         pagina.wait_for_url('**/login/**')
         expect(pagina.locator('input[name=username]')).to_be_visible()
+
+    def test_trocar_a_data_para_outro_ano_troca_a_lista_de_turmas(self):
+        proximo = Turma.objects.create(nome='9Z', segmento=Segmento.objects.get(codigo='EF_II'), ano=self.dia.year + 1)
+        admin = User.objects.create_superuser('adm@example.com', 'adm@example.com', None, first_name='Adm')  # sem limite de data
+        pagina = self.abrir(admin)
+        self.ir(pagina, '/')
+        pagina.locator('.botao-nova-topo').click()
+        janela = pagina.locator('#modal-novo.aberto')
+        turmas = janela.locator('select[name=turma] option')
+        nomes = lambda: [t.strip() for t in turmas.all_text_contents()]  # noqa: E731
+        self.assertIn('2B', nomes())
+        self.assertNotIn(f'9Z ({proximo.ano})', nomes())
+        janela.locator('select[name=turma]').select_option(str(self.turma.pk))
+        janela.locator('input[name=data]').fill(f'{proximo.ano}-03-10')
+        janela.locator('input[name=data]').dispatch_event('change')
+        expect(turmas.filter(has_text='9Z')).to_have_count(1)
+        self.assertNotIn('2B', nomes())
+        # A turma escolhida era do outro ano: a escolha é desfeita
+        expect(janela.locator('select[name=turma]')).to_have_value('')
+        self.assertEqual(self.erros, [])

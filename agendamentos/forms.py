@@ -372,7 +372,7 @@ class AgendamentoForm(forms.ModelForm):
          chave = (turma.ano, turma.segmento_id)
          if not grupos or grupos[-1]['chave'] != chave:
             grupos.append({
-               'chave': chave, 'codigo': turma.segmento.codigo, 'cor': turma.segmento.cor,
+               'chave': chave, 'ano': turma.ano, 'codigo': turma.segmento.codigo, 'cor': turma.segmento.cor,
                'nome': turma.segmento.nome if turma.ano == ano else f'{turma.segmento.nome} {turma.ano}',
                'turmas': [],
             })

@@ -347,15 +347,23 @@ class DisponibilidadeTest(BaseTestCase):
         )
         self.assertRedirects(resposta, reverse('home'))
 
-    def test_so_o_dono_e_o_administrador_veem_link_de_alterar_na_grade(self):
+    def test_quem_ve_o_link_de_alterar_na_grade(self):
         agendamento = self.criar_agendamento(usuario=self.outro_professor, turma='TURMA-9Z')
         url_editar = reverse('editar_agendamento', args=[agendamento.pk])
-        # Outro professor e a coordenação não alteram pela grade
-        for usuario in (self.professor, self.coordenador):
-            self.entrar(usuario)
-            resposta = self.client.get(reverse('disponibilidade'), {'data': self.daqui_5.isoformat()})
-            self.assertContains(resposta, 'Reservado' if usuario == self.professor else 'TURMA-9Z')
-            self.assertNotContains(resposta, url_editar)
+        # Outro professor não altera (vê só "Reservado")
+        self.entrar(self.professor)
+        resposta = self.client.get(reverse('disponibilidade'), {'data': self.daqui_5.isoformat()})
+        self.assertContains(resposta, 'Reservado')
+        self.assertNotContains(resposta, url_editar)
+        # A coordenação clica para alterar, mas não arrasta a reserva de outra pessoa
+        self.entrar(self.coordenador)
+        resposta = self.client.get(reverse('disponibilidade'), {'data': self.daqui_5.isoformat()})
+        self.assertContains(resposta, f'href="{url_editar}?voltar=')
+        self.assertNotContains(resposta, 'data-mover=')
+        # O administrador clica e arrasta
+        self.entrar(self.admin)
+        resposta = self.client.get(reverse('disponibilidade'), {'data': self.daqui_5.isoformat()})
+        self.assertContains(resposta, f'data-mover="{url_editar}?parcial=1"')
         # O dono clica na própria reserva para alterar
         self.entrar(self.outro_professor)
         resposta = self.client.get(reverse('disponibilidade'), {'data': self.daqui_5.isoformat()})

@@ -13,7 +13,7 @@
             {% if celula.agendamento %}
                {% with a=celula.agendamento %}
                {% if pode_ver_todos or a.usuario_id == user.id %}
-                  {% if not linha.encerrado and user.is_superuser or not linha.encerrado and a.usuario_id == user.id %}
+                  {% if not linha.encerrado and pode_ver_todos or not linha.encerrado and a.usuario_id == user.id %}
                   <a class="classica-status" href="{% url 'editar_agendamento' a.pk %}?voltar={{ request.get_full_path|urlencode }}" title="Alterar esta reserva">Ocupado{% if a.usuario_id == user.id %} · você{% endif %}</a>
                   {% else %}
                   <div class="classica-status">Ocupado{% if a.usuario_id == user.id %} · você{% endif %}</div>

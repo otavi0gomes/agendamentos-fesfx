@@ -13,7 +13,7 @@ Os números marcados com ⚙ podem ser mudados pelo administrador em **Configura
 | **Visitante (sem login)** | — | Ver os horários livres e ocupados na página pública (sem nomes). **Não reserva.** |
 | **Aguardando liberação** | A própria pessoa, ao se cadastrar | Entrar no sistema e consultar a Agenda (a grade do dia). **Não reserva.** |
 | **Professor** | Administrador, em Usuários e grupos | Reservar em nome próprio; ver, editar e excluir **as próprias** reservas futuras. Na Agenda, as reservas dos colegas aparecem só como "Reservado". |
-| **Coordenação** | Administrador, em Usuários e grupos | Reservar em nome próprio; ver as reservas de todos; editar e excluir qualquer reserva, inclusive as que já aconteceram; ver as Alterações de reservas. |
+| **Coordenação** | Administrador, em Usuários e grupos | Reservar em nome próprio; ver as reservas de todos; editar e excluir qualquer reserva, inclusive as que já aconteceram; ver as Alterações de reservas. Não entra no painel de administração (`/admin/`), que é só do administrador. |
 | **Administrador** | Quem instala o sistema | Tudo o que a coordenação faz, e mais: reservar em nome de um professor, criar reservas que se repetem, reservar sem limite de data, trocar o professor de uma reserva, e cuidar de usuários, turmas, dias sem aula, configurações e backup. |
 
 - A coordenação reserva sempre, mesmo sem estar no grupo **Professores** (decidido em 22/10/2026).
@@ -28,7 +28,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 3. **Até quando:** professores e coordenação reservam até **60 dias à frente** ⚙. O administrador não tem limite.
 4. **Turno da noite:** pode ser desligado ⚙. Desligado, ninguém reserva à noite; as reservas da noite já feitas continuam valendo.
 5. **Dias sem aula:** não há reserva aos **domingos** ⚙ nem nos dias marcados em **Dias sem aula** (feriados, recessos e férias).
-6. **Turma:** precisa estar ativa e ser do **ano letivo da data** da reserva (a turma "71" de 2026 não serve para uma data de 2027). O segmento (EF I, EF II, EM, Outros) vem da turma.
+6. **Turma:** precisa estar ativa e ser do **ano letivo da data** da reserva (a turma "71" de 2026 não serve para uma data de 2027). O segmento (EF I, EF II, EM, Outros) vem da turma. A lista de turmas mostra só as do ano da data escolhida; ao trocar a data para outro ano, a lista troca junto.
 7. **Vários horários no mesmo dia:** dá para reservar vários horários do mesmo ambiente de uma vez. Se algum já estiver ocupado, o sistema mostra quais e deixa criar só os livres.
 8. **Reservas que se repetem** (só o administrador): diárias ou semanais, até 365 vezes. Dias sem aula são pulados e não contam. Se alguma data estiver ocupada, o sistema lista e pergunta se deve criar só as livres. A série é gravada inteira ou nada.
 9. **Em nome de outro professor** (só o administrador): a reserva fica com o professor escolhido, que recebe um e-mail.
@@ -73,6 +73,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 
 1. A Agenda tem duas visões: **Grade** (todos os ambientes lado a lado) e **Clássica** (como a planilha antiga: um ambiente, os turnos em colunas, com Prof., Turma e Aula em cada horário).
 2. As regras são as mesmas nas duas: o professor vê as reservas dos colegas só como "Reservado"; a coordenação e o administrador veem tudo.
+3. Clicar numa reserva abre a alteração: o professor, só nas próprias; a coordenação e o administrador, em qualquer uma. **Arrastar** uma reserva para outro horário vale para a própria pessoa e para o administrador; a coordenação não arrasta as reservas dos outros (para não mover sem querer).
 
 ### Página Agenda
 
@@ -165,12 +166,12 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 ### "Avise-me se liberar"
 
 1. Quando o card **Hoje** mostra "Sem horários disponíveis no turno", quem pode reservar clica em **Avise-me se liberar**. Os pedidos formam uma **fila**, por ordem de chegada (um por ambiente, dia e turno).
-2. Se uma reserva daquele ambiente, dia e turno for **excluída**, o horário fica **guardado para o primeiro da fila por 1 hora** (ou até a aula começar, o que vier antes). O prazo muda em **Configurações → Regras** (de 15 minutos a 4 horas). Ele recebe um e-mail e vê, na página Reservas, os botões **Reservar** e **Não preciso**.
+2. Se uma reserva daquele ambiente, dia e turno for **excluída** ou **mudada de lugar** (outro dia, horário ou ambiente), o horário que ficou livre fica **guardado para o primeiro da fila por 1 hora** (ou até a aula começar, o que vier antes). O prazo muda em **Configurações → Regras** (de 15 minutos a 4 horas). Ele recebe um e-mail e vê, na página Reservas, os botões **Reservar** e **Não preciso**.
 3. Enquanto está guardado, os outros veem o horário como "Guardado para a fila até 14:30" e não conseguem reservar.
 4. Se a pessoa reservar, o horário é dela. Se clicar em **Não preciso** ou o prazo acabar, o horário passa para o próximo da fila, com o mesmo prazo; sem ninguém na fila, fica livre para todos.
 5. Cada pessoa recebe a oferta uma vez: o pedido dela sai da fila quando o horário é oferecido.
 6. Se faltarem menos de 15 minutos para a aula, não há como guardar: todos da fila recebem o e-mail e quem reservar primeiro fica com o horário (como antes).
-7. Não avisa quando o horário que liberou já passou, quando o dia ou o ambiente ficou fechado, nem quem excluiu a própria reserva.
+7. Não avisa quando o horário que liberou já passou, quando o dia ou o ambiente ficou fechado, nem o dono da reserva que foi excluída ou mudada.
 8. Clicar de novo em **Avise-me se liberar** sai da fila. Os pedidos de dias que já passaram são apagados pela tarefa diária.
 
 ### Usei / Não usei
@@ -230,31 +231,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 
 Perguntas que o sistema ainda não responde, ou responde de um jeito que talvez não seja o desejado. Cada uma traz como está hoje, as opções e uma recomendação. Anote a decisão na tabela do fim.
 
-9. **Coordenação na grade da Agenda.** Hoje a coordenação altera qualquer reserva pela página Reservas, mas na Agenda as reservas dos outros não são clicáveis para ela (só para o administrador).
-   - (a) Deixar como está.
-   - (b) Liberar o clique para alterar, sem o arrastar.
-   - (c) Liberar o clique e o arrastar, como o administrador.
-   - *Recomendação: (b).* Fica igual ao que ela já pode fazer pela lista, sem o risco de mover uma reserva alheia arrastando sem querer.
-10. **Coordenação no painel de administração (`/admin/`).** Hoje ela consegue abrir o painel, mas ele mostra "Você não tem permissão para ver ou editar nada".
-    - (a) Deixar como está.
-    - (b) Fechar o painel para a coordenação (só o administrador entra).
-    - *Recomendação: (b).* É uma tela a menos exposta e evita a confusão de entrar e não ver nada.
-11. **"Desfazer" e a lista de espera.** Quando alguém exclui uma reserva e há fila, o horário é oferecido na hora ao primeiro da fila. Hoje, se quem excluiu clicar em "Desfazer", a reserva **não volta** (regra 4.3: horário guardado não é livre).
-    - (a) Manter: a fila tem prioridade.
-    - (b) O "Desfazer" ganha: a oferta é cancelada, a pessoa volta para a frente da fila e recebe um e-mail explicando.
-    - *Recomendação: (a).* A pessoa da fila já foi avisada; desfazer a promessa gera mais confusão do que refazer a reserva se ela não quiser o horário.
-12. **Reserva mudada de lugar.** Quando uma reserva muda de dia, horário ou ambiente, o horário antigo fica livre, mas a lista de espera ("Avise-me se liberar") só é avisada quando a reserva é **excluída**.
-    - (a) Deixar como está.
-    - (b) Avisar a fila também quando o horário libera por mudança.
-    - *Recomendação: (b).* Para quem espera, tanto faz por que o horário liberou.
-13. **Dia sem aula marcado no passado.** Desde a 0.62, marcar um dia que já passou não apaga as aulas que já aconteceram (antes apagava e mandava e-mail de cancelamento).
-    - (a) Manter assim.
-    - (b) Apagar também as passadas, sem mandar e-mail.
-    - *Recomendação: (a).* O que aconteceu é histórico; se a aula não houve, o professor marca "Não usei".
-14. **Turmas do ano seguinte na nova reserva.** Depois de "Copiar turmas", a lista de turmas mostra as de 2026 e as de 2027 ("10 (2027)") para todo mundo, e fica com o dobro do tamanho.
-    - (a) Deixar como está.
-    - (b) Mostrar só as turmas do ano da **data escolhida** na reserva.
-    - *Recomendação: (b).* A lista fica curta e some o erro "a turma é de outro ano letivo".
+Nenhuma pergunta aberta no momento (as de 9 a 14 foram decididas em 13/11/2026).
 
 ## Decisões já tomadas
 
@@ -266,6 +243,12 @@ Perguntas que o sistema ainda não responde, ou responde de um jeito que talvez 
 6. **Cancelamento em cima da hora:** deve haver um prazo mínimo para cancelar?
 7. **Desfazer:** 10 minutos para desfazer uma exclusão é suficiente?
 8. **Quem vê o quê:** professores devem continuar vendo só "Reservado" nas reservas dos colegas?
+9. **Coordenação na grade da Agenda:** as reservas dos outros devem ser clicáveis para a coordenação, como já são na página Reservas?
+10. **Coordenação no painel de administração (`/admin/`):** ela abria o painel, mas sem permissão para nada. Fechar?
+11. **"Desfazer" e a lista de espera:** se a exclusão já ofereceu o horário a alguém da fila, o "Desfazer" deve passar por cima?
+12. **Reserva mudada de lugar:** o horário antigo deve ir para a lista de espera, como acontece na exclusão?
+13. **Dia sem aula marcado no passado:** as aulas que já aconteceram devem ser apagadas?
+14. **Turmas do ano seguinte na nova reserva:** mostrar as turmas de todos os anos ou só as do ano da data?
 
 | Pergunta | Decisão | Quem decidiu | Data |
 |---|---|---|---|
@@ -277,9 +260,9 @@ Perguntas que o sistema ainda não responde, ou responde de um jeito que talvez 
 | 6 | Sem prazo mínimo para cancelar | Coordenação | 22/10/2026 |
 | 7 | Sim, 10 minutos | Coordenação | 22/10/2026 |
 | 8 | Continuam vendo só "Reservado" | Coordenação | 22/10/2026 |
-| 9 | | | |
-| 10 | | | |
-| 11 | | | |
-| 12 | | | |
-| 13 | | | |
-| 14 | | | |
+| 9 | Liberar o clique para alterar, sem o arrastar | Administrador | 13/11/2026 |
+| 10 | Fechar o painel de administração para a coordenação | Administrador | 13/11/2026 |
+| 11 | Manter: a lista de espera tem prioridade sobre o "Desfazer" | Administrador | 13/11/2026 |
+| 12 | Avisar a fila também quando o horário libera por mudança | Administrador | 13/11/2026 |
+| 13 | Manter: dia sem aula no passado não apaga o que aconteceu | Administrador | 13/11/2026 |
+| 14 | Mostrar só as turmas do ano da data escolhida | Administrador | 13/11/2026 |

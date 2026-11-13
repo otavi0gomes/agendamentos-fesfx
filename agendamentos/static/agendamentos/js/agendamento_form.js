@@ -282,20 +282,32 @@
       if (turma && dadosTurmas) {
          var segmentos = JSON.parse(dadosTurmas.textContent);
          var segmentoDaTurma = {};
-         var escolhida = turma.value;
-         var vazia = turma.querySelector('option[value=""]');
-         turma.innerHTML = '';
-         if (vazia) turma.appendChild(vazia);
-         segmentos.forEach(function (grupo, g) {
-            if (g > 0 || vazia) turma.appendChild(document.createElement('hr'));
-            grupo.turmas.forEach(function (item) {
-               segmentoDaTurma[item.id] = grupo;
-               // defaultSelected: o form.reset() (Cancelar, grade) volta para a turma que veio do servidor
-               var padrao = String(item.id) === escolhida;
-               turma.appendChild(new Option(item.rotulo, item.id, padrao, padrao));
-            });
+         segmentos.forEach(function (grupo) {
+            grupo.turmas.forEach(function (item) { segmentoDaTurma[item.id] = grupo; });
          });
-         turma.value = escolhida;
+         var turmaDoServidor = turma.value;
+         var vazia = turma.querySelector('option[value=""]');
+         // Só as turmas do ano letivo da data escolhida (a turma de 2026 não serve para uma data de 2027).
+         // Sem turmas nesse ano, mostra todas: o servidor explica o erro se a pessoa escolher uma de outro ano.
+         var montarTurmas = function () {
+            var escolhida = turma.value;
+            var ano = data && /^\d{4}-/.test(data.value) ? parseInt(data.value.slice(0, 4), 10) : null;
+            var grupos = segmentos.filter(function (grupo) { return !ano || !grupo.ano || grupo.ano === ano; });
+            if (!grupos.length) grupos = segmentos;
+            turma.innerHTML = '';
+            if (vazia) turma.appendChild(vazia);
+            grupos.forEach(function (grupo, g) {
+               if (g > 0 || vazia) turma.appendChild(document.createElement('hr'));
+               grupo.turmas.forEach(function (item) {
+                  // defaultSelected: o form.reset() (Cancelar, grade) volta para a turma que veio do servidor
+                  var padrao = String(item.id) === turmaDoServidor;
+                  turma.appendChild(new Option(item.rotulo, item.id, padrao, padrao));
+               });
+            });
+            turma.value = escolhida;
+            if (turma.value !== escolhida) turma.value = '';  // a escolhida era de outro ano
+         };
+         montarTurmas();
          var mostrarSegmento = function () {
             if (!indicadorSegmento) return;
             var grupo = segmentoDaTurma[turma.value];
@@ -304,7 +316,10 @@
             indicadorSegmento.className = 'etiqueta etiqueta-turno' + (grupo ? ' etiqueta-cor-' + grupo.cor : '');
          };
          turma.addEventListener('change', mostrarSegmento);
-         form.addEventListener('reset', function () { setTimeout(mostrarSegmento, 0); });
+         var refazerTurmas = function () { montarTurmas(); mostrarSegmento(); };
+         if (data) data.addEventListener('change', refazerTurmas);
+         form.addEventListener('preencher-horarios', refazerTurmas);  // a Agenda preenche a data sem o evento "change"
+         form.addEventListener('reset', function () { setTimeout(refazerTurmas, 0); });
          mostrarSegmento();
       }
 

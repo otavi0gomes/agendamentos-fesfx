@@ -89,3 +89,59 @@ class DiaSemAulaNoPassadoTests(BaseTestCase):
         self.assertFalse(HistoricoReserva.objects.filter(numero_reserva=passada.pk, acao=HistoricoReserva.EXCLUIDA).exists())
         self.assertEqual(len(mail.outbox), 1)
         self.assertNotIn(f'{ontem:%d/%m/%Y}', mail.outbox[0].body)
+
+
+class DecisoesDeNovembroTests(BaseTestCase):
+    """Decisões 9, 10, 12 e 14 do docs/REGRAS.md (13/11/2026)"""
+
+    def test_coordenacao_altera_pela_agenda_classica(self):
+        reserva = self.criar_agendamento(usuario=self.outro_professor)
+        self.entrar(self.coordenador)
+        html = self.client.get(reverse('disponibilidade'), {'data': reserva.data.isoformat(), 'visao': 'classica',
+                                                           'ambiente': reserva.ambiente_id}).content.decode()
+        self.assertIn(f'href="/agendamento/{reserva.pk}/editar/', html)
+
+    def test_painel_de_administracao_so_para_o_administrador(self):
+        from django.conf import settings
+        endereco = '/' + settings.ADMIN_URL
+        self.entrar(self.coordenador)
+        resposta = self.client.get(endereco)
+        self.assertEqual(resposta.status_code, 302)
+        self.assertIn('login', resposta['Location'])
+        self.entrar(self.admin)
+        self.assertEqual(self.client.get(endereco).status_code, 200)
+
+    def test_reserva_mudada_de_lugar_oferece_o_horario_antigo_a_fila(self):
+        reserva = self.criar_agendamento(usuario=self.outro_professor, horario=self.manha_2, professor='Bruno')
+        InteresseHorario.objects.create(usuario=self.professor, data=self.daqui_5, ambiente=self.lab, turno='MATUTINO')
+        self.entrar(self.outro_professor)
+        resposta = self.client.post(reverse('editar_agendamento', args=[reserva.pk]),
+                                    self.dados_formulario(horario=self.tarde_1.pk, turma=reserva.turma_id, aula=reserva.aula))
+        self.assertEqual(resposta.status_code, 302)
+        oferta = OfertaHorario.objects.get()
+        self.assertEqual((oferta.usuario, oferta.horario, oferta.ambiente, oferta.data, oferta.situacao),
+                         (self.professor, self.manha_2, self.lab, self.daqui_5, OfertaHorario.ABERTA))
+
+    def test_alterar_sem_mudar_de_lugar_nao_mexe_na_fila(self):
+        reserva = self.criar_agendamento(usuario=self.outro_professor, horario=self.manha_2, professor='Bruno')
+        InteresseHorario.objects.create(usuario=self.professor, data=self.daqui_5, ambiente=self.lab, turno='MATUTINO')
+        self.entrar(self.outro_professor)
+        self.client.post(reverse('editar_agendamento', args=[reserva.pk]),
+                         self.dados_formulario(horario=self.manha_2.pk, turma=reserva.turma_id, aula='Outra aula'))
+        self.assertFalse(OfertaHorario.objects.exists())
+        self.assertTrue(InteresseHorario.objects.filter(usuario=self.professor).exists())
+
+    def test_dono_que_mudou_a_reserva_nao_recebe_a_oferta_do_proprio_horario(self):
+        reserva = self.criar_agendamento(horario=self.manha_2)
+        InteresseHorario.objects.create(usuario=self.professor, data=self.daqui_5, ambiente=self.lab, turno='MATUTINO')
+        self.entrar(self.professor)
+        self.client.post(reverse('editar_agendamento', args=[reserva.pk]),
+                         self.dados_formulario(horario=self.tarde_1.pk, turma=reserva.turma_id, aula=reserva.aula))
+        self.assertFalse(OfertaHorario.objects.exists())
+
+    def test_lista_de_turmas_leva_o_ano_para_a_tela_filtrar(self):
+        from ..models import Turma
+        Turma.objects.create(nome='9Z', segmento=self.ef2, ano=self.daqui_5.year + 1)
+        self.entrar(self.admin)
+        grupos = self.client.get(reverse('home')).context['form'].turmas_por_segmento()
+        self.assertEqual({g['ano'] for g in grupos}, {self.daqui_5.year, self.daqui_5.year + 1})

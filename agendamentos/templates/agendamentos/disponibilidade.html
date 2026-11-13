@@ -87,11 +87,12 @@
                   {% for celula in linha.celulas %}
                   <td>
                      {% if celula.agendamento %}
-                        {# O administrador altera qualquer reserva; o professor, as próprias #}
-                        {% if not linha.encerrado and user.is_superuser or not linha.encerrado and celula.agendamento.usuario_id == user.id %}
+                        {# A coordenação e o administrador alteram qualquer reserva; o professor, as próprias #}
+                        {% if not linha.encerrado and pode_ver_todos or not linha.encerrado and celula.agendamento.usuario_id == user.id %}
                         <a class="celula-ocupada celula-editavel{% if celula.agendamento.usuario_id == user.id %} celula-minha{% endif %}"
                            href="{% url 'editar_agendamento' celula.agendamento.pk %}?voltar={{ request.get_full_path|urlencode }}"
-                           {% if not linha.em_andamento %}draggable="true" data-mover="{% url 'editar_agendamento' celula.agendamento.pk %}?parcial=1"
+                           {# Arrastar: só a própria pessoa e o administrador (a coordenação não move reserva alheia sem querer) #}
+                           {% if linha.em_andamento %}{% elif user.is_superuser or celula.agendamento.usuario_id == user.id %}draggable="true" data-mover="{% url 'editar_agendamento' celula.agendamento.pk %}?parcial=1"
                            data-data="{{ data|date:'Y-m-d' }}" data-turma="{{ celula.agendamento.turma_id }}" data-aula="{{ celula.agendamento.aula }}"
                            data-ambiente-atual="{{ celula.ambiente.pk }}" data-horario-atual="{{ linha.horario.pk }}"{% endif %}
                            title="Alterar esta reserva"

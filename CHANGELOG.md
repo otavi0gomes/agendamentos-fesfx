@@ -17,6 +17,20 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.63.0-alfa] - 2026-11-13
+
+As seis perguntas que estavam em "Para decidir" no `docs/REGRAS.md` (9 a 14) foram decididas; quatro mudam o sistema. Sem migrações.
+
+### Alterado
+- **Coordenação na Agenda**: as reservas dos outros professores são clicáveis para a coordenação (Grade e Clássica), como já eram na página Reservas. Arrastar uma reserva alheia continua só com o administrador.
+- **Painel de administração (`/admin/`) só para o administrador**: a coordenação abria o painel e via "Você não tem permissão para ver ou editar nada"; agora é levada ao login do sistema.
+- **Lista de espera também quando a reserva muda de lugar**: ao trocar o dia, o horário ou o ambiente de uma reserva, o horário antigo é oferecido ao primeiro da fila, como já acontecia na exclusão. O dono da reserva não recebe a oferta do próprio horário.
+- **Turmas do ano da data**: na nova reserva e na edição, a lista de turmas mostra só as do ano letivo da data escolhida. Ao trocar a data para outro ano, a lista troca junto e a turma escolhida é desmarcada. Sem turmas cadastradas nesse ano, aparecem todas.
+
+### Decidido sem mudança
+- O "Desfazer" não passa por cima de um horário já oferecido à lista de espera (pergunta 11).
+- Marcar um dia sem aula no passado não apaga as aulas que aconteceram (pergunta 13).
+
 ## [0.62.0-alfa] - 2026-11-11
 
 Revisão geral: simulação da coordenação e do visitante, leitura do código contra o `docs/REGRAS.md`, auditoria de acessibilidade, limpeza do CSS e os primeiros testes de ponta a ponta. Sem migrações.
