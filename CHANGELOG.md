@@ -17,6 +17,13 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.64.0-alfa] - 2026-11-19
+
+O PythonAnywhere passou a liberar tarefas agendadas só na conta paga, e a tarefa diária (backup, cópia por e-mail, lembretes, resumo de domingo e limpeza) parou de ter onde rodar. Sem migrações.
+
+### Adicionado
+- **Tarefa diária pelo computador da escola**: o programa `scripts/tarefa_diaria_remota.py`, agendado no Windows, chama uma vez por dia o endereço `/api/tarefas-diarias/` do site, que roda a tarefa. O endereço só responde com a chave `TAREFAS_CHAVE` do `.env` (sem ela, não existe), roda no máximo uma vez por dia e libera nova tentativa se der erro. Chave errada fica no registro de segurança. Passo a passo em `docs/TAREFA_DIARIA_REMOTA.md`.
+
 ## [0.63.0-alfa] - 2026-11-13
 
 As seis perguntas que estavam em "Para decidir" no `docs/REGRAS.md` (9 a 14) foram decididas; quatro mudam o sistema. Sem migrações.

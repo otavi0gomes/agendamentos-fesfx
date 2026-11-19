@@ -30,6 +30,7 @@ urlpatterns = [
     path('confirmar-uso/', views.confirmar_uso, name='confirmar_uso'),
     path('lista-de-espera/<int:pk>/recusar/', views.recusar_oferta, name='recusar_oferta'),
     path('api/computadores-para-ligar/', configuracoes.api_computadores_para_ligar, name='api_computadores_para_ligar'),
+    path('api/tarefas-diarias/', configuracoes.api_tarefas_diarias, name='api_tarefas_diarias'),
     path('alteracoes/', views.historico_alteracoes, name='historico_alteracoes'),
     path('reserva/<int:numero>/historico/', historico_views.historico_da_reserva, name='historico_da_reserva'),
     path('agendamento/<int:pk>/calendario.ics', avisos.convite_calendario, name='convite_calendario'),

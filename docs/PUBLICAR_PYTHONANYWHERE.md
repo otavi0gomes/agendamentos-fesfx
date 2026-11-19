@@ -259,10 +259,10 @@ cd ~/agendamentos && workon agendamentos && python -c "import sqlite3; o=sqlite3
 
 O arquivo `backup-antes-2.20.sqlite3` precisa aparecer na listagem, com tamanho maior que zero.
 
-**2. Código novo.** Na aba **Files**, envie `agendamentos-v0.63.0-alfa.zip` para a pasta `publicar`. Depois, no Bash:
+**2. Código novo.** Na aba **Files**, envie `agendamentos-v0.64.0-alfa.zip` para a pasta `publicar`. Depois, no Bash:
 
 ```bash
-cd ~ && unzip -o -q publicar/agendamentos-v0.63.0-alfa.zip
+cd ~ && unzip -o -q publicar/agendamentos-v0.64.0-alfa.zip
 ```
 
 O `-o` sobrescreve os arquivos do sistema; o `.env` e o `db.sqlite3` não estão no pacote e continuam como estão.
@@ -297,11 +297,11 @@ Devem aparecer **56 turmas ativas** e o mesmo número de reservas que havia ante
 cd ~/agendamentos && cp backup-antes-2.20.sqlite3 db.sqlite3 && cd ~ && unzip -o -q publicar/PACOTE-ANTERIOR.zip
 ```
 
-(Troque `PACOTE-ANTERIOR.zip` pelo nome do pacote que estava publicado antes, por exemplo `agendamentos-v0.63.0-alfa.zip`.)
+(Troque `PACOTE-ANTERIOR.zip` pelo nome do pacote que estava publicado antes, por exemplo `agendamentos-v0.64.0-alfa.zip`.)
 
 ### Tarefa diária: backup, lembretes e limpeza
 
-> **Atenção (novembro de 2026):** a aba **Tasks** agora diz que as tarefas agendadas são só para contas pagas. Na conta gratuita, a tarefa diária não roda sozinha: rode o comando abaixo no Bash quando quiser (por exemplo, um backup antes de cada atualização) ou assine um plano pago.
+> **Atenção (novembro de 2026):** a aba **Tasks** agora diz que as tarefas agendadas são só para contas pagas. Na conta gratuita, a tarefa diária não roda sozinha: use um computador da escola para chamar a tarefa uma vez por dia (passo a passo em `docs/TAREFA_DIARIA_REMOTA.md`), rode o comando abaixo no Bash quando quiser ou assine um plano pago.
 
 A tarefa diária faz estas coisas:
 1. **backup do banco**, guardando as últimas 7 cópias em `BACKUP_PASTA`, e uma **cópia compactada por e-mail** para cada administrador (pode ser desligada em **Configurações**);

@@ -7,11 +7,13 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.safestring import mark_safe
+from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
 from ..config import regras, regras_do_env
 from ..forms_config import AmbienteForm, ConfiguracaoForm
 from ..models import Agendamento, Ambiente, Configuracao, EventoSeguranca, Horario
+from ..services import seguranca
 from ..utils import exibir_erros_formulario, plural
 from .usuarios import superusuario_obrigatorio
 
@@ -194,3 +196,39 @@ def api_computadores_para_ligar(request):
         'minutos_antes': config.minutos_ligar_antes,
         'ligar': wol.para_ligar(),
     })
+
+
+@csrf_exempt
+@require_POST
+def api_tarefas_diarias(request):
+    """Para o programa scripts/tarefa_diaria_remota.py (num computador da escola): roda a tarefa diária.
+
+    Sem login; só responde com a chave TAREFAS_CHAVE do .env no cabeçalho "Authorization: Bearer <chave>".
+    Sem a chave configurada, o endereço não existe (404). Roda no máximo uma vez por dia (409 se já rodou);
+    se der erro, libera para tentar de novo.
+    """
+    import hmac
+    from io import StringIO
+
+    from django.conf import settings
+    from django.core.cache import cache
+    from django.core.management import CommandError, call_command
+    from django.http import Http404, JsonResponse
+    chave = getattr(settings, 'TAREFAS_CHAVE', '')
+    if not chave:
+        raise Http404
+    enviada = request.headers.get('Authorization', '').removeprefix('Bearer ').strip()
+    if not hmac.compare_digest(enviada.encode(), chave.encode()):
+        seguranca.registrar(request, EventoSeguranca.FALHA, alvo='tarefa diária', detalhe='Chave errada na tarefa diária')
+        return JsonResponse({'erro': 'chave inválida'}, status=403)
+    marca = f'tarefas-diarias:{timezone.localdate().isoformat()}'
+    if not cache.add(marca, timezone.localtime().strftime('%H:%M'), 26 * 3600):
+        return JsonResponse({'erro': f'A tarefa de hoje já rodou (às {cache.get(marca)}).'}, status=409)
+    saida = StringIO()
+    try:
+        call_command('tarefas_diarias', stdout=saida)
+    except CommandError as erro:
+        cache.delete(marca)  # deixa tentar de novo hoje
+        return JsonResponse({'ok': False, 'erro': str(erro), 'saida': saida.getvalue().splitlines()}, status=500)
+    return JsonResponse({'ok': True, 'saida': saida.getvalue().splitlines()})
+

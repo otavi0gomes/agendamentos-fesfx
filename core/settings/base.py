@@ -266,6 +266,9 @@ LIGAR_COMPUTADORES = os.environ.get('LIGAR_COMPUTADORES', 'False').lower() in ('
 MINUTOS_LIGAR_ANTES = int(os.environ.get('MINUTOS_LIGAR_ANTES', '10'))
 # Chave que o programa scripts/ligar_computadores.py usa para perguntar ao site o que ligar (vazio = desligado)
 WOL_CHAVE = os.environ.get('WOL_CHAVE', '')
+# Chave do programa scripts/tarefa_diaria_remota.py (computador da escola): roda a tarefa diária pelo site.
+# Vazio = endereço desligado. Para contas sem tarefa agendada (PythonAnywhere gratuito).
+TAREFAS_CHAVE = os.environ.get('TAREFAS_CHAVE', '')
 
 # Ambiente que já vem escolhido na nova reserva (código do ambiente)
 AMBIENTE_PADRAO = os.environ.get('AMBIENTE_PADRAO', 'LAB_INFO')
@@ -275,4 +278,4 @@ GRUPO_PROFESSORES = 'Professores'
 
 # Versão do sistema (ver CHANGELOG.md). Vai no endereço do CSS/JS para o
 # navegador baixar os arquivos novos a cada versão em vez de usar o cache.
-VERSAO = '0.63.0-alfa'
+VERSAO = '0.64.0-alfa'

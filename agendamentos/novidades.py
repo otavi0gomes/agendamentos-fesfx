@@ -161,6 +161,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.64.0-alfa', '19/11/2026', 'Tarefa diária (backup e lembretes) chamada por um computador da escola, já que o PythonAnywhere gratuito não agenda mais tarefas.'),
     ('0.63.0-alfa', '13/11/2026', 'Decisões das regras: coordenação clica nas reservas na Agenda, lista de espera quando a reserva muda de lugar e turmas só do ano da data.'),
     ('0.62.0-alfa', '11/11/2026', 'Revisão geral: correções na lista de espera e no histórico, acessibilidade (leitor de tela, contraste, toque) e testes de ponta a ponta.'),
     ('0.61.0-alfa', '11/11/2026', 'Reservas e Agenda mais limpas, principalmente no celular, e ajustes de duas simulações de uso em produção.'),
