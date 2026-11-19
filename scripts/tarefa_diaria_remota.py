@@ -1,4 +1,4 @@
-"""Programa para um computador da escola: pede ao site que rode a tarefa diária.
+r"""Programa para um computador da escola: pede ao site que rode a tarefa diária.
 
 Na conta gratuita do PythonAnywhere não há tarefa agendada. Este programa chama o endereço
 /api/tarefas-diarias/ do site (protegido pela chave TAREFAS_CHAVE do .env), e o site faz o
@@ -68,6 +68,8 @@ def main():
     explicacao = {403: 'chave errada', 404: 'TAREFAS_CHAVE não configurada no site', 409: 'já rodou hoje'}
     if status == 200:
         linhas = ['OK'] + dados.get('saida', [])
+    elif status == 409:
+        linhas = [f'Nada a fazer: {dados.get("erro", "a tarefa de hoje já rodou.")}']
     else:
         linhas = [f'FALHOU ({explicacao.get(status, status)}): {dados.get("erro", "")}'] + dados.get('saida', [])
     texto = '\n'.join(f'{time.strftime("%Y-%m-%d %H:%M")} {linha}' for linha in linhas)
