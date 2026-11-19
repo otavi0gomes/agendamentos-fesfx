@@ -301,7 +301,9 @@ cd ~/agendamentos && cp backup-antes-2.20.sqlite3 db.sqlite3 && cd ~ && unzip -o
 
 ### Tarefa diária: backup, lembretes e limpeza
 
-A conta gratuita permite **uma tarefa agendada por dia**, e ela faz estas coisas:
+> **Atenção (novembro de 2026):** a aba **Tasks** agora diz que as tarefas agendadas são só para contas pagas. Na conta gratuita, a tarefa diária não roda sozinha: rode o comando abaixo no Bash quando quiser (por exemplo, um backup antes de cada atualização) ou assine um plano pago.
+
+A tarefa diária faz estas coisas:
 1. **backup do banco**, guardando as últimas 7 cópias em `BACKUP_PASTA`, e uma **cópia compactada por e-mail** para cada administrador (pode ser desligada em **Configurações**);
 2. **lembrete por e-mail** a cada professor com as reservas do próximo dia de aula, com o convite para o calendário (pode ser desligado em **Configurações**);
 3. no **domingo**, o **resumo da semana** de cada professor (pode ser desligado em **Configurações**);
