@@ -17,6 +17,14 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.65.0-alfa] - 2026-11-19
+
+Sem migrações.
+
+### Alterado
+- **Editar usuário**: a seção Turmas fica escondida quando o papel marcado é Administrador (ele sempre vê todas as turmas, e a lista tinha mais de cem caixas que não faziam efeito). Trocar o papel para Professor ou Coordenação mostra a seção na hora.
+- Programa da tarefa diária remota: "já rodou hoje" aparece no registro como "Nada a fazer", não como falha.
+
 ## [0.64.0-alfa] - 2026-11-19
 
 O PythonAnywhere passou a liberar tarefas agendadas só na conta paga, e a tarefa diária (backup, cópia por e-mail, lembretes, resumo de domingo e limpeza) parou de ter onde rodar. Sem migrações.

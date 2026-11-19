@@ -1,4 +1,5 @@
 {% extends 'agendamentos/base_app.html' %}
+{% load static %}
 
 {% block titulo %}{% if usuario_editado %}Editar usuário{% else %}Novo usuário{% endif %}{% endblock %}
 {% block classe_pagina %}pagina-estreita{% endblock %}
@@ -51,7 +52,8 @@
          {% for erro in form.papel.errors %}<span class="campo-erro">{{ erro }}</span>{% endfor %}
       </fieldset>
 
-      <fieldset class="campo{% if form.turmas.errors %} com-erro{% endif %}">
+      {# Administrador sempre vê todas as turmas: a seção some com esse papel (usuarios.js mostra ao trocar) #}
+      <fieldset class="campo{% if form.turmas.errors %} com-erro{% endif %}" data-secao-turmas{% if form.papel.value == 'administrador' and not form.turmas.errors %} hidden{% endif %}>
          <legend class="campo-rotulo">{{ form.turmas.label }}</legend>
          <span class="campo-ajuda" id="{{ form.turmas.auto_id }}_helptext">{{ form.turmas.help_text }}</span>
          {% include 'agendamentos/partials/caixas_turmas.html' with grupos=form.turmas_por_segmento nome_campo='turmas' %}
@@ -95,4 +97,8 @@
    <p class="campo-ajuda mt">Contas não são excluídas: desativar impede o acesso e mantém o histórico de reservas e os relatórios.</p>
 </section>
 {% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'agendamentos/js/usuarios.js' %}?v={{ versao }}"></script>
 {% endblock %}

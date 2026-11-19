@@ -225,3 +225,16 @@ class PontaAPontaTests(StaticLiveServerTestCase):
         # A turma escolhida era do outro ano: a escolha é desfeita
         expect(janela.locator('select[name=turma]')).to_have_value('')
         self.assertEqual(self.erros, [])
+
+    def test_secao_turmas_some_com_o_papel_administrador(self):
+        admin = User.objects.create_superuser('adm2@example.com', 'adm2@example.com', None, first_name='Adm')
+        pagina = self.abrir(admin)
+        self.ir(pagina, f'/usuarios/{self.professor.pk}/')
+        secao = pagina.locator('[data-secao-turmas]')
+        expect(secao).to_be_visible()
+        pagina.locator('input[name=papel][value=administrador]').check()
+        expect(secao).to_be_hidden()
+        pagina.locator('input[name=papel][value=coordenacao]').check()
+        expect(secao).to_be_visible()
+        self.assertEqual(self.erros, [])
+

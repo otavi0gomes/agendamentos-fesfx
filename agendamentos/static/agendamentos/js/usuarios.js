@@ -15,3 +15,18 @@
       });
    });
 })();
+
+// Editar usuário: a seção Turmas some quando o papel é Administrador (ele sempre vê todas as turmas)
+(function () {
+   'use strict';
+   var secao = document.querySelector('[data-secao-turmas]');
+   var papeis = document.querySelectorAll('input[name=papel]');
+   if (!secao || !papeis.length) return;
+   var atualizar = function () {
+      var marcado = document.querySelector('input[name=papel]:checked');
+      secao.hidden = !!marcado && marcado.value === 'administrador';
+   };
+   papeis.forEach(function (papel) { papel.addEventListener('change', atualizar); });
+   atualizar();
+})();
+

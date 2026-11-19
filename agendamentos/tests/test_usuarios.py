@@ -201,3 +201,23 @@ class PermissoesEmPortuguesTest(BaseTestCase):
         resposta = self.client.get(reverse('novo_grupo'))
         self.assertContains(resposta, 'Pode alterar agendamento')
         self.assertNotContains(resposta, 'Can add')
+
+
+class SecaoTurmasDoAdministradorTests(BaseTestCase):
+    """Editar usuário: a seção Turmas fica escondida com o papel Administrador"""
+
+    def html(self, usuario):
+        self.entrar(self.admin)
+        return self.client.get(reverse('editar_usuario', args=[usuario.pk])).content.decode()
+
+    def test_escondida_para_administrador(self):
+        self.assertRegex(self.html(self.admin), r'data-secao-turmas\s+hidden')
+
+    def test_visivel_para_professor_e_coordenacao(self):
+        for usuario in (self.professor, self.coordenador):
+            html = self.html(usuario)
+            self.assertIn('data-secao-turmas', html)
+            self.assertNotRegex(html, r'data-secao-turmas\s+hidden')
+
+    def test_a_tela_carrega_o_script_que_mostra_ao_trocar_o_papel(self):
+        self.assertIn('js/usuarios.js', self.html(self.professor))
