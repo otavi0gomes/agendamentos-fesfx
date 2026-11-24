@@ -7,6 +7,14 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-11-24',
+        'titulo': 'QR da porta sem precisar entrar',
+        'data': '24/11/2026',
+        'itens': [
+            ('todos', 'O QR code na porta de cada ambiente agora mostra os horários livres sem pedir login. Para reservar, é só tocar em "Reservar" e entrar com sua conta.'),
+        ],
+    },
+    {
         'id': '2026-11-13',
         'titulo': 'Turmas do ano certo e lista de espera mais esperta',
         'data': '13/11/2026',
@@ -161,6 +169,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.66.0-alfa', '24/11/2026', 'QR da porta abre os horários do ambiente sem precisar entrar.'),
     ('0.65.0-alfa', '19/11/2026', 'Editar usuário: a lista de turmas some quando o papel é Administrador.'),
     ('0.64.0-alfa', '19/11/2026', 'Tarefa diária (backup e lembretes) chamada por um computador da escola, já que o PythonAnywhere gratuito não agenda mais tarefas.'),
     ('0.63.0-alfa', '13/11/2026', 'Decisões das regras: coordenação clica nas reservas na Agenda, lista de espera quando a reserva muda de lugar e turmas só do ano da data.'),

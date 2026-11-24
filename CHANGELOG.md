@@ -17,6 +17,17 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.66.0-alfa] - 2026-11-24
+
+Sem migrações. As placas já impressas continuam valendo: o endereço do QR (`/a/CODIGO/`) é o mesmo, só muda para onde ele leva.
+
+### Alterado
+- **QR da porta abre os horários sem login**: quem escaneia sem estar logado vai para a página Horários dos ambientes, já no ambiente da porta, e vê o que está livre sem entrar ("Reservar" pede o login). Quem está logado continua indo para a Agenda do dia. Com a página sem login desligada em Configurações, o QR pede o login e leva para a Agenda, como antes.
+- Texto da placa: "Aponte a câmera do celular para ver os horários livres deste ambiente. Para reservar, entre com sua conta."
+
+### Corrigido
+- Teste de ponta a ponta "excluir e desfazer" às vezes falhava ao conferir a tela antes de a página recarregar.
+
 ## [0.65.0-alfa] - 2026-11-19
 
 Sem migrações.

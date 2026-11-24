@@ -1,7 +1,6 @@
 """Tela Configurações (só superusuário): as regras que antes só mudavam no .env"""
 
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -166,11 +165,21 @@ def qr_ambiente(request, pk):
     })
 
 
-@login_required
 def porta_ambiente(request, codigo):
-    """Endereço do QR da porta (/a/CODIGO/): abre a Agenda do dia daquele ambiente"""
+    """Endereço do QR da porta (/a/CODIGO/): os horários daquele ambiente.
+
+    Sem login, a página pública (Horários dos ambientes) já no ambiente, para ver sem entrar.
+    Com login, ou com a página pública desligada, a Agenda do dia (que pede o login antes).
+    """
+    from urllib.parse import urlencode
     ambiente = get_object_or_404(Ambiente, codigo=codigo, ativo=True)
-    return redirect(f"{reverse('disponibilidade')}?ambiente={ambiente.pk}")
+    consulta = urlencode({'ambiente': ambiente.pk})
+    if not request.user.is_authenticated and regras().agenda_publica:
+        return redirect(f"{reverse('agenda_publica')}?{consulta}")
+    destino = f"{reverse('disponibilidade')}?{consulta}"
+    if not request.user.is_authenticated:
+        return redirect(f"{reverse('login')}?{urlencode({'next': destino})}")
+    return redirect(destino)
 
 
 

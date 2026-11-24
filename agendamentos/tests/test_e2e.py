@@ -105,7 +105,7 @@ class PontaAPontaTests(StaticLiveServerTestCase):
         janela.locator('select[name=turma]').select_option(str(self.turma.pk))
         janela.locator('input[name=aula]').fill(aula)
         janela.get_by_role('button', name='Confirmar reserva').click()
-        expect(pagina.locator('.mensagem').first).to_contain_text('Reserva criada')
+        expect(pagina.locator('.mensagem', has_text='Reserva criada')).to_be_visible()
 
     # ----- Reservar, alterar, excluir e desfazer -----
 
@@ -145,8 +145,9 @@ class PontaAPontaTests(StaticLiveServerTestCase):
         desfazer = pagina.get_by_role('button', name='Desfazer')
         expect(desfazer).to_be_visible()
         self.assertFalse(Agendamento.objects.filter(pk=reserva.pk).exists())
-        desfazer.click()
-        expect(pagina.locator('.mensagem').first).to_contain_text('Reserva restaurada')
+        with pagina.expect_navigation():  # o "Desfazer" envia um formulário e a página recarrega
+            desfazer.click()
+        expect(pagina.locator('.mensagem', has_text='Reserva restaurada')).to_be_visible()
         self.assertTrue(Agendamento.objects.filter(pk=reserva.pk).exists())  # volta com o mesmo número
         self.assertEqual(self.erros, [])
 

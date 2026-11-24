@@ -189,7 +189,10 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 ### QR code na porta
 
 1. Em **Configurações → Ambientes**, cada ambiente tem o botão **QR da porta**: uma página para imprimir com o nome do ambiente e um QR code.
-2. Quem escaneia abre a **Agenda do dia daquele ambiente** (com o endereço curto `/a/CODIGO/`). Sem login, o sistema pede para entrar e depois leva para lá.
+2. Quem escaneia (endereço curto `/a/CODIGO/`) abre os **horários daquele ambiente**:
+   - sem login, a página **Horários dos ambientes** (sem login), já no ambiente da porta: dá para ver o que está livre sem entrar, e "Reservar" pede o login;
+   - com login, a **Agenda do dia** daquele ambiente, onde já dá para reservar;
+   - se a página sem login estiver desligada em Configurações, o sistema pede para entrar e depois leva para a Agenda.
 3. O endereço usa o `SITE_URL` do `.env`; sem ele, o endereço com que a página foi aberta. Imprima a placa a partir do site publicado, não do computador local.
 
 ### Ligar os computadores antes da aula

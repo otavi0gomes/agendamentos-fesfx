@@ -108,7 +108,20 @@ class QrDaPortaTests(BaseTestCase):
         Ambiente.objects.filter(pk=self.sala.pk).update(ativo=False)
         self.assertEqual(self.client.get(reverse('porta_ambiente', args=[self.sala.codigo])).status_code, 404)
 
-    def test_sem_login_pede_para_entrar_e_volta(self):
+    def test_sem_login_abre_os_horarios_publicos_do_ambiente(self):
+        from ..models import Configuracao
+        Configuracao.objects.update_or_create(pk=1, defaults={'agenda_publica': True})
         resposta = self.client.get(reverse('porta_ambiente', args=['LAB_INFO']))
-        self.assertEqual(resposta.status_code, 302)
-        self.assertIn('/login/?next=/a/LAB_INFO/', resposta.url)
+        self.assertRedirects(resposta, f"{reverse('agenda_publica')}?ambiente={self.lab.pk}", fetch_redirect_response=False)
+        # A página pública abre já no ambiente da porta
+        pagina = self.client.get(resposta.url)
+        self.assertEqual(pagina.status_code, 200)
+        self.assertEqual(pagina.context['ambiente_escolhido'], self.lab)
+
+    def test_com_a_pagina_publica_desligada_pede_para_entrar_e_vai_para_a_agenda(self):
+        from urllib.parse import quote
+        from ..models import Configuracao
+        Configuracao.objects.update_or_create(pk=1, defaults={'agenda_publica': False})
+        resposta = self.client.get(reverse('porta_ambiente', args=['LAB_INFO']))
+        destino = f"{reverse('disponibilidade')}?ambiente={self.lab.pk}"
+        self.assertRedirects(resposta, f"{reverse('login')}?next={quote(destino, safe='/')}", fetch_redirect_response=False)
