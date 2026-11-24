@@ -5,7 +5,7 @@ computador. Sem o Playwright ou sem navegador, ficam de fora, como os testes de 
 Ninguém digita senha: a sessão é criada direto no banco de teste e entregue ao navegador.
 """
 import os
-from datetime import datetime, time, timedelta
+from datetime import time, timedelta
 from unittest import SkipTest
 
 from django.conf import settings

@@ -149,7 +149,7 @@ class DesfazerExclusaoTest(BaseTestCase):
         self.entrar(self.professor)
         self.excluir(reserva)
         depois = timezone.now() + timedelta(minutes=11)
-        with mock.patch('agendamentos.views.reservas.timezone.now', return_value=depois):
+        with mock.patch('agendamentos.views.alterar.timezone.now', return_value=depois):
             resposta = self.client.post(reverse('desfazer_exclusao'), follow=True)
         self.assertContains(resposta, 'o prazo de alguns minutos acabou')
         self.assertFalse(Agendamento.objects.exists())

@@ -14,7 +14,6 @@ from django.core.cache import cache
 from django.core.management import call_command
 from django.test import override_settings
 from django.urls import reverse
-from django.utils import timezone
 
 from ..management.commands import backup_banco, tarefas_diarias
 from ..models import Agendamento, Configuracao, DiaSemAula, EventoSeguranca, HistoricoReserva, PerfilUsuario

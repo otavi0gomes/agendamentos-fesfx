@@ -5,7 +5,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from ..models import Horario
-from ..views.reservas import situacao_do_dia
+from ..views.card_hoje import situacao_do_dia
 from .base import BaseTestCase
 
 # Uma segunda-feira (a escola abre) e um domingo (fechado)

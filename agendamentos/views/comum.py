@@ -1,6 +1,7 @@
 """Funções usadas por várias telas: o que cada pessoa vê, filtros, paginação e criação de reserva"""
 
 from datetime import datetime, timedelta
+from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.core.paginator import Paginator
@@ -172,3 +173,21 @@ def _voltar_seguro(request, padrao):
     if voltar and url_has_allowed_host_and_scheme(voltar, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
         return voltar
     return reverse(padrao)
+
+
+# Parâmetros da lista que os links da página repetem (filtros, página e modo de exibição).
+# O resto (novo=1, repetir=...) abriria a janela de nova reserva de novo.
+PARAMETROS_DA_LISTA = ('busca', 'data_filtro', 'turno_filtro', 'ambiente_filtro', 'segmento_filtro', 'periodo',
+                       'filtrar', 'todos', 'page', 'visao')
+
+
+def _parametros_da_lista(request):
+    return [(chave, valor) for chave, valor in request.GET.items() if chave in PARAMETROS_DA_LISTA and valor]
+
+
+def _endereco(request, trocar=None, tirar=()):
+    """O endereço da página com os parâmetros da lista, trocando ou tirando alguns (sempre volta à página 1)"""
+    trocar = trocar or {}
+    pares = [(c, v) for c, v in _parametros_da_lista(request) if c not in trocar and c not in tirar and c != 'page']
+    pares += [(c, v) for c, v in trocar.items() if v not in (None, '')]
+    return request.path + ('?' + urlencode(pares) if pares else '')

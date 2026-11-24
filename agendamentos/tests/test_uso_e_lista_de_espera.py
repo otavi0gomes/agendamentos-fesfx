@@ -2,12 +2,11 @@
 from datetime import timedelta
 
 from django.core import mail
-from django.db import IntegrityError, transaction
 from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from ..models import Agendamento, Ambiente, InteresseHorario, OfertaHorario
+from ..models import Agendamento, InteresseHorario, OfertaHorario
 from .base import BaseTestCase
 
 

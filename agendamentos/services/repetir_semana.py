@@ -9,7 +9,7 @@ from django.utils import timezone
 from ..config import horarios_em_uso, regras
 from ..dias import ambientes_bloqueados, dias_sem_aula, horario_passou, motivo_fechado
 from ..models import Agendamento
-from ..ocupacao import guardados, ocupados
+from ..ocupacao import guardados
 from ..permissoes import turmas_permitidas
 from ..usuarios import nome_exibicao
 

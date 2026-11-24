@@ -1,13 +1,11 @@
 """Confirmação de uso e prazo da lista de espera nas Configurações, não usadas por professor,
 QR code da porta e a trava na gravação de equipamentos"""
 from datetime import timedelta
-from unittest import mock
 
 from django.urls import reverse
 from django.utils import timezone
 
 from ..models import Agendamento, Ambiente, Configuracao, InteresseHorario, OfertaHorario
-from ..services import recorrencia
 from .base import BaseTestCase
 
 

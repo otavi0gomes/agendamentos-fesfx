@@ -1,0 +1,291 @@
+"""Mudar reservas: editar (página e janela), excluir, desfazer a exclusão e as ações em lote do administrador"""
+
+from datetime import datetime, timedelta
+
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
+from django.db import IntegrityError, transaction
+from django.db.models import Q
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
+
+from ..dias import horario_passou
+from ..forms import AgendamentoForm
+from ..models import Agendamento, Ambiente, HistoricoReserva, Horario
+from ..permissoes import pode_alterar, pode_excluir
+from ..services import avisos, historico, lista_espera
+from ..usuarios import nome_exibicao
+from ..ocupacao import guardados, ocupados as reservados
+from ..utils import plural, requisicao_ajax
+
+from .comum import _voltar_seguro
+
+
+SESSAO_DESFAZER = 'desfazer_exclusao'
+
+
+MINUTOS_PARA_DESFAZER = 10
+
+
+_CAMPOS_RESERVA = ('data', 'ambiente_id', 'horario_id', 'turma_id', 'aula', 'professor', 'usuario_id', 'recorrencia',
+                   'uso')
+
+
+def _guardar_para_desfazer(request, agendamentos):
+    """Guarda na sessão o que foi excluído, para o botão "Desfazer" recriar por alguns minutos"""
+    itens = []
+    for a in agendamentos:
+        item = {campo: getattr(a, campo) for campo in _CAMPOS_RESERVA}
+        item['id'] = a.pk  # ao desfazer, a reserva volta com o mesmo número
+        item['data'] = a.data.isoformat()
+        item['serie'] = str(a.serie) if a.serie else None
+        itens.append(item)
+    request.session[SESSAO_DESFAZER] = {
+        'expira': (timezone.now() + timedelta(minutes=MINUTOS_PARA_DESFAZER)).isoformat(),
+        'itens': itens,
+    }
+
+
+@login_required
+@require_POST
+def desfazer_exclusao(request):
+    guardado = request.session.pop(SESSAO_DESFAZER, None)
+    if not guardado or timezone.now() > datetime.fromisoformat(guardado['expira']):
+        messages.warning(request, 'Não dá mais para desfazer: o prazo de alguns minutos acabou.')
+        return redirect(_voltar_seguro(request, 'home'))
+
+    agora = timezone.localtime()
+    restaurados, perdidos, na_fila = [], 0, 0
+    for item in guardado['itens']:
+        dados = dict(item, data=datetime.strptime(item['data'], '%Y-%m-%d').date())
+        for antigo in ('unidades', 'vaga'):  # guardados por versões com equipamentos
+            dados.pop(antigo, None)
+        ambiente = Ambiente.objects.filter(pk=dados['ambiente_id']).first()
+        chave = (dados['data'], dados['ambiente_id'], dados['horario_id'])
+        ocupado = ambiente is None or chave in reservados([chave[0]], [chave[1]], [chave[2]])
+        # Guardado para outra pessoa da lista de espera não é livre (a exclusão pode ter oferecido o horário)
+        oferta = None if ocupado else guardados([chave[0]], [chave[1]]).get(chave)
+        if oferta is not None and oferta.usuario_id != dados['usuario_id']:
+            ocupado = True
+            na_fila += 1
+        horario = Horario.objects.filter(pk=dados['horario_id']).first()
+        passou = horario is None or dados['data'] < agora.date() or (
+            dados['data'] == agora.date() and horario_passou(horario, agora.time()))
+        if ocupado or passou:
+            perdidos += 1
+            continue
+        try:
+            with transaction.atomic():
+                restaurados.append(Agendamento.objects.create(**dados))
+        except IntegrityError:
+            perdidos += 1  # alguém reservou o mesmo horário agora há pouco
+
+    motivos = 'o horário foi ocupado por outra pessoa' + (
+        ', está guardado para a lista de espera' if na_fila else '') + ' ou já passou'
+    if restaurados:
+        lista_espera.marcar_aceitas(restaurados)  # voltou num horário que estava guardado para o próprio dono
+        historico.registrar(Agendamento.objects.com_relacionados().filter(pk__in=[a.pk for a in restaurados]),
+                            HistoricoReserva.RESTAURADA, request.user, 'Exclusão desfeita')
+        texto = 'Reserva restaurada.' if len(restaurados) == 1 else f'{len(restaurados)} reservas restauradas.'
+        if perdidos:
+            texto += f' {perdidos} não puderam voltar: {motivos}.'
+        messages.success(request, texto)
+        avisos.avisar_restauracao(restaurados, request.user)
+    else:
+        messages.warning(request, f'Não foi possível desfazer: {motivos}.')
+    return redirect(_voltar_seguro(request, 'home'))
+
+
+@login_required
+def editar_agendamento(request, pk):
+    agendamento = get_object_or_404(Agendamento.objects.com_relacionados(), pk=pk)
+    if not pode_alterar(request.user, agendamento):
+        raise PermissionDenied('Você não tem permissão para editar esta reserva.')
+    # ?parcial=1: a página Reservas pede só o conteúdo da janela de edição
+    parcial = request.GET.get('parcial') == '1'
+    if agendamento.ja_passou:
+        if parcial:
+            return JsonResponse({'erro': 'Reservas que já aconteceram não podem ser editadas.'}, status=409)
+        messages.warning(request, 'Reservas que já aconteceram não podem ser editadas.')
+        return redirect('historico')
+
+    # Resumo guardado antes da validação, que altera a instância com os dados enviados
+    resumo = {
+        'data': agendamento.data,
+        'horario': str(agendamento.horario),
+        'ambiente': agendamento.ambiente.nome,
+        'professor': agendamento.professor,
+    }
+    # De onde a pessoa veio (ex.: a grade de disponibilidade), para voltar depois de salvar
+    voltar = request.GET.get('voltar', '')
+    if not url_has_allowed_host_and_scheme(voltar, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        voltar = reverse('home')
+
+    antes = avisos.descrever(agendamento)
+    retrato_antes = historico.retrato(agendamento)
+    dono_antes = agendamento.usuario
+    lugar_antes = (agendamento.data, agendamento.ambiente_id, agendamento.horario_id)
+    form = AgendamentoForm(request.POST or None, instance=agendamento, usuario=request.user)
+    if request.method == 'POST':
+        if form.is_valid():
+            salvo = form.save(commit=False)
+            novo_dono = form.cleaned_data.get('para')
+            if novo_dono and novo_dono != dono_antes:
+                # O administrador passou a reserva para outro professor
+                salvo.usuario = novo_dono
+                salvo.professor = nome_exibicao(novo_dono)
+            motivo = _salvar_edicao(salvo)
+            if motivo:
+                # Outra pessoa reservou esse horário enquanto a pessoa editava
+                form.add_error(None, motivo)
+                if not parcial:
+                    messages.error(request, motivo)
+                return _render_edicao(request, form, agendamento, resumo, voltar, parcial)
+            salvo = Agendamento.objects.com_relacionados().get(pk=salvo.pk)
+            lista_espera.marcar_aceitas([salvo])
+            if lugar_antes != (salvo.data, salvo.ambiente_id, salvo.horario_id):
+                # A reserva mudou de lugar: o horário antigo ficou livre e vai para a lista de espera
+                from ..sinais import horario_liberou
+                horario_liberou(*lugar_antes, exceto_usuario_id=dono_antes.pk if dono_antes else None)
+            mudancas = historico.diferencas(retrato_antes, historico.retrato(salvo))
+            transferida = novo_dono and novo_dono != dono_antes
+            if mudancas or transferida:
+                historico.registrar([salvo], HistoricoReserva.TRANSFERIDA if transferida else HistoricoReserva.ALTERADA,
+                                    request.user, mudancas)
+            if novo_dono and novo_dono != dono_antes:
+                avisos.avisar_transferencia(dono_antes, salvo, request.user)
+                avisos.avisar_criacao(novo_dono, [salvo], request.user)
+            else:
+                avisos.avisar_alteracao(salvo.usuario, antes, salvo, request.user)
+            messages.success(request, 'Reserva atualizada.')
+            if parcial:
+                return JsonResponse({'ok': True})
+            return redirect(voltar)
+        # Os erros aparecem junto dos campos; aqui só um aviso geral no topo (na janela, ele vem nela)
+        if not parcial:
+            messages.error(request, 'Não foi possível salvar. Confira os campos destacados.')
+
+    return _render_edicao(request, form, agendamento, resumo, voltar, parcial)
+
+
+def _render_edicao(request, form, agendamento, resumo, voltar, parcial):
+    contexto = {
+        'form': form, 'agendamento': agendamento, 'resumo': resumo, 'voltar': voltar,
+        'historico': agendamento.historico.all()[:20],
+        # Botão "Excluir reserva" no card de edição
+        'pode_excluir': pode_excluir(request.user, agendamento),
+    }
+    if parcial:
+        resposta = render(request, 'agendamentos/partials/editar_janela.html', contexto,
+                          status=400 if request.method == 'POST' else 200)
+        resposta['X-Janela-Editar'] = '1'
+        return resposta
+    return render(request, 'agendamentos/editar.html', contexto)
+
+
+def _salvar_edicao(salvo):
+    """Grava a edição. Se outra pessoa reservou o horário nesse meio-tempo, devolve o motivo"""
+    try:
+        with transaction.atomic():
+            salvo.save()
+    except IntegrityError:
+        return (f'{salvo.ambiente} acabou de ser reservado por outra pessoa em {salvo.data:%d/%m}, '
+                f'{salvo.horario.inicio:%H:%M}. Escolha outro horário.')
+    return None
+
+
+@login_required
+def deletar_agendamento(request, pk):
+    agendamento = get_object_or_404(Agendamento.objects.com_relacionados(), pk=pk)
+    if not pode_alterar(request.user, agendamento):
+        raise PermissionDenied('Você não tem permissão para excluir esta reserva.')
+    if not pode_excluir(request.user, agendamento):
+        raise PermissionDenied('Reservas que já aconteceram fazem parte do histórico e só a coordenação pode excluí-las.')
+
+    restantes_serie = Agendamento.objects.none()
+    if agendamento.serie:
+        # A série nunca leva junto o que já aconteceu: só a reserva escolhida e as futuras
+        restantes_serie = Agendamento.objects.com_relacionados().filter(
+            serie=agendamento.serie, data__gte=agendamento.data,
+        ).futuros() | Agendamento.objects.com_relacionados().filter(pk=agendamento.pk)
+
+    if request.method == 'POST':
+        if request.POST.get('serie') == '1' and agendamento.serie:
+            excluidos = list(restantes_serie.distinct())
+            mensagem = f'{plural(len(excluidos), "reserva excluída", "reservas excluídas")} da série.'
+        else:
+            excluidos = [agendamento]
+            mensagem = 'Reserva excluída.'
+        _guardar_para_desfazer(request, excluidos)
+        historico.registrar(excluidos, HistoricoReserva.EXCLUIDA, request.user,
+                            'Série a partir desta data' if len(excluidos) > 1 else '')
+        Agendamento.objects.filter(pk__in=[a.pk for a in excluidos]).delete()
+        avisos.avisar_exclusao(excluidos, request.user)
+        if requisicao_ajax(request):
+            return JsonResponse({'status': 'success', 'message': mensagem})
+        # A mensagem traz o botão "Desfazer" (ver partials/mensagens.html)
+        messages.success(request, mensagem, extra_tags='desfazer')
+        return redirect(_voltar_seguro(request, 'home'))
+
+    return render(request, 'agendamentos/confirmar_exclusao.html', {
+        'agendamento': agendamento,
+        'total_serie': restantes_serie.distinct().count(),
+    })
+
+
+def _professores_para_lote():
+    from django.contrib.auth.models import User
+    from django.conf import settings
+    return list(User.objects.filter(is_active=True).filter(
+        Q(is_superuser=True) | Q(groups__name=settings.GRUPO_PROFESSORES)).distinct().order_by('first_name', 'last_name', 'email'))
+
+
+@login_required
+@require_POST
+def acoes_em_lote(request):
+    """Administrador: excluir várias reservas de uma vez ou passá-las para outro professor"""
+    if not request.user.is_superuser:
+        raise PermissionDenied('Só o administrador faz ações em lote.')
+    ids = {int(n) for valor in request.POST.getlist('ids') for n in valor.split(',') if n.strip().isdigit()}
+    reservas = list(Agendamento.objects.com_relacionados().filter(pk__in=ids))
+    voltar = _voltar_seguro(request, 'home')
+    if not reservas:
+        messages.warning(request, 'Nenhuma reserva selecionada.')
+        return redirect(voltar)
+
+    acao = request.POST.get('acao')
+    if acao == 'excluir':
+        _guardar_para_desfazer(request, reservas)
+        historico.registrar(reservas, HistoricoReserva.EXCLUIDA, request.user, 'Exclusão em lote')
+        Agendamento.objects.filter(pk__in=[r.pk for r in reservas]).delete()
+        avisos.avisar_exclusao(reservas, request.user)
+        messages.success(request, f'{plural(len(reservas), "reserva excluída", "reservas excluídas")}.', extra_tags='desfazer')
+    elif acao == 'transferir':
+        novo = next((u for u in _professores_para_lote() if str(u.pk) == request.POST.get('para')), None)
+        if novo is None:
+            messages.error(request, 'Escolha para qual professor passar as reservas.')
+            return redirect(voltar)
+        # Só as que ainda vão acontecer mudam de dono; as passadas ficam no histórico como estão
+        mudam = [r for r in reservas if not r.ja_passou and r.usuario_id != novo.pk]
+        antigos = {}
+        for reserva in mudam:
+            antigos.setdefault(reserva.usuario, []).append(reserva)
+            reserva.usuario, reserva.professor = novo, nome_exibicao(novo)
+        Agendamento.objects.bulk_update(mudam, ['usuario', 'professor'])
+        if mudam:
+            historico.registrar(mudam, HistoricoReserva.TRANSFERIDA, request.user, f'Passada para {nome_exibicao(novo)} (em lote)')
+            avisos.avisar_criacao(novo, mudam, request.user)
+            for antigo, lista in antigos.items():
+                if antigo is not None:
+                    avisos.avisar_transferencia_lote(antigo, lista, novo, request.user)
+        puladas = len(reservas) - len(mudam)
+        messages.success(request, f'{plural(len(mudam), "reserva passada", "reservas passadas")} para {nome_exibicao(novo)}.'
+                         + (f' {plural(puladas, "ficou como estava", "ficaram como estavam")} (já passou ou já era dele).' if puladas else ''))
+    else:
+        messages.error(request, 'Ação desconhecida.')
+    return redirect(voltar)

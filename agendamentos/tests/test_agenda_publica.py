@@ -184,7 +184,6 @@ class AgendaPublicaAtalhosDoCelularTest(BaseTestCase):
         self.assertContains(resposta, 'aria-current="date"')
 
     def test_dias_fechados_nao_aparecem_na_faixa(self):
-        from datetime import timedelta
         from ..models import DiaSemAula
         feriado = self.amanha
         DiaSemAula.objects.create(data=feriado, descricao='Feriado')
