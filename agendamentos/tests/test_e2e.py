@@ -16,7 +16,7 @@ from django.test import Client
 from django.utils import timezone
 
 from ..dias import proximo_dia_aberto
-from ..models import Agendamento, Ambiente, Configuracao, Horario, Segmento, Turma
+from ..models import Agendamento, Ambiente, Configuracao, DiaSemAula, Horario, InteresseHorario, OfertaHorario, Segmento, Turma
 
 try:
     from playwright.sync_api import expect, sync_playwright
@@ -237,5 +237,71 @@ class PontaAPontaTests(StaticLiveServerTestCase):
         expect(secao).to_be_hidden()
         pagina.locator('input[name=papel][value=coordenacao]').check()
         expect(secao).to_be_visible()
+        self.assertEqual(self.erros, [])
+
+    # ----- Calendário -----
+
+    def test_clicar_num_dia_do_calendario_abre_a_reserva_nessa_data(self):
+        pagina = self.abrir(self.professor)
+        self.ir(pagina, '/calendario/')
+        pagina.locator(f'td[aria-label^="Reservar em {self.dia.day} de "]').first.click()
+        janela = pagina.locator('#modal-novo.aberto')
+        expect(janela).to_be_visible()
+        expect(janela.locator('input[name=data]')).to_have_value(self.dia.isoformat())
+        self.assertEqual(self.erros, [])
+
+    # ----- "Avise-me se liberar" -----
+
+    def test_avise_me_e_o_horario_guardado_quando_libera(self):
+        outro = User.objects.create_user('bruno@example.com', 'bruno@example.com', first_name='Bruno')
+        manha = Horario.objects.filter(turno=Horario.MATUTINO, ativo=True)
+        reservas = [Agendamento.objects.create(usuario=outro, professor='Bruno', data=self.hoje, ambiente=self.lab,
+                                               horario=h, turma=self.turma, aula='Cheio') for h in manha]
+        pagina = self.abrir(self.professor)
+        self.ir(pagina, '/')
+        coluna = pagina.locator('.card-hoje-coluna', has_text=self.lab.nome)
+        coluna.locator('button.link-avise').click()
+        expect(pagina.locator('.card-hoje-coluna', has_text=self.lab.nome).locator('button.link-avise.ligado')).to_be_visible()
+        self.assertTrue(InteresseHorario.objects.filter(usuario=self.professor, ambiente=self.lab, data=self.hoje).exists())
+        # Bruno exclui uma das reservas: o horário fica guardado para quem pediu o aviso
+        reservas[-1].delete()
+        oferta = OfertaHorario.objects.get(usuario=self.professor)
+        self.ir(pagina, '/')
+        expect(pagina.locator('#titulo-ofertas')).to_contain_text('Guardamos')
+        self.assertEqual(oferta.situacao, OfertaHorario.ABERTA)
+        self.assertEqual(self.erros, [])
+
+    # ----- Administrador -----
+
+    def test_administrador_cadastra_turma_e_ela_aparece_destacada(self):
+        admin = User.objects.create_superuser('adm3@example.com', 'adm3@example.com', None, first_name='Adm')
+        pagina = self.abrir(admin)
+        self.ir(pagina, '/turmas/nova/')
+        formulario = pagina.locator('main form')
+        formulario.locator('input[name=nome]').fill('QA-E2E')
+        formulario.locator('select[name=segmento]').select_option(str(self.turma.segmento_id))
+        formulario.get_by_role('button', name='Salvar turma').click()
+        linha = pagina.locator('tr.linha-destaque')
+        expect(linha).to_contain_text('QA-E2E')
+        expect(linha).to_be_in_viewport()
+        self.assertTrue(Turma.objects.filter(nome='QA-E2E').exists())
+        self.assertEqual(self.erros, [])
+
+    def test_administrador_bloqueia_um_ambiente_e_a_agenda_mostra_indisponivel(self):
+        admin = User.objects.create_superuser('adm4@example.com', 'adm4@example.com', None, first_name='Adm')
+        reserva = Agendamento.objects.create(usuario=self.professor, professor='Ana', data=self.dia, ambiente=self.lab,
+                                             horario=self.manha_1, turma=self.turma, aula='Vai ser cancelada')
+        pagina = self.abrir(admin)
+        self.ir(pagina, '/dias-sem-aula/')
+        formulario = pagina.locator('main form').first
+        formulario.locator('input[name=inicio]').fill(self.dia.isoformat())
+        formulario.locator('input[name=descricao]').fill('Manutenção')
+        formulario.locator('select[name=ambiente]').select_option(str(self.lab.pk))
+        formulario.locator('button[type=submit]').click()
+        expect(pagina.locator('.mensagem', has_text='Bloqueio salvo')).to_be_visible()
+        self.assertTrue(DiaSemAula.objects.filter(data=self.dia, ambiente=self.lab).exists())
+        self.assertFalse(Agendamento.objects.filter(pk=reserva.pk).exists())  # cancelada, com aviso ao professor
+        self.ir(pagina, f'/disponibilidade/?data={self.dia.isoformat()}&ambiente={self.lab.pk}')
+        expect(pagina.locator('.mensagem-fechado')).to_contain_text('indisponível')
         self.assertEqual(self.erros, [])
 

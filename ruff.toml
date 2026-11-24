@@ -1,0 +1,7 @@
+# Verificação de qualidade do código (python -m ruff check .). Roda também no GitHub junto com os testes.
+# F: nomes e imports sem uso, nomes que não existem; E9: erros de sintaxe.
+target-version = "py313"
+extend-exclude = ["agendamentos/migrations"]
+
+[lint]
+select = ["F", "E9"]

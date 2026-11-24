@@ -2,3 +2,5 @@
 # Testes de ponta a ponta: um navegador de verdade clica nas telas (agendamentos/tests/test_e2e.py).
 # Usa o Edge ou o Chrome já instalados; sem isto, esses testes são pulados.
 playwright==1.52.0
+# Verificação de qualidade (imports sem uso, nomes que não existem): python -m ruff check .
+ruff==0.14.6

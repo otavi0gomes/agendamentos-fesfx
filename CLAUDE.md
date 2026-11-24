@@ -27,6 +27,7 @@ python manage.py test agendamentos --settings=core.settings.test   # todos os te
 node --test tests_js/regras.test.js                                 # só os de JavaScript
 pip install -r requirements-dev.txt                                 # uma vez: Playwright, para os testes de ponta a ponta
 python manage.py test agendamentos.tests.test_e2e --settings=core.settings.test   # só os de ponta a ponta (navegador de verdade)
+python -m ruff check .                                              # qualidade do código (imports sem uso, nomes errados)
 python manage.py runserver                                          # servidor de desenvolvimento
 python manage.py makemigrations agendamentos && python manage.py migrate
 python manage.py tarefas_diarias                                    # backup, lembretes da véspera e limpeza (tarefa agendada)
@@ -38,7 +39,7 @@ Os testes rodam com o relógio fixo numa quarta-feira às 06:30 (`core/executor_
 
 ## Como trabalhar aqui
 
-- Rode os testes antes de cada commit; todos precisam passar. Cada mudança nova ganha testes.
+- Rode os testes e o `ruff check .` antes de cada commit; todos precisam passar. Cada mudança nova ganha testes.
 - Mudanças de regra entram primeiro em `docs/REGRAS.md`.
 - Mudança que os professores vão notar: acrescente também um bloco no topo de `NOVIDADES` em `agendamentos/novidades.py` (página Novidades, em linguagem simples, por papel). Toda entrega: uma linha da versão no topo de `VERSOES`, no mesmo arquivo.
 - Fase alfa: as versões são `0.X.Y-alfa` (ex.: `python scripts/entregar.py 0.55.0-alfa "resumo"`).

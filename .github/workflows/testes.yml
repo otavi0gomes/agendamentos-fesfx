@@ -39,6 +39,10 @@ jobs:
       - name: Dependências de teste
         run: pip install -r requirements-dev.txt
 
+      # Qualidade do código: imports e nomes sem uso, nomes que não existem (configuração em ruff.toml)
+      - name: Qualidade do código
+        run: ruff check .
+
       # Os testes usam SQLite em memória; os de JavaScript usam o Node que já vem na máquina
       - name: Testes
         run: python manage.py test agendamentos --settings=core.settings.test
