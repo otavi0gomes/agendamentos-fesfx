@@ -80,11 +80,23 @@ class AgendaPublicaTest(BaseTestCase):
         self.assertContains(resposta, '<svg class="icone"')
 
     def test_poucas_consultas(self):
+        """Como em produção (Configurações guardadas em memória), com o cache vazio (o caso mais pesado)
+        e com ele cheio (os 30 s seguintes)"""
+        from django.core.cache import cache
         from django.db import connection
+        from django.test import override_settings
         from django.test.utils import CaptureQueriesContext
-        with CaptureQueriesContext(connection) as consultas:
-            self.client.get(reverse('agenda_publica'))
-        self.assertLessEqual(len(consultas), 10)
+        from .. import config
+        with override_settings(CONFIG_SEGUNDOS_EM_MEMORIA=30):
+            config._memoria['expira'] = 0  # começa sem nada guardado
+            cache.clear()
+            with CaptureQueriesContext(connection) as frio:
+                self.client.get(reverse('agenda_publica'))
+            with CaptureQueriesContext(connection) as quente:
+                self.client.get(reverse('agenda_publica'))
+            config._memoria['expira'] = 0
+        self.assertLessEqual(len(frio), 15, [c['sql'][:90] for c in frio.captured_queries])
+        self.assertLessEqual(len(quente), 10)
 
     def test_administrador_liga_e_desliga_em_configuracoes(self):
         self.entrar(self.admin)

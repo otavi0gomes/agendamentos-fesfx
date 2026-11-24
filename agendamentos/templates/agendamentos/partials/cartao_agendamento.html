@@ -10,6 +10,7 @@
       <span class="etiqueta etiqueta-{{ agendamento.horario.turno }}">{{ agendamento.get_turno_display }}</span>
    </div>
    <h4 class="agendamento-titulo">{{ agendamento.aula }}</h4>
+   {% if agendamento.observacao %}<p class="agendamento-observacao"><span class="sr-only">Observação: </span>{{ agendamento.observacao }}</p>{% endif %}
    <ul class="agendamento-info">
       <li><span class="sr-only">Ambiente:</span><svg class="agendamento-icone" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>{{ agendamento.ambiente.nome }}</li>
       <li><span class="sr-only">Turma:</span><svg class="agendamento-icone" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4a3 3 0 0 1 0 6M21 20c0-2.6-1.6-4.8-4-5.6"/></svg><span class="etiqueta etiqueta-cor-{{ agendamento.turma.segmento.cor }}">{{ agendamento.turma }}</span><span class="texto-suave">{{ agendamento.get_segmento_display }}</span></li>

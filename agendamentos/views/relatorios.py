@@ -248,11 +248,11 @@ def exportar_csv(request):
     resposta['Content-Disposition'] = f'attachment; filename="reservas-{timezone.localdate():%Y-%m-%d}.csv"'
     resposta.write('\ufeff')  # o Excel reconhece os acentos
     escritor = csv.writer(resposta, delimiter=';')
-    escritor.writerow(['Data', 'Dia', 'Início', 'Fim', 'Turno', 'Ambiente', 'Turma', 'Segmento', 'Aula', 'Professor'])
+    escritor.writerow(['Data', 'Dia', 'Início', 'Fim', 'Turno', 'Ambiente', 'Turma', 'Segmento', 'Aula', 'Professor', 'Observação'])
     for a in agendamentos.order_by('data', 'horario__inicio', 'ambiente__nome'):
         escritor.writerow([celula_csv_segura(valor) for valor in (
             a.data.strftime('%d/%m/%Y'), DIAS_SEMANA[a.data.weekday()], a.horario.inicio.strftime('%H:%M'),
             a.horario.fim.strftime('%H:%M'), a.get_turno_display(), a.ambiente.nome, a.turma.nome,
-            a.get_segmento_extenso(), a.aula, a.professor,
+            a.get_segmento_extenso(), a.aula, a.professor, a.observacao,
         )])
     return resposta

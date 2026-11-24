@@ -92,7 +92,8 @@ def repetir(usuario, origem, escolhidas):
             perdidas.append(item)
             continue
         nova = Agendamento(usuario=usuario, data=item['data'], ambiente=original.ambiente, horario=original.horario,
-                           professor=professor, turma=original.turma, aula=original.aula)
+                           professor=professor, turma=original.turma, aula=original.aula,
+                           observacao=original.observacao)
         try:
             with transaction.atomic():
                 nova.save()

@@ -73,6 +73,7 @@
       {% for erro in form.turma.errors %}<span class="campo-erro">{{ erro }}</span>{% endfor %}
    </div>
    {% include 'agendamentos/partials/campo.html' with campo=form.aula largo=True %}
+   {% include 'agendamentos/partials/campo.html' with campo=form.observacao largo=True %}
 
    {% if form.para %}
    {# Administrador: escolhe em nome de quem a reserva fica #}

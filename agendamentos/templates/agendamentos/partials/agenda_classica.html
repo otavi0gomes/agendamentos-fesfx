@@ -22,6 +22,7 @@
                      <dt>Prof.</dt><dd>{{ a.professor }}</dd>
                      <dt>Turma</dt><dd>{{ a.turma }}</dd>
                      <dt>Aula</dt><dd>{{ a.aula }}</dd>
+                     {% if a.observacao %}<dt>Obs.</dt><dd>{{ a.observacao }}</dd>{% endif %}
                   </dl>
                {% else %}
                   {# Reserva de outra pessoa: o professor só fica sabendo que o horário está ocupado #}

@@ -15,6 +15,7 @@ CAMPOS = [
     ('ambiente', 'Ambiente', lambda a: a.ambiente.nome),
     ('turma', 'Turma', lambda a: f'{a.turma.nome} · {a.turma.segmento.nome}'),
     ('aula', 'Aula', lambda a: a.aula),
+    ('observacao', 'Observação', lambda a: a.observacao or '(nenhuma)'),
     ('professor', 'Professor', lambda a: a.professor),
 ]
 

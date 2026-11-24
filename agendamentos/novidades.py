@@ -7,6 +7,16 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-11-24b',
+        'titulo': 'Observação na reserva',
+        'data': '24/11/2026',
+        'itens': [
+            ('todos', 'Ao reservar, você pode escrever o que vai precisar (projetor, um programa instalado, fones...). A observação aparece na sua reserva, no lembrete da véspera e no calendário.'),
+            ('todos', 'O "Desfazer" depois de excluir uma reserva ficou mais confiável: às vezes ele dizia que o prazo tinha acabado logo em seguida.'),
+            ('coordenacao', 'Em Reservas, o filtro "Com observação" mostra o que precisa ser preparado. Junto com "Hoje", vira a lista do dia.'),
+        ],
+    },
+    {
         'id': '2026-11-24',
         'titulo': 'QR da porta sem precisar entrar',
         'data': '24/11/2026',
@@ -169,6 +179,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.67.0-alfa', '24/11/2026', 'Observação na reserva (o que você vai precisar), filtro "Com observação" e o Desfazer mais confiável.'),
     ('0.66.0-alfa', '24/11/2026', 'QR da porta abre os horários do ambiente sem precisar entrar.'),
     ('0.65.0-alfa', '19/11/2026', 'Editar usuário: a lista de turmas some quando o papel é Administrador.'),
     ('0.64.0-alfa', '19/11/2026', 'Tarefa diária (backup e lembretes) chamada por um computador da escola, já que o PythonAnywhere gratuito não agenda mais tarefas.'),

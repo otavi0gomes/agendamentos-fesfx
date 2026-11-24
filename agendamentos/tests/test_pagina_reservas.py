@@ -127,7 +127,8 @@ class LoteTests(BaseTestCase):
         self.client.post(reverse('acoes_em_lote'), {'acao': 'excluir', 'ids': [f'{self.a.pk},{self.b.pk}']})
         self.assertEqual(list(Agendamento.objects.all()), [self.c])
         self.assertEqual(HistoricoReserva.objects.filter(acao=HistoricoReserva.EXCLUIDA).count(), 2)
-        self.assertIn('desfazer_exclusao', self.client.session)
+        from django.core.cache import cache
+        self.assertIsNotNone(cache.get(f'desfazer-exclusao:{self.admin.pk}'))
         self.assertEqual(len(mail.outbox), 1)  # um e-mail para o dono, com as duas
 
     def test_passar_em_lote_para_outro_professor(self):

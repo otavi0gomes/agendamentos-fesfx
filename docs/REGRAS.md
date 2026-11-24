@@ -175,6 +175,14 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 7. Não avisa quando o horário que liberou já passou, quando o dia ou o ambiente ficou fechado, nem o dono da reserva que foi excluída ou mudada.
 8. Clicar de novo em **Avise-me se liberar** sai da fila. Os pedidos de dias que já passaram são apagados pela tarefa diária.
 
+### Observação da reserva
+
+1. Ao reservar (e ao editar), o professor pode escrever uma **observação** de até 300 caracteres com o que vai precisar: projetor, um programa instalado, fones, notebooks carregados. Não é obrigatória.
+2. Quem vê a observação: o dono da reserva, a coordenação e o administrador. Para os outros professores a reserva continua aparecendo só como "Reservado".
+3. A observação aparece no cartão e na lista da página Reservas, na Agenda, na janela da reserva, no lembrete da véspera, no arquivo de calendário e na planilha (CSV).
+4. Na página Reservas, a coordenação e o administrador têm o filtro **Com observação**, para ver o que precisa ser preparado (por exemplo, "Hoje" + "Com observação").
+5. "Repetir", "Repetir a semana", as séries e o "Desfazer" levam a observação junto. Mudar a observação fica em Alterações de reservas.
+
 ### Usei / Não usei
 
 1. Depois que a aula começa, o dono da reserva pode marcar **Usei** ou **Não usei**. A coordenação e o administrador podem marcar por qualquer professor.

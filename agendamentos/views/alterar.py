@@ -3,6 +3,7 @@
 from datetime import datetime, timedelta
 
 from django.contrib import messages
+from django.core.cache import cache
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
@@ -26,18 +27,24 @@ from ..utils import plural, requisicao_ajax
 from .comum import _voltar_seguro
 
 
-SESSAO_DESFAZER = 'desfazer_exclusao'
+def _chave_desfazer(usuario):
+    """Onde fica o que pode ser desfeito: no cache do servidor, por pessoa.
+
+    Não fica na sessão: a sessão é regravada inteira a cada pedido (SESSION_SAVE_EVERY_REQUEST), e um
+    pedido feito ao mesmo tempo (o sininho, por exemplo) regravava a sessão antiga por cima e apagava o
+    "Desfazer" logo depois da exclusão."""
+    return f'desfazer-exclusao:{usuario.pk}'
 
 
 MINUTOS_PARA_DESFAZER = 10
 
 
-_CAMPOS_RESERVA = ('data', 'ambiente_id', 'horario_id', 'turma_id', 'aula', 'professor', 'usuario_id', 'recorrencia',
+_CAMPOS_RESERVA = ('data', 'ambiente_id', 'horario_id', 'turma_id', 'aula', 'observacao', 'professor', 'usuario_id', 'recorrencia',
                    'uso')
 
 
 def _guardar_para_desfazer(request, agendamentos):
-    """Guarda na sessão o que foi excluído, para o botão "Desfazer" recriar por alguns minutos"""
+    """Guarda o que foi excluído, para o botão "Desfazer" recriar por alguns minutos"""
     itens = []
     for a in agendamentos:
         item = {campo: getattr(a, campo) for campo in _CAMPOS_RESERVA}
@@ -45,16 +52,18 @@ def _guardar_para_desfazer(request, agendamentos):
         item['data'] = a.data.isoformat()
         item['serie'] = str(a.serie) if a.serie else None
         itens.append(item)
-    request.session[SESSAO_DESFAZER] = {
+    cache.set(_chave_desfazer(request.user), {
         'expira': (timezone.now() + timedelta(minutes=MINUTOS_PARA_DESFAZER)).isoformat(),
         'itens': itens,
-    }
+    }, (MINUTOS_PARA_DESFAZER + 1) * 60)
 
 
 @login_required
 @require_POST
 def desfazer_exclusao(request):
-    guardado = request.session.pop(SESSAO_DESFAZER, None)
+    chave = _chave_desfazer(request.user)
+    guardado = cache.get(chave)
+    cache.delete(chave)
     if not guardado or timezone.now() > datetime.fromisoformat(guardado['expira']):
         messages.warning(request, 'Não dá mais para desfazer: o prazo de alguns minutos acabou.')
         return redirect(_voltar_seguro(request, 'home'))

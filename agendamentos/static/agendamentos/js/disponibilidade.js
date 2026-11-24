@@ -75,6 +75,7 @@
       dados.append('horario', alvo.dataset.horario);
       dados.append('turma', origem.dataset.turma);
       dados.append('aula', origem.dataset.aula);
+      dados.append('observacao', origem.dataset.observacao || '');
       if (mesmoAssim) dados.append('confirmar_simultaneo', 'on');
       origem.classList.add('carregando');
       fetch(origem.dataset.mover, { method: 'POST', body: dados, credentials: 'same-origin',

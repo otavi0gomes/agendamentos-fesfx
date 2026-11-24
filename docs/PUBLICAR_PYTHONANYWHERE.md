@@ -250,6 +250,7 @@ Esta atualização tem **23 migrações**, e quatro delas mexem nos dados. Siga 
 | 0034 | Retira os equipamentos com unidades. Para (sem apagar nada) se houver horário com mais de uma reserva |
 | 0035 | Cria a tabela do registro de segurança |
 | 0036 | Opções "Resumo da semana" e "Enviar o backup por e-mail" em Configurações |
+| 0037 | Observação da reserva (só acrescenta uma coluna, vazia nas reservas que já existem) |
 
 **1. Backup do banco** (no Bash do PythonAnywhere):
 
@@ -259,10 +260,10 @@ cd ~/agendamentos && workon agendamentos && python -c "import sqlite3; o=sqlite3
 
 O arquivo `backup-antes-2.20.sqlite3` precisa aparecer na listagem, com tamanho maior que zero.
 
-**2. Código novo.** Na aba **Files**, envie `agendamentos-v0.66.0-alfa.zip` para a pasta `publicar`. Depois, no Bash:
+**2. Código novo.** Na aba **Files**, envie `agendamentos-v0.67.0-alfa.zip` para a pasta `publicar`. Depois, no Bash:
 
 ```bash
-cd ~ && unzip -o -q publicar/agendamentos-v0.66.0-alfa.zip
+cd ~ && unzip -o -q publicar/agendamentos-v0.67.0-alfa.zip
 ```
 
 O `-o` sobrescreve os arquivos do sistema; o `.env` e o `db.sqlite3` não estão no pacote e continuam como estão.
@@ -273,7 +274,7 @@ O `-o` sobrescreve os arquivos do sistema; o `.env` e o `db.sqlite3` não estão
 cd ~/agendamentos && workon agendamentos && pip install -r requirements.txt && python manage.py migrate && python manage.py collectstatic --noinput
 ```
 
-No fim do `migrate` devem aparecer as linhas `Applying agendamentos.0014...` até `0036... OK`, sem erro.
+No fim do `migrate` devem aparecer as linhas `Applying agendamentos.0014...` até `0037... OK`, sem erro.
 
 **4. Conferir antes de abrir para todos:**
 
@@ -297,7 +298,7 @@ Devem aparecer **56 turmas ativas** e o mesmo número de reservas que havia ante
 cd ~/agendamentos && cp backup-antes-2.20.sqlite3 db.sqlite3 && cd ~ && unzip -o -q publicar/PACOTE-ANTERIOR.zip
 ```
 
-(Troque `PACOTE-ANTERIOR.zip` pelo nome do pacote que estava publicado antes, por exemplo `agendamentos-v0.66.0-alfa.zip`.)
+(Troque `PACOTE-ANTERIOR.zip` pelo nome do pacote que estava publicado antes, por exemplo `agendamentos-v0.67.0-alfa.zip`.)
 
 ### Tarefa diária: backup, lembretes e limpeza
 

@@ -59,6 +59,7 @@
    52. Página Reservas no celular
    53. Página Agenda: passados recolhidos, "já começou" e celular
    54. Acessibilidade: alvos de toque com pelo menos 24 px de altura
+   55. Observação da reserva
 */
 
 :root {
@@ -1904,3 +1905,8 @@ kbd {
    .agendamento-serie-datas summary { padding: .3rem 0; }
 }
 
+/* ---------- Observação da reserva ---------- */
+.agendamento-observacao { margin: .15rem 0 .35rem; padding: .3rem .55rem; border-left: 3px solid var(--cor-aviso);
+   background: var(--cor-aviso-suave); border-radius: 0 var(--raio-pequeno) var(--raio-pequeno) 0; font-size: .84rem; overflow-wrap: anywhere; }
+.linha-observacao { display: block; font-size: .8rem; color: var(--texto-suave); overflow-wrap: anywhere; }
+.celula-observacao { font-style: italic; }

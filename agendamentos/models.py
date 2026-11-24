@@ -358,6 +358,8 @@ class Agendamento(models.Model):
     professor = models.CharField(max_length=100)
     turma = models.ForeignKey(Turma, on_delete=models.PROTECT, related_name='agendamentos')
     aula = models.CharField(max_length=100)
+    # O que o professor vai precisar (projetor, programa instalado...): a equipe vê para deixar pronto
+    observacao = models.CharField('observação', max_length=300, blank=True, default='')
     recorrencia = models.CharField(
         max_length=10, choices=RECORRENCIA_CHOICES, default=NENHUMA, verbose_name='Recorrência'
     )

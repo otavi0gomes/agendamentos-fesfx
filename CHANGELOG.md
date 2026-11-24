@@ -17,6 +17,24 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.67.0-alfa] - 2026-11-24
+
+**Exige `python manage.py migrate`** (migração 0037, que só acrescenta uma coluna). Faça o backup do banco antes, como sempre.
+
+### Adicionado
+- **Observação da reserva**: ao reservar ou editar, o professor pode escrever o que vai precisar (projetor, programa instalado, fones...), até 300 caracteres. Aparece no cartão e na lista de Reservas, na Agenda (Grade e Clássica), na janela da reserva, no lembrete da véspera, no arquivo de calendário e na planilha. Só o dono, a coordenação e o administrador veem; para os outros professores continua "Reservado".
+- **Filtro "Com observação"** em Reservas, para a coordenação e o administrador (junto com "Hoje", mostra o que preparar no dia). A busca também procura na observação.
+- Repetir, Repetir a semana, séries, Desfazer e arrastar na Agenda levam a observação junto; mudar a observação fica em Alterações de reservas.
+
+### Corrigido
+- **"Desfazer" às vezes dizia que o prazo tinha acabado** segundos depois de excluir. O que podia ser desfeito ficava na sessão, que é regravada inteira a cada pedido; um pedido ao mesmo tempo (o sininho, por exemplo) apagava o "Desfazer". Agora fica no cache do servidor, por pessoa.
+
+### Qualidade do código
+- `views/reservas.py` (727 linhas) dividido em `reservas.py`, `card_hoje.py`, `alterar.py` e `pendencias.py`, sem mudar nenhuma função.
+- **ruff** (`ruff.toml`) procura imports e nomes sem uso; roda no GitHub junto com os testes. 9 imports sem uso removidos.
+- 6 testes de ponta a ponta novos (agora 15): Calendário, "Avise-me se liberar", turma nova, bloqueio de ambiente e observação com arrastar na Agenda.
+- Os testes limpam o cache antes de cada um (um teste dependia do cache deixado por outro); o de consultas da página pública mede como em produção, com o cache vazio e cheio.
+
 ## [0.66.0-alfa] - 2026-11-24
 
 Sem migrações. As placas já impressas continuam valendo: o endereço do QR (`/a/CODIGO/`) é o mesmo, só muda para onde ele leva.

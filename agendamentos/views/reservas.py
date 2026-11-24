@@ -15,7 +15,7 @@ from django.utils import timezone
 from ..dias import motivo_fechado, proximo_dia_aberto
 from ..forms import AgendamentoForm
 from ..models import Agendamento, Ambiente, Horario, Segmento
-from ..permissoes import pode_agendar, pode_alterar
+from ..permissoes import pode_agendar, pode_alterar, pode_ver_todos
 from ..usuarios import primeiro_nome, saudacao
 from ..services import lista_espera
 
@@ -45,6 +45,7 @@ def _dados_para_repetir(original):
         'horario': original.horario_id,
         'turma': original.turma_id,
         'aula': original.aula,
+        'observacao': original.observacao,
     }
 
 
@@ -105,6 +106,10 @@ def _filtros_rapidos(request, filtros):
          'url': _endereco(request, tirar=('periodo', 'data_filtro') if filtros['periodo'] == 'semana' else ('data_filtro',),
                           trocar={} if filtros['periodo'] == 'semana' else {'periodo': 'semana'})},
     ]
+    if pode_ver_todos(request.user):
+        rapidos.append({'rotulo': 'Com observação', 'ativo': filtros['observacao'],
+                        'url': _endereco(request, tirar=('obs',)) if filtros['observacao']
+                        else _endereco(request, trocar={'obs': '1'})})
     for ambiente in Ambiente.objects.filter(ativo=True):
         ativo = filtros['ambiente'] == ambiente.codigo
         rapidos.append({'rotulo': ambiente.nome, 'ativo': ativo,

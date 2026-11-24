@@ -43,6 +43,12 @@ class BaseTestCase(TestCase):
         cls.daqui_5 = proximo_dia_aberto(cls.hoje + timedelta(days=5))
         cls.turma_ef2 = Turma.objects.create(nome='2B', segmento=cls.ef2, ano=cls.daqui_5.year)
 
+    def _pre_setup(self):
+        # O cache (bloqueio de login, "Desfazer", tarefa diária) começa vazio em cada teste
+        super()._pre_setup()
+        from django.core.cache import cache
+        cache.clear()
+
     @classmethod
     def criar_usuario(cls, apelido, professor=False, **campos):
         # Usuários comuns são identificados pelo e-mail (o login interno é o próprio e-mail)

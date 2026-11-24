@@ -46,7 +46,7 @@ def gerar_ics(agendamentos, nome=None):
             f'DTEND:{_utc(a.data, a.horario.fim)}',
             f'SUMMARY:{_texto(a.aula)} ({_texto(a.ambiente.nome)})',
             f'LOCATION:{_texto(a.ambiente.nome)}',
-            f'DESCRIPTION:{_texto(f"Turma {a.turma} · Professor(a) {a.professor}")}',
+            f'DESCRIPTION:{_texto(f"Turma {a.turma} · Professor(a) {a.professor}" + (f" · Observação: {a.observacao}" if a.observacao else ""))}',
             'END:VEVENT',
         ]
     linhas.append('END:VCALENDAR')

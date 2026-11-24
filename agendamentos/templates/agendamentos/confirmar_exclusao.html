@@ -18,6 +18,7 @@
       <dt>Professor</dt><dd>{{ agendamento.professor }}</dd>
       <dt>Turma</dt><dd>{{ agendamento.turma }} · {{ agendamento.get_segmento_display }}</dd>
       <dt>Aula</dt><dd>{{ agendamento.aula }}</dd>
+      {% if agendamento.observacao %}<dt>Observação</dt><dd>{{ agendamento.observacao }}</dd>{% endif %}
    </dl>
    {% if total_serie > 1 %}
    <label class="caixa-selecao mt">

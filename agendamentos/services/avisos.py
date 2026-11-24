@@ -48,7 +48,8 @@ def avisar_lembrete(dono, agendamentos):
     if PerfilUsuario.objects.filter(usuario=dono, receber_lembrete=False).exists():
         return False  # desligou o lembrete em Meu perfil
     dia = agendamentos[0].data
-    lista = '\n'.join(f'- {a.horario} — {a.ambiente.nome} ({a.turma}, {a.aula})' for a in agendamentos)
+    lista = '\n'.join(f'- {a.horario} — {a.ambiente.nome} ({a.turma}, {a.aula})'
+                      + (f'\n  Observação: {a.observacao}' if a.observacao else '') for a in agendamentos)
     endereco = link(reverse('home'))
     return enviar_agora(
         f'Lembrete: suas reservas de {dia:%d/%m}',

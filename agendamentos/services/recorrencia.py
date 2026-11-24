@@ -96,6 +96,7 @@ def criar_agendamentos(dados, usuario, ignorar_conflitos=False):
             professor=professor,
             turma=dados['turma'],
             aula=dados['aula'],
+            observacao=dados.get('observacao', ''),
             recorrencia=dados['recorrencia'],
             serie=serie,
         )

@@ -65,6 +65,8 @@ def _aplicar_filtros(request, queryset):
         'ambiente': request.GET.get('ambiente_filtro', '').strip(),
         'segmento': request.GET.get('segmento_filtro', '').strip(),
         'periodo': request.GET.get('periodo', '').strip(),
+        # Só a coordenação e o administrador veem observações de todos (filtro para deixar tudo pronto)
+        'observacao': request.GET.get('obs', '') == '1' and pode_ver_todos(request.user),
     }
 
     if filtros['busca']:
@@ -75,6 +77,7 @@ def _aplicar_filtros(request, queryset):
             Q(turma__nome__icontains=filtros['busca'])
             | Q(turma__segmento__nome__icontains=filtros['busca'])
             | Q(aula__icontains=filtros['busca'])
+            | Q(observacao__icontains=filtros['busca'])
             | Q(professor__icontains=filtros['busca'])
             | Q(ambiente__in=ambientes)
             | Q(horario__turno__in=turnos)
@@ -102,6 +105,9 @@ def _aplicar_filtros(request, queryset):
         queryset = queryset.filter(turma__segmento_id=filtros['segmento'])
     else:
         filtros['segmento'] = ''
+
+    if filtros['observacao']:
+        queryset = queryset.exclude(observacao='')
 
     # Período: semana = de hoje até 6 dias à frente; mês = o mês atual inteiro
     hoje = timezone.localdate()
@@ -177,7 +183,7 @@ def _voltar_seguro(request, padrao):
 
 # Parâmetros da lista que os links da página repetem (filtros, página e modo de exibição).
 # O resto (novo=1, repetir=...) abriria a janela de nova reserva de novo.
-PARAMETROS_DA_LISTA = ('busca', 'data_filtro', 'turno_filtro', 'ambiente_filtro', 'segmento_filtro', 'periodo',
+PARAMETROS_DA_LISTA = ('busca', 'data_filtro', 'turno_filtro', 'ambiente_filtro', 'segmento_filtro', 'periodo', 'obs',
                        'filtrar', 'todos', 'page', 'visao')
 
 

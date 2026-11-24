@@ -5,6 +5,7 @@
    <dt>Ambiente</dt><dd>{{ reserva.ambiente.nome }}</dd>
    <dt>Turma</dt><dd>{{ reserva.turma }} · {{ reserva.get_segmento_display }}</dd>
    <dt>Aula</dt><dd>{{ reserva.aula }}</dd>
+   {% if reserva.observacao %}<dt>Observação</dt><dd>{{ reserva.observacao }}</dd>{% endif %}
    <dt>Professor</dt><dd>{{ reserva.professor }}</dd>
    <dt>Criada em</dt><dd>{{ reserva.criado_em|date:"d/m/Y \à\s H:i" }}</dd>
 </dl>

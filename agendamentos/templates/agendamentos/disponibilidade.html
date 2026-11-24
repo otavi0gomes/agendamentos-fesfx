@@ -93,19 +93,21 @@
                            href="{% url 'editar_agendamento' celula.agendamento.pk %}?voltar={{ request.get_full_path|urlencode }}"
                            {# Arrastar: só a própria pessoa e o administrador (a coordenação não move reserva alheia sem querer) #}
                            {% if linha.em_andamento %}{% elif user.is_superuser or celula.agendamento.usuario_id == user.id %}draggable="true" data-mover="{% url 'editar_agendamento' celula.agendamento.pk %}?parcial=1"
-                           data-data="{{ data|date:'Y-m-d' }}" data-turma="{{ celula.agendamento.turma_id }}" data-aula="{{ celula.agendamento.aula }}"
+                           data-data="{{ data|date:'Y-m-d' }}" data-turma="{{ celula.agendamento.turma_id }}" data-aula="{{ celula.agendamento.aula }}" data-observacao="{{ celula.agendamento.observacao }}"
                            data-ambiente-atual="{{ celula.ambiente.pk }}" data-horario-atual="{{ linha.horario.pk }}"{% endif %}
                            title="Alterar esta reserva"
                            aria-label="Alterar reserva de {{ celula.agendamento.turma }}, {{ celula.ambiente.nome }}, {{ linha.horario }}">
                            <strong>{{ celula.agendamento.turma }}</strong>
                            {% if celula.agendamento.usuario_id == user.id %}Você{% else %}{{ celula.agendamento.professor }}{% endif %}
                            <span class="celula-aula">{{ celula.agendamento.aula }}</span>
+                           {% if celula.agendamento.observacao %}<span class="celula-aula celula-observacao" title="{{ celula.agendamento.observacao }}"><span class="sr-only">Observação: </span>{{ celula.agendamento.observacao }}</span>{% endif %}
                         </a>
                         {% elif pode_ver_todos or celula.agendamento.usuario_id == user.id %}
                         <div class="celula-ocupada{% if celula.agendamento.usuario_id == user.id %} celula-minha{% endif %}">
                            <strong>{{ celula.agendamento.turma }}</strong>
                            {% if celula.agendamento.usuario_id == user.id %}Você{% else %}{{ celula.agendamento.professor }}{% endif %}
                            <span class="celula-aula">{{ celula.agendamento.aula }}</span>
+                           {% if celula.agendamento.observacao %}<span class="celula-aula celula-observacao" title="{{ celula.agendamento.observacao }}"><span class="sr-only">Observação: </span>{{ celula.agendamento.observacao }}</span>{% endif %}
                         </div>
                         {% else %}
                         {# Reserva de outra pessoa: o professor só fica sabendo que o horário está ocupado #}

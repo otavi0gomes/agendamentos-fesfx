@@ -62,6 +62,8 @@ class PontaAPontaTests(StaticLiveServerTestCase):
         cls._playwright.stop()
 
     def setUp(self):
+        from django.core.cache import cache
+        cache.clear()  # "Desfazer" e bloqueio de login de um teste não passam para o seguinte
         self.lab = Ambiente.objects.get(codigo='LAB_INFO')
         self.manha_1 = Horario.objects.get(inicio=time(7, 0))
         self.manha_2 = Horario.objects.get(inicio=time(7, 50))
@@ -79,7 +81,9 @@ class PontaAPontaTests(StaticLiveServerTestCase):
     def abrir(self, usuario=None, tela=COMPUTADOR):
         """Uma aba nova; com usuário, já entra com a sessão dele (sem digitar senha)"""
         self.contexto = self.navegador.new_context(viewport=tela, locale='pt-BR', has_touch=tela is CELULAR)
-        self.contexto.set_default_timeout(8000)
+        # 15 s: na primeira rodada depois de mudar o código, o Python recompila e o servidor de teste fica lento
+        self.contexto.set_default_timeout(15000)
+        expect.set_options(timeout=15000)
         if usuario:
             cliente = Client()
             cliente.force_login(usuario)
@@ -90,6 +94,13 @@ class PontaAPontaTests(StaticLiveServerTestCase):
         pagina.clock.install(time=timezone.localtime().replace(tzinfo=None))
         # Sem o passeio de boas-vindas por cima da página
         pagina.add_init_script("try { localStorage.setItem('tour-visto', '1'); } catch (e) {}")
+        # As mensagens de sucesso somem sozinhas em 6 s; com o computador carregado o teste podia chegar
+        # depois disso. Aqui elas ficam paradas (folha construída: a CSP do site não deixa escrever <style>)
+        pagina.add_init_script("""document.addEventListener('DOMContentLoaded', function () {
+            var parar = new CSSStyleSheet();
+            parar.replaceSync('.mensagem-tempo { animation-play-state: paused !important; }');
+            document.adoptedStyleSheets = document.adoptedStyleSheets.concat([parar]);
+        });""")
         self.erros = []
         pagina.on('pageerror', lambda erro: self.erros.append(str(erro)))
         return pagina
@@ -147,7 +158,12 @@ class PontaAPontaTests(StaticLiveServerTestCase):
         self.assertFalse(Agendamento.objects.filter(pk=reserva.pk).exists())
         with pagina.expect_navigation():  # o "Desfazer" envia um formulário e a página recarrega
             desfazer.click()
-        expect(pagina.locator('.mensagem', has_text='Reserva restaurada')).to_be_visible()
+        try:
+            expect(pagina.locator('.mensagem', has_text='Reserva restaurada')).to_be_visible()
+        except AssertionError:
+            # Diagnóstico: o que estava na tela e no banco quando falhou
+            raise AssertionError(f'url={pagina.url} mensagens={pagina.locator(".mensagem").all_inner_texts()} '
+                                 f'reserva voltou={Agendamento.objects.filter(pk=reserva.pk).exists()}')
         self.assertTrue(Agendamento.objects.filter(pk=reserva.pk).exists())  # volta com o mesmo número
         self.assertEqual(self.erros, [])
 
@@ -303,5 +319,30 @@ class PontaAPontaTests(StaticLiveServerTestCase):
         self.assertFalse(Agendamento.objects.filter(pk=reserva.pk).exists())  # cancelada, com aviso ao professor
         self.ir(pagina, f'/disponibilidade/?data={self.dia.isoformat()}&ambiente={self.lab.pk}')
         expect(pagina.locator('.mensagem-fechado')).to_contain_text('indisponível')
+        self.assertEqual(self.erros, [])
+
+    # ----- Observação da reserva -----
+
+    def test_reserva_com_observacao_e_arrastar_na_agenda_mantem(self):
+        pagina = self.abrir(self.professor)
+        self.ir(pagina, f'/disponibilidade/?data={self.dia.isoformat()}')
+        pagina.click(f'a[data-reservar][data-ambiente="{self.lab.pk}"][data-horario="{self.manha_2.pk}"]')
+        janela = pagina.locator('#modal-novo.aberto')
+        janela.locator('select[name=turma]').select_option(str(self.turma.pk))
+        janela.locator('input[name=aula]').fill('Robótica')
+        janela.locator('textarea[name=observacao]').fill('Preciso do projetor')
+        janela.get_by_role('button', name='Confirmar reserva').click()
+        expect(pagina.locator('.mensagem', has_text='Reserva criada')).to_be_visible()
+        reserva = Agendamento.objects.get()
+        self.assertEqual(reserva.observacao, 'Preciso do projetor')
+        expect(pagina.locator('a.celula-minha .celula-observacao')).to_have_text('Observação: Preciso do projetor')
+        # Arrastar para outro horário: a observação não pode se perder
+        manha_3 = Horario.objects.get(inicio=time(8, 40))
+        pagina.once('dialog', lambda dialogo: dialogo.accept())
+        with pagina.expect_navigation():
+            pagina.locator('a.celula-minha').drag_to(
+                pagina.locator(f'a[data-reservar][data-ambiente="{self.lab.pk}"][data-horario="{manha_3.pk}"]'))
+        reserva.refresh_from_db()
+        self.assertEqual((reserva.horario, reserva.observacao), (manha_3, 'Preciso do projetor'))
         self.assertEqual(self.erros, [])
 

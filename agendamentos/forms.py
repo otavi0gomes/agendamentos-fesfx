@@ -218,11 +218,14 @@ class AgendamentoForm(forms.ModelForm):
    class Meta:
       model = Agendamento
       # recorrencia, quantidade e pular_fim_de_semana são tratados pelo serviço de criação
-      fields = ('data', 'ambiente', 'horario', 'turma', 'aula')
+      fields = ('data', 'ambiente', 'horario', 'turma', 'aula', 'observacao')
       widgets = {
          'data': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
+         'observacao': forms.Textarea(attrs={'rows': 2, 'maxlength': 300,
+                                             'placeholder': 'Ex.: preciso do projetor; instalar o Scratch; fones para 30 alunos'}),
       }
-      labels = {'ambiente': 'Ambiente', 'turma': 'Turma', 'aula': 'Aula'}
+      labels = {'ambiente': 'Ambiente', 'turma': 'Turma', 'aula': 'Aula', 'observacao': 'Observação (opcional)'}
+      help_texts = {'observacao': 'O que você vai precisar. A coordenação vê para deixar tudo pronto.'}
       field_classes = {'ambiente': CampoEmMemoria, 'turma': CampoEmMemoria}
 
    def __init__(self, *args, usuario=None, **kwargs):
@@ -382,6 +385,10 @@ class AgendamentoForm(forms.ModelForm):
       for grupo in grupos:
          del grupo['chave']
       return grupos
+
+   def clean_observacao(self):
+      # Espaços e linhas em branco a mais não contam
+      return ' '.join((self.cleaned_data.get('observacao') or '').split())
 
    def clean_data(self):
       data = self.cleaned_data.get('data')
