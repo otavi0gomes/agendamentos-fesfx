@@ -1042,6 +1042,8 @@ a.card-hoje-livre:hover { transform: translateY(-1px); }
 .indicador-link:hover, .indicador-link:focus-visible { border-color: var(--cor-primaria); transform: translateY(-1px); }
 
 .busca-reservas { display: grid; gap: .65rem; }
+/* Celular: com a lista vazia e sem filtro, a busca só ocupava a tela */
+@media (max-width: 640px) { .busca-reservas.busca-sem-lista { display: none; } }
 .busca-linha { display: flex; gap: .5rem; }
 .busca-linha input[type=search] { flex: 1; min-width: 0; }
 .filtros-rapidos { display: flex; flex-wrap: wrap; gap: .4rem; }

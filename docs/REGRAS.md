@@ -179,7 +179,8 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
    - os horários têm pelo menos 40 px de altura, para o dedo;
    - o botão "+ Nova reserva" do topo some, porque o "+" da barra de baixo faz o mesmo;
    - a troca Cards / Lista só aparece para quem está na Lista (para poder voltar aos Cards);
-   - o rodapé fica menor.
+   - o rodapé fica menor;
+   - a busca some quando a lista está vazia e não há filtro (com reservas só no passado, ela ocupava a tela à toa; as antigas ficam no Histórico).
 
 ### "Avise-me se liberar"
 

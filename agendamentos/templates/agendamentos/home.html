@@ -143,7 +143,8 @@
 
 {# Busca: só para quem já tem alguma reserva (com a lista vazia não há o que buscar) #}
 {% if tem_reservas or filtros_ativos %}
-<form method="get" class="cartao mt busca-reservas" data-filtro-automatico aria-label="Buscar e filtrar reservas">
+{# No celular, a busca some com a lista vazia e sem filtro (CSS: .busca-sem-lista) #}
+<form method="get" class="cartao mt busca-reservas{% if not agendamentos.paginator.count and not filtros_ativos %} busca-sem-lista{% endif %}" data-filtro-automatico aria-label="Buscar e filtrar reservas">
    {% for chave, valor in parametros_lista %}<input type="hidden" name="{{ chave }}" value="{{ valor }}">{% endfor %}
    {% if filtros.periodo %}<input type="hidden" name="periodo" value="{{ filtros.periodo }}">{% endif %}
    <div class="busca-linha">

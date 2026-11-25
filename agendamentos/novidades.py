@@ -202,6 +202,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.69.2-alfa', '25/11/2026', 'Reservas no celular: a busca some quando não há reservas para mostrar.'),
     ('0.69.1-alfa', '25/11/2026', 'Reservas: a lista vazia diz certo de quem são as reservas e leva à Agenda; o próximo horário livre do card Hoje tem contorno.'),
     ('0.69.0-alfa', '25/11/2026', 'Nova reserva: horários livres e ocupados mais claros (com o motivo), turma num campo de busca único, duas colunas e o resumo com o que falta.'),
     ('0.68.1-alfa', '25/11/2026', 'Nova reserva: a ajuda do horário virou um ícone "?" que abre ao passar o mouse ou tocar.'),

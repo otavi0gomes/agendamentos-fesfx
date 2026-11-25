@@ -17,6 +17,11 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.69.2-alfa] - 2026-11-25
+
+### Alterado
+- **Reservas no celular:** a busca e os filtros rápidos somem quando a lista está vazia e não há filtro ativo. Com reservas só no passado, ela aparecia e ocupava a tela à toa (as antigas ficam no Histórico). No computador nada muda.
+
 ## [0.69.1-alfa] - 2026-11-25
 
 ### Corrigido

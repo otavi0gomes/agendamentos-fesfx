@@ -257,3 +257,18 @@ class ListaVaziaTest(BaseTestCase):
         resposta = self.client.get(reverse('home'), {'busca': 'nada-assim'})
         self.assertContains(resposta, 'Nada corresponde aos filtros')
         self.assertContains(resposta, 'Limpar filtros')
+
+
+class BuscaNoCelularTest(BaseTestCase):
+    """No celular a busca some com a lista vazia e sem filtro (a classe busca-sem-lista, escondida pelo CSS)"""
+
+    def test_so_reservas_passadas_marca_a_busca(self):
+        self.criar_agendamento(data=self.hoje - timedelta(days=3))
+        self.entrar(self.professor)
+        self.assertContains(self.client.get(reverse('home')), 'busca-reservas busca-sem-lista')
+
+    def test_com_reserva_futura_ou_filtro_a_busca_fica(self):
+        self.criar_agendamento()
+        self.entrar(self.professor)
+        self.assertNotContains(self.client.get(reverse('home')), 'busca-sem-lista')
+        self.assertNotContains(self.client.get(reverse('home'), {'busca': 'nada-assim'}), 'busca-sem-lista')
