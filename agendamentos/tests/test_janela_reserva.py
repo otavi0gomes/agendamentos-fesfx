@@ -61,3 +61,11 @@ class FormularioDaJanelaTest(BaseTestCase):
         html = self.client.get(reverse('home')).content.decode()
         janela = html[html.index('data-form-agendamento'):]
         self.assertLess(janela.index('name="para"'), janela.index('name="data"'))
+
+
+class DicaDoHorarioTest(BaseTestCase):
+    def test_ajuda_dos_horarios_fica_num_icone(self):
+        self.entrar(self.professor)
+        html = self.client.get(reverse('home')).content.decode()
+        self.assertIn('aria-describedby="dica-horarios"', html)
+        self.assertRegex(html, r'role="tooltip" id="dica-horarios">Toque em mais de um horário')

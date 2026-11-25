@@ -191,6 +191,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.68.1-alfa', '25/11/2026', 'Nova reserva: a ajuda do horário virou um ícone "?" que abre ao passar o mouse ou tocar.'),
     ('0.68.0-alfa', '25/11/2026', 'Nova reserva mais rápida: botão de confirmar sempre à vista, resumo, atalhos de data, turmas mais usadas primeiro e tela cheia no celular.'),
     ('0.67.0-alfa', '24/11/2026', 'Observação na reserva (o que você vai precisar), filtro "Com observação" e o Desfazer mais confiável.'),
     ('0.66.0-alfa', '24/11/2026', 'QR da porta abre os horários do ambiente sem precisar entrar.'),

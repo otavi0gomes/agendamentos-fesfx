@@ -80,7 +80,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 1. O botão de confirmar fica sempre à vista, no rodapé da janela; só o meio rola. No celular a janela ocupa a tela inteira.
 2. Acima do botão, um **resumo** do que vai ser reservado, que muda enquanto a pessoa preenche: "Quarta, 25/11 · 08:40 e 09:50 · Anfiteatro · Turma 64".
 3. **Data:** botões "Hoje", "Amanhã" (ou o próximo dia de aula, se amanhã a escola fecha) e "+1 semana" (o mesmo dia da semana seguinte), e o dia da semana escrito ao lado. Os botões respeitam o limite de dias à frente.
-4. **Horários:** dá para tocar em mais de um para reservar vários no mesmo dia; uma linha de ajuda avisa isso. No celular os botões de horário têm 44 px de altura.
+4. **Horários:** dá para tocar em mais de um para reservar vários no mesmo dia; o ícone "?" ao lado de "Horário" avisa isso (abre ao passar o mouse ou ao tocar). No celular os botões de horário têm 44 px de altura.
 5. **Turma:** as 5 turmas que a pessoa mais usou aparecem primeiro, em "Suas mais usadas"; e um campo filtra a lista pelo que for digitado ("7" mostra 70 a 74). Continua valendo só as turmas do ano da data.
 6. **Administrador:** "Professor" (em nome de quem a reserva fica) é o primeiro campo; a repetição fica recolhida em "Repetir esta reserva" e abre sozinha quando já tem repetição escolhida.
 

@@ -17,6 +17,11 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.68.1-alfa] - 2026-11-25
+
+### Alterado
+- **Ajuda do horário** na nova reserva: em vez da linha de texto, um ícone "?" ao lado de "Horário" abre a dica ao passar o mouse ou ao tocar (o leitor de tela lê junto com o botão).
+
 ## [0.68.0-alfa] - 2026-11-25
 
 Sem migração.

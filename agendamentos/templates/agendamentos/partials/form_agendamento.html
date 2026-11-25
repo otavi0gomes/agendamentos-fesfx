@@ -67,8 +67,16 @@
    {% include 'agendamentos/partials/campo.html' with campo=form.ambiente %}
    {% if form.horarios_extras %}{% with id_extras=prefixo|default:""|add:"horarios-extras-iniciais" %}{{ form.extras_enviados|json_script:id_extras }}{% endwith %}{% endif %}
    <div class="campo{% if form.horario.errors %} com-erro{% endif %}">
-      <label for="{{ form.horario.id_for_label }}">{{ form.horario.label }}</label>
-      {% if form.horarios_extras %}<span class="campo-ajuda ajuda-horarios">Toque em mais de um horário para reservar vários no mesmo dia.</span>{% endif %}
+      <div class="rotulo-com-dica">
+         <label for="{{ form.horario.id_for_label }}">{{ form.horario.label }}</label>
+         {% if form.horarios_extras %}{% with id_dica=prefixo|default:""|add:"dica-horarios" %}
+         {# Dica: aparece ao passar o mouse e ao tocar (foco), sem JavaScript #}
+         <span class="dica">
+            <button type="button" class="dica-botao" aria-label="Ajuda sobre o horário" aria-describedby="{{ id_dica }}">?</button>
+            <span class="dica-texto ajuda-horarios" role="tooltip" id="{{ id_dica }}">Toque em mais de um horário para reservar vários no mesmo dia.</span>
+         </span>
+         {% endwith %}{% endif %}
+      </div>
       {{ form.horario }}
       {# Os horários do dia como botões (agendamento_form.js); a lista acima fica escondida e é ela que vai no envio #}
       <div class="chips-horarios" data-chips-horarios hidden></div>
