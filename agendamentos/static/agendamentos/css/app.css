@@ -1155,6 +1155,10 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
    overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
 }
 .seletor-abas::-webkit-scrollbar { display: none; }
+/* Ainda há abas fora da tela: a borda desse lado esmaece (base.js marca as classes) */
+.seletor-abas.tem-mais-direita { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent); }
+.seletor-abas.tem-mais-esquerda { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 3rem), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 3rem), transparent); }
+.seletor-abas.tem-mais-direita.tem-mais-esquerda { -webkit-mask-image: linear-gradient(to right, transparent, #000 3rem, #000 calc(100% - 3rem), transparent); mask-image: linear-gradient(to right, transparent, #000 3rem, #000 calc(100% - 3rem), transparent); }
 /* O bloco do título com as abas ocupa a linha toda e pode encolher (a barra rola em vez de alargar a página) */
 .cabecalho-pagina > div:has(> .seletor-abas) { flex: 1 1 100%; min-width: 0; }
 .seletor-abas .seletor-opcao {

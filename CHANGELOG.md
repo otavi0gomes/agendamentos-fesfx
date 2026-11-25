@@ -17,6 +17,11 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.69.3-alfa] - 2026-11-25
+
+### Corrigido
+- **Abas de Configurações em tela estreita**: ao abrir "Backup e administração", a aba "Segurança" ficava fora da tela, sem sinal de que existia (a barra rola de lado e não mostra barra de rolagem). Agora a aba atual fica no meio, com as vizinhas à vista, e a borda do lado que ainda tem abas esmaece.
+
 ## [0.69.2-alfa] - 2026-11-25
 
 ### Alterado

@@ -224,16 +224,28 @@
       barra.addEventListener('animationend', function () { fecharMensagem(barra.closest('.mensagem')); });
    });
 
-   // ----- Abas que rolam de lado (Configurações no celular): a aba atual já aparece à vista -----
+   // ----- Abas que rolam de lado (Configurações em tela estreita) -----
+   // A aba atual fica no meio (as vizinhas aparecem) e a borda do lado que ainda tem abas esmaece,
+   // para ninguém achar que a última aba sumiu.
+   function marcarSobra(barra) {
+      var sobra = barra.scrollWidth - barra.clientWidth;
+      barra.classList.toggle('tem-mais-direita', sobra > 1 && barra.scrollLeft < sobra - 1);
+      barra.classList.toggle('tem-mais-esquerda', sobra > 1 && barra.scrollLeft > 1);
+   }
    function mostrarAbaAtual() {
       document.querySelectorAll('.seletor-abas').forEach(function (barra) {
          var ativa = barra.querySelector('.ativo');
-         if (!ativa || barra.scrollWidth <= barra.clientWidth) return;
-         var a = ativa.getBoundingClientRect(), b = barra.getBoundingClientRect();
-         if (a.right > b.right) barra.scrollLeft += a.right - b.right + 16;
-         else if (a.left < b.left) barra.scrollLeft -= b.left - a.left + 16;
+         if (ativa && barra.scrollWidth > barra.clientWidth) {
+            var a = ativa.getBoundingClientRect(), b = barra.getBoundingClientRect();
+            barra.scrollLeft += (a.left + a.width / 2) - (b.left + b.width / 2);
+         }
+         marcarSobra(barra);
       });
    }
+   document.querySelectorAll('.seletor-abas').forEach(function (barra) {
+      barra.addEventListener('scroll', function () { marcarSobra(barra); }, { passive: true });
+   });
+   window.addEventListener('resize', mostrarAbaAtual);
    mostrarAbaAtual();
    // A fonte carrega depois e alarga os textos: confere de novo
    if (document.fonts && document.fonts.ready) document.fonts.ready.then(mostrarAbaAtual);

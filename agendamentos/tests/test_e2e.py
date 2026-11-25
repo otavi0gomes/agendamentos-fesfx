@@ -5,6 +5,7 @@ computador. Sem o Playwright ou sem navegador, ficam de fora, como os testes de 
 Ninguém digita senha: a sessão é criada direto no banco de teste e entregue ao navegador.
 """
 import os
+import re
 from datetime import time, timedelta
 from unittest import SkipTest
 
@@ -450,4 +451,19 @@ class PontaAPontaTests(StaticLiveServerTestCase):
         expect(janela.locator('select[name=recorrencia]')).to_be_visible()
         janela.locator('select[name=para]').select_option(str(self.professor.pk))
         expect(janela.locator('[data-resumo-reserva]')).to_contain_text('para Ana')
+        self.assertEqual(self.erros, [])
+
+    # ----- Configurações -----
+
+    def test_abas_das_configuracoes_em_tela_estreita_mostram_a_vizinha(self):
+        admin = User.objects.create_superuser('adm4@example.com', 'adm4@example.com', None, first_name='Adm')
+        pagina = self.abrir(admin, tela={'width': 760, 'height': 800})
+        self.ir(pagina, '/configuracoes/backup/')
+        barra = pagina.locator('.seletor-abas')
+        # A aba atual fica no meio: "Segurança", ao lado, aparece pelo menos em parte
+        caixa_barra = barra.bounding_box()
+        seguranca = barra.get_by_role('link', name='Segurança').bounding_box()
+        self.assertLess(seguranca['x'], caixa_barra['x'] + caixa_barra['width'] - 20)
+        # E a borda do lado que ainda tem abas esmaece
+        expect(barra).to_have_class(re.compile('tem-mais'))
         self.assertEqual(self.erros, [])
