@@ -73,13 +73,18 @@
          {# Dica: aparece ao passar o mouse e ao tocar (foco), sem JavaScript #}
          <span class="dica">
             <button type="button" class="dica-botao" aria-label="Ajuda sobre o horário" aria-describedby="{{ id_dica }}">?</button>
-            <span class="dica-texto ajuda-horarios" role="tooltip" id="{{ id_dica }}">Toque em mais de um horário para reservar vários no mesmo dia.</span>
+            <span class="dica-texto ajuda-horarios" role="tooltip" id="{{ id_dica }}">Toque em mais de um horário (por exemplo, duas aulas seguidas) para reservar vários no mesmo dia. Toque num horário cinza para saber por que ele não está livre.</span>
          </span>
          {% endwith %}{% endif %}
+         {# Legenda das cores dos botões de horário (só faz sentido com eles: agendamento_form.js mostra) #}
+         <span class="legenda-horarios" data-legenda-horarios hidden aria-hidden="true">
+            <span class="legenda-livre">Livre</span><span class="legenda-escolhido">Escolhido</span><span class="legenda-ocupado">Ocupado</span>
+         </span>
       </div>
       {{ form.horario }}
       {# Os horários do dia como botões (agendamento_form.js); a lista acima fica escondida e é ela que vai no envio #}
       <div class="chips-horarios" data-chips-horarios hidden></div>
+      <p class="motivo-horario" data-motivo-horario aria-live="polite" hidden></p>
       <span class="campo-ajuda" data-sem-horarios hidden>Não há mais horários livres hoje. Escolha outra data.</span>
       {% if form.horarios_extras %}
       {# Linhas extras criadas pelo botão "+ Adicionar horário" #}
@@ -88,16 +93,24 @@
       {% endif %}
       {% for erro in form.horario.errors %}<span class="campo-erro">{{ erro }}</span>{% endfor %}
    </div>
+   {# Coluna da direita, ao lado dos horários: Turma e Aula, uma sob a outra #}
+   <div class="coluna-detalhes">
    <div class="campo{% if form.turma.errors %} com-erro{% endif %}">
       {# O segmento ao lado do rótulo acompanha a turma escolhida #}
       <label for="{{ form.turma.id_for_label }}">{{ form.turma.label }}
          <span class="etiqueta etiqueta-turno" data-segmento-escolhido aria-live="polite" hidden></span></label>
-      <input type="search" class="filtro-turma" data-filtro-turma hidden autocomplete="off" enterkeyhint="done"
-             placeholder="Digite para filtrar (ex.: 7)" aria-label="Filtrar a lista de turmas">
+      {# Busca de turma (agendamento_form.js liga e esconde o select, que continua sendo o que vai no envio) #}
+      <div class="combo-turma" data-combo-turma hidden>
+         <input type="text" role="combobox" id="{{ prefixo }}{{ form.turma.id_for_label }}-busca" class="combo-entrada"
+                aria-autocomplete="list" aria-expanded="false" aria-controls="{{ prefixo }}{{ form.turma.id_for_label }}-lista"
+                autocomplete="off" enterkeyhint="done" placeholder="Digite ou escolha (ex.: 7)">
+         <ul role="listbox" id="{{ prefixo }}{{ form.turma.id_for_label }}-lista" class="combo-lista" aria-label="Turmas" hidden></ul>
+      </div>
       {{ form.turma }}
       {% for erro in form.turma.errors %}<span class="campo-erro">{{ erro }}</span>{% endfor %}
    </div>
-   {% include 'agendamentos/partials/campo.html' with campo=form.aula largo=True %}
+   {% include 'agendamentos/partials/campo.html' with campo=form.aula %}
+   </div>
    {% include 'agendamentos/partials/campo.html' with campo=form.observacao largo=True %}
 
    {% if not form.para %}

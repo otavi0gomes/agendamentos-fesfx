@@ -15,6 +15,7 @@ from ..forms import AgendamentoForm
 from ..ocupacao import guardados, ocupados as reservados
 from ..models import Agendamento, Ambiente, DiaSemAula, Horario
 
+from ..permissoes import pode_ver_todos
 from .comum import _criar, _parse_data
 
 
@@ -159,6 +160,20 @@ def api_horarios_ocupados(request):
     ignorar = request.GET.get('ignorar', '')
     # Ocupado: já tem reserva ou está guardado para a lista de espera
     excluir = [int(ignorar)] if ignorar.isdigit() else ()
-    ocupados = {h for (_d, _a, h) in reservados([data], [ambiente.pk], excluir=excluir)}
-    ocupados |= {h for (_d, _a, h) in guardados([data], [ambiente.pk], request.user)}
-    return JsonResponse({'ocupados': sorted(ocupados)})
+    reservas = {h for (_d, _a, h) in reservados([data], [ambiente.pk], excluir=excluir)}
+    na_espera = {h for (_d, _a, h) in guardados([data], [ambiente.pk], request.user)} - reservas
+    # Motivo de cada horário que não dá para escolher (mostrado ao tocar nele).
+    # Quem reservou segue a regra de sempre: o professor vê o nome só nas próprias reservas.
+    motivos = {h: 'guardado para a lista de espera' for h in na_espera}
+    ve_todos = pode_ver_todos(request.user)
+    donos = (Agendamento.objects.filter(data=data, ambiente=ambiente, horario_id__in=reservas)
+             .exclude(pk__in=excluir).values_list('horario_id', 'usuario_id', 'professor'))
+    for horario_id, usuario_id, professor in donos:
+        if usuario_id == request.user.pk:
+            motivos[horario_id] = 'sua reserva'
+        elif ve_todos and professor:
+            motivos[horario_id] = f'reservado por {professor}'
+        else:
+            motivos[horario_id] = 'reservado'
+    return JsonResponse({'ocupados': sorted(reservas | na_espera),
+                         'motivos': {str(h): texto for h, texto in motivos.items()}})

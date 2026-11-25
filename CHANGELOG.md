@@ -17,6 +17,19 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.69.0-alfa] - 2026-11-25
+
+Sem migração.
+
+### Alterado
+- **Horários** na nova reserva: livre com borda sólida verde, escolhido azul, ocupado cinza riscado e com listras, já passou cinza; legenda curta ao lado de "Horário".
+- **Motivo do horário indisponível**: tocar (ou passar o mouse) mostra por quê, embaixo dos horários: "já passou", "sua reserva", "reservado", "guardado para a lista de espera" ou o bloqueio do ambiente. A coordenação e o administrador veem quem reservou; o professor continua vendo só "reservado" nas reservas dos colegas. A API `api/horarios-ocupados` passa a mandar `motivos`.
+- **Turma** num campo de busca único (combobox): abre a lista ao tocar, filtra ao digitar, setas e Enter escolhem, Esc fecha. O `<select>` continua no formulário (escondido) e é o que vai no envio; sem JavaScript, aparece como antes.
+- **Disposição em duas colunas**: Data e Ambiente em cima; Horários à esquerda e Turma e Aula à direita.
+- **Aula** com exemplo no campo ("Ex.: Matemática, Reunião pedagógica").
+- **Resumo do rodapé** em etiquetas e com o que falta ("Falta: turma e aula"). O botão de confirmar continua ligado: o servidor mostra o erro em cada campo.
+- Dia da semana ao lado da data com mais contraste.
+
 ## [0.68.1-alfa] - 2026-11-25
 
 ### Alterado

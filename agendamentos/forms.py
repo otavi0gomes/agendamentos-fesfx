@@ -221,6 +221,7 @@ class AgendamentoForm(forms.ModelForm):
       fields = ('data', 'ambiente', 'horario', 'turma', 'aula', 'observacao')
       widgets = {
          'data': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
+         'aula': forms.TextInput(attrs={'placeholder': 'Ex.: Matemática, Reunião pedagógica'}),
          'observacao': forms.Textarea(attrs={'rows': 2, 'maxlength': 300,
                                              'placeholder': 'Ex.: preciso do projetor; instalar o Scratch; fones para 30 alunos'}),
       }

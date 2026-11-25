@@ -78,11 +78,17 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 ### Janela de nova reserva
 
 1. O botão de confirmar fica sempre à vista, no rodapé da janela; só o meio rola. No celular a janela ocupa a tela inteira.
-2. Acima do botão, um **resumo** do que vai ser reservado, que muda enquanto a pessoa preenche: "Quarta, 25/11 · 08:40 e 09:50 · Anfiteatro · Turma 64".
+2. Acima do botão, um **resumo** do que vai ser reservado, em etiquetas que mudam enquanto a pessoa preenche: "Quarta, 25/11", "08:40 e 09:50", "Anfiteatro", "Turma 64". Enquanto falta algo obrigatório, o resumo diz o quê ("Falta: turma e aula"). O botão de confirmar **não** fica desligado: ao confirmar com algo faltando, o servidor mostra o erro em cada campo (botão desligado não explica por quê, e o leitor de tela pula).
 3. **Data:** botões "Hoje", "Amanhã" (ou o próximo dia de aula, se amanhã a escola fecha) e "+1 semana" (o mesmo dia da semana seguinte), e o dia da semana escrito ao lado. Os botões respeitam o limite de dias à frente.
-4. **Horários:** dá para tocar em mais de um para reservar vários no mesmo dia; o ícone "?" ao lado de "Horário" avisa isso (abre ao passar o mouse ou ao tocar). No celular os botões de horário têm 44 px de altura.
-5. **Turma:** as 5 turmas que a pessoa mais usou aparecem primeiro, em "Suas mais usadas"; e um campo filtra a lista pelo que for digitado ("7" mostra 70 a 74). Continua valendo só as turmas do ano da data.
-6. **Administrador:** "Professor" (em nome de quem a reserva fica) é o primeiro campo; a repetição fica recolhida em "Repetir esta reserva" e abre sozinha quando já tem repetição escolhida.
+4. **Horários:**
+   - livre: borda sólida verde; escolhido: azul cheio; ocupado: cinza, riscado e com listras; já passou: cinza. Uma legenda curta ao lado de "Horário" explica as cores.
+   - tocar (ou passar o mouse) num horário que não dá para escolher mostra o motivo, abaixo dos horários: "já passou", "guardado para a lista de espera", o motivo do bloqueio do ambiente, ou quem reservou. Quem reservou segue a regra de sempre: a coordenação e o administrador veem o nome; o professor vê "sua reserva" nas próprias e só "reservado" nas dos colegas.
+   - dá para tocar em mais de um (por exemplo, duas aulas seguidas) para reservar vários no mesmo dia; o ícone "?" ao lado de "Horário" avisa isso (abre ao passar o mouse ou ao tocar).
+   - no celular os botões de horário têm 44 px de altura.
+5. **Turma:** um campo só, de busca: ao tocar abre a lista, ao digitar filtra (sem acento nem maiúscula; "7" mostra 70 a 74), e dá para escolher com as setas e Enter. As 5 turmas que a pessoa mais usou aparecem primeiro, em "Suas mais usadas". Continua valendo só as turmas do ano da data.
+6. **Aula:** o campo traz exemplos ("Ex.: Matemática, Reunião pedagógica"); continua texto livre, porque também serve para eventos e reuniões.
+7. **Disposição:** em cima, Data e Ambiente; embaixo, à esquerda os Horários e à direita Turma e Aula, uma sob a outra; depois Observação e "Repetir esta reserva". No celular, tudo numa coluna, nessa ordem.
+8. **Administrador:** "Professor" (em nome de quem a reserva fica) é o primeiro campo; a repetição fica recolhida em "Repetir esta reserva" e abre sozinha quando já tem repetição escolhida.
 
 ### Página Agenda
 

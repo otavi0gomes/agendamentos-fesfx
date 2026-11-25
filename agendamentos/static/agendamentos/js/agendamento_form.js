@@ -45,7 +45,10 @@
       var urlOcupados = form.dataset.urlOcupados;
       var ignorar = form.dataset.ignorar || '';
       var ocupados = [];
+      var motivos = {};       // horário -> por que não dá para escolher ("sua reserva", "reservado por Ana"...)
+      var bloqueio = '';      // motivo do ambiente bloqueado no dia (vale para todos os horários)
       var pedidoAtual = 0;
+      var linhaMotivo = form.querySelector('[data-motivo-horario]');
 
       var caixaExtras = form.querySelector('[data-horarios-extras]');
       var botaoAdicionar = form.querySelector('[data-adicionar-horario]');
@@ -125,6 +128,8 @@
       if (chips) {
          chips.hidden = false;
          form.classList.add('com-chips');
+         var legenda = form.querySelector('[data-legenda-horarios]');
+         if (legenda) legenda.hidden = false;
          form.addEventListener('reset', function () { escolhaManual = false; });
       }
       function desenharChips() {
@@ -146,16 +151,29 @@
                botao.textContent = item.rotulo.slice(0, 5);
                var ocupado = ocupados.indexOf(item.id) !== -1;
                var passou = encerrado(item);
-               botao.disabled = ocupado || passou;
-               if (ocupado) botao.classList.add('chip-ocupado');
-               botao.title = item.rotulo + (passou ? ' (encerrado)' : ocupado ? ' (reservado)' : '');
+               var motivo = passou ? 'já passou' : ocupado ? (bloqueio || motivos[id] || 'reservado') : '';
+               // aria-disabled (e não disabled): continua recebendo o toque e o foco para dizer o motivo
+               if (motivo) {
+                  botao.setAttribute('aria-disabled', 'true');
+                  botao.classList.add(ocupado ? 'chip-ocupado' : 'chip-passou');
+               }
+               botao.title = item.rotulo + (motivo ? ' (' + motivo + ')' : '');
                botao.setAttribute('aria-label', botao.title);
                botao.setAttribute('aria-pressed', marcados.indexOf(id) !== -1 ? 'true' : 'false');
-               botao.addEventListener('click', function () { escolherChip(id); });
+               botao.addEventListener('click', function () {
+                  if (motivo) { mostrarMotivo(item.rotulo.slice(0, 5) + ': ' + motivo); return; }
+                  mostrarMotivo('');
+                  escolherChip(id);
+               });
                linha.appendChild(botao);
             });
             chips.appendChild(linha);
          });
+      }
+      function mostrarMotivo(texto) {
+         if (!linhaMotivo) return;
+         linhaMotivo.textContent = texto ? texto.charAt(0).toUpperCase() + texto.slice(1) + '.' : '';
+         linhaMotivo.hidden = !texto;
       }
       function escolherChip(id) {
          var marcados = selects().map(function (s) { return s.value; });
@@ -254,9 +272,12 @@
             .then(function (dados) {
                if (pedido !== pedidoAtual) return; // chegou uma resposta mais nova
                ocupados = dados.ocupados || [];
+               motivos = dados.motivos || {};
+               bloqueio = dados.bloqueado || '';
+               mostrarMotivo('');
                desenharHorarios();
             })
-            .catch(function () { ocupados = []; desenharHorarios(); });
+            .catch(function () { ocupados = []; motivos = {}; bloqueio = ''; desenharHorarios(); });
       }
 
       horario.addEventListener('change', desenharHorarios);
@@ -276,7 +297,7 @@
          campo.focus();
       });
 
-      // Turma: linha suave entre os segmentos e o segmento da escolhida ao lado do rótulo
+      // ----- Turma: um campo só de busca (combobox); o <select> escondido é o que vai no envio -----
       var turma = form.querySelector('[name=turma]');
       var dadosTurmas = document.getElementById(form.dataset.turmas || 'turmas-dados');
       var indicadorSegmento = form.querySelector('[data-segmento-escolhido]');
@@ -290,53 +311,46 @@
          var vazia = turma.querySelector('option[value=""]');
          var dadosRecentes = document.getElementById(form.dataset.recentes || (form.dataset.turmas ? form.dataset.turmas.replace('turmas-dados', 'turmas-recentes') : 'turmas-recentes'));
          var recentes = dadosRecentes ? JSON.parse(dadosRecentes.textContent).map(String) : [];
-         var filtroTurma = form.querySelector('[data-filtro-turma]');
          var normalizar = function (texto) {
-            return String(texto).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+            return String(texto).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
          };
          // Só as turmas do ano letivo da data escolhida (a turma de 2026 não serve para uma data de 2027).
          // Sem turmas nesse ano, mostra todas: o servidor explica o erro se a pessoa escolher uma de outro ano.
-         var montarTurmas = function () {
-            var escolhida = turma.value;
+         // Com termo, só as que têm o texto (sem acento e sem maiúsculas: "7" mostra 70 a 74).
+         var blocosDeTurmas = function (termo) {
             var ano = data && /^\d{4}-/.test(data.value) ? parseInt(data.value.slice(0, 4), 10) : null;
             var grupos = segmentos.filter(function (grupo) { return !ano || !grupo.ano || grupo.ano === ano; });
             if (!grupos.length) grupos = segmentos;
-            // Filtro digitado: "7" mostra 70 a 74 (compara sem acento e sem maiúsculas)
-            var termo = filtroTurma ? normalizar(filtroTurma.value.trim()) : '';
             var passa = function (item) { return !termo || normalizar(item.rotulo).indexOf(termo) !== -1; };
-            // As mais usadas primeiro (só as que valem para o ano da data e passam no filtro)
             var visiveis = {};
             grupos.forEach(function (grupo) { grupo.turmas.forEach(function (item) { if (passa(item)) visiveis[item.id] = item; }); });
-            var maisUsadas = recentes.map(function (id) { return visiveis[id]; }).filter(Boolean);
             var blocos = [];
-            if (maisUsadas.length && !termo) blocos.push({ nome: 'Suas mais usadas', turmas: maisUsadas });
+            // As mais usadas primeiro (só as que valem para o ano da data); com filtro, não repete
+            var maisUsadas = recentes.map(function (id) { return visiveis[id]; }).filter(Boolean);
+            if (maisUsadas.length && !termo) blocos.push({ nome: 'Suas mais usadas', turmas: maisUsadas, recentes: true });
             grupos.forEach(function (grupo) {
                var itens = grupo.turmas.filter(passa);
                if (itens.length) blocos.push({ nome: grupo.nome, turmas: itens });
             });
+            return blocos;
+         };
+         // O <select> leva todas as turmas do ano (sem filtro e sem repetir as mais usadas)
+         var montarTurmas = function () {
+            var escolhida = turma.value;
             turma.innerHTML = '';
             if (vazia) turma.appendChild(vazia);
-            blocos.forEach(function (bloco) {
+            blocosDeTurmas('').filter(function (b) { return !b.recentes; }).forEach(function (bloco) {
                var grupoHtml = document.createElement('optgroup');
                grupoHtml.label = bloco.nome;
                bloco.turmas.forEach(function (item) {
                   // defaultSelected: o form.reset() (Cancelar, grade) volta para a turma que veio do servidor
-                  var padrao = String(item.id) === turmaDoServidor && bloco.nome !== 'Suas mais usadas';
+                  var padrao = String(item.id) === turmaDoServidor;
                   grupoHtml.appendChild(new Option(item.rotulo, item.id, padrao, padrao));
                });
                turma.appendChild(grupoHtml);
             });
-            if (!blocos.length && termo) {
-               var nada = new Option('Nenhuma turma com "' + filtroTurma.value.trim() + '"', '');
-               nada.disabled = true;
-               turma.appendChild(nada);
-            }
             turma.value = escolhida;
-            if (turma.value !== escolhida || (termo && !turma.value)) {
-               // A escolhida saiu da lista (outro ano ou filtro): com filtro, já marca a primeira que sobrou
-               var primeira = termo ? Array.prototype.find.call(turma.options, function (o) { return o.value && !o.disabled; }) : null;
-               turma.value = primeira ? primeira.value : '';
-            }
+            if (turma.value !== escolhida) turma.value = '';  // a escolhida era de outro ano
          };
          montarTurmas();
          var mostrarSegmento = function () {
@@ -347,13 +361,130 @@
             indicadorSegmento.className = 'etiqueta etiqueta-turno' + (grupo ? ' etiqueta-cor-' + grupo.cor : '');
          };
          turma.addEventListener('change', mostrarSegmento);
-         var refazerTurmas = function () { montarTurmas(); mostrarSegmento(); atualizarResumo(); };
-         if (filtroTurma) {
-            filtroTurma.hidden = false;
-            filtroTurma.addEventListener('input', refazerTurmas);
-            // Enter no filtro não envia o formulário: só fecha o teclado
-            filtroTurma.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); filtroTurma.blur(); } });
-            form.addEventListener('reset', function () { filtroTurma.value = ''; });
+
+         var combo = form.querySelector('[data-combo-turma]');
+         var entrada = combo && combo.querySelector('[role=combobox]');
+         var caixaLista = combo && combo.querySelector('[role=listbox]');
+         var termoTurma = '';
+         var ativa = -1;          // posição da opção destacada (setas)
+         var opcoesNaLista = [];  // [{valor, elemento}]
+         var textoDaEscolhida = function () {
+            var opcao = turma.selectedOptions[0];
+            return opcao && opcao.value ? opcao.textContent.trim() : '';
+         };
+         var destacar = function (posicao) {
+            opcoesNaLista.forEach(function (o) { o.elemento.classList.remove('ativa'); });
+            if (!opcoesNaLista.length || posicao < 0) { ativa = -1; entrada.removeAttribute('aria-activedescendant'); return; }
+            ativa = Math.min(posicao, opcoesNaLista.length - 1);
+            var el = opcoesNaLista[ativa].elemento;
+            el.classList.add('ativa');
+            entrada.setAttribute('aria-activedescendant', el.id);
+            if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
+         };
+         var desenharLista = function () {
+            caixaLista.innerHTML = '';
+            opcoesNaLista = [];
+            var n = 0;
+            blocosDeTurmas(normalizar(termoTurma.trim())).forEach(function (bloco) {
+               var titulo = document.createElement('li');
+               titulo.className = 'combo-grupo';
+               titulo.setAttribute('role', 'presentation');
+               titulo.textContent = bloco.nome;
+               caixaLista.appendChild(titulo);
+               bloco.turmas.forEach(function (item) {
+                  var li = document.createElement('li');
+                  var valor = String(item.id);
+                  li.setAttribute('role', 'option');
+                  li.id = entrada.id + '-opcao-' + (n++);
+                  li.dataset.valor = valor;
+                  li.textContent = item.rotulo;
+                  li.setAttribute('aria-selected', valor === turma.value ? 'true' : 'false');
+                  // mousedown: escolhe antes de o campo perder o foco
+                  li.addEventListener('mousedown', function (e) { e.preventDefault(); escolherTurma(valor); });
+                  caixaLista.appendChild(li);
+                  opcoesNaLista.push({ valor: valor, elemento: li });
+               });
+            });
+            if (!opcoesNaLista.length) {
+               var nada = document.createElement('li');
+               nada.className = 'combo-vazio';
+               nada.setAttribute('role', 'presentation');
+               nada.textContent = 'Nenhuma turma com "' + termoTurma.trim() + '"';
+               caixaLista.appendChild(nada);
+            }
+            var atual = opcoesNaLista.findIndex(function (o) { return o.valor === turma.value; });
+            destacar(termoTurma.trim() ? 0 : atual);
+         };
+         var abrirLista = function () {
+            if (!caixaLista.hidden) return;
+            desenharLista();
+            caixaLista.hidden = false;
+            entrada.setAttribute('aria-expanded', 'true');
+         };
+         var fecharLista = function () {
+            caixaLista.hidden = true;
+            entrada.setAttribute('aria-expanded', 'false');
+            entrada.removeAttribute('aria-activedescendant');
+         };
+         var escolherTurma = function (valor) {
+            turma.value = valor;
+            turma.dispatchEvent(new Event('change', { bubbles: true }));
+            termoTurma = '';
+            entrada.value = textoDaEscolhida();
+            fecharLista();
+         };
+         var refazerTurmas = function () {
+            montarTurmas();
+            mostrarSegmento();
+            if (entrada) {
+               termoTurma = '';
+               entrada.value = textoDaEscolhida();
+               if (!caixaLista.hidden) desenharLista();
+            }
+            atualizarResumo();
+         };
+         if (entrada && caixaLista) {
+            // Com JavaScript: some o <select>, e o rótulo passa a apontar para a busca
+            turma.hidden = true;
+            combo.hidden = false;
+            var rotuloTurma = form.querySelector('label[for="' + turma.id + '"]');
+            if (rotuloTurma) rotuloTurma.htmlFor = entrada.id;
+            entrada.value = textoDaEscolhida();
+            entrada.addEventListener('focus', function () { entrada.select(); abrirLista(); });
+            entrada.addEventListener('click', abrirLista);
+            entrada.addEventListener('input', function () {
+               termoTurma = entrada.value;
+               if (caixaLista.hidden) abrirLista(); else desenharLista();
+            });
+            entrada.addEventListener('keydown', function (e) {
+               if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                  e.preventDefault();
+                  if (caixaLista.hidden) { abrirLista(); return; }
+                  destacar(Math.max(0, ativa + (e.key === 'ArrowDown' ? 1 : -1)));
+               } else if (e.key === 'Enter') {
+                  // Enter escolhe a destacada; nunca envia o formulário daqui
+                  e.preventDefault();
+                  if (!caixaLista.hidden && ativa >= 0) escolherTurma(opcoesNaLista[ativa].valor);
+               } else if (e.key === 'Escape' && !caixaLista.hidden) {
+                  e.preventDefault();
+                  e.stopPropagation();  // fecha a lista, não a janela
+                  termoTurma = '';
+                  entrada.value = textoDaEscolhida();
+                  fecharLista();
+               }
+            });
+            entrada.addEventListener('blur', function () {
+               // Saiu digitando (Tab, toque fora): fica a destacada
+               if (termoTurma.trim() && ativa >= 0 && opcoesNaLista[ativa]) { escolherTurma(opcoesNaLista[ativa].valor); return; }
+               if (!entrada.value.trim() && turma.value) {
+                  // Apagou o texto: tira a turma
+                  turma.value = '';
+                  turma.dispatchEvent(new Event('change', { bubbles: true }));
+               }
+               termoTurma = '';
+               entrada.value = textoDaEscolhida();
+               fecharLista();
+            });
          }
          if (data) data.addEventListener('change', refazerTurmas);
          form.addEventListener('preencher-horarios', refazerTurmas);  // a Agenda preenche a data sem o evento "change"
@@ -450,9 +581,29 @@
          if (campoTurma && campoTurma.value && campoTurma.selectedOptions[0]) partes.push('Turma ' + campoTurma.selectedOptions[0].textContent.trim());
          var para = form.querySelector('[name=para]');
          if (para && para.selectedOptions[0] && para.dataset.voce !== para.value) partes.push('para ' + para.selectedOptions[0].textContent.trim());
-         resumo.textContent = partes.join(' · ');
-         resumo.hidden = !partes.length;
+         // O que ainda falta (o botão continua ligado: o servidor explica o erro em cada campo)
+         var falta = [];
+         if (!horas.length) falta.push('horário');
+         if (campoTurma && !campoTurma.value) falta.push('turma');
+         var campoAula = form.querySelector('[name=aula]');
+         if (campoAula && !campoAula.value.trim()) falta.push('aula');
+         resumo.innerHTML = '';
+         partes.forEach(function (texto) {
+            var item = document.createElement('span');
+            item.className = 'resumo-item';
+            item.textContent = texto;
+            resumo.appendChild(item);
+         });
+         if (falta.length) {
+            var aviso = document.createElement('span');
+            aviso.className = 'resumo-falta';
+            aviso.textContent = 'Falta: ' + (falta.length > 1 ? falta.slice(0, -1).join(', ') + ' e ' + falta[falta.length - 1] : falta[0]);
+            resumo.appendChild(aviso);
+         }
+         resumo.hidden = !partes.length && !falta.length;
       }
+      var campoAulaResumo = form.querySelector('[name=aula]');
+      if (campoAulaResumo) campoAulaResumo.addEventListener('input', atualizarResumo);
       var campoPara = form.querySelector('[name=para]');
       if (campoPara) { campoPara.dataset.voce = campoPara.value; campoPara.addEventListener('change', atualizarResumo); }
       form.addEventListener('change', function (evento) {

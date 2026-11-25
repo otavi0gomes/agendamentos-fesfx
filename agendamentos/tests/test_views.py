@@ -425,8 +425,9 @@ class DisponibilidadeTest(BaseTestCase):
         self.entrar(self.professor)
         url = reverse('api_horarios_ocupados')
         params = {'data': self.daqui_5.isoformat(), 'ambiente': self.lab.pk}
-        self.assertEqual(self.client.get(url, params).json(), {'ocupados': [self.manha_1.pk]})
-        self.assertEqual(self.client.get(url, {**params, 'ignorar': agendamento.pk}).json(), {'ocupados': []})
+        self.assertEqual(self.client.get(url, params).json(),
+                         {'ocupados': [self.manha_1.pk], 'motivos': {str(self.manha_1.pk): 'sua reserva'}})
+        self.assertEqual(self.client.get(url, {**params, 'ignorar': agendamento.pk}).json(), {'ocupados': [], 'motivos': {}})
         self.assertEqual(self.client.get(url, {'data': 'x'}).json(), {'ocupados': []})
 
 

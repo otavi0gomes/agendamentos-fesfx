@@ -7,6 +7,17 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-11-25b',
+        'titulo': 'Horários e turma mais claros na nova reserva',
+        'data': '25/11/2026',
+        'itens': [
+            ('todos', 'Os horários livres têm borda verde; os ocupados ficam cinza e riscados. Toque num horário cinza para saber por quê (já passou, sua reserva, reservado...).'),
+            ('todos', 'A turma virou um campo só: toque para ver a lista ou digite para procurar (por exemplo, "7"), e escolha com as setas e Enter.'),
+            ('todos', 'Turma e Aula ficam ao lado dos horários, e o resumo embaixo mostra o que ainda falta preencher.'),
+            ('coordenacao', 'Num horário ocupado, o toque mostra quem reservou.'),
+        ],
+    },
+    {
         'id': '2026-11-25',
         'titulo': 'Nova reserva mais rápida',
         'data': '25/11/2026',
@@ -191,6 +202,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.69.0-alfa', '25/11/2026', 'Nova reserva: horários livres e ocupados mais claros (com o motivo), turma num campo de busca único, duas colunas e o resumo com o que falta.'),
     ('0.68.1-alfa', '25/11/2026', 'Nova reserva: a ajuda do horário virou um ícone "?" que abre ao passar o mouse ou tocar.'),
     ('0.68.0-alfa', '25/11/2026', 'Nova reserva mais rápida: botão de confirmar sempre à vista, resumo, atalhos de data, turmas mais usadas primeiro e tela cheia no celular.'),
     ('0.67.0-alfa', '24/11/2026', 'Observação na reserva (o que você vai precisar), filtro "Com observação" e o Desfazer mais confiável.'),

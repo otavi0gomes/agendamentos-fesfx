@@ -41,7 +41,7 @@ class FormularioDaJanelaTest(BaseTestCase):
         self.entrar(self.professor)
         html = self.client.get(reverse('home')).content.decode()
         for marca in ('data-atalhos-data', 'data-atalho-data="hoje"', 'data-atalho-data="amanha"',
-                      'data-atalho-data="semana"', 'data-dia-semana', 'data-filtro-turma', 'ajuda-horarios',
+                      'data-atalho-data="semana"', 'data-dia-semana', 'data-combo-turma', 'ajuda-horarios',
                       'data-resumo-reserva'):
             self.assertIn(marca, html, marca)
         # Professor não cria séries: nem o bloco recolhido aparece
@@ -69,3 +69,30 @@ class DicaDoHorarioTest(BaseTestCase):
         html = self.client.get(reverse('home')).content.decode()
         self.assertIn('aria-describedby="dica-horarios"', html)
         self.assertRegex(html, r'role="tooltip" id="dica-horarios">Toque em mais de um horário')
+
+
+class MotivoDoHorarioTest(BaseTestCase):
+    """Por que o horário não está livre: quem reservou segue a regra de quem vê o quê"""
+
+    def motivos(self, usuario):
+        self.entrar(usuario)
+        resposta = self.client.get(reverse('api_horarios_ocupados'),
+                                   {'data': self.daqui_5.isoformat(), 'ambiente': self.lab.pk})
+        return resposta.json()['motivos']
+
+    def test_quem_ve_o_nome_de_quem_reservou(self):
+        self.criar_agendamento(horario=self.manha_1, professor='Ana')
+        chave = str(self.manha_1.pk)
+        self.assertEqual(self.motivos(self.professor)[chave], 'sua reserva')
+        self.assertEqual(self.motivos(self.outro_professor)[chave], 'reservado')
+        self.assertEqual(self.motivos(self.admin)[chave], 'reservado por Ana')
+
+    def test_horario_guardado_para_a_lista_de_espera(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        from ..models import OfertaHorario
+        OfertaHorario.objects.create(usuario=self.outro_professor, data=self.daqui_5, ambiente=self.lab,
+                                     horario=self.manha_3, expira_em=timezone.now() + timedelta(hours=2))
+        self.assertEqual(self.motivos(self.professor)[str(self.manha_3.pk)], 'guardado para a lista de espera')

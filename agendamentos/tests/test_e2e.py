@@ -108,12 +108,20 @@ class PontaAPontaTests(StaticLiveServerTestCase):
     def ir(self, pagina, caminho):
         pagina.goto(self.live_server_url + caminho)
 
+    def escolher_turma(self, janela, nome):
+        """A turma é um campo de busca: digita e escolhe a primeira com Enter"""
+        busca = janela.get_by_role('combobox', name='Turma')
+        busca.fill(nome)
+        expect(janela.get_by_role('option', name=nome, exact=True).first).to_be_visible()
+        busca.press('Enter')
+        expect(busca).to_have_value(nome)
+
     def reservar_pela_agenda(self, pagina, aula='Robótica'):
         self.ir(pagina, f'/disponibilidade/?data={self.dia.isoformat()}')
         pagina.click(f'a[data-reservar][data-ambiente="{self.lab.pk}"][data-horario="{self.manha_2.pk}"]')
         janela = pagina.locator('#modal-novo.aberto')
         expect(janela).to_be_visible()
-        janela.locator('select[name=turma]').select_option(str(self.turma.pk))
+        self.escolher_turma(janela, '2B')
         janela.locator('input[name=aula]').fill(aula)
         janela.get_by_role('button', name='Confirmar reserva').click()
         expect(pagina.locator('.mensagem', has_text='Reserva criada')).to_be_visible()
@@ -234,7 +242,7 @@ class PontaAPontaTests(StaticLiveServerTestCase):
         nomes = lambda: [t.strip() for t in turmas.all_text_contents()]  # noqa: E731
         self.assertIn('2B', nomes())
         self.assertNotIn(f'9Z ({proximo.ano})', nomes())
-        janela.locator('select[name=turma]').select_option(str(self.turma.pk))
+        self.escolher_turma(janela, '2B')
         janela.locator('input[name=data]').fill(f'{proximo.ano}-03-10')
         janela.locator('input[name=data]').dispatch_event('change')
         expect(turmas.filter(has_text='9Z')).to_have_count(1)
@@ -328,7 +336,7 @@ class PontaAPontaTests(StaticLiveServerTestCase):
         self.ir(pagina, f'/disponibilidade/?data={self.dia.isoformat()}')
         pagina.click(f'a[data-reservar][data-ambiente="{self.lab.pk}"][data-horario="{self.manha_2.pk}"]')
         janela = pagina.locator('#modal-novo.aberto')
-        janela.locator('select[name=turma]').select_option(str(self.turma.pk))
+        self.escolher_turma(janela, '2B')
         janela.locator('input[name=aula]').fill('Robótica')
         janela.locator('textarea[name=observacao]').fill('Preciso do projetor')
         janela.get_by_role('button', name='Confirmar reserva').click()
@@ -393,16 +401,43 @@ class PontaAPontaTests(StaticLiveServerTestCase):
         expect(janela.locator('input[name=data]')).to_have_value(amanha.isoformat())
         expect(janela.locator('[data-dia-semana]')).to_contain_text('quinta-feira')
         expect(janela.locator('[data-atalho-data="amanha"]')).to_have_attribute('aria-pressed', 'true')
-        # Filtro sem acento nem maiúscula: "otica" deixa só as duas e já marca a primeira
-        janela.locator('[data-filtro-turma]').fill('otica')
-        opcoes = janela.locator('select[name=turma] option:not([value=""])')
-        expect(opcoes).to_have_count(2)
+        # Busca sem acento nem maiúscula: "otica" deixa só as duas; setas e Enter escolhem
+        busca = janela.get_by_role('combobox', name='Turma')
+        busca.fill('otica')
+        expect(janela.get_by_role('listbox').get_by_role('option')).to_have_count(2)
+        busca.press('ArrowDown')
+        busca.press('Enter')
+        expect(busca).to_have_value('Ótica B')
+        expect(janela.get_by_role('listbox')).to_be_hidden()
+        busca.fill('otica a')
+        busca.press('Enter')
+        expect(busca).to_have_value('Ótica A')
         expect(janela.locator('select[name=turma] option:checked')).to_have_text('Ótica A')
         # Resumo no rodapé acompanha o que foi escolhido
         janela.locator('.chip-horario').first.click()
         resumo = janela.locator('[data-resumo-reserva]')
         expect(resumo).to_contain_text(f'Quinta, {amanha:%d/%m}')
         expect(resumo).to_contain_text('Turma Ótica A')
+        expect(resumo.locator('.resumo-falta')).to_have_text('Falta: aula')
+        janela.locator('input[name=aula]').fill('Física')
+        expect(resumo.locator('.resumo-falta')).to_have_count(0)
+        self.assertEqual(self.erros, [])
+
+    def test_tocar_num_horario_ocupado_diz_o_motivo(self):
+        colega = User.objects.create_user('bia@example.com', 'bia@example.com', first_name='Bia')
+        Agendamento.objects.create(usuario=colega, professor='Bia', data=self.dia, ambiente=self.lab,
+                                   horario=self.manha_1, turma=self.turma, aula='Química')
+        pagina = self.abrir(self.professor)
+        self.ir(pagina, f'/disponibilidade/?data={self.dia.isoformat()}')
+        pagina.click(f'a[data-reservar][data-ambiente="{self.lab.pk}"][data-horario="{self.manha_2.pk}"]')
+        janela = pagina.locator('#modal-novo.aberto')
+        ocupado = janela.locator('.chip-horario.chip-ocupado', has_text='07:00')
+        expect(ocupado).to_have_attribute('aria-disabled', 'true')
+        # aria-disabled: o Playwright não clica sozinho, mas a pessoa consegue tocar
+        ocupado.click(force=True)
+        # Para o professor, a reserva da colega é só "reservado"; e o toque não escolhe o horário
+        expect(janela.locator('[data-motivo-horario]')).to_have_text('07:00: reservado.')
+        expect(janela.locator('.chip-horario[aria-pressed="true"]')).to_have_text('07:50')
         self.assertEqual(self.erros, [])
 
     def test_administrador_escolhe_o_professor_e_abre_a_repeticao(self):
