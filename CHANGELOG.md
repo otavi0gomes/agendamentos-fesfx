@@ -17,6 +17,15 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.69.1-alfa] - 2026-11-25
+
+### Corrigido
+- **Lista vazia em Reservas** dizia "Você não tem reservas futuras" também para quem via as reservas da escola ("Todos"). Agora: "Nenhuma reserva futura na escola" ou "Você não tem reservas futuras", conforme o que se vê; com filtro, continua "Nada corresponde aos filtros" e "Limpar filtros".
+
+### Alterado
+- A lista vazia não repete o "+ Nova reserva" do topo: oferece **Ver horários livres na Agenda**.
+- No computador, o horário do card Hoje que é o "Próximo livre" ganha um contorno.
+
 ## [0.69.0-alfa] - 2026-11-25
 
 Sem migração.

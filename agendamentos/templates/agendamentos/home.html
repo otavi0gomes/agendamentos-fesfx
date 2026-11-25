@@ -230,13 +230,17 @@
    {% else %}
       <div class="vazio">
          <div class="vazio-icone" aria-hidden="true">📭</div>
-         <h3>Nenhuma reserva encontrada</h3>
+         {# A mensagem acompanha o que se está vendo; o "+ Nova reserva" já está no topo (e na barra do celular) #}
          {% if filtros_ativos %}
+            <h3>Nenhuma reserva encontrada</h3>
             <p>Nada corresponde aos filtros.</p>
             <a class="botao" href="{{ limpar_filtros }}">Limpar filtros</a>
-         {% elif pode_agendar %}
-            <p>Você não tem reservas futuras.</p>
-            <button type="button" class="botao botao-primario" data-abrir-modal="modal-novo">+ Nova reserva</button>
+         {% else %}
+            <h3>{% if ver_todos %}Nenhuma reserva futura na escola{% else %}Você não tem reservas futuras{% endif %}</h3>
+            {% if pode_agendar %}
+            <p>Veja os horários livres e reserve com um clique.</p>
+            <a class="botao" href="{% url 'disponibilidade' %}">Ver horários livres na Agenda</a>
+            {% endif %}
          {% endif %}
       </div>
    {% endif %}

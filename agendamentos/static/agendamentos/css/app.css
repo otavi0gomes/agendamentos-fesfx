@@ -1848,6 +1848,11 @@ kbd {
 /* ---------- Página Reservas no celular ---------- */
 /* "próximo" dentro do horário: só no celular (no computador há o botão "Próximo livre") */
 .card-hoje-tag-proximo { display: none; font-size: .7rem; font-weight: 400; }
+/* Computador: o horário que é o "Próximo livre" do topo ganha um contorno (no celular, a palavra "próximo") */
+@media (min-width: 641px) {
+   .card-hoje-livre.card-hoje-o-proximo { box-shadow: 0 0 0 2px var(--cor-sucesso); border-color: var(--cor-sucesso); }
+   .card-hoje-livre.card-hoje-andamento.card-hoje-o-proximo { box-shadow: 0 0 0 2px #b7791f; }
+}
 .card-hoje-titulo-turno { display: none; font-weight: 500; color: var(--texto-suave); }
 @media (max-width: 640px) {
    /* Título, turno e "Ver todos os turnos" numa linha só; o "Próximo livre" vira destaque na linha do ambiente */

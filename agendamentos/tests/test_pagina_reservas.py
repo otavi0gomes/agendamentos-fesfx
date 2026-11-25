@@ -230,3 +230,30 @@ class ReservasNoCelularTest(BaseTestCase):
         self.assertNotIn('seletor-visao', self.html(self.professor))
         self.criar_agendamento()
         self.assertIn('class="seletor seletor-visao" data-visao="cards"', self.html(self.professor))
+
+
+class ListaVaziaTest(BaseTestCase):
+    """docs/REGRAS.md, Página Reservas: a mensagem da lista vazia acompanha o que se está vendo"""
+
+    def test_professor_ve_que_nao_tem_reservas_e_o_atalho_da_agenda(self):
+        self.entrar(self.professor)
+        html = self.client.get(reverse('home')).content.decode()
+        self.assertIn('Você não tem reservas futuras', html)
+        self.assertIn('Ver horários livres na Agenda', html)
+        # O "+ Nova reserva" fica só no topo (e na barra do celular), sem repetir na lista
+        lista = html[html.index('id="titulo-lista"'):]
+        self.assertNotIn('+ Nova reserva', lista[:lista.index('</section>')])
+
+    def test_administrador_vendo_a_escola(self):
+        self.entrar(self.admin)
+        html = self.client.get(reverse('home')).content.decode()
+        self.assertIn('Nenhuma reserva futura na escola', html)
+        self.assertNotIn('Você não tem reservas futuras', html)
+        self.assertIn('Você não tem reservas futuras', self.client.get(reverse('home'), {'todos': '0'}).content.decode())
+
+    def test_com_filtro_oferece_limpar(self):
+        self.criar_agendamento()
+        self.entrar(self.professor)
+        resposta = self.client.get(reverse('home'), {'busca': 'nada-assim'})
+        self.assertContains(resposta, 'Nada corresponde aos filtros')
+        self.assertContains(resposta, 'Limpar filtros')
