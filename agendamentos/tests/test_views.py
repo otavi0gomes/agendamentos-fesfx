@@ -457,8 +457,10 @@ class ResumoDaAgendaTest(BaseTestCase):
         self.assertEqual(resposta.context['total_futuros'], 2 + hoje_conta)
         self.assertEqual(resposta.context['total_hoje'], hoje_conta)
         self.assertEqual(resposta.context['total_semana'], 1 + hoje_conta)
-        # Uma contagem para os números do resumo e uma para o uso do mês (a lista já vem pronta)
-        contagens = [c['sql'] for c in consultas.captured_queries if 'COUNT(' in c['sql'].upper()]
+        # Uma contagem para os números do resumo e uma para o uso do mês (a lista já vem pronta);
+        # a das turmas mais usadas, da janela de nova reserva, é outra coisa
+        contagens = [c['sql'] for c in consultas.captured_queries
+                     if 'COUNT(' in c['sql'].upper() and 'turma_id' not in c['sql']]
         self.assertEqual(len(contagens), 2)
 
 

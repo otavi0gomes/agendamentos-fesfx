@@ -17,6 +17,18 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.68.0-alfa] - 2026-11-25
+
+Sem migração.
+
+### Alterado
+- **Janela de nova reserva** (e a de alterar): topo e rodapé presos, só o meio rola, então o botão "Confirmar reserva" fica sempre à vista. Acima dele, um **resumo** que acompanha o preenchimento ("Quarta, 25/11 · 08:40 e 09:50 · Anfiteatro · Turma 64").
+- **Data**: dia da semana escrito ao lado do rótulo e atalhos "Hoje", "Amanhã" e "+1 semana". "Amanhã" pula os dias em que a escola fecha (e mostra o nome do dia), e os atalhos respeitam o limite de dias à frente.
+- **Turma**: as cinco que a pessoa mais usou aparecem primeiro ("Suas mais usadas"), e um campo filtra a lista pelo que for digitado, sem acento nem maiúscula; com filtro, a primeira que sobra já fica marcada.
+- **Horário**: a ajuda diz que dá para escolher vários; saiu o selo do turno, que repetia o título do grupo.
+- **Administrador**: "Professor" é o primeiro campo, e a repetição fica recolhida em "Repetir esta reserva" (aberta quando já há repetição ou erro nela).
+- **Celular**: a janela ocupa a tela inteira e os botões de horário têm 44 px de altura.
+
 ## [0.67.0-alfa] - 2026-11-24
 
 **Exige `python manage.py migrate`** (migração 0037, que só acrescenta uma coluna). Faça o backup do banco antes, como sempre.

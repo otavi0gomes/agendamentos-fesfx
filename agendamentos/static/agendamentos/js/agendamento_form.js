@@ -108,6 +108,7 @@
          mostrarTurno();
          if (avisoSemHorarios) avisoSemHorarios.hidden = !!horario.value;
          desenharChips();
+         atualizarResumo();
 
          if (botaoAdicionar) {
             var restantes = lista.filter(function (item) {
@@ -287,6 +288,12 @@
          });
          var turmaDoServidor = turma.value;
          var vazia = turma.querySelector('option[value=""]');
+         var dadosRecentes = document.getElementById(form.dataset.recentes || (form.dataset.turmas ? form.dataset.turmas.replace('turmas-dados', 'turmas-recentes') : 'turmas-recentes'));
+         var recentes = dadosRecentes ? JSON.parse(dadosRecentes.textContent).map(String) : [];
+         var filtroTurma = form.querySelector('[data-filtro-turma]');
+         var normalizar = function (texto) {
+            return String(texto).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+         };
          // Só as turmas do ano letivo da data escolhida (a turma de 2026 não serve para uma data de 2027).
          // Sem turmas nesse ano, mostra todas: o servidor explica o erro se a pessoa escolher uma de outro ano.
          var montarTurmas = function () {
@@ -294,18 +301,42 @@
             var ano = data && /^\d{4}-/.test(data.value) ? parseInt(data.value.slice(0, 4), 10) : null;
             var grupos = segmentos.filter(function (grupo) { return !ano || !grupo.ano || grupo.ano === ano; });
             if (!grupos.length) grupos = segmentos;
+            // Filtro digitado: "7" mostra 70 a 74 (compara sem acento e sem maiúsculas)
+            var termo = filtroTurma ? normalizar(filtroTurma.value.trim()) : '';
+            var passa = function (item) { return !termo || normalizar(item.rotulo).indexOf(termo) !== -1; };
+            // As mais usadas primeiro (só as que valem para o ano da data e passam no filtro)
+            var visiveis = {};
+            grupos.forEach(function (grupo) { grupo.turmas.forEach(function (item) { if (passa(item)) visiveis[item.id] = item; }); });
+            var maisUsadas = recentes.map(function (id) { return visiveis[id]; }).filter(Boolean);
+            var blocos = [];
+            if (maisUsadas.length && !termo) blocos.push({ nome: 'Suas mais usadas', turmas: maisUsadas });
+            grupos.forEach(function (grupo) {
+               var itens = grupo.turmas.filter(passa);
+               if (itens.length) blocos.push({ nome: grupo.nome, turmas: itens });
+            });
             turma.innerHTML = '';
             if (vazia) turma.appendChild(vazia);
-            grupos.forEach(function (grupo, g) {
-               if (g > 0 || vazia) turma.appendChild(document.createElement('hr'));
-               grupo.turmas.forEach(function (item) {
+            blocos.forEach(function (bloco) {
+               var grupoHtml = document.createElement('optgroup');
+               grupoHtml.label = bloco.nome;
+               bloco.turmas.forEach(function (item) {
                   // defaultSelected: o form.reset() (Cancelar, grade) volta para a turma que veio do servidor
-                  var padrao = String(item.id) === turmaDoServidor;
-                  turma.appendChild(new Option(item.rotulo, item.id, padrao, padrao));
+                  var padrao = String(item.id) === turmaDoServidor && bloco.nome !== 'Suas mais usadas';
+                  grupoHtml.appendChild(new Option(item.rotulo, item.id, padrao, padrao));
                });
+               turma.appendChild(grupoHtml);
             });
+            if (!blocos.length && termo) {
+               var nada = new Option('Nenhuma turma com "' + filtroTurma.value.trim() + '"', '');
+               nada.disabled = true;
+               turma.appendChild(nada);
+            }
             turma.value = escolhida;
-            if (turma.value !== escolhida) turma.value = '';  // a escolhida era de outro ano
+            if (turma.value !== escolhida || (termo && !turma.value)) {
+               // A escolhida saiu da lista (outro ano ou filtro): com filtro, já marca a primeira que sobrou
+               var primeira = termo ? Array.prototype.find.call(turma.options, function (o) { return o.value && !o.disabled; }) : null;
+               turma.value = primeira ? primeira.value : '';
+            }
          };
          montarTurmas();
          var mostrarSegmento = function () {
@@ -316,12 +347,118 @@
             indicadorSegmento.className = 'etiqueta etiqueta-turno' + (grupo ? ' etiqueta-cor-' + grupo.cor : '');
          };
          turma.addEventListener('change', mostrarSegmento);
-         var refazerTurmas = function () { montarTurmas(); mostrarSegmento(); };
+         var refazerTurmas = function () { montarTurmas(); mostrarSegmento(); atualizarResumo(); };
+         if (filtroTurma) {
+            filtroTurma.hidden = false;
+            filtroTurma.addEventListener('input', refazerTurmas);
+            // Enter no filtro não envia o formulário: só fecha o teclado
+            filtroTurma.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); filtroTurma.blur(); } });
+            form.addEventListener('reset', function () { filtroTurma.value = ''; });
+         }
          if (data) data.addEventListener('change', refazerTurmas);
          form.addEventListener('preencher-horarios', refazerTurmas);  // a Agenda preenche a data sem o evento "change"
          form.addEventListener('reset', function () { setTimeout(refazerTurmas, 0); });
          mostrarSegmento();
       }
+
+      // ----- Data: dia da semana escrito e atalhos "Hoje", "Amanhã" e "+1 semana" -----
+      var diaSemana = form.querySelector('[data-dia-semana]');
+      var atalhos = form.querySelector('[data-atalhos-data]');
+      // Declarações de função (e não var): o desenho dos horários, lá em cima, já chama o resumo
+      function nomeDoDia(d) {
+         return ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'][d.getDay()];
+      }
+      function paraData(texto) {
+         var p = /^(\d{4})-(\d{2})-(\d{2})$/.exec(texto || '');
+         return p ? new Date(+p[1], +p[2] - 1, +p[3]) : null;
+      }
+      function paraTexto(d) {
+         return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+      var fechados = (relogio && relogio.diasFechados) || [];
+      var proximoAberto = function (d) {
+         for (var i = 0; i < 14 && fechados.indexOf(d.getDay()) !== -1; i++) d.setDate(d.getDate() + 1);
+         return d;
+      };
+      function mostrarDiaSemana() {
+         if (!diaSemana || !data) return;
+         var d = paraData(data.value);
+         diaSemana.textContent = d ? '· ' + nomeDoDia(d) : '';
+      }
+      function datasDosAtalhos() {
+         var hoje = paraData(relogio ? relogio.hoje : '') || new Date();
+         var amanha = new Date(hoje); amanha.setDate(amanha.getDate() + 1);
+         var base = paraData(data && data.value) || hoje;
+         var semana = new Date(base); semana.setDate(semana.getDate() + 7);
+         return { hoje: hoje, amanha: proximoAberto(amanha), semana: semana, ehAmanha: null };
+      }
+      function atualizarAtalhos() {
+         if (!atalhos || !data) return;
+         var datas = datasDosAtalhos();
+         var amanhaDeVerdade = paraData(relogio ? relogio.hoje : '') || new Date();
+         amanhaDeVerdade.setDate(amanhaDeVerdade.getDate() + 1);
+         atalhos.querySelectorAll('[data-atalho-data]').forEach(function (botao) {
+            var d = datas[botao.dataset.atalhoData];
+            var texto = paraTexto(d);
+            botao.dataset.valor = texto;
+            if (botao.dataset.atalhoData === 'amanha') {
+               // Amanhã a escola fecha: o botão leva ao próximo dia de aula e diz qual é
+               botao.textContent = paraTexto(d) === paraTexto(amanhaDeVerdade) ? 'Amanhã' : nomeDoDia(d).replace('-feira', '');
+               botao.textContent = botao.textContent.charAt(0).toUpperCase() + botao.textContent.slice(1);
+            }
+            var foraDoLimite = (data.min && texto < data.min) || (data.max && texto > data.max);
+            var fechado = botao.dataset.atalhoData === 'hoje' && fechados.indexOf(d.getDay()) !== -1;
+            botao.disabled = !!(foraDoLimite || fechado);
+            botao.setAttribute('aria-pressed', texto === data.value ? 'true' : 'false');
+         });
+      }
+      if (atalhos && data) {
+         atalhos.hidden = false;
+         atalhos.addEventListener('click', function (evento) {
+            var botao = evento.target.closest('[data-atalho-data]');
+            if (!botao || botao.disabled) return;
+            data.value = botao.dataset.valor;
+            data.dispatchEvent(new Event('change', { bubbles: true }));
+         });
+      }
+      if (data) {
+         data.addEventListener('change', function () { mostrarDiaSemana(); atualizarAtalhos(); atualizarResumo(); });
+         form.addEventListener('preencher-horarios', function () { mostrarDiaSemana(); atualizarAtalhos(); });
+         form.addEventListener('reset', function () { setTimeout(function () { mostrarDiaSemana(); atualizarAtalhos(); atualizarResumo(); }, 0); });
+      }
+      mostrarDiaSemana();
+      atualizarAtalhos();
+
+      // ----- Resumo no rodapé: o que vai ser reservado, enquanto a pessoa preenche -----
+      function atualizarResumo() {
+         var resumo = form.querySelector('[data-resumo-reserva]');
+         if (!resumo) return;
+         var partes = [];
+         var d = paraData(data && data.value);
+         if (d) {
+            var nome = nomeDoDia(d).replace('-feira', '');
+            partes.push(nome.charAt(0).toUpperCase() + nome.slice(1) + ', ' +
+                        String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0'));
+         }
+         var horas = selects().map(function (s) { return s.value; }).filter(Boolean)
+            .map(function (id) { var item = lista.find(function (h) { return String(h.id) === id; }); return item; })
+            .filter(Boolean).sort(function (a, b) { return a.inicio - b.inicio; })
+            .map(function (item) { return item.rotulo.slice(0, 5); });
+         if (horas.length) partes.push(horas.length > 1 ? horas.slice(0, -1).join(', ') + ' e ' + horas[horas.length - 1] : horas[0]);
+         if (ambiente && ambiente.selectedOptions[0]) partes.push(ambiente.selectedOptions[0].textContent.trim());
+         var campoTurma = form.querySelector('[name=turma]');
+         if (campoTurma && campoTurma.value && campoTurma.selectedOptions[0]) partes.push('Turma ' + campoTurma.selectedOptions[0].textContent.trim());
+         var para = form.querySelector('[name=para]');
+         if (para && para.selectedOptions[0] && para.dataset.voce !== para.value) partes.push('para ' + para.selectedOptions[0].textContent.trim());
+         resumo.textContent = partes.join(' · ');
+         resumo.hidden = !partes.length;
+      }
+      var campoPara = form.querySelector('[name=para]');
+      if (campoPara) { campoPara.dataset.voce = campoPara.value; campoPara.addEventListener('change', atualizarResumo); }
+      form.addEventListener('change', function (evento) {
+         if (evento.target.matches('[name=ambiente], [name=turma]')) atualizarResumo();
+      });
+      atualizarResumo();
 
       // Campos de repetição só aparecem quando há recorrência
       var recorrencia = form.querySelector('[name=recorrencia]');

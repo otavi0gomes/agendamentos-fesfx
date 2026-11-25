@@ -7,6 +7,18 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-11-25',
+        'titulo': 'Nova reserva mais rápida',
+        'data': '25/11/2026',
+        'itens': [
+            ('todos', 'O botão "Confirmar reserva" fica sempre à vista, e logo acima dele aparece o resumo do que vai ser reservado (dia, horários, ambiente e turma).'),
+            ('todos', 'Botões "Hoje", "Amanhã" e "+1 semana" ao lado da data, e o dia da semana escrito por extenso.'),
+            ('todos', 'Na turma, as que você mais usa aparecem primeiro, e dá para digitar para filtrar (por exemplo, "7").'),
+            ('todos', 'No celular, a janela ocupa a tela inteira e os botões de horário ficaram maiores para o dedo.'),
+            ('administrador', 'O campo "Professor" vem primeiro, e a repetição fica recolhida em "Repetir esta reserva".'),
+        ],
+    },
+    {
         'id': '2026-11-24b',
         'titulo': 'Observação na reserva',
         'data': '24/11/2026',
@@ -179,6 +191,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.68.0-alfa', '25/11/2026', 'Nova reserva mais rápida: botão de confirmar sempre à vista, resumo, atalhos de data, turmas mais usadas primeiro e tela cheia no celular.'),
     ('0.67.0-alfa', '24/11/2026', 'Observação na reserva (o que você vai precisar), filtro "Com observação" e o Desfazer mais confiável.'),
     ('0.66.0-alfa', '24/11/2026', 'QR da porta abre os horários do ambiente sem precisar entrar.'),
     ('0.65.0-alfa', '19/11/2026', 'Editar usuário: a lista de turmas some quando o papel é Administrador.'),

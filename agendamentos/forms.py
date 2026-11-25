@@ -9,7 +9,7 @@ from django.utils import timezone
 from datetime import timedelta
 
 from .config import horarios_em_uso, regras
-from .dias import MINUTOS_ANTES_DO_FIM, horario_passou, motivo_ambiente_bloqueado, motivo_fechado
+from .dias import MINUTOS_ANTES_DO_FIM, dias_fechados_js, horario_passou, motivo_ambiente_bloqueado, motivo_fechado
 from .models import Agendamento, Ambiente, Horario, Segmento, Turma
 from .permissoes import turmas_permitidas
 from .usuarios import nome_exibicao, normalizar_email, separar_nome, sincronizar_username
@@ -338,7 +338,20 @@ class AgendamentoForm(forms.ModelForm):
          'hoje': agora.date().isoformat(), 'minutos': agora.hour * 60 + agora.minute,
          'bloquearAoIniciar': regras().horario_bloqueia_ao_iniciar,
          'minutosAntesDoFim': MINUTOS_ANTES_DO_FIM,
+         # Para os atalhos de data ("Amanhã" pula o dia em que a escola fecha)
+         'diasFechados': dias_fechados_js(),
       }
+
+   def turmas_recentes(self, quantas=5):
+      """As turmas que a pessoa mais usou (das que ela pode escolher), para aparecerem primeiro"""
+      from django.db.models import Count
+      dono = self._dono()
+      if not dono or not getattr(dono, 'pk', None):
+         return []
+      possiveis = {t.pk for t in self.fields['turma'].objetos()}
+      usadas = (Agendamento.objects.filter(usuario=dono, turma_id__in=possiveis).values('turma_id')
+                .annotate(n=Count('pk')).order_by('-n', 'turma_id')[:quantas])
+      return [linha['turma_id'] for linha in usadas]
 
    # ----- Sugestões mostradas junto do erro, para resolver com um clique -----
 

@@ -1,8 +1,9 @@
 {# Campos do agendamento. Usado no modal de criação, na janela de edição e na página de edição. #}
 {# prefixo: separa os dados quando há dois formulários na mesma página (ex.: "editar-") #}
-{% with id_horarios=prefixo|default:""|add:"horarios-dados" id_turmas=prefixo|default:""|add:"turmas-dados" id_relogio=prefixo|default:""|add:"relogio-dados" %}
+{% with id_horarios=prefixo|default:""|add:"horarios-dados" id_turmas=prefixo|default:""|add:"turmas-dados" id_relogio=prefixo|default:""|add:"relogio-dados" id_recentes=prefixo|default:""|add:"turmas-recentes" %}
 {{ form.horarios_por_turno|json_script:id_horarios }}
 {{ form.turmas_por_segmento|json_script:id_turmas }}
+{{ form.turmas_recentes|json_script:id_recentes }}
 {{ form.relogio|json_script:id_relogio }}
 {% endwith %}
 <div class="formulario formulario-2col">
@@ -47,13 +48,27 @@
    </div>
    {% endif %}
 
-   {% include 'agendamentos/partials/campo.html' with campo=form.data %}
+   {% if form.para %}
+   {# Administrador: em nome de quem a reserva fica (vem primeiro: muda o resto do preenchimento) #}
+   {% include 'agendamentos/partials/campo.html' with campo=form.para largo=True %}
+   {% endif %}
+   <div class="campo{% if form.data.errors %} com-erro{% endif %}">
+      <label for="{{ form.data.id_for_label }}">{{ form.data.label }}
+         <span class="dia-semana-escolhido" data-dia-semana aria-live="polite"></span></label>
+      {{ form.data }}
+      {# Atalhos de data (agendamento_form.js mostra) #}
+      <div class="atalhos-data" data-atalhos-data hidden>
+         <button type="button" class="botao botao-pequeno" data-atalho-data="hoje">Hoje</button>
+         <button type="button" class="botao botao-pequeno" data-atalho-data="amanha">Amanhã</button>
+         <button type="button" class="botao botao-pequeno" data-atalho-data="semana" title="O mesmo dia da semana que vem">+1 semana</button>
+      </div>
+      {% for erro in form.data.errors %}<span class="campo-erro">{{ erro }}</span>{% endfor %}
+   </div>
    {% include 'agendamentos/partials/campo.html' with campo=form.ambiente %}
    {% if form.horarios_extras %}{% with id_extras=prefixo|default:""|add:"horarios-extras-iniciais" %}{{ form.extras_enviados|json_script:id_extras }}{% endwith %}{% endif %}
    <div class="campo{% if form.horario.errors %} com-erro{% endif %}">
-      {# O turno ao lado do rótulo acompanha o horário escolhido (horário principal) #}
-      <label for="{{ form.horario.id_for_label }}">{{ form.horario.label }}
-         <span class="etiqueta etiqueta-turno" data-turno-escolhido aria-live="polite" hidden></span></label>
+      <label for="{{ form.horario.id_for_label }}">{{ form.horario.label }}</label>
+      {% if form.horarios_extras %}<span class="campo-ajuda ajuda-horarios">Toque em mais de um horário para reservar vários no mesmo dia.</span>{% endif %}
       {{ form.horario }}
       {# Os horários do dia como botões (agendamento_form.js); a lista acima fica escondida e é ela que vai no envio #}
       <div class="chips-horarios" data-chips-horarios hidden></div>
@@ -69,16 +84,15 @@
       {# O segmento ao lado do rótulo acompanha a turma escolhida #}
       <label for="{{ form.turma.id_for_label }}">{{ form.turma.label }}
          <span class="etiqueta etiqueta-turno" data-segmento-escolhido aria-live="polite" hidden></span></label>
+      <input type="search" class="filtro-turma" data-filtro-turma hidden autocomplete="off" enterkeyhint="done"
+             placeholder="Digite para filtrar (ex.: 7)" aria-label="Filtrar a lista de turmas">
       {{ form.turma }}
       {% for erro in form.turma.errors %}<span class="campo-erro">{{ erro }}</span>{% endfor %}
    </div>
    {% include 'agendamentos/partials/campo.html' with campo=form.aula largo=True %}
    {% include 'agendamentos/partials/campo.html' with campo=form.observacao largo=True %}
 
-   {% if form.para %}
-   {# Administrador: escolhe em nome de quem a reserva fica #}
-   {% include 'agendamentos/partials/campo.html' with campo=form.para largo=True %}
-   {% else %}
+   {% if not form.para %}
    <div class="campo campo-largo">
       <span class="campo-rotulo">Professor</span>
       <input type="text" value="{% firstof professor user.get_full_name user.first_name user.email %}" readonly aria-label="Professor">
@@ -86,6 +100,8 @@
    {% endif %}
 
    {% if form.recorrencia %}
+   <details class="mais-opcoes campo-largo"{% if form.recorrencia.value and form.recorrencia.value != 'NENHUMA' or form.quantidade.errors or form.recorrencia.errors %} open{% endif %}>
+   <summary>Repetir esta reserva</summary>
    <div class="bloco-recorrencia">
       <p class="campo-ajuda bloco-recorrencia-ajuda">Como funciona a repetição
          <button type="button" class="ajuda-campo" aria-label="O que é isso?"
@@ -98,5 +114,6 @@
          <label class="caixa-selecao">{{ form.pular_fim_de_semana }} {{ form.pular_fim_de_semana.label }}</label>
       </div>
    </div>
+   </details>
    {% endif %}
 </div>

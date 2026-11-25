@@ -100,13 +100,17 @@ class FiltroPeriodoFormTest(BaseTestCase):
         self.assertFalse(form.is_valid())
 
 
-class IndicadorDeTurnoTest(BaseTestCase):
-    def test_formularios_tem_o_indicador_de_turno(self):
+class ResumoDaJanelaTest(BaseTestCase):
+    def test_janelas_tem_o_resumo_e_nao_o_selo_do_turno(self):
         from django.urls import reverse
         agendamento = self.criar_agendamento()
         self.entrar(self.professor)
         for url in (reverse('home'), reverse('editar_agendamento', args=[agendamento.pk])):
-            self.assertContains(self.client.get(url), 'data-turno-escolhido', count=1)
+            resposta = self.client.get(url)
+            if url == reverse('home'):  # a página de edição não é janela: o botão já fica à vista
+                self.assertContains(resposta, 'data-resumo-reserva', count=1)
+            # O selo "Matutino" repetia o título do grupo de horários
+            self.assertNotContains(resposta, 'data-turno-escolhido')
 
 
 class ReservaEmNomeDeOutroTest(BaseTestCase):
@@ -228,7 +232,7 @@ class HorarioEncerradoHojeTest(BaseTestCase):
     def test_formulario_leva_o_relogio_e_o_fim_de_cada_horario(self):
         form = AgendamentoForm(usuario=self.professor)
         self.assertEqual(form.relogio(), {'hoje': self.hoje.isoformat(), 'minutos': 12 * 60 + 30, 'bloquearAoIniciar': True,
-                                         'minutosAntesDoFim': 15})
+                                         'minutosAntesDoFim': 15, 'diasFechados': []})
         primeiro = form.horarios_por_turno()[0]['horarios'][0]
         self.assertEqual(primeiro['fim'], 7 * 60 + 50)
 

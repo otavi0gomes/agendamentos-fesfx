@@ -60,6 +60,7 @@
    53. Página Agenda: passados recolhidos, "já começou" e celular
    54. Acessibilidade: alvos de toque com pelo menos 24 px de altura
    55. Observação da reserva
+   56. Janela de nova reserva
 */
 
 :root {
@@ -1910,3 +1911,32 @@ kbd {
    background: var(--cor-aviso-suave); border-radius: 0 var(--raio-pequeno) var(--raio-pequeno) 0; font-size: .84rem; overflow-wrap: anywhere; }
 .linha-observacao { display: block; font-size: .8rem; color: var(--texto-suave); overflow-wrap: anywhere; }
 .celula-observacao { font-style: italic; }
+
+/* ---------- Janela de nova reserva ---------- */
+/* Topo e rodapé presos: só o meio rola (o botão de confirmar fica sempre à vista) */
+.modal-caixa > form > .modal-topo, .modal-caixa > .modal-topo { position: sticky; top: calc(-4vh - 1px); z-index: 3; background: var(--superficie); border-radius: var(--raio) var(--raio) 0 0; }
+.modal-caixa > form > .modal-rodape, .modal-caixa > .modal-rodape { position: sticky; bottom: calc(-4vh - 1px); z-index: 3; background: var(--superficie);
+   border-radius: 0 0 var(--raio) var(--raio); flex-wrap: wrap; align-items: center; box-shadow: 0 -6px 14px rgba(16, 38, 70, .06); }
+.resumo-reserva { flex: 1 1 14rem; margin: 0 auto 0 0; font-size: .88rem; font-weight: 500; color: var(--texto-suave); }
+.resumo-reserva:empty { display: none; }
+.dia-semana-escolhido { font-weight: 400; color: var(--texto-suave); }
+.atalhos-data { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .4rem; }
+.atalhos-data [aria-pressed="true"] { border-color: var(--cor-primaria); color: var(--cor-primaria); background: var(--cor-primaria-suave); }
+.ajuda-horarios { display: block; margin: -.1rem 0 .3rem; }
+.filtro-turma { margin-bottom: .4rem; }
+.mais-opcoes { grid-column: 1 / -1; border-top: 1px solid var(--borda); padding-top: .75rem; }
+.mais-opcoes > summary { cursor: pointer; font-weight: 600; color: var(--cor-primaria); width: max-content; padding: .25rem 0; }
+.mais-opcoes[open] > summary { margin-bottom: .6rem; }
+@media (max-width: 640px) {
+   /* Celular: a janela ocupa a tela inteira, e os horários ficam maiores para o dedo */
+   .modal { padding: 0; }
+   .modal-caixa { width: 100%; min-height: 100dvh; border-radius: 0; }
+   .modal-caixa > form > .modal-topo, .modal-caixa > .modal-topo { top: 0; border-radius: 0; }
+   .modal-caixa > form > .modal-rodape, .modal-caixa > .modal-rodape { bottom: 0; border-radius: 0; padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
+   .modal-caixa.pequena { min-height: 0; margin: auto 1rem; border-radius: var(--raio); width: calc(100% - 2rem); }
+   .modal-caixa > form { min-height: 100dvh; display: flex; flex-direction: column; }
+   .modal-caixa > form > .modal-corpo { flex: 1; }
+   .chip-horario { min-height: 2.75rem; min-width: 4rem; font-size: .95rem; }
+   /* Resumo numa linha só dele; Cancelar e Confirmar juntos embaixo */
+   .resumo-reserva { flex-basis: 100%; }
+}

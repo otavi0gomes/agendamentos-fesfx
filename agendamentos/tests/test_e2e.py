@@ -346,3 +346,73 @@ class PontaAPontaTests(StaticLiveServerTestCase):
         self.assertEqual((reserva.horario, reserva.observacao), (manha_3, 'Preciso do projetor'))
         self.assertEqual(self.erros, [])
 
+
+    # ----- Janela de nova reserva -----
+
+    def _janela_nova(self, pagina, tela=COMPUTADOR):
+        self.ir(pagina, '/')
+        if tela is CELULAR:
+            pagina.locator('.barra-inferior-nova').click()
+        else:
+            pagina.locator('.botao-nova-topo').click()
+        janela = pagina.locator('#modal-novo.aberto')
+        expect(janela).to_be_visible()
+        return janela
+
+    def _botao_confirmar_a_vista(self, pagina, janela, tela):
+        caixa = janela.get_by_role('button', name='Confirmar reserva').bounding_box()
+        self.assertIsNotNone(caixa)
+        self.assertLessEqual(caixa['y'] + caixa['height'], tela['height'])
+        self.assertGreaterEqual(caixa['y'], 0)
+
+    def test_botao_de_confirmar_a_vista_no_computador_e_no_celular(self):
+        for tela in (COMPUTADOR, CELULAR):
+            with self.subTest(tela=tela):
+                pagina = self.abrir(self.professor, tela=tela)
+                janela = self._janela_nova(pagina, tela)
+                self._botao_confirmar_a_vista(pagina, janela, tela)
+                # Rolando até o fim da janela, continua à vista
+                janela.locator('input[name=aula]').scroll_into_view_if_needed()
+                self._botao_confirmar_a_vista(pagina, janela, tela)
+                if tela is CELULAR:
+                    # Horários com altura boa para o dedo
+                    altura = janela.locator('.chip-horario').first.bounding_box()['height']
+                    self.assertGreaterEqual(altura, 43)
+                self.assertEqual(self.erros, [])
+                self.contexto.close()
+                self.contexto = None
+
+    def test_resumo_atalho_de_data_e_filtro_de_turma(self):
+        Turma.objects.create(nome='Ótica A', segmento=Segmento.objects.get(codigo='EF_II'), ano=self.hoje.year)
+        Turma.objects.create(nome='Ótica B', segmento=Segmento.objects.get(codigo='EF_II'), ano=self.hoje.year)
+        pagina = self.abrir(self.professor)
+        janela = self._janela_nova(pagina)
+        # "Amanhã": quinta-feira, dia escrito ao lado da data
+        janela.locator('[data-atalho-data="amanha"]').click()
+        amanha = self.hoje + timedelta(days=1)
+        expect(janela.locator('input[name=data]')).to_have_value(amanha.isoformat())
+        expect(janela.locator('[data-dia-semana]')).to_contain_text('quinta-feira')
+        expect(janela.locator('[data-atalho-data="amanha"]')).to_have_attribute('aria-pressed', 'true')
+        # Filtro sem acento nem maiúscula: "otica" deixa só as duas e já marca a primeira
+        janela.locator('[data-filtro-turma]').fill('otica')
+        opcoes = janela.locator('select[name=turma] option:not([value=""])')
+        expect(opcoes).to_have_count(2)
+        expect(janela.locator('select[name=turma] option:checked')).to_have_text('Ótica A')
+        # Resumo no rodapé acompanha o que foi escolhido
+        janela.locator('.chip-horario').first.click()
+        resumo = janela.locator('[data-resumo-reserva]')
+        expect(resumo).to_contain_text(f'Quinta, {amanha:%d/%m}')
+        expect(resumo).to_contain_text('Turma Ótica A')
+        self.assertEqual(self.erros, [])
+
+    def test_administrador_escolhe_o_professor_e_abre_a_repeticao(self):
+        admin = User.objects.create_superuser('adm3@example.com', 'adm3@example.com', None, first_name='Adm')
+        pagina = self.abrir(admin)
+        janela = self._janela_nova(pagina)
+        repeticao = janela.locator('details.mais-opcoes')
+        expect(janela.locator('select[name=recorrencia]')).to_be_hidden()
+        repeticao.locator('summary').click()
+        expect(janela.locator('select[name=recorrencia]')).to_be_visible()
+        janela.locator('select[name=para]').select_option(str(self.professor.pk))
+        expect(janela.locator('[data-resumo-reserva]')).to_contain_text('para Ana')
+        self.assertEqual(self.erros, [])
