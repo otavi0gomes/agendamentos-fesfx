@@ -61,6 +61,6 @@ class LixeiraTests(BaseTestCase):
         self.criar_agendamento()
         self.client.force_login(self.professor)
         resposta = self.client.get(reverse('home'))
-        self.assertContains(resposta, 'aria-label="Excluir reserva"')
+        self.assertContains(resposta, 'aria-label="Cancelar horário"')
         card = resposta.content.decode().split('<article class="agendamento')[1].split('</article>')[0]
-        self.assertNotIn('>Excluir</button>', card)  # no card é só o ícone (a confirmação continua com texto)
+        self.assertNotIn('>Cancelar horário</button>', card)  # no card é só o ícone (a confirmação continua com texto)

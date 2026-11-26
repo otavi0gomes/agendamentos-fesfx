@@ -186,7 +186,7 @@ def _render_edicao(request, form, agendamento, resumo, voltar, parcial):
     contexto = {
         'form': form, 'agendamento': agendamento, 'resumo': resumo, 'voltar': voltar,
         'historico': agendamento.historico.all()[:20],
-        # Botão "Excluir reserva" no card de edição
+        # Botão "Cancelar horário" no card de edição
         'pode_excluir': pode_excluir(request.user, agendamento),
     }
     if parcial:
@@ -212,9 +212,9 @@ def _salvar_edicao(salvo):
 def deletar_agendamento(request, pk):
     agendamento = get_object_or_404(Agendamento.objects.com_relacionados(), pk=pk)
     if not pode_alterar(request.user, agendamento):
-        raise PermissionDenied('Você não tem permissão para excluir esta reserva.')
+        raise PermissionDenied('Você não tem permissão para cancelar este horário.')
     if not pode_excluir(request.user, agendamento):
-        raise PermissionDenied('Reservas que já aconteceram fazem parte do histórico e só a coordenação pode excluí-las.')
+        raise PermissionDenied('Reservas que já aconteceram fazem parte do histórico e só a coordenação pode cancelá-las.')
 
     restantes_serie = Agendamento.objects.none()
     if agendamento.serie:
@@ -226,10 +226,10 @@ def deletar_agendamento(request, pk):
     if request.method == 'POST':
         if request.POST.get('serie') == '1' and agendamento.serie:
             excluidos = list(restantes_serie.distinct())
-            mensagem = f'{plural(len(excluidos), "reserva excluída", "reservas excluídas")} da série.'
+            mensagem = f'{plural(len(excluidos), "horário cancelado", "horários cancelados")} da série.'
         else:
             excluidos = [agendamento]
-            mensagem = 'Reserva excluída.'
+            mensagem = 'Horário cancelado.'
         _guardar_para_desfazer(request, excluidos)
         historico.registrar(excluidos, HistoricoReserva.EXCLUIDA, request.user,
                             'Série a partir desta data' if len(excluidos) > 1 else '')
@@ -273,7 +273,7 @@ def acoes_em_lote(request):
         historico.registrar(reservas, HistoricoReserva.EXCLUIDA, request.user, 'Exclusão em lote')
         Agendamento.objects.filter(pk__in=[r.pk for r in reservas]).delete()
         avisos.avisar_exclusao(reservas, request.user)
-        messages.success(request, f'{plural(len(reservas), "reserva excluída", "reservas excluídas")}.', extra_tags='desfazer')
+        messages.success(request, f'{plural(len(reservas), "horário cancelado", "horários cancelados")}.', extra_tags='desfazer')
     elif acao == 'transferir':
         novo = next((u for u in _professores_para_lote() if str(u.pk) == request.POST.get('para')), None)
         if novo is None:

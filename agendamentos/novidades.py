@@ -7,6 +7,14 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-11-26',
+        'titulo': '"Excluir" agora é "Cancelar horário"',
+        'data': '26/11/2026',
+        'itens': [
+            ('todos', 'O botão da lixeira, na sua reserva e na janela de alterar, agora se chama "Cancelar horário". Funciona igual: o horário fica livre e dá para desfazer por alguns minutos.'),
+        ],
+    },
+    {
         'id': '2026-11-25b',
         'titulo': 'Horários e turma mais claros na nova reserva',
         'data': '25/11/2026',
@@ -202,6 +210,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.70.0-alfa', '26/11/2026', '"Excluir" a reserva passa a se chamar "Cancelar horário" nas telas, mensagens e e-mail.'),
     ('0.69.3-alfa', '25/11/2026', 'Configurações: em tela estreita, a aba Segurança não some mais ao abrir Backup.'),
     ('0.69.2-alfa', '25/11/2026', 'Reservas no celular: a busca some quando não há reservas para mostrar.'),
     ('0.69.1-alfa', '25/11/2026', 'Reservas: a lista vazia diz certo de quem são as reservas e leva à Agenda; o próximo horário livre do card Hoje tem contorno.'),

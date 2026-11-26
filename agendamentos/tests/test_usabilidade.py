@@ -115,7 +115,7 @@ class DesfazerExclusaoTest(BaseTestCase):
         reserva = self.criar_agendamento(aula='Volta logo')
         self.entrar(self.professor)
         resposta = self.excluir(reserva)
-        self.assertContains(resposta, 'Reserva excluída.')
+        self.assertContains(resposta, 'Horário cancelado.')
         self.assertContains(resposta, reverse('desfazer_exclusao'))
         self.assertFalse(Agendamento.objects.filter(aula='Volta logo').exists())
         resposta = self.client.post(reverse('desfazer_exclusao'), follow=True)

@@ -17,6 +17,12 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.70.0-alfa] - 2026-11-26
+
+### Alterado
+- **"Excluir" a reserva virou "Cancelar horário"** em tudo o que a pessoa vê: o ícone da lixeira (cards e lista), o botão da janela de alterar, a janela e a página de confirmação, o "Solte para cancelar" do deslizar no celular, as ações em lote ("Cancelar horários"), as mensagens ("Horário cancelado.") e o e-mail ao dono ("Horário cancelado"). Na confirmação, o botão de fechar passou de "Cancelar" para "Voltar", para não confundir com "Cancelar horário".
+- Continua igual: o código, os endereços, o histórico de Alterações de reservas ("Excluída") e a exclusão de turmas, segmentos e dias sem aula.
+
 ## [0.69.3-alfa] - 2026-11-25
 
 ### Corrigido

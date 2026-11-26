@@ -240,7 +240,7 @@ class EditarExcluirTest(BaseTestCase):
     def test_pagina_de_confirmacao(self):
         self.entrar(self.professor)
         resposta = self.client.get(reverse('deletar_agendamento', args=[self.agendamento.pk]))
-        self.assertContains(resposta, 'Excluir reserva')
+        self.assertContains(resposta, 'Cancelar horário')
         self.assertTrue(Agendamento.objects.exists())
 
 

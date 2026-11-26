@@ -1703,7 +1703,7 @@ kbd {
 .agendamento.deslizando-excluir::after, .agendamento.deslizando-editar::after {
    position: absolute; top: 50%; transform: translateY(-50%); font-weight: 700; font-size: .85rem;
 }
-.agendamento.deslizando-excluir::after { content: 'Solte para excluir'; right: .75rem; color: var(--cor-perigo); }
+.agendamento.deslizando-excluir::after { content: 'Solte para cancelar'; right: .75rem; color: var(--cor-perigo); }
 .agendamento.deslizando-editar::after { content: 'Solte para editar'; left: .75rem; color: var(--cor-primaria); }
 .agendamento:not(.deslizando) { transition: transform .18s ease; }
 

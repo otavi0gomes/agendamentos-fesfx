@@ -31,7 +31,7 @@ test('lote conta cada reserva, e a série inteira quando agrupada', () => {
 });
 
 test('lote confirma com o texto certo', () => {
-   assert.match(L.textoConfirmacao('excluir', 2, ''), /^Excluir 2 reservas\? .*desfazer/);
+   assert.match(L.textoConfirmacao('excluir', 2, ''), /^Cancelar o horário de 2 reservas\? .*desfazer/);
    assert.equal(L.textoConfirmacao('transferir', 1, 'Ana Ribeiro'),
       'Passar 1 reserva para Ana Ribeiro? As que já aconteceram ficam como estão.');
 });

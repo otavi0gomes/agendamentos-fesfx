@@ -35,7 +35,7 @@
    function textoConfirmacao(acao, total, nome) {
       var reservas = total + (total === 1 ? ' reserva' : ' reservas');
       if (acao === 'excluir') {
-         return 'Excluir ' + reservas + '? Os professores recebem um aviso, e dá para desfazer por alguns minutos.';
+         return 'Cancelar o horário de ' + reservas + '? Os professores recebem um aviso, e dá para desfazer por alguns minutos.';
       }
       return 'Passar ' + reservas + ' para ' + nome + '? As que já aconteceram ficam como estão.';
    }

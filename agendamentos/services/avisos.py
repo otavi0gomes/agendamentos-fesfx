@@ -267,9 +267,9 @@ def avisar_exclusao(agendamentos, autor):
         lista = '\n'.join(f'- {linha}' for linha in linhas)
         _enviar(
             dono,
-            'Reserva excluída' if len(linhas) == 1 else f'{len(linhas)} reservas excluídas',
+            'Horário cancelado' if len(linhas) == 1 else f'{len(linhas)} horários cancelados',
             f'Olá{", " + dono.first_name if dono.first_name else ""}!\n\n'
-            f'{nome_exibicao(autor)} excluiu {"esta reserva sua" if len(linhas) == 1 else "estas reservas suas"} '
+            f'{nome_exibicao(autor)} cancelou {"este horário seu" if len(linhas) == 1 else "estes horários seus"} '
             f'no Sistema de Agendamentos FESFX:\n\n{lista}\n\n'
             'O horário ficou livre. Se precisar dele, faça uma nova reserva.\n',
         )

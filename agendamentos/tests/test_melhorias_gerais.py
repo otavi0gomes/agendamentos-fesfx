@@ -597,7 +597,7 @@ class AchadosDoQaTests(BaseTestCase):
         self.entrar(self.professor)
         reserva = self.criar_agendamento()
         resposta = self.client.post(reverse('deletar_agendamento', args=[reserva.pk]), follow=True)
-        self.assertContains(resposta, 'Reserva excluída.')
+        self.assertContains(resposta, 'Horário cancelado.')
         self.assertNotContains(resposta, 'Agendamento excluído')
 
     def test_aviso_de_erro_do_campo_some_ao_corrigir(self):

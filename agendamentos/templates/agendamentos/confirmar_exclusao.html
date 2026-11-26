@@ -1,16 +1,16 @@
 {% extends 'agendamentos/base_app.html' %}
 
-{% block titulo %}Excluir reserva{% endblock %}
+{% block titulo %}Cancelar horário{% endblock %}
 {% block classe_pagina %}pagina-estreita{% endblock %}
 
 {% block conteudo %}
 <div class="cabecalho-pagina">
-   <h1>Excluir reserva</h1>
+   <h1>Cancelar horário</h1>
 </div>
 
 <form method="post" class="cartao">
    {% csrf_token %}
-   <p>Tem certeza que deseja excluir esta reserva? Esta ação não pode ser desfeita.</p>
+   <p>Tem certeza que deseja cancelar este horário? Ele fica livre para outras pessoas.</p>
    <dl class="lista-dados">
       <dt>Data</dt><dd>{{ agendamento.data|date:"l, d/m/Y" }}</dd>
       <dt>Horário</dt><dd>{{ agendamento.horario }} ({{ agendamento.get_turno_display }})</dd>
@@ -23,12 +23,12 @@
    {% if total_serie > 1 %}
    <label class="caixa-selecao mt">
       <input type="checkbox" name="serie" value="1">
-      Excluir também as reservas criadas junto com esta, deste dia em diante ({{ total_serie }} no total)
+      Cancelar também os horários criados junto com este, deste dia em diante ({{ total_serie }} no total)
    </label>
    {% endif %}
    <div class="acoes mt">
-      <button type="submit" class="botao botao-perigo">Excluir</button>
-      <a class="botao" href="{% url 'home' %}">Cancelar</a>
+      <button type="submit" class="botao botao-perigo">Cancelar horário</button>
+      <a class="botao" href="{% url 'home' %}">Voltar</a>
    </div>
 </form>
 {% endblock %}

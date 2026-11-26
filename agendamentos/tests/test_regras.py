@@ -62,7 +62,7 @@ class AvisosAoDonoTest(BaseTestCase):
         self.entrar(self.coordenador)
         self.client.post(reverse('deletar_agendamento', args=[self.reserva.pk]))
         self.assertEqual(mail.outbox[-1].to, ['prof_a@example.com'])
-        self.assertIn('excluída', mail.outbox[-1].subject)
+        self.assertIn('cancelado', mail.outbox[-1].subject)
 
     def test_dono_alterando_a_propria_reserva_nao_recebe_aviso(self):
         self.entrar(self.professor)

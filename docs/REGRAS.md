@@ -43,6 +43,8 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 
 ## 4. Excluir uma reserva
 
+0. **Nas telas, a ação se chama "Cancelar horário"** (botões, janela de confirmação, ações em lote, mensagens e o e-mail ao dono). Aqui e no código continua "excluir". Para o professor, quem apaga a reserva está devolvendo o horário; "excluir" soava como apagar um registro. O histórico (Alterações de reservas) continua dizendo "Excluída".
+
 1. O professor exclui só as próprias reservas **futuras**. As que já aconteceram fazem parte do histórico, e só a coordenação as exclui.
 2. Numa série, dá para excluir só a reserva escolhida ou ela e as seguintes. As que já aconteceram nunca são excluídas junto.
 3. Excluir uma reserva é na hora, sem janela de confirmação: o aviso no rodapé traz **Desfazer**, que vale por **10 minutos**. Numa série, a janela abre para perguntar se as seguintes vão junto. Sem JavaScript, continua a página de confirmação. A reserva volta só se o horário ainda estiver livre e não tiver passado. Horário **guardado para a lista de espera** não conta como livre: se a exclusão já ofereceu o horário a alguém da fila, o "Desfazer" não passa por cima (quem excluiu pode reservar de novo se a pessoa da fila não quiser).
