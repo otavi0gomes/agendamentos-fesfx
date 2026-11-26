@@ -17,6 +17,19 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.73.0-alfa] - 2026-11-26
+
+Sem migração.
+
+### Alterado
+- **Filtro do Histórico**: à vista ficam a busca e os filtros rápidos (Últimos 7 dias, Este mês, Mês passado e os novos **Sem resposta** e **Não usei**); De / Até, Ambiente, Turno, Segmento, Uso e Professor ficam em **Mais filtros (N)**, que abre sozinho quando algum está ligado. No celular, a lista já aparece na primeira tela.
+- **"Filtrando por"**: cada filtro ligado aparece com um × para tirar só ele.
+- O título da lista mostra quantas sobraram do total ("5 de 47 reservas").
+- As datas vão até hoje; "De" depois de "Até" é trocado em vez de dar lista vazia.
+
+### Corrigido
+- Os filtros rápidos do Histórico não acompanhavam a busca automática: depois de digitar, clicar num período perdia o texto digitado. Agora são trocados junto com a lista.
+
 ## [0.72.0-alfa] - 2026-11-26
 
 Sem migração.

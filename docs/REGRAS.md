@@ -201,6 +201,15 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 
 3. Menu do topo: **Início**, **Reservas**, Agenda, Histórico e Relatórios (o Calendário está dentro da Agenda). Barra de baixo do celular: Início, Reservas, o "+" da nova reserva, Agenda e Histórico.
 
+### Página Histórico (filtro)
+
+1. Ficam sempre à vista: a busca (turma, aula, professor ou ambiente) e os **filtros rápidos**: "Últimos 7 dias", "Este mês", "Mês passado", "Sem resposta" e "Não usei". Clicar de novo num filtro rápido ligado o desliga.
+2. Os outros (De / Até, Ambiente, Turno, Segmento, Uso e, para quem vê todos, Professor) ficam recolhidos em **Mais filtros**, que mostra quantos estão ligados ("Mais filtros (2)") e abre sozinho quando algum está.
+3. Acima da lista, **"Filtrando por:"** mostra cada filtro ligado ("Ambiente: Anfiteatro", "01/11 a 25/11", "Busca: robótica"...) com um × para tirar só aquele.
+4. O título da lista diz quantas reservas sobraram do total ("12 de 47 reservas").
+5. As datas vão até hoje (o Histórico só tem o que já aconteceu). Se "De" for depois de "Até", as duas são trocadas.
+6. Tudo acompanha a busca automática: os filtros rápidos, o "Filtrando por" e a contagem mudam enquanto se digita ou escolhe.
+
 ### "Avise-me se liberar"
 
 1. Quando o card **Hoje** mostra "Sem horários disponíveis no turno", quem pode reservar clica em **Avise-me se liberar**. Os pedidos formam uma **fila**, por ordem de chegada (um por ambiente, dia e turno).

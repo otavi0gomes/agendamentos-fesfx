@@ -43,8 +43,10 @@ def historico_agendamentos(request):
     passados = base.passados()
     agendamentos, filtros = _aplicar_filtros(request, passados)
 
-    # Período De/Até
+    # Período De/Até ("De" depois de "Até": as duas são trocadas)
     inicio, fim = _parse_data(request.GET.get('de')), _parse_data(request.GET.get('ate'))
+    if inicio and fim and inicio > fim:
+        inicio, fim = fim, inicio
     if inicio:
         agendamentos = agendamentos.filter(data__gte=inicio)
     if fim:
@@ -70,18 +72,77 @@ def historico_agendamentos(request):
             filtros['professor'] = escolhido
 
     agendamentos = agendamentos.order_by('-data', '-horario__inicio')
+    filtros_ativos = any(v for c, v in filtros.items() if c != 'periodo')
+    # "Mais filtros (N)": quantos dos recolhidos estão ligados
+    avancados = sum(bool(filtros[c]) for c in ('ambiente', 'turno', 'segmento', 'uso', 'professor')) + bool(inicio or fim)
     return render(request, 'agendamentos/historico.html', {
         'agendamentos': _paginar(request, agendamentos, 15),
         'ver_todos': ver_todos,
         'filtros': filtros,
-        'filtros_ativos': any(v for c, v in filtros.items() if c != 'periodo'),
-        'atalhos': _atalhos_de_periodo(request, inicio, fim),
+        'filtros_ativos': filtros_ativos,
+        'total_historico': passados.count() if filtros_ativos else None,
+        'avancados': avancados,
+        'ativos': _filtros_ligados(request, filtros, inicio, fim, professores),
+        'hoje': timezone.localdate(),
+        'atalhos': _atalhos_de_periodo(request, inicio, fim) + _atalhos_de_uso(request, filtros['uso']),
         'ambientes': Ambiente.objects.all(),
         'segmentos': Segmento.objects.all(),
         'turnos': Horario.TURNO_CHOICES,
         'professores': professores,
         'usos': USOS,
     })
+
+
+def _sem(request, *chaves):
+    """O endereço desta página sem estes parâmetros (e de volta à página 1)"""
+    parametros = request.GET.copy()
+    for chave in (*chaves, 'page'):
+        parametros.pop(chave, None)
+    return '?' + parametros.urlencode()
+
+
+def _atalhos_de_uso(request, uso):
+    """Filtros rápidos de uso: "Sem resposta" e "Não usei" (clicar de novo desliga)"""
+    atalhos = []
+    for valor, rotulo in (('pendente', 'Sem resposta'), (Agendamento.NAO_USOU, 'Não usei')):
+        ativo = uso == valor
+        parametros = request.GET.copy()
+        parametros.pop('page', None)
+        if ativo:
+            parametros.pop('uso', None)
+        else:
+            parametros['uso'] = valor
+        atalhos.append({'rotulo': rotulo, 'ativo': ativo, 'url': '?' + parametros.urlencode()})
+    return atalhos
+
+
+def _filtros_ligados(request, filtros, inicio, fim, professores):
+    """ "Filtrando por": cada filtro ligado, com o endereço para tirar só ele"""
+    ligados = []
+    if filtros['busca']:
+        ligados.append((f'Busca: "{filtros["busca"]}"', ('busca',)))
+    if inicio and fim:
+        ligados.append((f'{inicio:%d/%m/%Y} a {fim:%d/%m/%Y}', ('de', 'ate')))
+    elif inicio:
+        ligados.append((f'A partir de {inicio:%d/%m/%Y}', ('de', 'ate')))
+    elif fim:
+        ligados.append((f'Até {fim:%d/%m/%Y}', ('de', 'ate')))
+    if filtros['ambiente']:
+        nome = Ambiente.objects.filter(codigo=filtros['ambiente']).values_list('nome', flat=True).first()
+        ligados.append((f'Ambiente: {nome}', ('ambiente_filtro',)))
+    if filtros['turno']:
+        ligados.append((f'Turno: {dict(Horario.TURNO_CHOICES)[filtros["turno"]]}', ('turno_filtro',)))
+    if filtros['segmento']:
+        nome = Segmento.objects.filter(pk=filtros['segmento']).values_list('nome', flat=True).first()
+        if nome:
+            ligados.append((f'Segmento: {nome}', ('segmento_filtro',)))
+    if filtros['uso']:
+        rotulo = {'pendente': 'Sem resposta', Agendamento.USOU: 'Usei', Agendamento.NAO_USOU: 'Não usei'}[filtros['uso']]
+        ligados.append((f'Uso: {rotulo}', ('uso',)))
+    if filtros['professor']:
+        pessoa = next(p for p in professores if str(p.pk) == filtros['professor'])
+        ligados.append((f'Professor: {pessoa.get_full_name() or pessoa.email}', ('professor',)))
+    return [{'rotulo': rotulo, 'url': _sem(request, *chaves)} for rotulo, chaves in ligados]
 
 
 def _atalhos_de_periodo(request, inicio, fim):

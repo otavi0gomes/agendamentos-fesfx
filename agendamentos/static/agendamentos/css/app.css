@@ -1212,6 +1212,9 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
 .painel-rodape { margin-top: 1rem; text-align: center; color: var(--texto-suave); font-size: .85rem; }
 /* Histórico: período, ambiente, turno, segmento e professor numa grade que se ajusta */
 .filtros.filtros-historico { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+/* Histórico: "Filtrando por" com um × em cada filtro ligado */
+.filtros-ativos { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; font-size: .85rem; }
+.filtros-ativos:empty, [data-parte-filtro="ativos"]:empty { display: none; }
 
 /* Número interno da reserva (#245): discreto, clicável, abre o histórico */
 .numero-reserva {

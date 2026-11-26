@@ -7,6 +7,16 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-11-26d',
+        'titulo': 'Filtro do Histórico mais prático',
+        'data': '26/11/2026',
+        'itens': [
+            ('todos', 'No Histórico, os filtros menos usados ficam em "Mais filtros", e a lista aparece logo, também no celular.'),
+            ('todos', 'Novos filtros rápidos: "Sem resposta" (as aulas que faltam confirmar o uso) e "Não usei".'),
+            ('todos', '"Filtrando por" mostra o que está ligado; o × em cada um tira só aquele filtro.'),
+        ],
+    },
+    {
         'id': '2026-11-26c',
         'titulo': 'Agenda e Calendário juntos',
         'data': '26/11/2026',
@@ -231,6 +241,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.73.0-alfa', '26/11/2026', 'Filtro do Histórico refinado: filtros rápidos de uso, "Mais filtros" e "Filtrando por" com ×.'),
     ('0.72.0-alfa', '26/11/2026', 'Agenda e Calendário numa página só: Dia, Semana e Mês.'),
     ('0.71.1-alfa', '26/11/2026', 'Correções de um teste de qualidade: o "Limpar" da busca, a legenda dos horários no modo escuro e o nome do logo.'),
     ('0.71.0-alfa', '26/11/2026', 'Página Início (o dia, os números e as próximas reservas) e página Reservas (todas, com busca e filtros).'),
