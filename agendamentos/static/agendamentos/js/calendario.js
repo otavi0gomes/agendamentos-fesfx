@@ -1,5 +1,5 @@
-// Calendário das reservas, em visão de mês ou de semana. Todo o texto vindo do servidor
-// entra via textContent, nunca como HTML.
+// Agenda, Semana e Mês (o antigo Calendário): as reservas de cada dia. Clicar num dia abre o Dia
+// da Agenda (a grade), onde se reserva. Todo o texto vindo do servidor entra via textContent, nunca como HTML.
 (function () {
    'use strict';
 
@@ -17,27 +17,17 @@
    var semAulaPorMes = {};
    semAulaPorMes[inicial.mes] = inicial.sem_aula || {};
    var fechados = inicial.fechados || [];  // dias da semana sem aula (0 = domingo)
-   var reservar = inicial.reservar;         // {hoje, ate}: datas em que a pessoa pode reservar (ou null)
-   var modalReserva = document.getElementById('modal-novo');
-   var formReserva = modalReserva && modalReserva.querySelector('form[data-form-agendamento]');
-   var selecionada = null;
    var pedido = 0;
    var carregando = {};
 
    var tabela = document.getElementById('calendario');
    var corpo = document.getElementById('corpo-calendario');
-   var detalhes = document.getElementById('detalhes-dia');
    var cabecalho = tabela.tHead.rows[0];
+   // Semana ou mês: vem do servidor (o seletor Dia · Semana · Mês são links)
+   var visao = tabela.dataset.periodo === 'semana' ? 'semana' : 'mes';
 
    var chave = Regras.chaveDia;
 
-   // Visão: mês (padrão) ou semana. Fica no endereço e é lembrada neste navegador.
-   var endereco = new URL(window.location.href);
-   var visao = endereco.searchParams.get('visao');
-   if (visao !== 'mes' && visao !== 'semana') {
-      try { visao = localStorage.getItem('calendario-visao'); } catch (e) { visao = null; }
-   }
-   if (visao !== 'semana') visao = 'mes';
    // A semana começa no domingo da semana de hoje (ou do 1º dia do mês aberto, se for outro mês)
    var inicioSemana = (function () {
       var base = (ano === hoje.getFullYear() && mes === hoje.getMonth()) ? new Date(hoje) : new Date(ano, mes, 1);
@@ -80,13 +70,12 @@
    function atualizarEndereco() {
       var url = new URL(window.location.href);
       url.searchParams.set('mes', chaveMes(ano, mes));
-      url.searchParams.set('visao', visao);
+      url.searchParams.set('periodo', visao);
       history.replaceState(null, '', url);
-      // ... e trocar entre Meus/Todos continua no mesmo mês e na mesma visão
-      document.querySelectorAll('a.seletor-opcao').forEach(function (a) {
+      // ... e trocar entre Meus/Todos ou entre Semana/Mês continua no mesmo mês
+      document.querySelectorAll('.seletor[aria-label="Agendamentos exibidos"] a, a[data-manter-mes]').forEach(function (a) {
          var destino = new URL(a.href);
          destino.searchParams.set('mes', chaveMes(ano, mes));
-         destino.searchParams.set('visao', visao);
          a.href = destino;
       });
    }
@@ -116,22 +105,10 @@
       return e;
    }
 
-   function mostrarVisao() {
-      document.querySelectorAll('[data-visao-calendario]').forEach(function (b) {
-         var ativo = b.dataset.visaoCalendario === visao;
-         b.classList.toggle('ativo', ativo);
-         b.setAttribute('aria-pressed', ativo ? 'true' : 'false');
-      });
-      tabela.classList.toggle('calendario-semana', visao === 'semana');
+   function desenhar() {
       document.getElementById('mes-anterior').setAttribute('aria-label', visao === 'semana' ? 'Semana anterior' : 'Mês anterior');
       document.getElementById('mes-proximo').setAttribute('aria-label', visao === 'semana' ? 'Próxima semana' : 'Próximo mês');
-      document.getElementById('rotulo-periodo').textContent = visao === 'semana' ? 'Na semana exibida' : 'No mês exibido';
-   }
-
-   function desenhar() {
-      mostrarVisao();
       corpo.innerHTML = '';
-      selecionada = null;
       var total = 0;
 
       if (visao === 'semana') {
@@ -155,7 +132,6 @@
          corpo.appendChild(linha);
       } else {
          document.getElementById('mes-atual').textContent = MESES[mes] + ' de ' + ano;
-         Array.prototype.forEach.call(cabecalho.cells, function (th, i) { th.textContent = DIAS[i]; });
          var primeiroDia = new Date(ano, mes, 1).getDay();
          var diasNoMes = new Date(ano, mes + 1, 0).getDate();
          var dia = 1;
@@ -183,19 +159,15 @@
       var itens = dadosDe(a, m)[k] || [];
       var td = el('td');
       td.tabIndex = 0;
-      td.setAttribute('role', 'button');
+      td.setAttribute('role', 'link');
       // Domingo, feriado ou recesso: o motivo aparece no dia (ex.: "Tiradentes")
       var fechado = Regras.motivoFechado(a, m, dia, fechados, semAulaDe(a, m));
-      td.setAttribute('aria-label', dia + ' de ' + MESES[m].toLowerCase() + ', ' + itens.length + (itens.length === 1 ? ' reserva' : ' reservas') +
-         (fechado ? ', fechado: ' + fechado : ''));
+      td.setAttribute('aria-label', 'Abrir o dia ' + dia + ' de ' + MESES[m].toLowerCase() + ': ' + itens.length +
+         (itens.length === 1 ? ' reserva' : ' reservas') + (fechado ? ', fechado: ' + fechado : ''));
+      td.title = 'Ver a grade deste dia';
       if (dia === hoje.getDate() && m === hoje.getMonth() && a === hoje.getFullYear()) td.classList.add('hoje');
       if (itens.length) td.classList.add('tem-itens');
       if (fechado) td.classList.add('fechado');
-
-      // Dia em que dá para reservar: o quadro inteiro abre a nova reserva; as reservas
-      // listadas nele (e o "+N mais") abrem os detalhes. Nos outros dias, o quadro abre os detalhes.
-      var reservavel = podeReservarEm(k, fechado);
-      function verDetalhes() { mostrarDetalhes(a, m, dia, td); }
 
       td.appendChild(el('div', 'dia', String(dia)));
       if (fechado) {
@@ -203,105 +175,23 @@
          aviso.title = fechado;
          td.appendChild(aviso);
       }
-      function itemDoDia(classe, texto, titulo) {
-         if (!reservavel) {
-            var span = el('span', classe, texto);
-            if (titulo) span.title = titulo;
-            return span;
-         }
-         var botaoItem = el('button', classe + ' item-botao', texto);
-         botaoItem.type = 'button';
-         botaoItem.title = (titulo ? titulo + ' — ' : '') + 'ver as reservas do dia';
-         botaoItem.addEventListener('click', function (evento) { evento.stopPropagation(); verDetalhes(); });
-         botaoItem.addEventListener('keydown', function (evento) { evento.stopPropagation(); });
-         return botaoItem;
-      }
       var mostrar = completo ? itens : itens.slice(0, 2);
       mostrar.forEach(function (item) {
          var texto = item.horario.slice(0, 5) + ' ' + item.turma + (completo ? ' · ' + item.ambiente : '');
-         td.appendChild(itemDoDia('item', texto, item.horario + ' · ' + item.turma + ' · ' + item.ambiente));
+         var span = el('span', 'item', texto);
+         span.title = item.horario + ' · ' + item.turma + ' · ' + item.ambiente + ' · ' + item.aula + ' · ' + item.professor;
+         td.appendChild(span);
       });
-      if (!completo && itens.length > 2) td.appendChild(itemDoDia('item mais', '+' + (itens.length - 2) + ' mais'));
+      if (!completo && itens.length > 2) td.appendChild(el('span', 'item mais', '+' + (itens.length - 2) + ' mais'));
       if (completo && !itens.length && !fechado) td.appendChild(el('span', 'item-vazio', 'Sem reservas'));
 
-      if (reservavel) {
-         td.classList.add('reservavel');
-         td.title = 'Reservar neste dia';
-         td.setAttribute('aria-label', 'Reservar em ' + dia + ' de ' + MESES[m].toLowerCase() + ' (' + itens.length + (itens.length === 1 ? ' reserva' : ' reservas') + ' no dia)');
-         // O "+" só indica: quem recebe o clique é o quadro do dia
-         var sinal = el('span', 'reservar-dia', '+');
-         sinal.setAttribute('aria-hidden', 'true');
-         td.appendChild(sinal);
-      }
-
-      function abrir() { if (reservavel) abrirReserva(k); else verDetalhes(); }
+      // O quadro do dia abre o Dia da Agenda nessa data
+      function abrir() { window.location.href = tabela.dataset.dia + '?data=' + k; }
       td.addEventListener('click', abrir);
       td.addEventListener('keydown', function (e) {
          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); }
       });
       return td;
-   }
-
-   // Dá para reservar nesse dia? (de hoje até o limite de antecedência, e a escola aberta)
-   function podeReservarEm(k, fechado) {
-      if (!reservar || !formReserva || fechado) return false;
-      return k >= reservar.hoje && (!reservar.ate || k <= reservar.ate);
-   }
-
-   function abrirReserva(k) {
-      formReserva.reset();
-      var campoData = formReserva.querySelector('[name=data]');
-      campoData.value = k;
-      // Começa no primeiro horário do dia (o redesenho pula os ocupados e, hoje, os que já passaram)
-      var campoHorario = formReserva.querySelector('[name=horario]');
-      if (campoHorario && campoHorario.options.length) campoHorario.selectedIndex = 0;
-      // A troca de data busca os horários ocupados e apaga os que já passaram hoje
-      campoData.dispatchEvent(new Event('change'));
-      window.Agenda.abrirModal(modalReserva);
-   }
-
-   function mostrarDetalhes(a, m, dia, td) {
-      var k = chave(a, m, dia);
-      if (selecionada) selecionada.classList.remove('selecionado');
-      selecionada = td;
-      td.classList.add('selecionado');
-
-      document.getElementById('detalhes-titulo').textContent = dia + ' de ' + MESES[m].toLowerCase() + ' de ' + a;
-      var lista = document.getElementById('detalhes-lista');
-      lista.innerHTML = '';
-      var itens = dadosDe(a, m)[k] || [];
-      if (!itens.length) {
-         lista.appendChild(el('p', 'texto-suave', 'Nenhuma reserva neste dia.'));
-      }
-      itens.forEach(function (item) {
-         var cartao = el('article', 'agendamento');
-         var topo = el('div', 'agendamento-topo');
-         topo.appendChild(el('span', 'agendamento-data', item.horario));
-         topo.appendChild(el('span', 'etiqueta', item.turno));
-         cartao.appendChild(topo);
-         cartao.appendChild(el('div', 'agendamento-titulo', item.aula));
-         var dl = el('dl', 'agendamento-dados');
-         [['Ambiente', item.ambiente], ['Turma', item.turma], ['Professor', item.professor]].forEach(function (par) {
-            dl.appendChild(el('dt', '', par[0]));
-            dl.appendChild(el('dd', '', par[1]));
-         });
-         cartao.appendChild(dl);
-         lista.appendChild(cartao);
-      });
-      if (podeReservarEm(k, Regras.motivoFechado(a, m, dia, fechados, semAulaDe(a, m)))) {
-         var reservarAqui = el('button', 'botao botao-primario botao-pequeno mt', '+ Reservar neste dia');
-         reservarAqui.type = 'button';
-         reservarAqui.addEventListener('click', function () { abrirReserva(k); });
-         lista.appendChild(reservarAqui);
-      }
-      detalhes.hidden = false;
-      detalhes.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-   }
-
-   function fecharDetalhes() {
-      detalhes.hidden = true;
-      if (selecionada) selecionada.classList.remove('selecionado');
-      selecionada = null;
    }
 
    function andar(sentido) {
@@ -314,28 +204,12 @@
          mes += sentido;
          if (mes < 0) { mes = 11; ano--; }
          if (mes > 11) { mes = 0; ano++; }
-         // Ao voltar para a semana, ela começa no mês aberto
-         var base = (ano === hoje.getFullYear() && mes === hoje.getMonth()) ? new Date(hoje) : new Date(ano, mes, 1);
-         base.setHours(0, 0, 0, 0);
-         base.setDate(base.getDate() - base.getDay());
-         inicioSemana = base;
       }
-      fecharDetalhes();
       carregar();
    }
 
    document.getElementById('mes-anterior').addEventListener('click', function () { andar(-1); });
    document.getElementById('mes-proximo').addEventListener('click', function () { andar(1); });
-   document.getElementById('fechar-detalhes').addEventListener('click', fecharDetalhes);
-   document.querySelectorAll('[data-visao-calendario]').forEach(function (botao) {
-      botao.addEventListener('click', function () {
-         if (visao === botao.dataset.visaoCalendario) return;
-         visao = botao.dataset.visaoCalendario;
-         try { localStorage.setItem('calendario-visao', visao); } catch (e) { /* navegação privada */ }
-         fecharDetalhes();
-         carregar();
-      });
-   });
 
    carregar();
 })();

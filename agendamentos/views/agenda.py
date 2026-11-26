@@ -1,4 +1,5 @@
-"""Página "Agenda" (endereço /disponibilidade/): a grade do dia, também usada pela página sem login"""
+"""Página "Agenda" (endereço /disponibilidade/): Dia (a grade, também usada pela página sem login),
+Semana e Mês (o antigo Calendário, em calendario.py)"""
 
 from datetime import timedelta
 
@@ -31,7 +32,12 @@ def _ambiente_preferido(usuario, ambientes):
 
 @login_required
 def disponibilidade(request):
-    """Página "Agenda" (endereço /disponibilidade/): grade do dia com todos os ambientes e horários"""
+    """Página "Agenda" (endereço /disponibilidade/): grade do dia com todos os ambientes e horários.
+    Com ?periodo=semana ou ?periodo=mes, as reservas da semana ou do mês (o antigo Calendário)."""
+    periodo = request.GET.get('periodo')
+    if request.method == 'GET' and periodo in ('semana', 'mes'):
+        from .calendario import contexto_calendario
+        return render(request, 'agendamentos/disponibilidade.html', {'periodo': periodo, **contexto_calendario(request)})
     data = _parse_data(request.GET.get('data')) or timezone.localdate()
 
     # A janela de nova reserva abre aqui mesmo ao clicar em "Livre"; depois de salvar, volta para esta grade
@@ -66,6 +72,7 @@ def disponibilidade(request):
                 colunas_classicas.append((nome, linhas_turno))
     return render(request, 'agendamentos/disponibilidade.html', {
         **grade,
+        'periodo': 'dia',
         'visao': visao,
         'colunas_classicas': colunas_classicas,
         'form': form,

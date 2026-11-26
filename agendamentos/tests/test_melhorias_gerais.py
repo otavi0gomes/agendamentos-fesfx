@@ -200,7 +200,7 @@ class BarraLoteTests(BaseTestCase):
 class CelularTests(BaseTestCase):
     def test_calendario_esconde_as_palavras_das_setas_no_celular(self):
         self.client.force_login(self.professor)
-        resposta = self.client.get(reverse('calendario'))
+        resposta = self.client.get(reverse('disponibilidade'), {'periodo': 'mes'})
         self.assertContains(resposta, '‹<span class="texto-largo"> Anterior</span>')
 
     def test_css_e_js_das_tabelas_em_cartoes(self):
@@ -328,8 +328,8 @@ class MelhoriasDeInterfaceTests(BaseTestCase):
 
     def test_calendario_tem_visao_de_semana(self):
         self.entrar(self.professor)
-        resposta = self.client.get(reverse('calendario'))
-        self.assertContains(resposta, 'data-visao-calendario="semana"')
+        resposta = self.client.get(reverse('disponibilidade'), {'periodo': 'semana'})
+        self.assertContains(resposta, 'class="calendario calendario-semana"')
         self.assertContains(resposta, 'Legenda do Calendário')
 
     def test_contador_de_pendencias_no_titulo(self):

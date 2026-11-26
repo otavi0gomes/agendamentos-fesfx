@@ -20,7 +20,7 @@ class PoliticaDeConteudoTest(BaseTestCase):
     def test_paginas_sem_script_nem_estilo_inline(self):
         self.criar_agendamento()
         self.entrar(self.admin)
-        for nome in ('home', 'disponibilidade', 'calendario', 'historico', 'relatorios', 'perfil', 'lista_usuarios'):
+        for nome in ('home', 'disponibilidade', 'historico', 'relatorios', 'perfil', 'lista_usuarios'):
             html = self.client.get(reverse(nome), {'novo': '1'} if nome == 'home' else {}).content.decode()
             self.assertNotRegex(html, r'\son[a-z]+="', nome)  # onclick=, onchange=...
             self.assertNotIn(' style="', html, nome)

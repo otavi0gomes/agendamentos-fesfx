@@ -16,8 +16,9 @@ class AcessoTest(BaseTestCase):
     def test_paginas_abrem_para_professor(self):
         self.criar_agendamento()
         self.entrar(self.professor)
-        for nome in ('home', 'disponibilidade', 'calendario', 'historico', 'relatorios', 'perfil'):
+        for nome in ('home', 'disponibilidade', 'historico', 'relatorios', 'perfil'):
             self.assertEqual(self.client.get(reverse(nome)).status_code, 200, nome)
+        self.assertEqual(self.client.get(reverse('disponibilidade'), {'periodo': 'mes'}).status_code, 200)
 
 
 class MenuUsuarioTest(BaseTestCase):
@@ -260,7 +261,7 @@ class HistoricoCalendarioTest(BaseTestCase):
     def test_calendario_escapa_html(self):
         self.criar_agendamento(turma='</script><script>alert(1)</script>')
         self.entrar(self.professor)
-        resposta = self.client.get(reverse('calendario'))
+        resposta = self.client.get(reverse('disponibilidade'), {'periodo': 'mes'})
         self.assertNotContains(resposta, '</script><script>alert(1)')
 
     def test_calendario_traz_so_o_mes_exibido(self):
@@ -270,17 +271,15 @@ class HistoricoCalendarioTest(BaseTestCase):
         self.criar_agendamento(data=mes_passado, turma='MES-PASSADO')
         self.criar_agendamento(data=self.hoje, horario=self.noite_1, turma='DE-HOJE')
         self.entrar(self.professor)
-        resposta = self.client.get(reverse('calendario'))
+        resposta = self.client.get(reverse('disponibilidade'), {'periodo': 'mes'})
         dados = resposta.context['agendamentos_dados']
         self.assertEqual(dados['mes'], este_mes.strftime('%Y-%m'))
         turmas = [item['turma'] for itens in dados['dias'].values() for item in itens]
         self.assertIn('DESTE-MES', turmas)
         self.assertNotIn('MES-PASSADO', turmas)
-        # Os totais do topo contam tudo, não só o mês da página
-        self.assertEqual(resposta.context['total_geral'], 3)
-        self.assertEqual(resposta.context['total_hoje'], 1)
+        self.assertIn('DE-HOJE', turmas)
 
-        resposta = self.client.get(reverse('calendario'), {'mes': mes_passado.strftime('%Y-%m')})
+        resposta = self.client.get(reverse('disponibilidade'), {'periodo': 'mes', 'mes': mes_passado.strftime('%Y-%m')})
         self.assertEqual(resposta.context['agendamentos_dados']['mes'], mes_passado.strftime('%Y-%m'))
 
     def test_api_do_calendario(self):

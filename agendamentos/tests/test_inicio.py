@@ -42,7 +42,7 @@ class InicioTest(BaseTestCase):
         self.assertIn(f'<a href="{reverse("reservas")}" class="ativo" aria-current="page">Reservas</a>', html)
         barra = html[html.index('class="barra-inferior"'):]
         barra = barra[:barra.index('</nav>')]
-        self.assertEqual([t.split('</span>')[0] for t in barra.split('<span>')[1:]], ['Início', 'Reservas', 'Agenda', 'Calendário'])
+        self.assertEqual([t.split('</span>')[0] for t in barra.split('<span>')[1:]], ['Início', 'Reservas', 'Agenda', 'Histórico'])
 
 
 class PaginaReservasTest(BaseTestCase):

@@ -36,9 +36,13 @@ class ProfessorVeSoOsSeusTest(BaseTestCase):
             self.assert_sem_dados_alheios(self.client.get(reverse('home'), params))
 
     def test_historico_calendario_relatorios(self):
-        for nome in ('historico', 'calendario', 'relatorios'):
+        for nome in ('historico', 'relatorios'):
             for params in ({}, {'todos': '1'}):
                 self.assert_sem_dados_alheios(self.client.get(reverse(nome), params))
+        # Semana e Mês da Agenda (o antigo Calendário)
+        for periodo in ('mes', 'semana'):
+            for params in ({}, {'todos': '1'}):
+                self.assert_sem_dados_alheios(self.client.get(reverse('disponibilidade'), {'periodo': periodo, **params}))
         self.assertEqual(self.client.get(reverse('relatorios'), {'todos': '1'}).context['total'], 2)
 
     def test_api_do_calendario(self):

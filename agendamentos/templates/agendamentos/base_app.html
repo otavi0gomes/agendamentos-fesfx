@@ -18,7 +18,6 @@
          <a href="{% url 'home' %}" class="{% if nome == 'home' %}ativo{% endif %}"{% if nome == 'home' %} aria-current="page"{% endif %}>Início</a>
          <a href="{% url 'reservas' %}" class="{% if nome == 'reservas' or nome == 'editar_agendamento' %}ativo{% endif %}"{% if nome == 'reservas' %} aria-current="page"{% endif %}>Reservas</a>
          <a href="{% url 'disponibilidade' %}" class="{% if nome == 'disponibilidade' %}ativo{% endif %}">Agenda</a>
-         <a href="{% url 'calendario' %}" class="{% if nome == 'calendario' %}ativo{% endif %}">Calendário</a>
          <a href="{% url 'historico' %}" class="{% if nome == 'historico' %}ativo{% endif %}">Histórico</a>
          <a href="{% url 'relatorios' %}" class="{% if nome == 'relatorios' %}ativo{% endif %}">Relatórios</a>
       </nav>

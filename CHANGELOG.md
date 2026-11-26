@@ -17,6 +17,17 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.72.0-alfa] - 2026-11-26
+
+Sem migração.
+
+### Alterado
+- **Agenda e Calendário numa página só** (`/disponibilidade/`), com o seletor **Dia · Semana · Mês** no topo. Dia é a grade de sempre (Grade / Clássica, Modo TV, Imprimir, reservar com um clique); Semana e Mês (`?periodo=semana` / `?periodo=mes`) são o antigo Calendário, com Meus / Todos para a coordenação.
+- Na Semana e no Mês, clicar num dia abre a **grade daquele dia** (antes abria a janela de reserva direto, sem mostrar o que estava livre). O painel de detalhes do dia saiu: a grade mostra tudo.
+- O endereço antigo `/calendario/` leva ao Mês da Agenda (mantém `mes` e `todos`; `?visao=semana` vai para a Semana).
+- Menu do topo sem "Calendário"; na barra do celular, o lugar dele volta a ser do **Histórico**.
+- Semana e Mês mostram o total de reservas do período no cabeçalho; os totais de hoje e geral ficam no Início.
+
 ## [0.71.1-alfa] - 2026-11-26
 
 Rodada de QA na produção simulada: varredura de todas as páginas em cada papel (professor, coordenação, administrador, sem grupo e visitante), no computador e no celular, e 55 verificações de fluxos (reservar, alterar, cancelar e desfazer, busca, lote, série em nome de outro, exportações, dias sem aula, usuários, "Ver como", login, senha, cadastro, QR). Nenhum erro 500 nem de JavaScript; nenhuma página mais larga que o celular; nenhuma ação que muda dados aceita GET.

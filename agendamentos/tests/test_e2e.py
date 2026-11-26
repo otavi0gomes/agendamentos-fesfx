@@ -266,13 +266,18 @@ class PontaAPontaTests(StaticLiveServerTestCase):
 
     # ----- Calendário -----
 
-    def test_clicar_num_dia_do_calendario_abre_a_reserva_nessa_data(self):
+    def test_mes_da_agenda_abre_o_dia_e_volta(self):
         pagina = self.abrir(self.professor)
         self.ir(pagina, '/calendario/')
-        pagina.locator(f'td[aria-label^="Reservar em {self.dia.day} de "]').first.click()
-        janela = pagina.locator('#modal-novo.aberto')
-        expect(janela).to_be_visible()
-        expect(janela.locator('input[name=data]')).to_have_value(self.dia.isoformat())
+        pagina.wait_for_url('**/disponibilidade/?periodo=mes**')
+        expect(pagina.locator('.seletor-periodo .ativo')).to_have_text('Mês')
+        pagina.locator(f'td[aria-label^="Abrir o dia {self.dia.day} de "]').first.click()
+        pagina.wait_for_url(f'**/disponibilidade/?data={self.dia.isoformat()}')
+        expect(pagina.locator('.seletor-periodo .ativo')).to_have_text('Dia')
+        # Da grade do dia, a Semana abre no mesmo mês
+        pagina.locator('.seletor-periodo').get_by_role('link', name='Semana').click()
+        pagina.wait_for_url(re.compile(r'periodo=semana'))
+        expect(pagina.locator('#mes-atual')).not_to_be_empty()
         self.assertEqual(self.erros, [])
 
     # ----- "Avise-me se liberar" -----

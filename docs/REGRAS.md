@@ -94,6 +94,11 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 
 ### Página Agenda
 
+0. **Agenda e Calendário são uma página só** (endereço `/disponibilidade/`), com o seletor **Dia · Semana · Mês** no topo:
+   - **Dia** (padrão): a grade do dia, com Grade / Clássica, Modo TV e Imprimir. É nela que se reserva com um clique num horário livre.
+   - **Semana** e **Mês** (o antigo Calendário, `?periodo=semana` ou `?periodo=mes`): as reservas de cada dia, com Meus / Todos para a coordenação e os dias fechados com o motivo. Clicar num dia abre o **Dia** daquela data (a grade), em vez de abrir a reserva direto: ali se vê o que está livre e quem já reservou.
+   - O endereço antigo `/calendario/` leva ao Mês da Agenda (os links e favoritos antigos continuam valendo).
+   - Semana e Mês mostram quantas reservas há no período exibido; os totais de hoje e geral ficam no Início.
 1. O cabeçalho mostra só o dia e o ambiente. As dicas ("clique em um horário livre", "reservas de outros professores aparecem como Reservado") ficam na legenda, embaixo da grade.
 2. Hoje, os horários que já passaram começam escondidos (quando são dois ou mais). O botão "Mostrar passados (N)", acima da grade, mostra e volta a ocultar. Na folha impressa aparecem sempre.
 3. Horário livre cuja aula já começou aparece como "já começou", com borda tracejada amarela (o mesmo jeito do card Hoje).
@@ -194,7 +199,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
    - o rodapé fica menor;
    - na página Reservas, a busca some quando a lista está vazia e não há filtro (com reservas só no passado, ela ocupava a tela à toa; as antigas ficam no Histórico).
 
-3. Menu do topo: **Início**, **Reservas**, Agenda, Calendário, Histórico e Relatórios. Barra de baixo do celular: Início, Reservas, o "+" da nova reserva, Agenda e Calendário (o Histórico fica no menu ☰).
+3. Menu do topo: **Início**, **Reservas**, Agenda, Histórico e Relatórios (o Calendário está dentro da Agenda). Barra de baixo do celular: Início, Reservas, o "+" da nova reserva, Agenda e Histórico.
 
 ### "Avise-me se liberar"
 

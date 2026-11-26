@@ -8,8 +8,20 @@
 <div class="cabecalho-pagina">
    <div>
       <h1>Agenda</h1>
+      {% if periodo == 'dia' %}
       <p>{{ data|date:"l, j \d\e F"|lower|capfirst }} · {% if ambiente_escolhido %}{{ ambiente_escolhido.nome }}{% else %}todos os ambientes{% endif %}</p>
+      {% else %}
+      {# calendario.js preenche o total do período exibido #}
+      <p><span id="total-mes">0</span> <span id="rotulo-periodo">{% if periodo == 'semana' %}reservas na semana exibida{% else %}reservas no mês exibido{% endif %}</span>{% if ver_todos %} · todos os professores{% endif %}. Clique num dia para ver a grade e reservar.</p>
+      {% endif %}
    </div>
+   {# Dia · Semana · Mês: a grade do dia ou as reservas da semana e do mês (o antigo Calendário) #}
+   <nav class="seletor seletor-periodo" aria-label="Período da agenda">
+      <a class="seletor-opcao{% if periodo == 'dia' %} ativo{% endif %}" href="{% url 'disponibilidade' %}"{% if periodo == 'dia' %} aria-current="page"{% endif %}>Dia</a>
+      <a class="seletor-opcao{% if periodo == 'semana' %} ativo{% endif %}" data-manter-mes href="{% url 'disponibilidade' %}?periodo=semana{% if periodo == 'dia' %}&amp;mes={{ data|date:'Y-m' }}{% endif %}"{% if periodo == 'semana' %} aria-current="page"{% endif %}>Semana</a>
+      <a class="seletor-opcao{% if periodo == 'mes' %} ativo{% endif %}" data-manter-mes href="{% url 'disponibilidade' %}?periodo=mes{% if periodo == 'dia' %}&amp;mes={{ data|date:'Y-m' }}{% endif %}"{% if periodo == 'mes' %} aria-current="page"{% endif %}>Mês</a>
+   </nav>
+   {% if periodo == 'dia' %}
    <div class="atalhos-agenda">
       <a class="link-pilula link-painel" href="{% url 'painel' %}" title="O dia de hoje em tela cheia, para a TV da sala dos professores">Modo TV</a>
       <button type="button" class="link-pilula link-imprimir" data-imprimir title="A grade do dia numa folha A4, para fixar na sala dos professores">Imprimir</button>
@@ -35,7 +47,12 @@
       </select>
       <noscript><button type="submit" class="botao">Ver</button></noscript>
    </form>
+   {% else %}
+   <div class="acoes">{% include 'agendamentos/partials/alternar_todos.html' %}</div>
+   {% endif %}
 </div>
+
+{% if periodo == 'dia' %}
 
 {% for ambiente, motivo in bloqueados %}
 <div class="mensagem mensagem-fechado" role="status">
@@ -156,10 +173,37 @@
 </div>
 {% include 'agendamentos/partials/modal_nova_reserva.html' with acao=request.get_full_path %}
 {% endif %}
+{% else %}
+{# Semana e Mês (o antigo Calendário). calendario.js desenha os dias; clicar num dia abre o Dia da Agenda. #}
+<section class="cartao">
+   <div class="calendario-navegacao">
+      <button type="button" class="botao" id="mes-anterior" aria-label="Anterior" data-deslizar="anterior">‹<span class="texto-largo"> Anterior</span></button>
+      <h2 id="mes-atual" aria-live="polite"></h2>
+      <button type="button" class="botao" id="mes-proximo" aria-label="Próximo" data-deslizar="proximo"><span class="texto-largo">Próximo </span>›</button>
+   </div>
+   <table class="calendario{% if periodo == 'semana' %} calendario-semana{% endif %}" id="calendario" data-periodo="{{ periodo }}"
+          data-api="{% url 'api_calendario' %}" data-dia="{% url 'disponibilidade' %}"{% if pode_ver_todos %} data-todos="{{ ver_todos|yesno:'1,0' }}"{% endif %} aria-busy="false">
+      <thead>
+         <tr><th>Dom</th><th>Seg</th><th>Ter</th><th>Qua</th><th>Qui</th><th>Sex</th><th>Sáb</th></tr>
+      </thead>
+      <tbody id="corpo-calendario"></tbody>
+   </table>
+   <ul class="legenda mt" aria-label="Legenda do Calendário">
+      <li><span class="amostra amostra-hoje" aria-hidden="true"></span>Hoje</li>
+      <li><span class="amostra amostra-com-reservas" aria-hidden="true"></span>Com reservas</li>
+      <li><span class="amostra amostra-fechada" aria-hidden="true"></span>Fechado</li>
+   </ul>
+</section>
+{{ agendamentos_dados|json_script:"agendamentos-dados" }}
+{% endif %}
 {% endblock %}
 
 {% block scripts %}
 <script src="{% static 'agendamentos/js/regras.js' %}?v={{ versao }}"></script>
+{% if periodo == 'dia' %}
 <script src="{% static 'agendamentos/js/agendamento_form.js' %}?v={{ versao }}"></script>
 <script src="{% static 'agendamentos/js/disponibilidade.js' %}?v={{ versao }}"></script>
+{% else %}
+<script src="{% static 'agendamentos/js/calendario.js' %}?v={{ versao }}"></script>
+{% endif %}
 {% endblock %}

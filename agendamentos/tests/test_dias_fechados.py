@@ -59,7 +59,7 @@ class DomingoFechadoTest(BaseTestCase):
 
     def test_calendario_recebe_os_dias_fechados(self):
         self.entrar(self.professor)
-        resposta = self.client.get(reverse('calendario'))
+        resposta = self.client.get(reverse('disponibilidade'), {'periodo': 'mes'})
         self.assertEqual(resposta.context['agendamentos_dados']['fechados'], [0])
 
     @override_settings(DIAS_FECHADOS=[5, 6])

@@ -1,4 +1,4 @@
-{# Celular: as telas principais embaixo, perto do polegar, e o "+" da nova reserva no meio (Histórico e Relatórios: menu ☰) #}
+{# Celular: as telas principais embaixo, perto do polegar, e o "+" da nova reserva no meio (Relatórios: menu ☰; Semana e Mês ficam dentro da Agenda) #}
 {% with nome=request.resolver_match.url_name %}
 <nav class="barra-inferior" aria-label="Navegação rápida">
    <a href="{% url 'home' %}" class="{% if nome == 'home' %}ativo{% endif %}"{% if nome == 'home' %} aria-current="page"{% endif %}>
@@ -18,9 +18,9 @@
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17M9 9.5V20M15 9.5V20"/></svg>
       <span>Agenda</span>
    </a>
-   <a href="{% url 'calendario' %}" class="{% if nome == 'calendario' %}ativo{% endif %}"{% if nome == 'calendario' %} aria-current="page"{% endif %}>
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
-      <span>Calendário</span>
+   <a href="{% url 'historico' %}" class="{% if nome == 'historico' %}ativo{% endif %}"{% if nome == 'historico' %} aria-current="page"{% endif %}>
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+      <span>Histórico</span>
    </a>
 </nav>
 {% endwith %}
