@@ -29,7 +29,7 @@
          {# Reserva que já aconteceu: só leitura; a coordenação ainda pode excluir #}
          <span class="etiqueta etiqueta-neutra">já aconteceu</span>
          {% if pode_agendar and agendamento.usuario_id == user.id or user.is_superuser %}
-         <a class="botao botao-pequeno" href="{% url 'home' %}?repetir={{ agendamento.pk }}" title="Mesma reserva na próxima semana">Repetir</a>
+         <a class="botao botao-pequeno" href="{{ request.path }}?repetir={{ agendamento.pk }}" title="Mesma reserva na próxima semana">Repetir</a>
          {% endif %}
          {% if pode_ver_todos %}
          <button type="button" class="botao botao-pequeno botao-icone botao-excluir" data-excluir title="Cancelar horário" aria-label="Cancelar horário"
@@ -40,7 +40,7 @@
       <a class="botao botao-pequeno" href="{% url 'editar_agendamento' agendamento.pk %}" data-editar-na-pagina>Editar</a>
       <a class="botao botao-pequeno botao-icone" href="{% url 'convite_calendario' agendamento.pk %}" title="Adicionar ao calendário (Google Agenda, Outlook ou celular)" aria-label="Adicionar ao calendário"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg></a>
       {% if pode_agendar and agendamento.usuario_id == user.id or user.is_superuser %}
-      <a class="botao botao-pequeno" href="{% url 'home' %}?repetir={{ agendamento.pk }}" title="Mesma reserva na próxima semana">Repetir</a>
+      <a class="botao botao-pequeno" href="{{ request.path }}?repetir={{ agendamento.pk }}" title="Mesma reserva na próxima semana">Repetir</a>
       {% endif %}
       <button type="button" class="botao botao-pequeno botao-icone botao-excluir" data-excluir title="Cancelar horário" aria-label="Cancelar horário"
               data-url="{% url 'deletar_agendamento' agendamento.pk %}"

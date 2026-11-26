@@ -45,14 +45,14 @@ class ObservacaoTests(BaseTestCase):
         self.criar_agendamento(observacao=PRECISO, aula='Com pedido')
         self.criar_agendamento(horario=self.manha_2, aula='Sem pedido')
         self.entrar(self.coordenador)
-        todos = self.client.get(reverse('home'), {'todos': '1'})
+        todos = self.client.get(reverse('reservas'), {'todos': '1'})
         self.assertContains(todos, 'Com observação')
-        filtrada = self.client.get(reverse('home'), {'todos': '1', 'obs': '1'})
+        filtrada = self.client.get(reverse('reservas'), {'todos': '1', 'obs': '1'})
         self.assertContains(filtrada, 'Com pedido')
         self.assertNotContains(filtrada, 'Sem pedido')
         # O professor não tem o filtro, e o parâmetro não muda nada para ele
         self.entrar(self.professor)
-        html = self.client.get(reverse('home'), {'obs': '1'}).content.decode()
+        html = self.client.get(reverse('reservas'), {'obs': '1'}).content.decode()
         self.assertNotIn('Com observação', html)
         self.assertIn('Sem pedido', html)
 

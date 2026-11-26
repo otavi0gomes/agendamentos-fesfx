@@ -1,26 +1,26 @@
-{# Celular: as telas principais embaixo, perto do polegar, e o "+" da nova reserva no meio #}
+{# Celular: as telas principais embaixo, perto do polegar, e o "+" da nova reserva no meio (Histórico e Relatórios: menu ☰) #}
 {% with nome=request.resolver_match.url_name %}
 <nav class="barra-inferior" aria-label="Navegação rápida">
    <a href="{% url 'home' %}" class="{% if nome == 'home' %}ativo{% endif %}"{% if nome == 'home' %} aria-current="page"{% endif %}>
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5"/><path d="M6 9.5V19a1 1 0 0 0 1 1h3.5v-5h3v5H17a1 1 0 0 0 1-1V9.5"/></svg>
+      <span>Início</span>
+   </a>
+   <a href="{% url 'reservas' %}" class="{% if nome == 'reservas' %}ativo{% endif %}"{% if nome == 'reservas' %} aria-current="page"{% endif %}>
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
       <span>Reservas</span>
-   </a>
-   <a href="{% url 'disponibilidade' %}" class="{% if nome == 'disponibilidade' %}ativo{% endif %}"{% if nome == 'disponibilidade' %} aria-current="page"{% endif %}>
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17M9 9.5V20M15 9.5V20"/></svg>
-      <span>Agenda</span>
    </a>
    {% if pode_agendar %}
    <a href="{% url 'home' %}?novo=1" class="barra-inferior-nova" data-nova-reserva aria-label="Nova reserva" title="Nova reserva">
       <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
    </a>
    {% endif %}
+   <a href="{% url 'disponibilidade' %}" class="{% if nome == 'disponibilidade' %}ativo{% endif %}"{% if nome == 'disponibilidade' %} aria-current="page"{% endif %}>
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17M9 9.5V20M15 9.5V20"/></svg>
+      <span>Agenda</span>
+   </a>
    <a href="{% url 'calendario' %}" class="{% if nome == 'calendario' %}ativo{% endif %}"{% if nome == 'calendario' %} aria-current="page"{% endif %}>
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
       <span>Calendário</span>
-   </a>
-   <a href="{% url 'historico' %}" class="{% if nome == 'historico' %}ativo{% endif %}"{% if nome == 'historico' %} aria-current="page"{% endif %}>
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
-      <span>Histórico</span>
    </a>
 </nav>
 {% endwith %}

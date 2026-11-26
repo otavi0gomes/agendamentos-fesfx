@@ -1,6 +1,6 @@
 {# Uma reserva na visão "Lista" (compacta) da página Reservas #}
 <tr class="linha-reserva linha-{{ agendamento.horario.turno }}{% if agendamento.ja_passou %} agendamento-passou{% endif %}{% if agendamento.pk in reservas_novas %} agendamento-nova{% endif %}" data-reserva="{{ agendamento.pk }}">
-   {% if user.is_superuser %}<td class="coluna-marcar">{% include 'agendamentos/partials/selecionar_lote.html' %}</td>{% endif %}
+   {% if user.is_superuser and com_lote %}<td class="coluna-marcar">{% include 'agendamentos/partials/selecionar_lote.html' %}</td>{% endif %}
    <td class="coluna-hora"><strong>{{ agendamento.horario.inicio|time:"H:i" }}</strong><span class="texto-suave">–{{ agendamento.horario.fim|time:"H:i" }}</span></td>
    <td class="coluna-aula">
       {% include 'agendamentos/partials/numero_reserva.html' with numero=agendamento.pk %}

@@ -15,7 +15,8 @@
 
       {% with nome=request.resolver_match.url_name %}
       <nav class="menu" id="menu-principal" aria-label="Principal">
-         <a href="{% url 'home' %}" class="{% if nome == 'home' or nome == 'editar_agendamento' %}ativo{% endif %}">Reservas</a>
+         <a href="{% url 'home' %}" class="{% if nome == 'home' %}ativo{% endif %}"{% if nome == 'home' %} aria-current="page"{% endif %}>Início</a>
+         <a href="{% url 'reservas' %}" class="{% if nome == 'reservas' or nome == 'editar_agendamento' %}ativo{% endif %}"{% if nome == 'reservas' %} aria-current="page"{% endif %}>Reservas</a>
          <a href="{% url 'disponibilidade' %}" class="{% if nome == 'disponibilidade' %}ativo{% endif %}">Agenda</a>
          <a href="{% url 'calendario' %}" class="{% if nome == 'calendario' %}ativo{% endif %}">Calendário</a>
          <a href="{% url 'historico' %}" class="{% if nome == 'historico' %}ativo{% endif %}">Histórico</a>

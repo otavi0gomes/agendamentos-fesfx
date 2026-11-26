@@ -858,7 +858,7 @@
         textoReserva: 'No menu ☰ fica a Agenda: os horários do dia, ambiente por ambiente. Clique em "Livre" para reservar.' },
       { seletor: '[data-abrir-modal="modal-novo"], [data-nova-reserva]',
         texto: 'Nova reserva: escolha o dia, o ambiente, a turma e toque nos horários.' },
-      { seletor: '#busca', texto: 'Busca: encontre reservas por turma, aula ou ambiente. A lista muda enquanto você digita.' },
+      { seletor: '.menu a[href$="/reservas/"], .barra-inferior a[href$="/reservas/"]', texto: 'Reservas: todas as suas reservas, com busca e filtros por turma, aula ou ambiente.' },
       { seletor: '[data-sino]', texto: 'Avisos: horários guardados para você e aulas para confirmar o uso aparecem aqui.' },
    ];
    function iniciarTour() {

@@ -174,7 +174,7 @@ class ListaLeveTests(BaseTestCase):
                 ambiente=[self.lab, self.sala, self.anfiteatro][(n // 3) % 3]).exists() else None
         self.client.force_login(self.professor)
         with CaptureQueriesContext(connection) as consultas:
-            resposta = self.client.get(reverse('home'))
+            resposta = self.client.get(reverse('reservas'))
         self.assertEqual(len(resposta.context['agendamentos']), 12)
         completas = [c['sql'] for c in consultas.captured_queries
                      if 'FROM "agendamentos_agendamento"' in c['sql'] and '"agendamentos_agendamento"."aula"' in c['sql']
@@ -192,7 +192,7 @@ class PainelVoltarTests(BaseTestCase):
 class BarraLoteTests(BaseTestCase):
     def test_passar_para_fica_junto_da_lista_e_do_botao(self):
         self.client.force_login(self.admin)
-        resposta = self.client.get(reverse('home'))
+        resposta = self.client.get(reverse('reservas'))
         self.assertContains(resposta, '<span class="barra-lote-grupo">')
         self.assertContains(resposta, '<label for="lote-para">Passar para</label>')
 
@@ -301,7 +301,7 @@ class MelhoriasDeInterfaceTests(BaseTestCase):
     def test_filtros_automaticos_e_tabelas_ordenaveis(self):
         self.criar_agendamento()  # a busca só aparece para quem tem alguma reserva
         self.entrar(self.admin)
-        self.assertContains(self.client.get(reverse('home')), 'data-filtro-automatico')
+        self.assertContains(self.client.get(reverse('reservas')), 'data-filtro-automatico')
         usuarios = self.client.get(reverse('lista_usuarios'))
         self.assertContains(usuarios, 'data-filtro-automatico')
         self.assertContains(usuarios, 'data-ordenavel')
@@ -336,9 +336,9 @@ class MelhoriasDeInterfaceTests(BaseTestCase):
         from datetime import timedelta
         self.criar_agendamento(data=self.hoje - timedelta(days=1))  # aula passada sem "Usei/Não usei"
         self.entrar(self.professor)
-        self.assertContains(self.client.get(reverse('home')), '<title>(1) Reservas · FESFX</title>', html=False)
+        self.assertContains(self.client.get(reverse('home')), '<title>(1) Início · FESFX</title>', html=False)
         self.entrar(self.outro_professor)
-        self.assertContains(self.client.get(reverse('home')), '<title>Reservas · FESFX</title>', html=False)
+        self.assertContains(self.client.get(reverse('home')), '<title>Início · FESFX</title>', html=False)
 
     def test_tela_vazia_oferece_o_proximo_passo(self):
         self.entrar(self.admin)
@@ -404,7 +404,7 @@ class ContagemDoSininhoTests(BaseTestCase):
         for dias in (1, 2, 3):  # três aulas passadas sem "Usei/Não usei"
             self.criar_agendamento(data=self.hoje - timedelta(days=dias))
         self.entrar(self.professor)
-        self.assertContains(self.client.get(reverse('home')), '<title>(3) Reservas · FESFX</title>', html=False)
+        self.assertContains(self.client.get(reverse('home')), '<title>(3) Início · FESFX</title>', html=False)
         dados = self.client.get(reverse('api_pendencias')).json()
         self.assertEqual(dados['total'], 3)
         self.assertEqual(len(dados['itens']), 1)  # numa linha só: "3 aulas para confirmar o uso"

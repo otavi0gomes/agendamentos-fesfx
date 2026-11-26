@@ -1,0 +1,157 @@
+{% extends 'agendamentos/base_app.html' %}
+{% load static datas %}
+
+{% block titulo %}Reservas{% endblock %}
+
+{% block conteudo %}
+{# Reservas: só a lista, com a busca, os filtros e as ações em lote. O dia de hoje fica no Início. #}
+<div class="cabecalho-pagina">
+   <div>
+      <h1>Reservas</h1>
+   </div>
+   {% include 'agendamentos/partials/acoes_reservas.html' %}
+</div>
+
+{# Busca: só para quem já tem alguma reserva (com a lista vazia não há o que buscar) #}
+{% if tem_reservas or filtros_ativos %}
+{# No celular, a busca some com a lista vazia e sem filtro (CSS: .busca-sem-lista) #}
+<form method="get" class="cartao mt busca-reservas{% if not agendamentos.paginator.count and not filtros_ativos %} busca-sem-lista{% endif %}" data-filtro-automatico aria-label="Buscar e filtrar reservas">
+   {% for chave, valor in parametros_lista %}<input type="hidden" name="{{ chave }}" value="{{ valor }}">{% endfor %}
+   {% if filtros.periodo %}<input type="hidden" name="periodo" value="{{ filtros.periodo }}">{% endif %}
+   <div class="busca-linha">
+      <label class="sr-only" for="busca">Buscar</label>
+      <input type="search" id="busca" name="busca" value="{{ filtros.busca }}" placeholder="Buscar turma, aula{% if pode_ver_todos %}, professor{% endif %} ou ambiente (atalho: /)" list="sugestoes-busca" autocomplete="off">
+      {# Sugestões ao digitar: reservas.js preenche com as turmas do formulário e os ambientes do filtro #}
+      <datalist id="sugestoes-busca"></datalist>
+      <button type="submit" class="botao botao-primario">Buscar</button>
+      {% if filtros_ativos %}<a class="botao" href="{{ limpar_filtros }}">Limpar</a>{% endif %}
+   </div>
+   <div class="filtros-rapidos" aria-label="Filtros rápidos" data-parte-filtro="rapidos">
+      {% for rapido in filtros_rapidos %}
+      <a class="chip{% if rapido.ativo %} ativo{% endif %}" href="{{ rapido.url }}"{% if rapido.ativo %} aria-current="true" title="Tirar este filtro"{% endif %}>{{ rapido.rotulo }}{% if rapido.ativo %} <span aria-hidden="true">×</span>{% endif %}</a>
+      {% endfor %}
+   </div>
+   <details class="filtros-recolhiveis mais-filtros"{% if filtros.turno or filtros.segmento %} open{% endif %}>
+      <summary>Mais filtros</summary>
+      <div class="filtros filtros-5">
+         <div class="campo">
+            <label for="data_filtro">Data</label>
+            <input type="date" id="data_filtro" name="data_filtro" value="{{ filtros.data }}">
+         </div>
+         <div class="campo">
+            <label for="turno_filtro">Turno</label>
+            <select id="turno_filtro" name="turno_filtro">
+               <option value="">Todos</option>
+               {% for valor, rotulo in turnos %}
+               <option value="{{ valor }}" {% if filtros.turno == valor %}selected{% endif %}>{{ rotulo }}</option>
+               {% endfor %}
+            </select>
+         </div>
+         <div class="campo">
+            <label for="ambiente_filtro">Ambiente</label>
+            <select id="ambiente_filtro" name="ambiente_filtro">
+               <option value="">Todos</option>
+               {% for ambiente in ambientes %}
+               <option value="{{ ambiente.codigo }}" {% if filtros.ambiente == ambiente.codigo %}selected{% endif %}>{{ ambiente.nome }}</option>
+               {% endfor %}
+            </select>
+         </div>
+         <div class="campo">
+            <label for="segmento_filtro">Segmento</label>
+            <select id="segmento_filtro" name="segmento_filtro">
+               <option value="">Todos</option>
+               {% for segmento in segmentos %}
+               <option value="{{ segmento.pk }}" {% if filtros.segmento == segmento.pk|stringformat:'d' %}selected{% endif %}>{{ segmento.nome }}</option>
+               {% endfor %}
+            </select>
+         </div>
+         <div class="acoes"><button type="submit" name="filtrar" value="1" class="botao">Aplicar filtros</button></div>
+      </div>
+   </details>
+</form>
+{% endif %}
+
+<section class="cartao mt" aria-labelledby="titulo-lista" data-parte-filtro="resultados">
+   <div class="cartao-titulo lista-topo">
+      <div>
+         <h2 id="titulo-lista">{% if filtros_ativos %}Resultados{% elif ver_todos %}Próximas reservas <span class="cabecalho-contexto">da escola</span>{% else %}Minhas próximas reservas{% endif %}</h2>
+         {% if filtros_ativos %}<span class="texto-suave">inclui reservas que já passaram</span>{% endif %}
+      </div>
+      <div class="lista-topo-acoes">
+         {% if agendamentos.paginator.count %}
+         <span class="texto-suave" data-contador>Mostrando <span data-mostrando>{% if agendamentos.number > 1 %}{{ agendamentos.start_index }}–{% endif %}{{ agendamentos.end_index }}</span> de {{ agendamentos.paginator.count }}</span>
+         {% endif %}
+         {% if agendamentos.paginator.count %}
+         <div class="seletor seletor-visao" data-visao="{{ visao }}" role="group" aria-label="Exibição da lista">
+            <a class="seletor-opcao{% if visao == 'cards' %} ativo{% endif %}" href="{{ endereco_cards }}"{% if visao == 'cards' %} aria-current="true"{% endif %}>Cards</a>
+            <a class="seletor-opcao{% if visao == 'lista' %} ativo{% endif %}" href="{{ endereco_lista }}"{% if visao == 'lista' %} aria-current="true"{% endif %}>Lista</a>
+         </div>
+         {% endif %}
+      </div>
+   </div>
+
+   {% if agendamentos.paginator.count %}
+      <div data-lista-reservas>
+         {% include 'agendamentos/partials/lista_reservas.html' %}
+      </div>
+      {% if agendamentos.has_next %}
+      <div class="carregar-mais">
+         <a class="botao" href="{{ proxima_pagina }}" data-carregar-mais>Carregar mais</a>
+      </div>
+      {% endif %}
+   {% else %}
+      {% include 'agendamentos/partials/lista_vazia.html' %}
+   {% endif %}
+</section>
+
+{% if user.is_superuser %}
+{# Ações em lote: aparece quando há reservas marcadas #}
+<form method="post" action="{% url 'acoes_em_lote' %}" id="form-lote" class="barra-lote" data-barra-lote hidden>
+   {% csrf_token %}
+   <input type="hidden" name="voltar" value="{{ request.get_full_path }}">
+   <input type="hidden" name="acao" value="" data-lote-acao>
+   <strong data-lote-contagem>0 selecionadas</strong>
+   <button type="button" class="botao botao-pequeno" data-lote-limpar>Limpar seleção</button>
+   <span class="barra-lote-separador" aria-hidden="true"></span>
+   <button type="button" class="botao botao-pequeno botao-perigo" data-lote="excluir">Cancelar horários</button>
+   <span class="barra-lote-grupo">
+      <label for="lote-para">Passar para</label>
+      <select id="lote-para" name="para" class="barra-lote-select">
+         {% for pessoa in professores_lote %}<option value="{{ pessoa.pk }}">{% firstof pessoa.get_full_name pessoa.email %}</option>{% endfor %}
+      </select>
+      <button type="button" class="botao botao-pequeno botao-primario" data-lote="transferir">Passar</button>
+   </span>
+</form>
+<div class="modal" id="modal-lote" role="dialog" aria-modal="true" aria-labelledby="titulo-lote">
+   <div class="modal-caixa pequena">
+      <div class="modal-topo">
+         <h2 id="titulo-lote">Confirmar</h2>
+         <button type="button" class="fechar" data-fechar-modal aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-corpo"><p data-lote-texto></p></div>
+      <div class="modal-rodape">
+         <button type="button" class="botao" data-fechar-modal>Cancelar</button>
+         <button type="button" class="botao botao-primario" data-lote-confirmar>Confirmar</button>
+      </div>
+   </div>
+</div>
+{% endif %}
+
+{% if pode_agendar %}{% include 'agendamentos/partials/modal_nova_reserva.html' with acao=request.path %}{% endif %}
+
+{% include 'agendamentos/partials/modal_excluir.html' %}
+
+{# Janela "Editar reserva": o conteúdo vem do servidor ao clicar em Editar num card #}
+<div class="modal" id="modal-editar" role="dialog" aria-modal="true" aria-labelledby="titulo-editar">
+   <div class="modal-caixa" data-conteudo-editar></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'agendamentos/js/regras.js' %}?v={{ versao }}"></script>
+<script src="{% static 'agendamentos/js/agendamento_form.js' %}?v={{ versao }}"></script>
+<script src="{% static 'agendamentos/js/excluir.js' %}?v={{ versao }}"></script>
+<script src="{% static 'agendamentos/js/reservas_logica.js' %}?v={{ versao }}"></script>
+<script src="{% static 'agendamentos/js/editar_janela.js' %}?v={{ versao }}"></script>
+<script src="{% static 'agendamentos/js/reservas.js' %}?v={{ versao }}"></script>
+{% endblock %}

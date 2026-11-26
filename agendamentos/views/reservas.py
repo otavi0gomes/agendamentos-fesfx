@@ -1,15 +1,18 @@
-"""Página "Reservas" (endereço /): a lista, os filtros, os números e a nova reserva.
+"""Páginas "Início" (endereço /: o dia, os números e as próximas reservas) e "Reservas"
+(/reservas/: a lista com busca e filtros). As duas têm a janela de nova reserva.
 
 O card Hoje fica em card_hoje.py; editar, excluir, desfazer e ações em lote, em alterar.py;
 "Usei / Não usei", a lista de espera e o sininho, em pendencias.py."""
 
 from datetime import timedelta
+from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q
 from django.core.paginator import Paginator
 from django.shortcuts import render
+from django.urls import reverse
 from django.utils import timezone
 
 from ..dias import motivo_fechado, proximo_dia_aberto
@@ -60,7 +63,7 @@ def _horarios_extras_da_serie(original):
 POR_PAGINA = 12
 
 
-def _pagina_da_lista(request, agendamentos):
+def _pagina_da_lista(request, agendamentos, por_pagina=None, numero=None):
     """A página da lista, com cada série recorrente mostrada uma vez só (na próxima data).
 
     Para não carregar milhares de reservas inteiras, primeiro lê só número, data e série de cada uma
@@ -82,7 +85,7 @@ def _pagina_da_lista(request, agendamentos):
         entradas.append(entrada)
         por_dia[data] = por_dia.get(data, 0) + 1
 
-    pagina = Paginator(entradas, POR_PAGINA).get_page(request.GET.get('page'))
+    pagina = Paginator(entradas, por_pagina or POR_PAGINA).get_page(numero or request.GET.get('page'))
     completas = Agendamento.objects.com_relacionados().in_bulk([e['pk'] for e in pagina.object_list])
     itens = []
     for entrada in pagina.object_list:
@@ -144,18 +147,21 @@ def _visao(request):
     return request.session.get('visao_reservas', 'cards')
 
 
-@login_required
-def home_agendamento(request):
-    """Página "Reservas" (endereço /): próximos agendamentos, filtros e criação de reserva"""
+def _formulario_nova(request, destino):
+    """A janela "Nova reserva", igual nas páginas Início e Reservas.
+
+    Devolve (form, abrir_modal, resposta): resposta é o redirect depois de criar, ou None.
+    ?repetir=<id> abre com a mesma reserva na próxima semana; ?novo=1 (Agenda, card Hoje) já com
+    data, ambiente e horário escolhidos.
+    """
     # A nova reserva já começa hoje (ou no próximo dia aberto, se hoje for domingo)
     form = AgendamentoForm(request.POST or None, usuario=request.user,
                            initial={'data': proximo_dia_aberto(timezone.localdate())})
     abrir_modal = False
-
     if request.method == 'POST':
-        resposta = _criar(request, form)
+        resposta = _criar(request, form, destino=destino)
         if resposta:
-            return resposta
+            return form, False, resposta
         abrir_modal = True
     elif request.GET.get('repetir', '').isdigit():
         # "Repetir": a mesma reserva (ambiente, turma, aula e horários) na próxima semana
@@ -176,7 +182,81 @@ def home_agendamento(request):
             inicial['ambiente'] = ambiente
         form = AgendamentoForm(initial=inicial, usuario=request.user)
         abrir_modal = pode_agendar(request.user)
+    return form, abrir_modal, None
 
+
+def _contexto_comum(request, form, abrir_modal, ver_todos):
+    """O que as duas páginas têm: a nova reserva, as janelas, o menu de três pontos e os destaques"""
+    from .comum import SESSAO_RESERVAS_NOVAS
+    hoje = timezone.localdate()
+    return {
+        'form': form,
+        'abrir_modal': abrir_modal,
+        'conflitos': getattr(form, 'conflitos', []),
+        'pode_pular_conflitos': getattr(form, 'pode_pular_conflitos', False),
+        'ver_todos': ver_todos,
+        'hoje': hoje,
+        'amanha': hoje + timedelta(days=1),
+        'visao': _visao(request),
+        'ultima_reserva': (Agendamento.objects.filter(usuario=request.user).com_relacionados()
+                           .order_by('-criado_em', '-pk').first() if pode_agendar(request.user) else None),
+        # Reserva criada agora há pouco: o card aparece em destaque e a página rola até ele
+        'reservas_novas': set(request.session.pop(SESSAO_RESERVAS_NOVAS, [])),
+    }
+
+
+def _endereco_da_lista(request, **parametros):
+    """Endereço da página Reservas com estes filtros, mantendo o "Meus / Todos" desta página"""
+    pares = [(c, v) for c, v in _parametros_da_lista(request) if c == 'todos']
+    pares += [(c, v) for c, v in parametros.items() if v not in (None, '')]
+    return reverse('reservas') + ('?' + urlencode(pares) if pares else '')
+
+
+PROXIMAS_NO_INICIO = 5
+
+
+@login_required
+def home_agendamento(request):
+    """Página "Início" (endereço /): o dia de hoje, o que espera a pessoa, os números e as próximas reservas"""
+    form, abrir_modal, resposta = _formulario_nova(request, 'home')
+    if resposta:
+        return resposta
+    base, ver_todos = _escopo(request)
+    futuros = base.futuros()
+    proximas = _pagina_da_lista(request, futuros, por_pagina=PROXIMAS_NO_INICIO, numero=1)
+    proxima = futuros.first()
+    numeros = _numeros(request, base, ver_todos)
+    contexto = {
+        **_contexto_comum(request, form, abrir_modal, ver_todos),
+        'saudacao': saudacao(),
+        'primeiro_nome': primeiro_nome(request.user),
+        'agendamentos': proximas,
+        'proxima': proxima,
+        'proxima_editavel': proxima is not None and pode_alterar(request.user, proxima),
+        **numeros,
+        # Sem nenhuma reserva os números seriam só zeros
+        'mostrar_numeros': bool(numeros['total_futuros'] or numeros.get('total_mes')),
+        # Os números e o "Ver todas" abrem a página Reservas
+        'endereco_todas': _endereco_da_lista(request),
+        'endereco_semana': _endereco_da_lista(request, periodo='semana'),
+        'endereco_mes': _endereco_da_lista(request, periodo='mes'),
+        'card_hoje': _card_de_hoje(request),
+        # Lista de espera: horários guardados para a pessoa, esperando a resposta
+        'ofertas': lista_espera.abertas_de(request.user),
+        # Usei / Não usei: as aulas recentes da pessoa ainda sem resposta
+        **_confirmar_uso(request.user),
+    }
+    # Título da aba: "(2) Início" quando há algo esperando a pessoa (horário guardado, uso)
+    contexto['pendencias'] = len(contexto['ofertas']) + len(contexto['confirmar_uso'])
+    return render(request, 'agendamentos/home.html', contexto)
+
+
+@login_required
+def pagina_reservas(request):
+    """Página "Reservas" (/reservas/): só as reservas, com busca, filtros, a lista completa e as ações em lote"""
+    form, abrir_modal, resposta = _formulario_nova(request, 'reservas')
+    if resposta:
+        return resposta
     base, ver_todos = _escopo(request)
     if request.GET.get('filtrar') == '1' and not any(
         request.GET.get(c, '').strip() for c in ('busca', 'data_filtro', 'turno_filtro', 'ambiente_filtro', 'segmento_filtro', 'periodo')
@@ -190,11 +270,10 @@ def home_agendamento(request):
         agendamentos = agendamentos.futuros()
 
     hoje = timezone.localdate()
-    futuros = base.futuros()
     pagina = _pagina_da_lista(request, agendamentos)
     contexto_lista = {
         'agendamentos': pagina, 'visao': _visao(request), 'hoje': hoje, 'amanha': hoje + timedelta(days=1),
-        'ver_todos': ver_todos,
+        'ver_todos': ver_todos, 'com_lote': True,
         'proxima_pagina': (_endereco(request) + ('&' if '?' in _endereco(request) else '?') + f'page={pagina.next_page_number()}')
         if pagina.has_next() else '',
     }
@@ -204,49 +283,22 @@ def home_agendamento(request):
         resposta['X-Lista-Parcial'] = '1'
         return resposta
 
-    proxima = futuros.first()
-    numeros = _numeros(request, base, ver_todos)
     contexto = {
+        **_contexto_comum(request, form, abrir_modal, ver_todos),
         **contexto_lista,
-        'saudacao': saudacao(),
-        'primeiro_nome': primeiro_nome(request.user),
-        'form': form,
-        'abrir_modal': abrir_modal,
-        'conflitos': getattr(form, 'conflitos', []),
-        'pode_pular_conflitos': getattr(form, 'pode_pular_conflitos', False),
-        'proxima': proxima,
-        'proxima_editavel': proxima is not None and pode_alterar(request.user, proxima),
-        'proximos': futuros.filter(data__lte=hoje + timedelta(days=1))[:5],
-        'ultima_reserva': (Agendamento.objects.filter(usuario=request.user).com_relacionados()
-                           .order_by('-criado_em', '-pk').first() if pode_agendar(request.user) else None),
-        **numeros,
-        # Sem nenhuma reserva os números seriam só zeros, e a busca não teria o que achar
-        'mostrar_numeros': bool(numeros['total_futuros'] or numeros.get('total_mes')),
         'tem_reservas': base.exists(),
         'filtros': filtros,
         'filtros_ativos': filtros_ativos,
         'filtros_rapidos': _filtros_rapidos(request, filtros),
         'endereco_cards': _endereco(request, trocar={'visao': 'cards'}),
         'endereco_lista': _endereco(request, trocar={'visao': 'lista'}),
-        'endereco_semana': _endereco(request, trocar={'periodo': 'semana'}, tirar=('data_filtro',)),
-        'endereco_mes': _endereco(request, trocar={'periodo': 'mes'}, tirar=('data_filtro',)),
         'limpar_filtros': _endereco(request, tirar=('busca', 'data_filtro', 'turno_filtro', 'ambiente_filtro',
-                                                    'segmento_filtro', 'periodo', 'filtrar')),
+                                                    'segmento_filtro', 'periodo', 'filtrar', 'obs')),
         'parametros_lista': [(c, v) for c, v in _parametros_da_lista(request) if c in ('todos', 'visao')],
         'ambientes': Ambiente.objects.all(),
         'segmentos': Segmento.objects.all(),
         'turnos': Horario.TURNO_CHOICES,
-        'card_hoje': _card_de_hoje(request),
-        # Lista de espera: horários guardados para a pessoa, esperando a resposta
-        'ofertas': lista_espera.abertas_de(request.user),
-        # Usei / Não usei: as aulas recentes da pessoa ainda sem resposta
-        **_confirmar_uso(request.user),
         # Ações em lote (só o administrador): para quem dá para passar as reservas
         'professores_lote': _professores_para_lote() if request.user.is_superuser else [],
     }
-    # Reserva criada agora há pouco: o card aparece em destaque e a página rola até ele
-    from .comum import SESSAO_RESERVAS_NOVAS
-    contexto['reservas_novas'] = set(request.session.pop(SESSAO_RESERVAS_NOVAS, []))
-    # Título da aba: "(2) Reservas" quando há algo esperando a pessoa (horário guardado, uso)
-    contexto['pendencias'] = len(contexto['ofertas']) + len(contexto['confirmar_uso'])
-    return render(request, 'agendamentos/home.html', contexto)
+    return render(request, 'agendamentos/reservas.html', contexto)

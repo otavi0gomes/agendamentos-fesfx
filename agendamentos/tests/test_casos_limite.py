@@ -73,7 +73,7 @@ class FiltroDeDataInvalidaTest(BaseTestCase):
     def test_data_de_filtro_invalida_avisa_e_ignora(self):
         self.criar_agendamento()
         self.entrar(self.professor)
-        resposta = self.client.get(reverse('home'), {'data_filtro': '31/02/2026', 'filtrar': '1'})
+        resposta = self.client.get(reverse('reservas'), {'data_filtro': '31/02/2026', 'filtrar': '1'})
         self.assertEqual(resposta.status_code, 200)
         self.assertContains(resposta, 'Data de filtro inválida.')
         self.assertEqual(resposta.context['filtros']['data'], '')

@@ -1,0 +1,21 @@
+{# Topo das páginas Início e Reservas: Meus/Todos, "+ Nova reserva" e o menu de três pontos #}
+<div class="acoes acoes-reservas">
+   {% include 'agendamentos/partials/alternar_todos.html' %}
+   {% if pode_agendar %}
+   <button type="button" class="botao botao-primario botao-nova-topo" data-abrir-modal="modal-novo" title="Atalho: tecla N">+ Nova<span class="texto-nova-reserva"> reserva</span></button>
+   {% endif %}
+   {# Ações menos usadas ficam no menu de três pontos, no fim da linha #}
+   <details class="menu-mais" data-menu-mais>
+      <summary class="botao botao-icone" aria-label="Mais ações" title="Mais ações"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></summary>
+      <div class="menu-mais-lista">
+         <a href="{% url 'exportar_pdf' %}{% if pode_ver_todos %}?todos={{ ver_todos|yesno:'1,0' }}{% endif %}">Exportar PDF</a>
+         <a href="{% url 'exportar_csv' %}{% if pode_ver_todos %}?todos={{ ver_todos|yesno:'1,0' }}{% endif %}">Exportar planilha (CSV)</a>
+         {% if pode_agendar and ultima_reserva %}
+         <a href="{{ request.path }}?repetir={{ ultima_reserva.pk }}"
+            title="Mesma reserva na próxima semana: {{ ultima_reserva.turma }}, {{ ultima_reserva.ambiente.nome }}, {{ ultima_reserva.data|date:'l'|lower }} {{ ultima_reserva.horario.inicio|time:'H:i' }}">↻ Repetir a última reserva</a>
+         {% endif %}
+         {% if pode_agendar %}<a href="{% url 'repetir_semana' %}">↻ Repetir a semana</a>{% endif %}
+         {% if pode_agendar %}<a href="{% url 'convite_minhas_reservas' %}">Minhas reservas no calendário (.ics)</a>{% endif %}
+      </div>
+   </details>
+</div>

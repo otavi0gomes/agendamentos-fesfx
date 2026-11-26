@@ -1,0 +1,16 @@
+{# Lista sem reservas (Início e Reservas): a mensagem acompanha o que se está vendo #}
+<div class="vazio">
+   <div class="vazio-icone" aria-hidden="true">📭</div>
+   {# A mensagem acompanha o que se está vendo; o "+ Nova reserva" já está no topo (e na barra do celular) #}
+   {% if filtros_ativos %}
+      <h3>Nenhuma reserva encontrada</h3>
+      <p>Nada corresponde aos filtros.</p>
+      <a class="botao" href="{{ limpar_filtros }}">Limpar filtros</a>
+   {% else %}
+      <h3>{% if ver_todos %}Nenhuma reserva futura na escola{% else %}Você não tem reservas futuras{% endif %}</h3>
+      {% if pode_agendar %}
+      <p>Veja os horários livres e reserve com um clique.</p>
+      <a class="botao" href="{% url 'disponibilidade' %}">Ver horários livres na Agenda</a>
+      {% endif %}
+   {% endif %}
+</div>

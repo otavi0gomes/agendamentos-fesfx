@@ -191,13 +191,13 @@ class CelularEAcessibilidadeTest(BaseTestCase):
     def test_atalho_para_pular_o_menu_e_filtros_recolhiveis(self):
         self.criar_agendamento()  # a busca só aparece para quem tem alguma reserva
         self.entrar(self.professor)
-        resposta = self.client.get(reverse('home'))
+        resposta = self.client.get(reverse('reservas'))
         self.assertContains(resposta, 'href="#conteudo">Pular para o conteúdo</a>')
         self.assertContains(resposta, 'id="conteudo"')
         # A busca fica sempre à vista; os outros filtros começam recolhidos e abrem quando estão em uso
         self.assertContains(resposta, 'id="busca"')
         self.assertContains(resposta, '<details class="filtros-recolhiveis mais-filtros">')
-        resposta = self.client.get(reverse('home'), {'turno_filtro': 'MATUTINO', 'filtrar': '1'})
+        resposta = self.client.get(reverse('reservas'), {'turno_filtro': 'MATUTINO', 'filtrar': '1'})
         self.assertContains(resposta, '<details class="filtros-recolhiveis mais-filtros" open>')
 
 

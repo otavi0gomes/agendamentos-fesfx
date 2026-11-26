@@ -19,7 +19,7 @@
    <h2 id="titulo-repetir" class="sr-only">Reservas para repetir</h2>
    {% if not plano %}
    <p class="texto-suave">Você não tem reservas de {{ origem|date:"d/m" }} a {{ origem_fim|date:"d/m" }}.</p>
-   <a class="botao mt" href="{% url 'home' %}">Voltar para Reservas</a>
+   <a class="botao mt" href="{% url 'reservas' %}">Voltar para Reservas</a>
    {% else %}
    <form method="post">
       {% csrf_token %}

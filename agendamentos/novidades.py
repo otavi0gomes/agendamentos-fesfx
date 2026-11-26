@@ -7,6 +7,17 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-11-26b',
+        'titulo': 'Página Início e página Reservas',
+        'data': '26/11/2026',
+        'itens': [
+            ('todos', 'A primeira página agora se chama Início: o card Hoje, o que espera você (horários guardados, "Confirme o uso"), os números e as suas próximas 5 reservas.'),
+            ('todos', 'A nova página Reservas, no menu, mostra todas as suas reservas, com a busca e os filtros.'),
+            ('todos', 'No celular, a barra de baixo tem Início, Reservas, o "+", Agenda e Calendário. O Histórico fica no menu ☰.'),
+            ('administrador', 'As ações em lote (marcar várias reservas) ficam na página Reservas.'),
+        ],
+    },
+    {
         'id': '2026-11-26',
         'titulo': '"Excluir" agora é "Cancelar horário"',
         'data': '26/11/2026',
@@ -210,6 +221,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.71.0-alfa', '26/11/2026', 'Página Início (o dia, os números e as próximas reservas) e página Reservas (todas, com busca e filtros).'),
     ('0.70.0-alfa', '26/11/2026', '"Excluir" a reserva passa a se chamar "Cancelar horário" nas telas, mensagens e e-mail.'),
     ('0.69.3-alfa', '25/11/2026', 'Configurações: em tela estreita, a aba Segurança não some mais ao abrir Backup.'),
     ('0.69.2-alfa', '25/11/2026', 'Reservas no celular: a busca some quando não há reservas para mostrar.'),

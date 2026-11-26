@@ -10,6 +10,7 @@ senha = 'agendamentos/auth/'
 
 urlpatterns = [
     path('', views.home_agendamento, name='home'),
+    path('reservas/', views.pagina_reservas, name='reservas'),
     path('agenda-publica/', publico.agenda_publica, name='agenda_publica'),
     path('manifest.json', publico.manifesto, name='manifesto'),
     path('saude/', saude.saude, name='saude'),

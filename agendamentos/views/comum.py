@@ -163,10 +163,10 @@ def _criar(request, form, destino='home'):
         avisos.avisar_criacao(dono, resultado.criados, request.user)
     else:
         avisos.avisar_serie(request.user, resultado.criados)
-    # Voltando para a página Reservas, a reserva nova aparece em destaque (uma vez)
+    # Voltando para o Início ou para Reservas, a reserva nova aparece em destaque (uma vez)
     from urllib.parse import urlparse
     endereco = str(destino) if '/' in str(destino) else reverse(destino)
-    if resultado.criados and urlparse(endereco).path == reverse('home'):
+    if resultado.criados and urlparse(endereco).path in (reverse('home'), reverse('reservas')):
         request.session[SESSAO_RESERVAS_NOVAS] = [a.pk for a in resultado.criados][:50]
     return redirect(destino)
 

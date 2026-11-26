@@ -22,7 +22,7 @@ class ReservasPassadasTest(BaseTestCase):
 
     def test_cartao_de_reserva_passada_nao_tem_editar_nem_excluir_para_professor(self):
         self.entrar(self.professor)
-        resposta = self.client.get(reverse('home'), {'busca': 'Antiga', 'filtrar': '1'})
+        resposta = self.client.get(reverse('reservas'), {'busca': 'Antiga', 'filtrar': '1'})
         self.assertContains(resposta, 'já aconteceu')
         self.assertNotContains(resposta, reverse('deletar_agendamento', args=[self.passada.pk]))
         self.assertNotContains(resposta, reverse('editar_agendamento', args=[self.passada.pk]))

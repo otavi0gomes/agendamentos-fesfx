@@ -82,7 +82,7 @@ class FiltroPorSegmentoETurmaTest(BaseTestCase):
         self.entrar(self.professor)
 
     def test_agenda_filtra_por_segmento(self):
-        resposta = self.client.get(reverse('home'), {'segmento_filtro': self.em.pk, 'filtrar': '1'})
+        resposta = self.client.get(reverse('reservas'), {'segmento_filtro': self.em.pk, 'filtrar': '1'})
         self.assertEqual([a.aula for a in resposta.context['agendamentos']], ['Aula do EM'])
 
     def test_relatorio_filtra_por_segmento_e_turma_e_tem_grafico(self):

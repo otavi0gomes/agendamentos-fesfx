@@ -14,7 +14,7 @@ class ListaTests(BaseTestCase):
         self.client.force_login(self.professor)
 
     def itens(self, **parametros):
-        return list(self.client.get(reverse('home'), parametros).context['agendamentos'])
+        return list(self.client.get(reverse('reservas'), parametros).context['agendamentos'])
 
     def test_serie_semanal_aparece_uma_vez_com_as_datas(self):
         serie = uuid.uuid4()
@@ -43,9 +43,9 @@ class ListaTests(BaseTestCase):
         for n in range(14):
             self.criar_agendamento(data=self.amanha + timedelta(days=n // 6 * 7), horario=self.manha_1 if n % 2 else self.manha_2,
                                    ambiente=[self.lab, self.sala, self.anfiteatro][n % 3], usuario=self.professor)
-        primeira = self.client.get(reverse('home'))
+        primeira = self.client.get(reverse('reservas'))
         self.assertContains(primeira, 'data-carregar-mais')
-        resposta = self.client.get(reverse('home'), {'page': 2, 'parcial': 'lista'})
+        resposta = self.client.get(reverse('reservas'), {'page': 2, 'parcial': 'lista'})
         self.assertEqual(resposta['X-Lista-Parcial'], '1')
         self.assertNotContains(resposta, '<html')
         self.assertContains(resposta, 'class="dia-reservas"')
@@ -60,18 +60,18 @@ class ListaTests(BaseTestCase):
         self.assertEqual(all(a.data.month == self.hoje.month for a in mes), True)
 
     def test_filtros_rapidos_ligam_e_desligam(self):
-        resposta = self.client.get(reverse('home'))
+        resposta = self.client.get(reverse('reservas'))
         rapidos = {r['rotulo']: r for r in resposta.context['filtros_rapidos']}
         self.assertIn('Laboratório de Informática', rapidos)
         self.assertIn('periodo=semana', rapidos['Esta semana']['url'])
-        ligado = self.client.get(reverse('home'), {'periodo': 'semana'})
+        ligado = self.client.get(reverse('reservas'), {'periodo': 'semana'})
         semana = next(r for r in ligado.context['filtros_rapidos'] if r['rotulo'] == 'Esta semana')
         self.assertTrue(semana['ativo'])
         self.assertNotIn('periodo=', semana['url'])
 
     def test_busca_sempre_visivel_e_atalhos(self):
         self.criar_agendamento()  # a busca só aparece para quem tem alguma reserva
-        resposta = self.client.get(reverse('home'))
+        resposta = self.client.get(reverse('reservas'))
         self.assertContains(resposta, 'id="busca"')
         self.assertContains(resposta, 'atalho: /')
         self.assertContains(resposta, 'js/reservas.js')
@@ -123,7 +123,7 @@ class LoteTests(BaseTestCase):
 
     def test_excluir_em_lote_registra_e_permite_desfazer(self):
         self.client.force_login(self.admin)
-        self.assertContains(self.client.get(reverse('home')), 'data-lote-caixa')
+        self.assertContains(self.client.get(reverse('reservas')), 'data-lote-caixa')
         self.client.post(reverse('acoes_em_lote'), {'acao': 'excluir', 'ids': [f'{self.a.pk},{self.b.pk}']})
         self.assertEqual(list(Agendamento.objects.all()), [self.c])
         self.assertEqual(HistoricoReserva.objects.filter(acao=HistoricoReserva.EXCLUIDA).count(), 2)
@@ -153,9 +153,9 @@ class MelhoriasDaTelaReservasTest(BaseTestCase):
     """Tela Reservas mais enxuta: ajuda antes do card Hoje, nada de zeros nem busca vazia,
     card Hoje só com o turno atual, "já começou" e exemplo de busca por papel"""
 
-    def html(self, usuario, **params):
+    def html(self, usuario, pagina='home', **params):
         self.entrar(usuario)
-        return self.client.get(reverse('home'), params).content.decode()
+        return self.client.get(reverse(pagina), params).content.decode()
 
     def test_quem_ainda_nao_reservou_ve_a_ajuda_antes_do_card_hoje_e_sem_zeros(self):
         html = self.html(self.professor)
@@ -169,13 +169,15 @@ class MelhoriasDaTelaReservasTest(BaseTestCase):
         self.criar_agendamento()
         html = self.html(self.professor)
         self.assertIn('aria-label="Resumo"', html)
-        self.assertIn('id="busca"', html)
         self.assertNotIn('id="titulo-como-reservar"', html)
+        # A busca fica na página Reservas
+        self.assertNotIn('id="busca"', html)
+        self.assertIn('id="busca"', self.html(self.professor, pagina='reservas'))
 
     def test_reserva_so_no_passado_mantem_a_busca(self):
         from datetime import timedelta
         self.criar_agendamento(data=self.hoje - timedelta(days=7))
-        html = self.html(self.professor)
+        html = self.html(self.professor, pagina='reservas')
         self.assertIn('id="busca"', html)
 
     def test_card_hoje_mostra_so_o_turno_atual(self):
@@ -199,17 +201,17 @@ class MelhoriasDaTelaReservasTest(BaseTestCase):
 
     def test_exemplo_da_busca_por_papel(self):
         self.criar_agendamento()
-        self.assertNotIn('Buscar turma, aula, professor', self.html(self.professor))
-        self.assertIn('Buscar turma, aula, professor ou ambiente', self.html(self.coordenador, todos='1'))
+        self.assertNotIn('Buscar turma, aula, professor', self.html(self.professor, pagina='reservas'))
+        self.assertIn('Buscar turma, aula, professor ou ambiente', self.html(self.coordenador, pagina='reservas', todos='1'))
 
 
 class ReservasNoCelularTest(BaseTestCase):
     """Página Reservas no celular: card Hoje compacto, próximo livre destacado na linha,
     sem botão "+ Nova reserva" repetido e sem a troca Cards / Lista quando a lista está vazia"""
 
-    def html(self, usuario):
+    def html(self, usuario, pagina='home'):
         self.entrar(usuario)
-        return self.client.get(reverse('home')).content.decode()
+        return self.client.get(reverse(pagina)).content.decode()
 
     def test_titulo_do_card_mostra_o_turno_atual(self):
         html = self.html(self.professor)  # relógio dos testes: quarta, 06:30 (manhã)
@@ -227,9 +229,9 @@ class ReservasNoCelularTest(BaseTestCase):
         self.assertIn('botao-nova-topo', self.html(self.professor))
 
     def test_troca_cards_lista_so_com_reservas(self):
-        self.assertNotIn('seletor-visao', self.html(self.professor))
+        self.assertNotIn('seletor-visao', self.html(self.professor, pagina='reservas'))
         self.criar_agendamento()
-        self.assertIn('class="seletor seletor-visao" data-visao="cards"', self.html(self.professor))
+        self.assertIn('class="seletor seletor-visao" data-visao="cards"', self.html(self.professor, pagina='reservas'))
 
 
 class ListaVaziaTest(BaseTestCase):
@@ -254,7 +256,7 @@ class ListaVaziaTest(BaseTestCase):
     def test_com_filtro_oferece_limpar(self):
         self.criar_agendamento()
         self.entrar(self.professor)
-        resposta = self.client.get(reverse('home'), {'busca': 'nada-assim'})
+        resposta = self.client.get(reverse('reservas'), {'busca': 'nada-assim'})
         self.assertContains(resposta, 'Nada corresponde aos filtros')
         self.assertContains(resposta, 'Limpar filtros')
 
@@ -265,10 +267,10 @@ class BuscaNoCelularTest(BaseTestCase):
     def test_so_reservas_passadas_marca_a_busca(self):
         self.criar_agendamento(data=self.hoje - timedelta(days=3))
         self.entrar(self.professor)
-        self.assertContains(self.client.get(reverse('home')), 'busca-reservas busca-sem-lista')
+        self.assertContains(self.client.get(reverse('reservas')), 'busca-reservas busca-sem-lista')
 
     def test_com_reserva_futura_ou_filtro_a_busca_fica(self):
         self.criar_agendamento()
         self.entrar(self.professor)
-        self.assertNotContains(self.client.get(reverse('home')), 'busca-sem-lista')
-        self.assertNotContains(self.client.get(reverse('home'), {'busca': 'nada-assim'}), 'busca-sem-lista')
+        self.assertNotContains(self.client.get(reverse('reservas')), 'busca-sem-lista')
+        self.assertNotContains(self.client.get(reverse('reservas'), {'busca': 'nada-assim'}), 'busca-sem-lista')

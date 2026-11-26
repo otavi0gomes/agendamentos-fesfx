@@ -87,7 +87,7 @@ class HomeTest(BaseTestCase):
         )
 
     def listar(self, **params):
-        return list(self.client.get(reverse('home'), params).context['agendamentos'])
+        return list(self.client.get(reverse('reservas'), params).context['agendamentos'])
 
     def test_mostra_so_os_proprios_futuros(self):
         self.entrar(self.professor)
@@ -122,17 +122,17 @@ class HomeTest(BaseTestCase):
 
     def test_superusuario_comeca_em_todos(self):
         self.entrar(self.admin)
-        resposta = self.client.get(reverse('home'))
+        resposta = self.client.get(reverse('reservas'))
         self.assertTrue(resposta.context['ver_todos'])
         self.assertContains(resposta, 'Próximas reservas <span class="cabecalho-contexto">da escola</span>')
         self.assertEqual(set(self.listar()), {self.futuro, self.noturno, self.de_outro})
         # "Meus" continua disponível e é mantido ao filtrar e exportar
-        resposta = self.client.get(reverse('home'), {'todos': '0'})
+        resposta = self.client.get(reverse('reservas'), {'todos': '0'})
         self.assertFalse(resposta.context['ver_todos'])
         self.assertEqual(list(resposta.context['agendamentos']), [])
         self.assertContains(resposta, '/exportar-pdf/?todos=0')
         # Sem reservas próprias a busca some; buscando, ela aparece e mantém o "Meus"
-        resposta = self.client.get(reverse('home'), {'todos': '0', 'busca': 'x'})
+        resposta = self.client.get(reverse('reservas'), {'todos': '0', 'busca': 'x'})
         self.assertContains(resposta, 'name="todos" value="0"')
 
     def test_superusuario_relatorios_e_historico_comecam_em_todos(self):
@@ -522,10 +522,14 @@ class NomesDasPaginasTest(BaseTestCase):
     def test_reservas_e_agenda_no_menu_e_nos_titulos(self):
         self.entrar(self.professor)
         reservas = self.client.get(reverse('home'))
-        self.assertContains(reservas, '<title>Reservas · FESFX</title>', html=False)
+        self.assertContains(reservas, '<title>Início · FESFX</title>', html=False)
         self.assertContains(reservas, f'<h1>Olá, {self.professor.first_name or self.professor.email.split("@")[0]}! Bom dia.</h1>')
         self.assertContains(reservas, 'Minhas próximas reservas')
+        self.assertContains(reservas, '>Início</a>')
         self.assertContains(reservas, '>Reservas</a>')
+        lista = self.client.get(reverse('reservas'))
+        self.assertContains(lista, '<title>Reservas · FESFX</title>', html=False)
+        self.assertContains(lista, '<h1>Reservas</h1>')
         self.assertContains(reservas, '>Agenda</a>')
         self.assertNotContains(reservas, '>Disponibilidade</a>')
         agenda = self.client.get(reverse('disponibilidade'))

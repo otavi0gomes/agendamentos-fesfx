@@ -152,7 +152,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
    - o "próximo horário livre", com botão para reservar.
    A barra fica presa ao rolar. A página se atualiza sozinha a cada 3 minutos e ao voltar para ela. A contagem de livres por dia é guardada por 30 segundos; a reserva sempre confere o horário de novo.
 
-### Card "Hoje" na página Reservas
+### Card "Hoje" na página Início
 
 1. Mostra os horários de hoje em **todos os ambientes, lado a lado**, começando pelo ambiente padrão das Configurações (o Laboratório de Informática). No topo, o **próximo horário livre** em qualquer ambiente, que abre a reserva com um clique.
 2. Para cada turno:
@@ -165,16 +165,26 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 5. Quem pode reservar clica no horário livre e a nova reserva abre já preenchida.
 6. O card mostra só o **turno atual** (o primeiro que ainda não acabou hoje). **Ver todos os turnos** mostra os outros, inclusive os encerrados. Quando todos já acabaram, o card diz "Os horários de hoje já acabaram".
 
-### Página Reservas
+### Página Início (endereço `/`)
 
-1. Ordem: a ajuda "Como reservar" (só para quem ainda não reservou), o card **Hoje**, "Confirme o uso", os números, a busca e a lista.
-2. Os números (próximos 7 dias, este mês, próxima aula) só aparecem quando a pessoa tem alguma reserva; sem nenhuma, seriam só zeros.
-3. A busca só aparece para quem já tem alguma reserva (futura ou passada) ou está buscando.
-4. O título da lista diz de quem são: "Minhas próximas reservas" ou "Próximas reservas da escola".
-5. A troca **Cards / Lista** só aparece quando há reservas na lista.
-6. **Lista vazia:** a mensagem acompanha o que está sendo visto: com filtro, "Nada corresponde aos filtros" e o botão **Limpar filtros**; vendo as da escola ("Todos"), "Nenhuma reserva futura na escola"; vendo as próprias, "Você não tem reservas futuras". Em vez de repetir o "+ Nova reserva" do topo, oferece **Ver horários livres na Agenda**.
-7. No computador, o horário do card Hoje que é o "Próximo livre" do topo ganha um contorno, para achar de relance.
-8. No celular (tela de até 640 px):
+1. É a primeira página depois de entrar: o que importa **hoje**. Ordem: a saudação, a ajuda "Como reservar" (só para quem ainda não reservou), os horários guardados da lista de espera, o card **Hoje**, "Confirme o uso", os números e as **próximas 5 reservas**, com o link **Ver todas as reservas**.
+2. Os números (próximos 7 dias, este mês ou futuras, próxima aula) só aparecem quando a pessoa tem alguma reserva; sem nenhuma, seriam só zeros. Clicar num número abre a página Reservas já filtrada.
+3. As próximas reservas vêm na mesma forma da página Reservas (cards ou lista), e dá para alterar, repetir ou cancelar ali mesmo. Sem nenhuma, a mensagem segue a regra da lista vazia (abaixo).
+4. A busca, os filtros e as ações em lote ficam só na página Reservas.
+
+### Página Reservas (endereço `/reservas/`)
+
+1. Só as reservas: a busca, os filtros rápidos, "Mais filtros", a lista completa (com "Carregar mais"), a troca **Cards / Lista** e, para o administrador, as ações em lote. Tem também "+ Nova reserva", "Meus / Todos" e o menu de três pontos (exportar, repetir).
+2. A busca só aparece para quem já tem alguma reserva (futura ou passada) ou está buscando.
+3. O título da lista diz de quem são: "Minhas próximas reservas" ou "Próximas reservas da escola"; com filtro, "Resultados" (inclui as que já passaram).
+4. A troca **Cards / Lista** só aparece quando há reservas na lista; a escolha vale também para as próximas reservas do Início.
+5. **Lista vazia:** a mensagem acompanha o que está sendo visto: com filtro, "Nada corresponde aos filtros" e o botão **Limpar filtros**; vendo as da escola ("Todos"), "Nenhuma reserva futura na escola"; vendo as próprias, "Você não tem reservas futuras". Em vez de repetir o "+ Nova reserva" do topo, oferece **Ver horários livres na Agenda**.
+6. "Repetir" num card abre a nova reserva na própria página em que a pessoa está.
+
+### Card Hoje e páginas Início e Reservas no celular
+
+1. No computador, o horário do card Hoje que é o "Próximo livre" do topo ganha um contorno, para achar de relance.
+2. No celular (tela de até 640 px):
    - o card Hoje fica compacto: o nome do ambiente numa linha e os horários logo abaixo, sem caixa em volta;
    - o título mostra o turno atual ("Hoje · Matutino") e o botão "Ver todos os turnos" fica na mesma linha;
    - o "Próximo livre" sai do topo do card; o primeiro horário livre de cada ambiente ganha a palavra "próximo";
@@ -182,7 +192,9 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
    - o botão "+ Nova reserva" do topo some, porque o "+" da barra de baixo faz o mesmo;
    - a troca Cards / Lista só aparece para quem está na Lista (para poder voltar aos Cards);
    - o rodapé fica menor;
-   - a busca some quando a lista está vazia e não há filtro (com reservas só no passado, ela ocupava a tela à toa; as antigas ficam no Histórico).
+   - na página Reservas, a busca some quando a lista está vazia e não há filtro (com reservas só no passado, ela ocupava a tela à toa; as antigas ficam no Histórico).
+
+3. Menu do topo: **Início**, **Reservas**, Agenda, Calendário, Histórico e Relatórios. Barra de baixo do celular: Início, Reservas, o "+" da nova reserva, Agenda e Calendário (o Histórico fica no menu ☰).
 
 ### "Avise-me se liberar"
 
@@ -199,14 +211,14 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 
 1. Ao reservar (e ao editar), o professor pode escrever uma **observação** de até 300 caracteres com o que vai precisar: projetor, um programa instalado, fones, notebooks carregados. Não é obrigatória.
 2. Quem vê a observação: o dono da reserva, a coordenação e o administrador. Para os outros professores a reserva continua aparecendo só como "Reservado".
-3. A observação aparece no cartão e na lista da página Reservas, na Agenda, na janela da reserva, no lembrete da véspera, no arquivo de calendário e na planilha (CSV).
+3. A observação aparece no cartão e na lista das páginas Início e Reservas, na Agenda, na janela da reserva, no lembrete da véspera, no arquivo de calendário e na planilha (CSV).
 4. Na página Reservas, a coordenação e o administrador têm o filtro **Com observação**, para ver o que precisa ser preparado (por exemplo, "Hoje" + "Com observação").
 5. "Repetir", "Repetir a semana", as séries e o "Desfazer" levam a observação junto. Mudar a observação fica em Alterações de reservas.
 
 ### Usei / Não usei
 
 1. Depois que a aula começa, o dono da reserva pode marcar **Usei** ou **Não usei**. A coordenação e o administrador podem marcar por qualquer professor.
-2. Na página Reservas aparece o card **Confirme o uso** com as aulas dos últimos 14 dias ainda sem resposta (até 5); o Histórico mostra a coluna **Uso** e o filtro "Sem resposta".
+2. Na página Início aparece o card **Confirme o uso** com as aulas dos últimos 14 dias ainda sem resposta (até 5); o Histórico mostra a coluna **Uso** e o filtro "Sem resposta".
 3. Dá para trocar a resposta depois. Marcar não muda nada na reserva: serve para saber o uso de verdade.
 4. Em Relatórios aparecem as reservas usadas, as não usadas e as sem resposta, e a taxa de uso (usadas ÷ respondidas).
 5. **Obrigatório ao entrar:** quem entra no sistema e tem aulas suas **já terminadas** nos últimos 14 dias sem resposta vê o card **Confirme o uso** por cima da página. O card não fecha (sem X, Esc ou clique fora) até todas serem respondidas; cada resposta some da lista na hora. Há o botão "Marcar todas como Usei". Enquanto o card está aberto, dá para ver as páginas, mas nada mais é salvo (reservar, excluir etc. esperam as respostas).
@@ -238,7 +250,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 
 ### Repetir a semana passada
 
-1. Na página **Reservas**, o botão **Repetir a semana passada** mostra as reservas da própria pessoa na semana anterior (segunda a sábado), cada uma levada para o mesmo dia e horário desta semana.
+1. Nas páginas **Início** e **Reservas**, o menu de três pontos tem **Repetir a semana passada**, que mostra as reservas da própria pessoa na semana anterior (segunda a sábado), cada uma levada para o mesmo dia e horário desta semana.
 2. Antes de criar, cada linha diz se pode ser repetida. Não pode quando o horário já está reservado ou guardado para a lista de espera, o dia ou o ambiente está fechado, o horário já passou, passa do limite de dias à frente, ou a turma está desativada ou é de outro ano letivo.
 3. As que podem vêm marcadas; a pessoa desmarca o que não quer e confirma. Se outra pessoa reservar um horário nesse meio-tempo, só aquela reserva fica de fora, e a tela avisa.
 4. A coordenação e o administrador repetem só as próprias reservas, como os professores.

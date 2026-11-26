@@ -17,6 +17,18 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.71.0-alfa] - 2026-11-26
+
+Sem migração.
+
+### Alterado
+- **A página `/` virou "Início"**: saudação, horários guardados da lista de espera, "Como reservar", card Hoje, "Confirme o uso", os números e as **próximas 5 reservas**, com **Ver todas as reservas**. Os números abrem a página Reservas já filtrada.
+- **Nova página "Reservas" (`/reservas/`)**: só as reservas, com a busca, os filtros rápidos, "Mais filtros", a lista completa ("Carregar mais", Cards / Lista) e as ações em lote do administrador. Também tem "+ Nova reserva", "Meus / Todos" e o menu de três pontos.
+- A nova reserva funciona nas duas páginas e volta para a mesma página depois de criar (com a reserva nova em destaque); "Repetir" abre na própria página.
+- Menu do topo: **Início** e **Reservas**. Barra do celular: Início, Reservas, "+", Agenda e Calendário (o Histórico fica no menu ☰).
+- O passeio de boas-vindas aponta a página Reservas no lugar da busca; os links de Ambientes ("reservas futuras"), Histórico e Repetir a semana levam à página Reservas.
+- Código: a janela de nova reserva ficou em `_formulario_nova` (views/reservas.py), o topo em `partials/acoes_reservas.html` e a lista vazia em `partials/lista_vazia.html`. "Limpar filtros" também tira o "Com observação".
+
 ## [0.70.0-alfa] - 2026-11-26
 
 ### Alterado

@@ -44,7 +44,7 @@
                </td>
                <td>{{ ambiente.capacidade|default:"—" }}</td>
                <td><span class="situacao situacao-{% if ambiente.ativo %}ativo{% else %}desativado{% endif %}">{% if ambiente.ativo %}Ativo{% else %}Desativado{% endif %}</span></td>
-               <td>{% if ambiente.reservas_futuras %}<a href="{% url 'home' %}?ambiente_filtro={{ ambiente.codigo }}&amp;todos=1">{{ ambiente.reservas_futuras }}</a>{% else %}0{% endif %}</td>
+               <td>{% if ambiente.reservas_futuras %}<a href="{% url 'reservas' %}?ambiente_filtro={{ ambiente.codigo }}&amp;todos=1">{{ ambiente.reservas_futuras }}</a>{% else %}0{% endif %}</td>
                <td class="celula-acoes">
                   <a class="botao botao-pequeno" href="{% url 'editar_ambiente' ambiente.pk %}">Editar</a>
                   {% if ambiente.ativo %}<a class="botao botao-pequeno" href="{% url 'qr_ambiente' ambiente.pk %}" title="Placa com QR code para colar na porta">QR da porta</a>{% endif %}

@@ -60,7 +60,7 @@ class TurmaESegmentoTest(BaseTestCase):
         self.criar_agendamento(turma=self.turma('1º EM A'), aula='Química')
         self.criar_agendamento(horario=self.manha_2, aula='Leitura')
         self.entrar(self.professor)
-        resposta = self.client.get(reverse('home'), {'busca': 'EM', 'filtrar': '1'})
+        resposta = self.client.get(reverse('reservas'), {'busca': 'EM', 'filtrar': '1'})
         aulas = [a.aula for a in resposta.context['agendamentos']]
         self.assertIn('Química', aulas)
         self.assertNotIn('Leitura', aulas)
