@@ -17,6 +17,15 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.71.1-alfa] - 2026-11-26
+
+Rodada de QA na produção simulada: varredura de todas as páginas em cada papel (professor, coordenação, administrador, sem grupo e visitante), no computador e no celular, e 55 verificações de fluxos (reservar, alterar, cancelar e desfazer, busca, lote, série em nome de outro, exportações, dias sem aula, usuários, "Ver como", login, senha, cadastro, QR). Nenhum erro 500 nem de JavaScript; nenhuma página mais larga que o celular; nenhuma ação que muda dados aceita GET.
+
+### Corrigido
+- **"Limpar" na busca automática** (Reservas, Histórico, Alterações de reservas, Segurança, Turmas e Usuários): ao digitar, a lista mudava mas o botão "Limpar" não aparecia; ao apagar a busca, ele continuava na tela. Agora é trocado junto com a lista.
+- **Legenda dos horários no modo escuro**: o quadradinho de "Ocupado" quase não aparecia.
+- **Logo do topo** sem nome para o leitor de tela (a imagem tinha texto alternativo vazio e o texto "Agendamentos" fica escondido no computador). Agora é "FESFX", com a dica "Ir para o Início"; o texto alternativo do painel da TV dizia "FSFX".
+
 ## [0.71.0-alfa] - 2026-11-26
 
 Sem migração.

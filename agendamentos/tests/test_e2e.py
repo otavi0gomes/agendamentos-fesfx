@@ -467,3 +467,18 @@ class PontaAPontaTests(StaticLiveServerTestCase):
         # E a borda do lado que ainda tem abas esmaece
         expect(barra).to_have_class(re.compile('tem-mais'))
         self.assertEqual(self.erros, [])
+
+    def test_limpar_aparece_e_some_com_a_busca_automatica(self):
+        Agendamento.objects.create(usuario=self.professor, professor='Ana', data=self.dia, ambiente=self.lab,
+                                   horario=self.manha_1, turma=self.turma, aula='Astronomia')
+        pagina = self.abrir(self.professor)
+        self.ir(pagina, '/reservas/')
+        limpar = pagina.locator('.busca-linha').get_by_role('link', name='Limpar')
+        expect(limpar).to_have_count(0)
+        pagina.locator('#busca').fill('Astronomia')
+        expect(pagina.locator('#titulo-lista')).to_have_text(re.compile('Resultados'))
+        expect(limpar).to_be_visible()
+        pagina.locator('#busca').fill('')
+        expect(pagina.locator('#titulo-lista')).not_to_have_text(re.compile('Resultados'))
+        expect(limpar).to_have_count(0)
+        self.assertEqual(self.erros, [])

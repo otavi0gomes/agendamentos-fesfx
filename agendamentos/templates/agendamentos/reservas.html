@@ -24,7 +24,7 @@
       {# Sugestões ao digitar: reservas.js preenche com as turmas do formulário e os ambientes do filtro #}
       <datalist id="sugestoes-busca"></datalist>
       <button type="submit" class="botao botao-primario">Buscar</button>
-      {% if filtros_ativos %}<a class="botao" href="{{ limpar_filtros }}">Limpar</a>{% endif %}
+      {# "Limpar" é trocado junto com a lista na busca automática (base.js) #}<span class="limpar-filtros" data-parte-filtro="limpar">{% if filtros_ativos %}<a class="botao" href="{{ limpar_filtros }}">Limpar</a>{% endif %}</span>
    </div>
    <div class="filtros-rapidos" aria-label="Filtros rápidos" data-parte-filtro="rapidos">
       {% for rapido in filtros_rapidos %}

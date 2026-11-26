@@ -1042,6 +1042,8 @@ a.card-hoje-livre:hover { transform: translateY(-1px); }
 .indicador-link:hover, .indicador-link:focus-visible { border-color: var(--cor-primaria); transform: translateY(-1px); }
 
 .busca-reservas { display: grid; gap: .65rem; }
+/* Invólucro do "Limpar" (trocado na busca automática): não ocupa lugar, o botão fica na linha como antes */
+.limpar-filtros { display: contents; }
 /* Celular: com a lista vazia e sem filtro, a busca só ocupava a tela */
 @media (max-width: 640px) { .busca-reservas.busca-sem-lista { display: none; } }
 .busca-linha { display: flex; gap: .5rem; }
@@ -1649,8 +1651,9 @@ kbd {
 .legenda-horarios > span::before { content: ""; display: inline-block; width: .7rem; height: .7rem; margin-right: .25rem;
    vertical-align: -.1rem; border-radius: 3px; border: 1px solid var(--cor-sucesso); background: var(--superficie); }
 .legenda-horarios > .legenda-escolhido::before { border-color: var(--cor-primaria); background: var(--cor-primaria); }
-.legenda-horarios > .legenda-ocupado::before { border: 1px dashed var(--borda);
-   background: repeating-linear-gradient(135deg, var(--fundo) 0 2px, var(--superficie) 2px 4px); }
+/* Borda com a cor do texto suave: no tema escuro, a cor da borda some no fundo */
+.legenda-horarios > .legenda-ocupado::before { border: 1px dashed var(--texto-suave);
+   background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--texto-suave) 45%, transparent) 0 2px, transparent 2px 4px); }
 .chip-horario:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
 
 /* ---------- Reserva recém-criada: destaque verde por um instante ---------- */

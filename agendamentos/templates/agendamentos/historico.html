@@ -17,7 +17,7 @@
       <label class="sr-only" for="busca">Buscar</label>
       <input type="search" id="busca" name="busca" value="{{ filtros.busca }}" placeholder="Buscar turma, aula, professor ou ambiente">
       <button type="submit" class="botao botao-primario">Filtrar</button>
-      {% if filtros_ativos %}<a class="botao" href="{% url 'historico' %}{% if pode_ver_todos %}?todos={{ ver_todos|yesno:'1,0' }}{% endif %}">Limpar</a>{% endif %}
+      {# "Limpar" é trocado junto com a lista na busca automática (base.js) #}<span class="limpar-filtros" data-parte-filtro="limpar">{% if filtros_ativos %}<a class="botao" href="{% url 'historico' %}{% if pode_ver_todos %}?todos={{ ver_todos|yesno:'1,0' }}{% endif %}">Limpar</a>{% endif %}</span>
    </div>
    <div class="filtros-rapidos" aria-label="Períodos">
       {% for atalho in atalhos %}

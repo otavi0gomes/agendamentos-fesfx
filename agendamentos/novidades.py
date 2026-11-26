@@ -221,6 +221,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.71.1-alfa', '26/11/2026', 'Correções de um teste de qualidade: o "Limpar" da busca, a legenda dos horários no modo escuro e o nome do logo.'),
     ('0.71.0-alfa', '26/11/2026', 'Página Início (o dia, os números e as próximas reservas) e página Reservas (todas, com busca e filtros).'),
     ('0.70.0-alfa', '26/11/2026', '"Excluir" a reserva passa a se chamar "Cancelar horário" nas telas, mensagens e e-mail.'),
     ('0.69.3-alfa', '25/11/2026', 'Configurações: em tela estreita, a aba Segurança não some mais ao abrir Backup.'),

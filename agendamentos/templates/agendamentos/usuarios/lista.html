@@ -41,7 +41,7 @@
       </div>
       <div class="acoes">
          <button type="submit" class="botao botao-primario">Filtrar</button>
-         {% if busca or filtro %}<a class="botao" href="{% url 'lista_usuarios' %}">Limpar</a>{% endif %}
+         {# "Limpar" é trocado junto com a lista na busca automática (base.js) #}<span class="limpar-filtros" data-parte-filtro="limpar">{% if busca or filtro %}<a class="botao" href="{% url 'lista_usuarios' %}">Limpar</a>{% endif %}</span>
       </div>
    </form>
 </section>
