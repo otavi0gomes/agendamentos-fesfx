@@ -3,6 +3,15 @@
 (function () {
    'use strict';
    setInterval(function () { window.location.reload(); }, 60000);
+   // Altura do topo (preso na tela): os nomes dos ambientes ficam presos logo abaixo dele
+   var topo = document.querySelector('.painel-topo');
+   function medirTopo() {
+      if (topo) document.documentElement.style.setProperty('--tv-topo-altura', topo.offsetHeight + 'px');
+   }
+   medirTopo();
+   window.addEventListener('resize', medirTopo);
+   if (document.fonts && document.fonts.ready) document.fonts.ready.then(medirTopo);
+
    // Na TV, o horário de agora fica à vista (a manhã que já passou não ocupa a tela da tarde)
    var agora = document.querySelector('.painel-agora');
    if (agora) agora.scrollIntoView({ block: 'center' });

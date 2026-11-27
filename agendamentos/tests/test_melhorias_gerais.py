@@ -652,3 +652,13 @@ class PainelModernoTests(BaseTestCase):
         css = (Path(settings.BASE_DIR) / 'agendamentos' / 'static' / 'agendamentos' / 'css' / 'app.css').read_text(encoding='utf-8')
         self.assertIn('.pagina-painel {\n   --tv-fundo: #f2f5fa;', css)  # claro é o padrão
         self.assertIn(':root[data-tema="escuro"] .pagina-painel {', css)
+
+    def test_nomes_dos_ambientes_ficam_presos_na_rolagem(self):
+        from pathlib import Path
+        from django.conf import settings
+        pasta = Path(settings.BASE_DIR) / 'agendamentos' / 'static' / 'agendamentos'
+        css = (pasta / 'css' / 'app.css').read_text(encoding='utf-8')
+        js = (pasta / 'js' / 'painel.js').read_text(encoding='utf-8')
+        # Presos logo abaixo do topo, cuja altura o painel.js mede
+        self.assertIn('position: sticky; top: calc(var(--tv-topo-altura, 6.5rem) + .4rem);', css)
+        self.assertIn("setProperty('--tv-topo-altura'", js)

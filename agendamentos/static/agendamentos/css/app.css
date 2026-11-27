@@ -1236,9 +1236,13 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
 .painel-fechado span { font-size: 1.5rem; color: var(--tv-suave); }
 /* A grade */
 .painel-grade { width: 100%; border-collapse: separate; border-spacing: .5rem .4rem; table-layout: fixed; font-size: 1.15rem; }
+/* Nomes dos ambientes presos logo abaixo do topo enquanto a grade rola (painel.js mede a altura do topo).
+   A sombra da cor do fundo cobre o espaço entre os cartões, para as linhas não aparecerem por trás. */
 .painel-grade thead th { padding: .7rem .9rem; text-align: left; font-size: 1.15rem; font-weight: 700; color: var(--tv-texto);
-   background: var(--tv-fundo-2); border: 1px solid var(--tv-borda); border-radius: 12px; }
-.painel-grade thead .painel-col-hora { width: 8rem; background: none; border-color: transparent; color: var(--tv-suave); font-size: .85rem;
+   background: var(--tv-fundo-2); border: 1px solid var(--tv-borda); border-radius: 12px;
+   position: sticky; top: calc(var(--tv-topo-altura, 6.5rem) + .4rem); z-index: 4;
+   box-shadow: 0 -.9rem 0 .3rem var(--tv-fundo), 0 4px 12px rgba(0, 0, 0, .08); }
+.painel-grade thead .painel-col-hora { width: 8rem; background: var(--tv-fundo); border-color: transparent; box-shadow: 0 -.9rem 0 .3rem var(--tv-fundo); color: var(--tv-suave); font-size: .85rem;
    text-transform: uppercase; letter-spacing: .1em; }
 .painel-grade tbody th { width: 8rem; text-align: left; font-variant-numeric: tabular-nums; font-size: 1.35rem; font-weight: 700; vertical-align: middle; }
 .painel-grade tbody th span { display: block; font-size: .85rem; font-weight: 500; color: var(--tv-suave); }
@@ -1347,6 +1351,9 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
 @media (max-width: 640px) {
    .painel { padding: .75rem .6rem; }
    .painel-topo { flex-wrap: wrap; gap: .6rem .9rem; margin: -.75rem -.6rem .75rem; padding: .7rem .75rem; }
+   /* O topo é alto no celular: ele rola junto, e só os nomes dos ambientes ficam presos (no alto da tela) */
+   .painel-topo { position: static; backdrop-filter: none; }
+   .painel-grade thead th { top: 0; }
    .painel-logo { height: 1.6rem; }
    .painel-dia { padding-left: .75rem; }
    .painel-dia strong { font-size: 1.1rem; }
