@@ -17,6 +17,11 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.74.3-alfa] - 2026-11-27
+
+### Alterado
+- **Rodapé do Modo TV mais curto**: só "Atualizado às HH:MM" (saíram "atualiza sozinho a cada minuto" e o nome do sistema). O painel continua se atualizando a cada minuto.
+
 ## [0.74.2-alfa] - 2026-11-27
 
 ### Alterado

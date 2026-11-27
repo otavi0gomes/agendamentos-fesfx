@@ -77,7 +77,8 @@
       </tbody>
    </table>
    {% endif %}
-   <p class="painel-rodape">Atualizado às {% now "H:i" %} · atualiza sozinho a cada minuto · Sistema de Agendamentos FESFX</p>
+   {# O painel se atualiza sozinho a cada minuto (painel.js) #}
+   <p class="painel-rodape">Atualizado às {% now "H:i" %}</p>
 </main>
 {% endblock %}
 
