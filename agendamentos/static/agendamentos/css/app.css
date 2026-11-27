@@ -2022,6 +2022,12 @@ kbd {
 .resumo-item { padding: .15rem .5rem; border-radius: 999px; background: var(--cor-primaria-suave); color: var(--texto); }
 .resumo-item:first-child { font-weight: 700; }
 .resumo-falta { padding: .15rem .1rem; color: var(--cor-aviso); font-weight: 600; }
+/* Editar reserva: resumo e os três botões numa linha só (as etiquetas quebram dentro do espaço que sobra) */
+@media (min-width: 761px) {
+   .modal-caixa > form > .modal-rodape:has(.botao-excluir-edicao) { flex-wrap: nowrap; }
+   .modal-rodape:has(.botao-excluir-edicao) .resumo-reserva { flex: 1 1 0; min-width: 0; }
+   .modal-rodape:has(.botao-excluir-edicao) .botao { flex-shrink: 0; white-space: nowrap; }
+}
 .dia-semana-escolhido { font-weight: 500; color: var(--texto); }
 /* Duas colunas: horários à esquerda, turma e aula à direita */
 .coluna-detalhes { display: grid; gap: 1rem; align-content: start; }

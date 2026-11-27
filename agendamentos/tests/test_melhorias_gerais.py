@@ -2,6 +2,7 @@
 de e-mail, calendário por assinatura, painel da TV, exportar CSV e a lista de reservas mais leve"""
 from datetime import timedelta
 from io import StringIO
+from pathlib import Path
 
 from django.core import mail
 from django.core.management import call_command
@@ -425,6 +426,12 @@ class ExcluirNoCardDeEdicaoTests(BaseTestCase):
         self.entrar(self.professor)
         resposta = self.client.get(reverse('editar_agendamento', args=[reserva.pk]) + '?parcial=1')
         self.assertContains(resposta, 'botao-excluir-edicao')
+
+    def test_rodape_da_edicao_fica_numa_linha_so(self):
+        from django.conf import settings
+        css = (Path(settings.BASE_DIR) / 'agendamentos/static/agendamentos/css/app.css').read_text(encoding='utf-8')
+        self.assertIn('.modal-caixa > form > .modal-rodape:has(.botao-excluir-edicao) { flex-wrap: nowrap; }', css)
+        self.assertIn('.modal-rodape:has(.botao-excluir-edicao) .resumo-reserva { flex: 1 1 0; min-width: 0; }', css)
 
     def test_excluir_pela_edicao_oferece_desfazer(self):
         reserva = self.criar_agendamento()

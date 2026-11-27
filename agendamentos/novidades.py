@@ -251,6 +251,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.74.4-alfa', '27/11/2026', 'Janela de editar reserva: os botões do rodapé ficam numa linha só.'),
     ('0.74.3-alfa', '27/11/2026', 'Modo TV: o rodapé mostra só a hora da última atualização.'),
     ('0.74.2-alfa', '27/11/2026', 'Modo TV: os nomes dos ambientes ficam fixos ao rolar a grade.'),
     ('0.74.1-alfa', '27/11/2026', 'Modo TV: o modo escuro passa a ser opcional (botão no topo do painel).'),
