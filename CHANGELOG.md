@@ -17,6 +17,19 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.74.0-alfa] - 2026-11-27
+
+Sem migração.
+
+### Alterado
+- **Modo TV redesenhado**: tema escuro próprio (o mesmo para todos, independente do tema de quem abre), letras maiores para ler de longe, cabeçalho de cada ambiente em cartão, "Livre" discreto com um ponto verde e o ocupado em cartão com a turma em destaque e o professor (a coordenação; para os outros, só "Ocupado").
+- **O momento no topo**: o horário de agora com uma barra de quanto da aula já passou, quantos ambientes estão livres agora e quantas reservas há hoje.
+- A linha de agora ganha o selo "AGORA" e um brilho; as que já passaram ficam apagadas e mais baixas. Em tela cheia, os botões Voltar e Tela cheia somem com o mouse parado (e o cursor também).
+- O rodapé diz a hora da última atualização.
+
+### Corrigido
+- **"Agora" no Modo TV** apontava para o próximo horário quando a aula já tinha começado (com "bloquear o horário quando a aula começa", a aula em andamento conta como encerrada para reservar). Agora o destaque é a aula que está acontecendo.
+
 ## [0.73.1-alfa] - 2026-11-27
 
 ### Alterado

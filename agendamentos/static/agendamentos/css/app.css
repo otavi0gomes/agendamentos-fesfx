@@ -1176,37 +1176,85 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
 
 /* ---------- Painel para a TV (letras grandes, sem menu) ---------- */
 
-.pagina-painel { background: var(--fundo); }
-.painel { padding: 1.5rem 2rem; max-width: none; }
-.painel-topo {
-   display: flex; align-items: center; gap: 1.5rem; margin: -1.5rem -2rem 1.25rem; padding: 1rem 2rem;
-   position: sticky; top: 0; z-index: 5; background: var(--fundo); border-bottom: 1px solid var(--borda);
+/* ---------- Modo TV (painel) ----------
+   Tema escuro próprio, igual para todos (TV ligada o dia todo cansa menos no escuro), letras grandes
+   para ler de longe, o momento no topo (horário de agora, livres, reservas do dia) e a grade do dia. */
+.pagina-painel {
+   --tv-fundo: #0b1220; --tv-fundo-2: #111a2e; --tv-cartao: #16213a; --tv-borda: #233150;
+   --tv-texto: #eef3fb; --tv-suave: #93a3bf; --tv-azul: #5b9dff; --tv-azul-suave: rgba(91, 157, 255, .16);
+   --tv-verde: #3ddc97; --tv-verde-suave: rgba(61, 220, 151, .10); --tv-vermelho: #ff7a7a; --tv-amarelo: #f5c451;
+   background: radial-gradient(1200px 600px at 85% -10%, #1b2a4d 0%, transparent 60%), var(--tv-fundo);
+   color: var(--tv-texto); min-height: 100vh;
 }
-.painel-logo { height: 2.6rem; }
-:root[data-tema="escuro"] .painel-logo { filter: brightness(0) invert(1); }
-.painel-dia { display: flex; flex-direction: column; line-height: 1.2; }
-.painel-dia strong { font-size: 1.6rem; }
-.painel-dia span { color: var(--texto-suave); font-size: 1.05rem; }
-.painel-relogio { margin-left: auto; font-size: 3rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.painel-tela-cheia { align-self: center; }
-.painel-acoes { display: flex; gap: .5rem; align-self: center; }
-.painel-fechado { font-size: 1.6rem; text-align: center; margin-top: 4rem; color: var(--cor-perigo); }
-.painel-grade { width: 100%; border-collapse: separate; border-spacing: .35rem; table-layout: fixed; font-size: 1.15rem; }
-.painel-grade thead th { padding: .6rem; background: var(--texto); color: var(--superficie); border-radius: var(--raio-pequeno); font-size: 1.1rem; }
-.painel-grade tbody th { width: 7.5rem; text-align: left; font-variant-numeric: tabular-nums; font-size: 1.15rem; }
-.painel-grade tbody th span { display: block; font-size: .85rem; font-weight: 400; color: var(--texto-suave); }
-.painel-turno th { padding: .5rem .25rem .1rem; font-size: .9rem; text-transform: uppercase; letter-spacing: .08em; color: var(--cor-primaria); }
-.painel-grade td > div { padding: .55rem .75rem; border-radius: var(--raio-pequeno); min-height: 3.1rem; display: flex; flex-direction: column; justify-content: center; }
-.painel-ocupado { background: var(--cor-primaria-suave); }
-.painel-ocupado strong { font-size: 1.15rem; }
-.painel-ocupado span { font-size: .9rem; color: var(--texto-suave); }
-.painel-livre { background: var(--cor-sucesso-suave); color: var(--cor-sucesso); font-weight: 700; text-align: center; }
-.painel-indisponivel { background: var(--cor-perigo-suave); color: var(--cor-perigo); text-align: center; }
-.painel-vazio { color: var(--texto-suave); text-align: center; }
-.painel-passou { opacity: .4; }
-.painel-agora th { color: var(--cor-primaria); }
-.painel-agora td > div { box-shadow: 0 0 0 3px var(--cor-primaria); }
-.painel-rodape { margin-top: 1rem; text-align: center; color: var(--texto-suave); font-size: .85rem; }
+.painel { padding: 1.5rem 2.25rem 1rem; max-width: none; }
+.painel-topo {
+   display: flex; align-items: center; gap: 2rem; margin: -1.5rem -2.25rem 1.25rem; padding: 1.1rem 2.25rem;
+   position: sticky; top: 0; z-index: 5; background: rgba(11, 18, 32, .82); backdrop-filter: blur(10px);
+   border-bottom: 1px solid var(--tv-borda);
+}
+.painel-marca { display: flex; align-items: center; gap: 1.25rem; }
+.painel-logo { height: 2.4rem; filter: brightness(0) invert(1); opacity: .9; }
+.painel-dia { display: flex; flex-direction: column; line-height: 1.15; padding-left: 1.25rem; border-left: 1px solid var(--tv-borda); }
+.painel-dia strong { font-size: 1.7rem; font-weight: 700; letter-spacing: -.01em; }
+.painel-dia span { color: var(--tv-suave); font-size: 1.05rem; }
+/* O momento: horário de agora com a barra do quanto já passou */
+.painel-momento { display: grid; gap: .15rem; min-width: 12rem; padding: .55rem 1rem; border-radius: 14px;
+   background: var(--tv-azul-suave); border: 1px solid rgba(91, 157, 255, .35); }
+.painel-momento-rotulo { font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--tv-azul); }
+.painel-momento strong { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.painel-progresso { width: 100%; height: 6px; border: 0; border-radius: 99px; overflow: hidden; background: rgba(255, 255, 255, .12); appearance: none; }
+.painel-progresso::-webkit-progress-bar { background: rgba(255, 255, 255, .12); border-radius: 99px; }
+.painel-progresso::-webkit-progress-value { background: var(--tv-azul); border-radius: 99px; transition: width .6s ease; }
+.painel-progresso::-moz-progress-bar { background: var(--tv-azul); border-radius: 99px; }
+.painel-numeros { display: flex; gap: 1.75rem; }
+.painel-numeros > div { display: grid; line-height: 1.1; }
+.painel-numeros strong { font-size: 2rem; font-variant-numeric: tabular-nums; }
+.painel-numeros small { font-size: 1.1rem; color: var(--tv-suave); font-weight: 600; }
+.painel-numeros span { font-size: .9rem; color: var(--tv-suave); }
+.painel-relogio { margin-left: auto; font-size: 3.6rem; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--tv-texto); }
+.painel-acoes { display: flex; gap: .5rem; align-self: center; transition: opacity .3s; }
+.painel-botao { font: inherit; font-size: .85rem; padding: .45rem .8rem; border-radius: 10px; cursor: pointer; text-decoration: none;
+   color: var(--tv-texto); background: rgba(255, 255, 255, .06); border: 1px solid var(--tv-borda); }
+.painel-botao:hover, .painel-botao:focus-visible { background: rgba(255, 255, 255, .12); }
+/* Mouse parado: os botões somem (painel.js) */
+.painel-quieto .painel-acoes { opacity: 0; pointer-events: none; }
+.painel-quieto { cursor: none; }
+.painel-fechado { display: grid; gap: .5rem; place-items: center; margin-top: 18vh; text-align: center; }
+.painel-fechado strong { font-size: 3rem; color: var(--tv-vermelho); }
+.painel-fechado span { font-size: 1.5rem; color: var(--tv-suave); }
+/* A grade */
+.painel-grade { width: 100%; border-collapse: separate; border-spacing: .5rem .4rem; table-layout: fixed; font-size: 1.15rem; }
+.painel-grade thead th { padding: .7rem .9rem; text-align: left; font-size: 1.15rem; font-weight: 700; color: var(--tv-texto);
+   background: var(--tv-fundo-2); border: 1px solid var(--tv-borda); border-radius: 12px; }
+.painel-grade thead .painel-col-hora { width: 8rem; background: none; border-color: transparent; color: var(--tv-suave); font-size: .85rem;
+   text-transform: uppercase; letter-spacing: .1em; }
+.painel-grade tbody th { width: 8rem; text-align: left; font-variant-numeric: tabular-nums; font-size: 1.35rem; font-weight: 700; vertical-align: middle; }
+.painel-grade tbody th span { display: block; font-size: .85rem; font-weight: 500; color: var(--tv-suave); }
+.painel-turno th { padding: .9rem 0 .15rem; text-align: left; }
+.painel-turno th span { font-size: .8rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--tv-suave);
+   display: flex; align-items: center; gap: .75rem; }
+.painel-turno th span::after { content: ""; flex: 1; height: 1px; background: var(--tv-borda); }
+.painel-grade td > div { padding: .65rem .9rem; border-radius: 12px; min-height: 3.4rem; display: flex; flex-direction: column; justify-content: center;
+   border: 1px solid transparent; }
+.painel-grade .painel-ocupado { background: var(--tv-cartao); border-color: var(--tv-borda); border-left: 4px solid var(--tv-azul); }
+.painel-ocupado strong { font-size: 1.3rem; font-weight: 700; }
+.painel-ocupado span { font-size: .95rem; color: var(--tv-suave); }
+.painel-grade .painel-guardado { border-left-color: var(--tv-amarelo); }
+.painel-grade .painel-livre { background: var(--tv-verde-suave); color: var(--tv-verde); font-weight: 600; flex-direction: row !important; align-items: center;
+   gap: .55rem; border-color: rgba(61, 220, 151, .18); }
+.painel-livre::before { content: ""; width: .6rem; height: .6rem; border-radius: 50%; background: var(--tv-verde); box-shadow: 0 0 10px var(--tv-verde); }
+.painel-grade .painel-indisponivel { background: rgba(255, 122, 122, .10); color: var(--tv-vermelho); border-color: rgba(255, 122, 122, .25); text-align: center; }
+.painel-vazio { color: var(--tv-borda); text-align: center; min-height: 0 !important; }
+/* Já passou: apagado e mais baixo; a tela fica para o que ainda vai acontecer */
+.painel-passou { opacity: .35; }
+.painel-passou th { font-size: 1rem; }
+.painel-passou td > div { min-height: 2.2rem; padding-top: .3rem; padding-bottom: .3rem; }
+/* Agora: selo e brilho azul */
+.painel-agora th { color: var(--tv-azul); }
+.painel-agora td > div { box-shadow: 0 0 0 2px var(--tv-azul), 0 0 24px rgba(91, 157, 255, .35); }
+.painel-selo-agora { display: inline-block; margin-bottom: .2rem; padding: .1rem .5rem; border-radius: 99px; font-style: normal;
+   font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--tv-fundo); background: var(--tv-azul); }
+.painel-rodape { margin-top: 1.25rem; text-align: center; color: var(--tv-suave); font-size: .85rem; opacity: .8; }
 /* Histórico: período, ambiente, turno, segmento e professor numa grade que se ajusta */
 .filtros.filtros-historico { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 /* Histórico: "Filtrando por" com um × em cada filtro ligado */
@@ -1283,23 +1331,32 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
    .topo-conteudo { gap: .25rem; padding-left: .6rem; padding-right: .6rem; }
    .usuario .botao-icone, .topo .botao-menu { padding: .4rem .45rem; }
 }
-/* Painel (modo TV) aberto no celular: topo em duas linhas e grade com letras menores */
+/* Painel (modo TV) aberto no celular: topo em várias linhas e grade com letras menores */
 @media (max-width: 640px) {
    .painel { padding: .75rem .6rem; }
-   .painel-topo { flex-wrap: wrap; gap: .4rem .75rem; margin: -.75rem -.6rem .75rem; padding: .6rem; }
-   .painel-logo { height: 1.8rem; }
+   .painel-topo { flex-wrap: wrap; gap: .6rem .9rem; margin: -.75rem -.6rem .75rem; padding: .7rem .75rem; }
+   .painel-logo { height: 1.6rem; }
+   .painel-dia { padding-left: .75rem; }
    .painel-dia strong { font-size: 1.1rem; }
    .painel-dia span { font-size: .8rem; }
-   .painel-relogio { font-size: 1.6rem; }
+   .painel-momento { min-width: 0; flex: 1 1 100%; order: 3; padding: .4rem .7rem; }
+   .painel-momento strong { font-size: 1.1rem; white-space: nowrap; }
+   .painel-selo-agora { font-size: .55rem; padding: .05rem .35rem; letter-spacing: .06em; }
+   .painel-numeros { gap: 1rem; }
+   .painel-numeros strong { font-size: 1.3rem; }
+   .painel-numeros span { font-size: .72rem; }
+   .painel-relogio { font-size: 1.8rem; }
    .painel-acoes { flex-basis: 100%; }
-   .painel-acoes .botao { flex: 1; }
-   .painel-grade { border-spacing: .2rem; font-size: .8rem; }
-   .painel-grade thead th { padding: .35rem .2rem; font-size: .72rem; overflow-wrap: anywhere; }
-   .painel-grade tbody th { width: 3.4rem; font-size: .82rem; }
+   .painel-acoes .painel-botao { flex: 1; text-align: center; }
+   .painel-grade { border-spacing: .25rem; font-size: .8rem; }
+   .painel-grade thead th { padding: .4rem .35rem; font-size: .72rem; overflow-wrap: anywhere; }
+   .painel-grade thead .painel-col-hora, .painel-grade tbody th { width: 3.6rem; font-size: .85rem; }
+   .painel-grade thead .painel-col-hora { font-size: 0; }  /* "Horário" não cabe na coluna estreita */
    .painel-grade tbody th span { font-size: .68rem; }
-   .painel-grade td > div { padding: .3rem .35rem; min-height: 2.4rem; overflow-wrap: anywhere; }
+   .painel-grade td > div { padding: .35rem .4rem; min-height: 2.4rem; overflow-wrap: anywhere; border-radius: 9px; }
    .painel-ocupado strong { font-size: .85rem; }
    .painel-ocupado span { font-size: .7rem; }
+   .painel-livre::before { display: none; }
 }
 /* Reservas: Meus/Todos, Nova reserva e o menu de três pontos sempre na mesma linha */
 .acoes-reservas { flex-wrap: nowrap; align-items: stretch; }

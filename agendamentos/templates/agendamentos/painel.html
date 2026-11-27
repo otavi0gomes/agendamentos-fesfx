@@ -5,34 +5,54 @@
 {% block classe_body %}pagina-painel{% endblock %}
 
 {% block corpo %}
+{# Modo TV: tema escuro próprio (cansa menos numa TV ligada o dia todo), o momento no topo e a grade do dia #}
 <main class="painel" id="conteudo">
    <header class="painel-topo">
-      <img src="{% static 'agendamentos/images/logo fsfx.png' %}" alt="FESFX" class="painel-logo">
-      <div class="painel-dia">
-         <strong>{{ data|date:"l"|capfirst }}</strong>
-         <span>{{ data|date:"j \d\e F \d\e Y" }}</span>
+      <div class="painel-marca">
+         <img src="{% static 'agendamentos/images/logo fsfx.png' %}" alt="FESFX" class="painel-logo">
+         <div class="painel-dia">
+            <strong>{{ data|date:"l"|capfirst }}</strong>
+            <span>{{ data|date:"j \d\e F \d\e Y" }}</span>
+         </div>
       </div>
+
+      {% if linha_agora and not fechado %}
+      {# O horário de agora: barra do quanto já passou (painel.js) e quantos ambientes estão livres nele #}
+      <div class="painel-momento" data-momento data-inicio="{{ linha_agora.horario.inicio|time:'H:i' }}" data-fim="{{ linha_agora.horario.fim|time:'H:i' }}">
+         <span class="painel-momento-rotulo">{% if acontecendo %}Agora{% else %}Próximo horário{% endif %}</span>
+         <strong>{{ linha_agora.horario.inicio|time:"H:i" }}–{{ linha_agora.horario.fim|time:"H:i" }}</strong>
+         <progress class="painel-progresso" max="100" value="0" aria-label="Quanto da aula já passou"{% if not acontecendo %} hidden{% endif %}></progress>
+      </div>
+      <div class="painel-numeros">
+         <div><strong>{{ livres_agora }}<small>/{{ ambientes|length }}</small></strong><span>livre{{ livres_agora|pluralize }} {% if acontecendo %}agora{% else %}no próximo{% endif %}</span></div>
+         <div><strong>{{ reservas_hoje }}</strong><span>reserva{{ reservas_hoje|pluralize }} hoje</span></div>
+      </div>
+      {% endif %}
+
       <span class="painel-relogio" id="relogio" aria-label="Hora atual"></span>
       <div class="painel-acoes">
-         <a class="botao botao-pequeno" href="{% url 'disponibilidade' %}" data-sair-painel title="Voltar para a Agenda normal">← Voltar</a>
-         <button type="button" class="botao botao-pequeno painel-tela-cheia" data-tela-cheia>Tela cheia</button>
+         <a class="painel-botao" href="{% url 'disponibilidade' %}" data-sair-painel title="Voltar para a Agenda normal">← Voltar</a>
+         <button type="button" class="painel-botao painel-tela-cheia" data-tela-cheia>Tela cheia</button>
       </div>
    </header>
 
    {% if fechado %}
-   <p class="painel-fechado">Fechado hoje. {{ fechado }}</p>
+   <div class="painel-fechado"><strong>Fechado hoje</strong><span>{{ fechado }}</span></div>
    {% else %}
    <table class="painel-grade">
       <thead>
-         <tr><th scope="col">Horário</th>{% for ambiente in ambientes %}<th scope="col">{{ ambiente.nome }}</th>{% endfor %}</tr>
+         <tr><th scope="col" class="painel-col-hora">Horário</th>{% for ambiente in ambientes %}<th scope="col">{{ ambiente.nome }}</th>{% endfor %}</tr>
       </thead>
       <tbody>
          {% for linha in linhas %}
          {% ifchanged linha.horario.turno %}
-         <tr class="painel-turno"><th colspan="{{ ambientes|length|add:1 }}">{{ linha.horario.get_turno_display }}</th></tr>
+         <tr class="painel-turno"><th colspan="{{ ambientes|length|add:1 }}"><span>{{ linha.horario.get_turno_display }}</span></th></tr>
          {% endifchanged %}
-         <tr class="{% if linha.encerrado %}painel-passou{% elif linha.horario.pk == horario_agora %}painel-agora{% endif %}">
-            <th scope="row">{{ linha.horario.inicio|time:"H:i" }}<span>{{ linha.horario.fim|time:"H:i" }}</span></th>
+         <tr class="{% if linha.horario.pk == horario_agora %}painel-agora{% elif linha.encerrado %}painel-passou{% endif %}">
+            <th scope="row">
+               {% if linha.horario.pk == horario_agora and acontecendo %}<em class="painel-selo-agora">Agora</em>{% endif %}
+               {{ linha.horario.inicio|time:"H:i" }}<span>{{ linha.horario.fim|time:"H:i" }}</span>
+            </th>
             {% for celula in linha.celulas %}
             <td>
                {% if celula.ocupado %}
@@ -41,10 +61,10 @@
                   </div>
                {% elif celula.bloqueado %}
                   <div class="painel-indisponivel">Indisponível</div>
-               {% elif linha.encerrado %}
+               {% elif linha.encerrado and linha.horario.pk != horario_agora %}
                   <div class="painel-vazio">—</div>
                {% elif celula.guardado_ate %}
-                  <div class="painel-ocupado"><strong>Guardado</strong><span>fila até {{ celula.guardado_ate|time:"H:i" }}</span></div>
+                  <div class="painel-ocupado painel-guardado"><strong>Guardado</strong><span>fila até {{ celula.guardado_ate|time:"H:i" }}</span></div>
                {% else %}
                   <div class="painel-livre">Livre</div>
                {% endif %}
@@ -55,7 +75,7 @@
       </tbody>
    </table>
    {% endif %}
-   <p class="painel-rodape">Atualiza sozinho a cada minuto · Sistema de Agendamentos FESFX</p>
+   <p class="painel-rodape">Atualizado às {% now "H:i" %} · atualiza sozinho a cada minuto · Sistema de Agendamentos FESFX</p>
 </main>
 {% endblock %}
 

@@ -605,3 +605,37 @@ class AchadosDoQaTests(BaseTestCase):
         from django.conf import settings
         js = (Path(settings.BASE_DIR) / 'agendamentos/static/agendamentos/js/base.js').read_text(encoding='utf-8')
         self.assertIn("document.addEventListener('input', limparErroDoCampo)", js)
+
+
+class PainelModernoTests(BaseTestCase):
+    """Modo TV: o momento no topo e a aula que está acontecendo em destaque"""
+
+    def get(self, hora, usuario=None):
+        from datetime import datetime
+        from unittest import mock
+
+        from django.utils import timezone
+        momento = timezone.make_aware(datetime.combine(self.hoje, hora))
+        self.client.force_login(usuario or self.coordenador)
+        with mock.patch('django.utils.timezone.now', return_value=momento):
+            return self.client.get(reverse('painel'))
+
+    def test_aula_acontecendo_e_o_agora_mesmo_sem_aceitar_reserva(self):
+        from datetime import time
+        self.criar_agendamento(data=self.hoje, horario=self.manha_1, turma='8C', ambiente=self.lab)
+        resposta = self.get(time(7, 20))  # 07:00–07:50 acontecendo
+        self.assertEqual(resposta.context['horario_agora'], self.manha_1.pk)
+        self.assertTrue(resposta.context['acontecendo'])
+        self.assertContains(resposta, '<em class="painel-selo-agora">Agora</em>', html=False)
+        self.assertContains(resposta, 'data-inicio="07:00" data-fim="07:50"')
+        # Dois dos três ambientes livres agora; uma reserva hoje
+        self.assertEqual((resposta.context['livres_agora'], resposta.context['reservas_hoje']), (2, 1))
+        self.assertContains(resposta, '8C')
+
+    def test_entre_aulas_mostra_o_proximo_horario(self):
+        from datetime import time
+        resposta = self.get(time(6, 30))  # antes da primeira aula
+        self.assertEqual(resposta.context['horario_agora'], self.manha_1.pk)
+        self.assertFalse(resposta.context['acontecendo'])
+        self.assertContains(resposta, 'Próximo horário')
+        self.assertNotContains(resposta, 'painel-selo-agora">Agora')
