@@ -172,7 +172,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 
 ### Página Início (endereço `/`)
 
-1. É a primeira página depois de entrar: o que importa **hoje**. Ordem: a saudação, a ajuda "Como reservar" (só para quem ainda não reservou), os horários guardados da lista de espera, o card **Hoje**, "Confirme o uso", os números e as **próximas 5 reservas**, com o link **Ver todas as reservas**.
+1. É a primeira página depois de entrar: o que importa **hoje**. Ordem: a saudação, os horários guardados da lista de espera, o card **Hoje**, "Confirme o uso", os números e as **próximas 5 reservas**, com o link **Ver todas as reservas**. Não há card "Como reservar": quem entra pela primeira vez vê o passeio de boas-vindas (tutorial), que explica o mesmo.
 2. Os números (próximos 7 dias, este mês ou futuras, próxima aula) só aparecem quando a pessoa tem alguma reserva; sem nenhuma, seriam só zeros. Clicar num número abre a página Reservas já filtrada.
 3. As próximas reservas vêm na mesma forma da página Reservas (cards ou lista), e dá para alterar, repetir ou cancelar ali mesmo. Sem nenhuma, a mensagem segue a regra da lista vazia (abaixo).
 4. A busca, os filtros e as ações em lote ficam só na página Reservas.

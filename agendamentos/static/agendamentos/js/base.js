@@ -163,17 +163,6 @@
       });
    });
 
-   // ----- Dicas que aparecem uma vez só (ex.: "Como reservar" no primeiro acesso) -----
-   document.querySelectorAll('[data-dica-unica]').forEach(function (dica) {
-      var chave = 'dica-vista-' + dica.dataset.dicaUnica;
-      try { if (localStorage.getItem(chave)) { dica.remove(); return; } } catch (e) { /* navegação privada */ }
-      var fechar = dica.querySelector('[data-fechar-dica]');
-      if (fechar) fechar.addEventListener('click', function () {
-         try { localStorage.setItem(chave, '1'); } catch (e) {}
-         dica.remove();
-      });
-   });
-
    // ----- Botão "Copiar" (ex.: endereço do calendário em Meu perfil) -----
    document.addEventListener('click', function (evento) {
       var botao = evento.target.closest('[data-copiar]');

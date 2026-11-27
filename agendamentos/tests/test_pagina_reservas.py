@@ -157,10 +157,10 @@ class MelhoriasDaTelaReservasTest(BaseTestCase):
         self.entrar(usuario)
         return self.client.get(reverse(pagina), params).content.decode()
 
-    def test_quem_ainda_nao_reservou_ve_a_ajuda_antes_do_card_hoje_e_sem_zeros(self):
+    def test_quem_ainda_nao_reservou_ve_o_card_hoje_sem_zeros(self):
         html = self.html(self.professor)
-        self.assertLess(html.index('id="titulo-como-reservar"'), html.index('id="card-hoje-titulo"'))
-        self.assertIn('logo abaixo', html)
+        self.assertNotIn('id="titulo-como-reservar"', html)  # o tutorial explica como reservar
+        self.assertIn('id="card-hoje-titulo"', html)
         self.assertNotIn('aria-label="Resumo"', html)
         self.assertNotIn('id="busca"', html)
         self.assertIn('Minhas próximas reservas', html)

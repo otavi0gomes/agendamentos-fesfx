@@ -469,9 +469,6 @@ option:disabled { color: var(--texto-suave); }
 
 /* ---------- Dica do primeiro acesso ---------- */
 
-.dica-primeiro-acesso { border-left: 4px solid var(--cor-primaria); }
-.dica-primeiro-acesso h2 { margin: 0 0 .5rem; font-size: 1.05rem; }
-.dica-primeiro-acesso ol { margin: 0 0 .75rem; padding-left: 1.25rem; display: grid; gap: .25rem; }
 
 /* ---------- Card "Hoje no ambiente" (Reservas) ---------- */
 
@@ -1004,7 +1001,7 @@ fieldset.campo legend { margin-bottom: .35rem; padding: 0; }
 .filtros-recolhiveis[open] > :not(summary) { animation: surgir .2s ease-out; }
 #detalhes-dia:not([hidden]) { animation: surgir .22s ease-out; }
 .historico-janela[open] > :not(summary) { animation: surgir .2s ease-out; }
-.dica-primeiro-acesso, .card-hoje { animation: aparecer .3s ease-out; }
+.card-hoje { animation: aparecer .3s ease-out; }
 
 /* Horários livres do card Hoje e da Agenda: mudança de cor suave e um leve levantar */
 .card-hoje-livre { transition: background .15s ease, border-color .15s ease, transform .15s ease; }

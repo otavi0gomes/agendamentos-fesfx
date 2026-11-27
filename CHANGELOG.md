@@ -17,6 +17,11 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.73.1-alfa] - 2026-11-27
+
+### Alterado
+- **Saiu o card "Como reservar"** do Início (aparecia para quem nunca reservou): o passeio de boas-vindas (tutorial) já explica o mesmo. O Início começa direto pelo card Hoje. Saíram também o código de "dica que aparece uma vez" e o estilo do card, que só ele usava.
+
 ## [0.73.0-alfa] - 2026-11-26
 
 Sem migração.

@@ -149,11 +149,11 @@ class InterfaceReservasTests(BaseTestCase):
         self.assertContains(resposta, 'card-hoje-total')
         self.assertNotContains(resposta, 'ainda por acontecer')
 
-    def test_dica_do_primeiro_acesso_so_para_quem_nunca_reservou(self):
+    def test_sem_card_como_reservar_o_tutorial_explica(self):
         self.client.force_login(self.professor)
-        self.assertContains(self.client.get(reverse('home')), 'data-dica-unica="como-reservar"')
-        self.criar_agendamento()
-        self.assertNotContains(self.client.get(reverse('home')), 'data-dica-unica="como-reservar"')
+        resposta = self.client.get(reverse('home'))
+        self.assertNotContains(resposta, 'Como reservar')
+        self.assertContains(resposta, 'data-tour')  # o passeio de boas-vindas
 
     def test_manifesto_do_app(self):
         resposta = self.client.get(reverse('manifesto'))

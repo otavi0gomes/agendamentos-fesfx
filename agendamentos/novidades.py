@@ -241,6 +241,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.73.1-alfa', '27/11/2026', 'Início sem o card "Como reservar": o tutorial de boas-vindas já explica.'),
     ('0.73.0-alfa', '26/11/2026', 'Filtro do Histórico refinado: filtros rápidos de uso, "Mais filtros" e "Filtrando por" com ×.'),
     ('0.72.0-alfa', '26/11/2026', 'Agenda e Calendário numa página só: Dia, Semana e Mês.'),
     ('0.71.1-alfa', '26/11/2026', 'Correções de um teste de qualidade: o "Limpar" da busca, a legenda dos horários no modo escuro e o nome do logo.'),

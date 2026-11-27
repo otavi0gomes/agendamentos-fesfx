@@ -45,18 +45,6 @@
 </section>
 {% endif %}
 
-{% if pode_agendar and not ultima_reserva %}
-<section class="cartao dica-primeiro-acesso" data-dica-unica="como-reservar" aria-labelledby="titulo-como-reservar">
-   <h2 id="titulo-como-reservar">Como reservar</h2>
-   <ol>
-      <li>Veja os horários livres no card <strong>Hoje</strong>, logo abaixo, ou na <a href="{% url 'disponibilidade' %}">Agenda</a>.</li>
-      <li>Clique num horário livre (ou em <strong>+ Nova reserva</strong>) e escolha a turma.</li>
-      <li>Confirme. A reserva aparece aqui no Início e em <strong>Reservas</strong>, onde dá para alterar, repetir ou salvar no seu calendário.</li>
-   </ol>
-   <button type="button" class="botao botao-pequeno" data-fechar-dica>Entendi</button>
-</section>
-{% endif %}
-
 {# O que importa hoje vem primeiro: o card do dia e as aulas para confirmar; depois os números, a busca e a lista #}
 {% include 'agendamentos/partials/card_hoje.html' with card=card_hoje %}
 
