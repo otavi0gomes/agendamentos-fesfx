@@ -17,6 +17,11 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.74.1-alfa] - 2026-11-27
+
+### Alterado
+- **Modo escuro do Modo TV é opcional**: o painel segue o tema do sistema (claro por padrão, ou o que a pessoa escolheu) e ganhou o botão da lua/sol no topo, ao lado de "Tela cheia", que troca ali mesmo. É a mesma escolha do resto do sistema (fica guardada no navegador). O tema claro tem as mesmas cores de destaque, em fundo claro.
+
 ## [0.74.0-alfa] - 2026-11-27
 
 Sem migração.

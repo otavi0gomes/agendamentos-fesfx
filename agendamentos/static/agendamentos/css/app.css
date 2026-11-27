@@ -1177,33 +1177,44 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
 /* ---------- Painel para a TV (letras grandes, sem menu) ---------- */
 
 /* ---------- Modo TV (painel) ----------
-   Tema escuro próprio, igual para todos (TV ligada o dia todo cansa menos no escuro), letras grandes
-   para ler de longe, o momento no topo (horário de agora, livres, reservas do dia) e a grade do dia. */
+   Segue o tema do sistema (claro ou escuro, com o botão no topo do painel), letras grandes para ler
+   de longe, o momento no topo (horário de agora, livres, reservas do dia) e a grade do dia. */
 .pagina-painel {
+   --tv-fundo: #f2f5fa; --tv-fundo-2: #ffffff; --tv-cartao: #ffffff; --tv-borda: #d9e1ec;
+   --tv-texto: #0f1b2d; --tv-suave: #5a6a82; --tv-azul: #1d5fd1; --tv-azul-suave: rgba(29, 95, 209, .09);
+   --tv-verde: #0d8a5c; --tv-verde-suave: rgba(13, 138, 92, .08); --tv-vermelho: #c0392b; --tv-amarelo: #b7791f;
+   --tv-topo: rgba(242, 245, 250, .86); --tv-trilho: rgba(15, 27, 45, .10); --tv-botao: rgba(15, 27, 45, .04);
+   --tv-brilho: rgba(29, 95, 209, .22); --tv-luz: #dfe8f8;
+   background: radial-gradient(1200px 600px at 85% -10%, var(--tv-luz) 0%, transparent 60%), var(--tv-fundo);
+   color: var(--tv-texto); min-height: 100vh;
+}
+/* Modo escuro (opcional): cansa menos numa TV ligada o dia todo */
+:root[data-tema="escuro"] .pagina-painel {
    --tv-fundo: #0b1220; --tv-fundo-2: #111a2e; --tv-cartao: #16213a; --tv-borda: #233150;
    --tv-texto: #eef3fb; --tv-suave: #93a3bf; --tv-azul: #5b9dff; --tv-azul-suave: rgba(91, 157, 255, .16);
    --tv-verde: #3ddc97; --tv-verde-suave: rgba(61, 220, 151, .10); --tv-vermelho: #ff7a7a; --tv-amarelo: #f5c451;
-   background: radial-gradient(1200px 600px at 85% -10%, #1b2a4d 0%, transparent 60%), var(--tv-fundo);
-   color: var(--tv-texto); min-height: 100vh;
+   --tv-topo: rgba(11, 18, 32, .82); --tv-trilho: rgba(255, 255, 255, .12); --tv-botao: rgba(255, 255, 255, .06);
+   --tv-brilho: rgba(91, 157, 255, .35); --tv-luz: #1b2a4d;
 }
 .painel { padding: 1.5rem 2.25rem 1rem; max-width: none; }
 .painel-topo {
    display: flex; align-items: center; gap: 2rem; margin: -1.5rem -2.25rem 1.25rem; padding: 1.1rem 2.25rem;
-   position: sticky; top: 0; z-index: 5; background: rgba(11, 18, 32, .82); backdrop-filter: blur(10px);
+   position: sticky; top: 0; z-index: 5; background: var(--tv-topo); backdrop-filter: blur(10px);
    border-bottom: 1px solid var(--tv-borda);
 }
 .painel-marca { display: flex; align-items: center; gap: 1.25rem; }
-.painel-logo { height: 2.4rem; filter: brightness(0) invert(1); opacity: .9; }
+.painel-logo { height: 2.4rem; }
+:root[data-tema="escuro"] .painel-logo { filter: brightness(0) invert(1); opacity: .9; }
 .painel-dia { display: flex; flex-direction: column; line-height: 1.15; padding-left: 1.25rem; border-left: 1px solid var(--tv-borda); }
 .painel-dia strong { font-size: 1.7rem; font-weight: 700; letter-spacing: -.01em; }
 .painel-dia span { color: var(--tv-suave); font-size: 1.05rem; }
 /* O momento: horário de agora com a barra do quanto já passou */
 .painel-momento { display: grid; gap: .15rem; min-width: 12rem; padding: .55rem 1rem; border-radius: 14px;
-   background: var(--tv-azul-suave); border: 1px solid rgba(91, 157, 255, .35); }
+   background: var(--tv-azul-suave); border: 1px solid var(--tv-brilho); }
 .painel-momento-rotulo { font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--tv-azul); }
 .painel-momento strong { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
-.painel-progresso { width: 100%; height: 6px; border: 0; border-radius: 99px; overflow: hidden; background: rgba(255, 255, 255, .12); appearance: none; }
-.painel-progresso::-webkit-progress-bar { background: rgba(255, 255, 255, .12); border-radius: 99px; }
+.painel-progresso { width: 100%; height: 6px; border: 0; border-radius: 99px; overflow: hidden; background: var(--tv-trilho); appearance: none; }
+.painel-progresso::-webkit-progress-bar { background: var(--tv-trilho); border-radius: 99px; }
 .painel-progresso::-webkit-progress-value { background: var(--tv-azul); border-radius: 99px; transition: width .6s ease; }
 .painel-progresso::-moz-progress-bar { background: var(--tv-azul); border-radius: 99px; }
 .painel-numeros { display: flex; gap: 1.75rem; }
@@ -1214,8 +1225,9 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
 .painel-relogio { margin-left: auto; font-size: 3.6rem; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--tv-texto); }
 .painel-acoes { display: flex; gap: .5rem; align-self: center; transition: opacity .3s; }
 .painel-botao { font: inherit; font-size: .85rem; padding: .45rem .8rem; border-radius: 10px; cursor: pointer; text-decoration: none;
-   color: var(--tv-texto); background: rgba(255, 255, 255, .06); border: 1px solid var(--tv-borda); }
-.painel-botao:hover, .painel-botao:focus-visible { background: rgba(255, 255, 255, .12); }
+   color: var(--tv-texto); background: var(--tv-botao); border: 1px solid var(--tv-borda); }
+.painel-botao:hover, .painel-botao:focus-visible { background: var(--tv-trilho); }
+.painel-botao svg { width: 1.05rem; height: 1.05rem; vertical-align: -.2rem; }
 /* Mouse parado: os botões somem (painel.js) */
 .painel-quieto .painel-acoes { opacity: 0; pointer-events: none; }
 .painel-quieto { cursor: none; }
@@ -1241,8 +1253,8 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
 .painel-ocupado span { font-size: .95rem; color: var(--tv-suave); }
 .painel-grade .painel-guardado { border-left-color: var(--tv-amarelo); }
 .painel-grade .painel-livre { background: var(--tv-verde-suave); color: var(--tv-verde); font-weight: 600; flex-direction: row !important; align-items: center;
-   gap: .55rem; border-color: rgba(61, 220, 151, .18); }
-.painel-livre::before { content: ""; width: .6rem; height: .6rem; border-radius: 50%; background: var(--tv-verde); box-shadow: 0 0 10px var(--tv-verde); }
+   gap: .55rem; border-color: color-mix(in srgb, var(--tv-verde) 22%, transparent); }
+.painel-livre::before { content: ""; width: .6rem; height: .6rem; border-radius: 50%; background: var(--tv-verde); box-shadow: 0 0 8px color-mix(in srgb, var(--tv-verde) 60%, transparent); }
 .painel-grade .painel-indisponivel { background: rgba(255, 122, 122, .10); color: var(--tv-vermelho); border-color: rgba(255, 122, 122, .25); text-align: center; }
 .painel-vazio { color: var(--tv-borda); text-align: center; min-height: 0 !important; }
 /* Já passou: apagado e mais baixo; a tela fica para o que ainda vai acontecer */
@@ -1251,7 +1263,7 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
 .painel-passou td > div { min-height: 2.2rem; padding-top: .3rem; padding-bottom: .3rem; }
 /* Agora: selo e brilho azul */
 .painel-agora th { color: var(--tv-azul); }
-.painel-agora td > div { box-shadow: 0 0 0 2px var(--tv-azul), 0 0 24px rgba(91, 157, 255, .35); }
+.painel-agora td > div { box-shadow: 0 0 0 2px var(--tv-azul), 0 0 24px var(--tv-brilho); }
 .painel-selo-agora { display: inline-block; margin-bottom: .2rem; padding: .1rem .5rem; border-radius: 99px; font-style: normal;
    font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--tv-fundo); background: var(--tv-azul); }
 .painel-rodape { margin-top: 1.25rem; text-align: center; color: var(--tv-suave); font-size: .85rem; opacity: .8; }

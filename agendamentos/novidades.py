@@ -11,7 +11,7 @@ NOVIDADES = [
         'titulo': 'Modo TV de cara nova',
         'data': '27/11/2026',
         'itens': [
-            ('todos', 'O Modo TV (na Agenda) ficou escuro e mais fácil de ler de longe.'),
+            ('todos', 'O Modo TV (na Agenda) ficou mais fácil de ler de longe. O modo escuro é opcional: o botão da lua, no topo do painel, troca entre claro e escuro.'),
             ('todos', 'No topo: a aula que está acontecendo, com uma barra de quanto já passou, quantos ambientes estão livres agora e quantas reservas há hoje.'),
             ('todos', 'A aula de agora fica destacada; as que já passaram ficam apagadas. Em tela cheia, os botões somem até alguém mexer o mouse.'),
         ],
@@ -251,6 +251,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.74.1-alfa', '27/11/2026', 'Modo TV: o modo escuro passa a ser opcional (botão no topo do painel).'),
     ('0.74.0-alfa', '27/11/2026', 'Modo TV mais moderno: tema escuro, a aula de agora com a barra do tempo, livres agora e reservas do dia.'),
     ('0.73.1-alfa', '27/11/2026', 'Início sem o card "Como reservar": o tutorial de boas-vindas já explica.'),
     ('0.73.0-alfa', '26/11/2026', 'Filtro do Histórico refinado: filtros rápidos de uso, "Mais filtros" e "Filtrando por" com ×.'),

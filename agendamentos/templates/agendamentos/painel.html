@@ -5,7 +5,7 @@
 {% block classe_body %}pagina-painel{% endblock %}
 
 {% block corpo %}
-{# Modo TV: tema escuro próprio (cansa menos numa TV ligada o dia todo), o momento no topo e a grade do dia #}
+{# Modo TV: segue o tema do sistema (claro ou escuro, com o botão no topo), o momento no topo e a grade do dia #}
 <main class="painel" id="conteudo">
    <header class="painel-topo">
       <div class="painel-marca">
@@ -32,6 +32,8 @@
       <span class="painel-relogio" id="relogio" aria-label="Hora atual"></span>
       <div class="painel-acoes">
          <a class="painel-botao" href="{% url 'disponibilidade' %}" data-sair-painel title="Voltar para a Agenda normal">← Voltar</a>
+         {# Claro ou escuro: a mesma escolha do resto do sistema (base.js troca o ícone) #}
+         <button type="button" class="painel-botao" data-alternar-tema aria-label="Usar tema escuro" title="Usar tema escuro"></button>
          <button type="button" class="painel-botao painel-tela-cheia" data-tela-cheia>Tela cheia</button>
       </div>
    </header>

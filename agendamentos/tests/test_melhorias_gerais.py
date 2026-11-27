@@ -639,3 +639,16 @@ class PainelModernoTests(BaseTestCase):
         self.assertFalse(resposta.context['acontecendo'])
         self.assertContains(resposta, 'Próximo horário')
         self.assertNotContains(resposta, 'painel-selo-agora">Agora')
+
+    def test_modo_escuro_e_opcional_com_botao_no_painel(self):
+        from datetime import time
+        resposta = self.get(time(7, 20))
+        # O painel segue o tema do sistema; o botão troca (base.js), a mesma escolha do resto do sistema
+        self.assertContains(resposta, 'class="painel-botao" data-alternar-tema')
+
+    def test_css_do_painel_tem_tema_claro_e_escuro(self):
+        from pathlib import Path
+        from django.conf import settings
+        css = (Path(settings.BASE_DIR) / 'agendamentos' / 'static' / 'agendamentos' / 'css' / 'app.css').read_text(encoding='utf-8')
+        self.assertIn('.pagina-painel {\n   --tv-fundo: #f2f5fa;', css)  # claro é o padrão
+        self.assertIn(':root[data-tema="escuro"] .pagina-painel {', css)
