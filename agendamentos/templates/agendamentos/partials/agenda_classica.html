@@ -1,5 +1,6 @@
+{% if professores_classica %}{{ professores_classica|json_script:"professores-classica" }}{% endif %}
 {# Visão clássica da Agenda: como a planilha antiga (um ambiente, turnos em colunas, Ocupado/Livre com Prof., Turma e Aula) #}
-<div class="agenda-classica" data-url-reserva-rapida="{% url 'reserva_rapida' %}" data-meu-nome="{{ user.get_full_name|default:user.first_name|default:user.username }}">
+<div class="agenda-classica" data-url-reserva-rapida="{% url 'reserva_rapida' %}" data-meu-nome="{{ user.get_full_name|default:user.first_name|default:user.username }}" data-turma-sugerida="{{ form.initial.turma|default:'' }}">
    {% for nome, linhas_turno in colunas_classicas %}
    <section class="classica-coluna" aria-label="{{ nome }}">
       <h2 class="classica-turno">{{ nome }}</h2>
@@ -46,7 +47,7 @@
                   data-nome-ambiente="{{ celula.ambiente.nome }}" data-rotulo-horario="{{ linha.horario.inicio|time:'H:i' }}"
                   aria-label="Reservar {{ celula.ambiente.nome }}, {{ linha.horario }}">Livre</a>
                {# Como numa planilha: clicar em Turma ou Aula preenche ali mesmo (agenda_classica.js) #}
-               <dl><dt>Prof.</dt><dd></dd>
+               <dl><dt>Prof.</dt>{% if professores_classica %}<dd class="classica-campo" data-campo="prof" tabindex="0" role="button" aria-label="Preencher o professor, {{ linha.horario.inicio|time:'H:i' }}" title="Clique para preencher"></dd>{% else %}<dd></dd>{% endif %}
                   <dt>Turma</dt><dd class="classica-campo" data-campo="turma" tabindex="0" role="button" aria-label="Preencher a turma, {{ linha.horario.inicio|time:'H:i' }}" title="Clique para preencher"></dd>
                   <dt>Aula</dt><dd class="classica-campo" data-campo="aula" tabindex="0" role="button" aria-label="Preencher a aula, {{ linha.horario.inicio|time:'H:i' }}" title="Clique para preencher"></dd></dl>
                <p class="classica-erro" data-erro-celula role="alert" hidden></p>

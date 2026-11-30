@@ -70,9 +70,15 @@ def disponibilidade(request):
             linhas_turno = [linha for linha in grade['linhas'] if linha['horario'].turno == codigo]
             if linhas_turno:
                 colunas_classicas.append((nome, linhas_turno))
+    # Clássica: o administrador digita o professor na célula, com estas sugestões
+    professores_classica = []
+    if visao == 'classica' and 'para' in form.fields:
+        from ..usuarios import nome_exibicao
+        professores_classica = [{'id': u.pk, 'nome': nome_exibicao(u)} for u in form.fields['para'].objetos()]
     return render(request, 'agendamentos/disponibilidade.html', {
         **grade,
         'periodo': 'dia',
+        'professores_classica': professores_classica,
         'visao': visao,
         'colunas_classicas': colunas_classicas,
         'form': form,
@@ -190,7 +196,8 @@ def api_horarios_ocupados(request):
 def reserva_rapida(request):
     """Agenda clássica, "como numa planilha": grava a reserva digitada na própria célula (Turma e Aula).
 
-    Usa o mesmo formulário da janela de nova reserva (as mesmas regras), sempre em nome de quem digita.
+    Usa o mesmo formulário da janela de nova reserva (as mesmas regras). Fica em nome de quem digita;
+    o administrador pode digitar o professor (campo "para"), como na janela.
     Responde em JSON: os dados para a célula virar "Ocupado · você", ou o motivo para a célula mostrar.
     """
     from django.urls import reverse
@@ -204,7 +211,8 @@ def reserva_rapida(request):
         return JsonResponse({'ok': False, 'erro': 'Use o envio do formulário.'}, status=405)
     if not pode_agendar(request.user):
         return JsonResponse({'ok': False, 'erro': 'Sua conta ainda não foi liberada para agendar.'}, status=403)
-    dados = {campo: request.POST.get(campo, '') for campo in ('data', 'ambiente', 'horario', 'turma', 'aula')}
+    # "para" (o professor digitado) só vale para o administrador: o formulário só tem esse campo para ele
+    dados = {campo: request.POST.get(campo, '') for campo in ('data', 'ambiente', 'horario', 'turma', 'aula', 'para')}
     form = AgendamentoForm(dados, usuario=request.user)
     if not form.is_valid():
         if getattr(form, 'pede_confirmar_simultaneo', False):
@@ -213,20 +221,25 @@ def reserva_rapida(request):
             erros = [str(e) for campo in form.errors.values() for e in campo]
             erro = erros[0] if erros else 'Não deu para reservar.'
         return JsonResponse({'ok': False, 'erro': erro}, status=400)
-    if 'para' in form.cleaned_data:
-        form.cleaned_data['para'] = None  # na célula, sempre em nome de quem digita
-    resultado = criar_agendamentos(form.cleaned_data, request.user)
+    dono = form.cleaned_data.get('para') or request.user
+    resultado = criar_agendamentos(form.cleaned_data, dono)
     if resultado.bloqueado_por_conflito or not resultado.criados:
         return JsonResponse({'ok': False, 'erro': 'Este horário acabou de ser reservado. Recarregue a página.'}, status=409)
-    historico.registrar(resultado.criados, HistoricoReserva.CRIADA, request.user, '')
-    avisos.avisar_serie(request.user, resultado.criados)
+    em_nome = dono.pk != request.user.pk
+    historico.registrar(resultado.criados, HistoricoReserva.CRIADA, request.user,
+                        f'Em nome de {nome_exibicao(dono)}' if em_nome else '')
+    if em_nome:
+        avisos.avisar_criacao(dono, resultado.criados, request.user)
+    else:
+        avisos.avisar_serie(request.user, resultado.criados)
     reserva = resultado.criados[0]
     return JsonResponse({
         'ok': True,
         'id': reserva.pk,
-        'professor': reserva.professor or nome_exibicao(request.user),
+        'minha': not em_nome,
+        'professor': reserva.professor or nome_exibicao(dono),
         'turma': str(reserva.turma),
         'aula': reserva.aula,
         'editar': reverse('editar_agendamento', args=[reserva.pk]),
-        'mensagem': 'Reserva criada.',
+        'mensagem': f'Reserva criada em nome de {nome_exibicao(dono)}.' if em_nome else 'Reserva criada.',
     })

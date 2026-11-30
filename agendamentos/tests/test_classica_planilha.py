@@ -28,10 +28,26 @@ class ReservaRapidaTests(BaseTestCase):
         self.assertEqual(j['editar'], reverse('editar_agendamento', args=[reserva.pk]))
         self.assertTrue(HistoricoReserva.objects.filter(agendamento=reserva, acao=HistoricoReserva.CRIADA).exists())
 
-    def test_administrador_grava_em_nome_proprio(self):
+    def test_administrador_digita_o_professor(self):
+        from django.core import mail
         j = self.enviar(self.admin, para=self.professor.pk).json()
         self.assertTrue(j['ok'])
+        self.assertFalse(j['minha'])
+        reserva = Agendamento.objects.get(pk=j['id'])
+        self.assertEqual(reserva.usuario, self.professor)
+        self.assertIn('em nome de', j['mensagem'])
+        self.assertTrue(HistoricoReserva.objects.filter(agendamento=reserva, detalhes__startswith='Em nome de').exists())
+        self.assertTrue(any(self.professor.email in m.to for m in mail.outbox))
+
+    def test_administrador_sem_professor_fica_no_proprio_nome(self):
+        j = self.enviar(self.admin).json()
+        self.assertTrue(j['minha'])
         self.assertEqual(Agendamento.objects.get(pk=j['id']).usuario, self.admin)
+
+    def test_professor_nao_reserva_em_nome_de_outro(self):
+        j = self.enviar(self.professor, para=self.outro_professor.pk).json()
+        self.assertTrue(j['ok'])
+        self.assertEqual(Agendamento.objects.get(pk=j['id']).usuario, self.professor)
 
     def test_horario_ocupado_volta_o_motivo(self):
         self.criar_agendamento(data=self.daqui_5, ambiente=self.lab, horario=self.manha_2, usuario=self.outro_professor)
@@ -78,6 +94,20 @@ class CelulasDaClassicaTests(BaseTestCase):
         # O horário ocupado não vira célula de planilha (uma a menos que o total de horários do dia)
         html = resposta.content.decode()
         self.assertEqual(html.count('data-celula-planilha'), html.count('classica-bloco') - 1)
+
+    def test_so_o_administrador_digita_o_professor_com_sugestoes(self):
+        resposta = self.classica(self.admin)
+        self.assertContains(resposta, 'id="professores-classica"')
+        self.assertContains(resposta, 'data-campo="prof"')
+        self.assertIn({'id': self.professor.pk, 'nome': 'Ana'}, resposta.context['professores_classica'])
+        resposta = self.classica(self.professor)
+        self.assertNotContains(resposta, 'id="professores-classica"')
+        self.assertNotContains(resposta, 'data-campo="prof"')
+
+    def test_turma_da_ultima_reserva_vira_sugestao(self):
+        self.criar_agendamento(data=self.amanha, turma=self.turma_ef2)
+        resposta = self.classica(self.professor)
+        self.assertContains(resposta, f'data-turma-sugerida="{self.turma_ef2.pk}"')
 
     def test_quem_nao_reserva_nao_ve_celulas_editaveis(self):
         resposta = self.classica(self.sem_permissao)

@@ -17,6 +17,13 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.77.0-alfa] - 2026-11-30
+
+### Adicionado
+- **Agenda clássica: o administrador digita o professor** na célula Prof., com a lista de sugestões dos professores ativos. A reserva fica no nome dele, que recebe o aviso por e-mail, e o histórico registra "Em nome de". Em branco, fica no nome do próprio administrador. Para os outros papéis, Prof. continua sendo a própria pessoa (o campo "para" é ignorado).
+- **Sugestões no hover**: passar o mouse (ou o foco) num horário livre mostra, apagados, o seu nome em Prof. e a turma da sua última reserva em Turma (se for do ano da data). Com a Turma em branco, vale a sugestão. As sugestões também aparecem como texto de exemplo dentro dos campos.
+- Prof. e Turma aceitam o começo do nome, se só um combinar.
+
 ## [0.76.0-alfa] - 2026-11-30
 
 ### Adicionado

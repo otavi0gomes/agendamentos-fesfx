@@ -1158,6 +1158,11 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
 /* Como numa planilha: Turma e Aula de um horário livre se preenchem ali mesmo (agenda_classica.js) */
 .classica-campo { cursor: cell; }
 .classica-campo:hover { background: var(--superficie-2); }
+/* Passar o mouse num horário livre: as sugestões de Prof. e Turma aparecem apagadas (vale a sugestão se ficar em branco) */
+.classica-livre-bloco:hover .classica-dados dd[data-sugestao]:empty::after,
+.classica-livre-bloco:focus-within .classica-dados dd[data-sugestao]:empty::after {
+   content: attr(data-sugestao); color: var(--texto-suave); font-style: italic; opacity: .75;
+}
 .classica-campo:focus-visible { outline: 2px solid var(--cor-primaria); outline-offset: -2px; }
 .classica-editando { border-color: var(--cor-primaria); box-shadow: 0 0 0 2px var(--cor-primaria-suave); }
 .classica-editando .classica-dados dd { padding: 0; }
