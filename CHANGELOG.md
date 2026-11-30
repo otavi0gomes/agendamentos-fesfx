@@ -17,6 +17,11 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.83.4-alfa] - 2026-11-30
+
+### Alterado
+- **Sigla do dia da semana dentro da caixa da data** da Agenda do dia, depois de um traço ("02/12/2026 – Qua"), no computador e no celular; o nome inteiro aparece ao passar o mouse. O ícone do calendário fica no fim da caixa, e clicar em qualquer parte dela abre o calendário (`showPicker`).
+
 ## [0.83.3-alfa] - 2026-11-30
 
 ### Alterado

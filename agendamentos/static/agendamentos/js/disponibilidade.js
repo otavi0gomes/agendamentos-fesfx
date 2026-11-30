@@ -4,6 +4,16 @@
 // e a reserva sai com todos eles de uma vez.
 (function () {
    'use strict';
+   // Caixa da data: o ícone próprio do campo está escondido (a sigla do dia fica antes do nosso ícone),
+   // então clicar em qualquer parte dela abre o calendário
+   document.querySelectorAll('[data-campo-data]').forEach(function (caixa) {
+      var campo = caixa.querySelector('input[type="date"]');
+      caixa.addEventListener('click', function () {
+         if (!campo || typeof campo.showPicker !== 'function') { if (campo) campo.focus(); return; }
+         try { campo.showPicker(); } catch (erro) { campo.focus(); }
+      });
+   });
+
    // Barrinha da lotação do dia: a largura vem do servidor em data-largura (sem style= no HTML, pela CSP)
    document.querySelectorAll('.lotacao-dia [data-largura]').forEach(function (barra) {
       barra.style.setProperty('width', Math.max(0, Math.min(100, Number(barra.dataset.largura) || 0)) + '%');

@@ -124,3 +124,4 @@ class DisposicaoDoDiaTests(BaseTestCase):
         html = self.dia(self.professor).content.decode()
         trecho = html.split('id="data"', 1)[1].split('aria-label="Próximo dia"', 1)[0]
         self.assertIn('class="dia-da-semana"', trecho)
+        self.assertIn('class="campo-data"', html.split('id="data"', 1)[0][-300:])  # dentro da caixa da data

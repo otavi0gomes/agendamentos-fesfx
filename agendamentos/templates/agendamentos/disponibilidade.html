@@ -23,9 +23,12 @@
    <form method="get" class="navegacao-data" aria-label="Escolher data e ambiente"{% if ambiente_preferido %} data-ambiente-preferido="{{ ambiente_preferido }}"{% endif %}>
       <a class="botao" href="{% querystring data=anterior|date:'Y-m-d' %}" aria-label="Dia anterior" data-deslizar="anterior">‹</a>
       <label class="sr-only" for="data">Data</label>
-      <input type="date" id="data" name="data" value="{{ data|date:'Y-m-d' }}" data-enviar-ao-mudar>
-      {# A sigla do dia da semana ao lado da data (o campo de data não mostra o dia da semana) #}
-      <span class="dia-da-semana" title="{{ data|date:'l' }}">{{ data|date:"D" }}</span>
+      {# A caixa da data leva a sigla do dia da semana depois de um traço ("02/12/2026 – Qua"); clicar abre o calendário #}
+      <span class="campo-data" data-campo-data>
+         <input type="date" id="data" name="data" value="{{ data|date:'Y-m-d' }}" data-enviar-ao-mudar>
+         <span class="dia-da-semana" title="{{ data|date:'l' }}">– {{ data|date:"D" }}</span>
+         <svg class="icone-data" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      </span>
       <a class="botao" href="{% querystring data=proximo|date:'Y-m-d' %}" aria-label="Próximo dia" data-deslizar="proximo">›</a>
       <a class="botao" href="{% querystring data=None %}">Hoje</a>
       <label class="sr-only" for="ambiente">Ambiente</label>

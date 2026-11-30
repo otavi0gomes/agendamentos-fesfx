@@ -126,7 +126,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
    - **Lista** (troca Grade · Lista, acima da semana; a escolha fica guardada neste navegador): as reservas do dia em texto, uma por linha, com o ambiente abreviado e a cor dele, no escopo Meus / Todos. Aparecem as 8 primeiras e "+N mais", que abre o dia.
    - No celular, a semana mostra dois dias por linha e esconde o fim de semana fechado.
 0.1. **Disposição do Dia** (mesmas cores e letras de antes):
-   - O topo é uma barra só: à esquerda a data (‹ data, com a sigla do dia da semana ao lado, › Hoje) e o ambiente; à direita Dia · Semana · Mês, Grade · Clássica e o menu **⋯**, com Modo TV e Imprimir.
+   - O topo é uma barra só: à esquerda a data (‹ data › Hoje; a caixa da data mostra a sigla do dia da semana depois de um traço, "02/12/2026 – Qua") e o ambiente; à direita Dia · Semana · Mês, Grade · Clássica e o menu **⋯**, com Modo TV e Imprimir.
    - Acima da grade, a **lotação do dia** (horários ocupados sobre o total, sem contar os ambientes indisponíveis) com uma barrinha, e o **próximo horário livre** (que ainda não terminou).
    - Na Grade, cada faixa de turno mostra quantos horários estão ocupados ("9/18 ocupados"). O cabeçalho das colunas mostra só o nome do ambiente.
    - A reserva ocupa duas linhas: turma e aula na primeira, professor na segunda (a observação, se houver, numa terceira). O bloco inteiro é o link para alterar; o texto "Alterar ›" saiu.

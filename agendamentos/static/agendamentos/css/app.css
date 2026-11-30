@@ -834,8 +834,21 @@ a.celula-editavel:hover { border-color: var(--cor-primaria); box-shadow: 0 0 0 3
 .mensagem-fechado { background: var(--cor-perigo-suave); color: var(--cor-perigo); border-color: color-mix(in srgb, var(--cor-perigo) 30%, transparent); }
 .navegacao-data { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
 .navegacao-data input { width: auto; }
-/* Sigla do dia da semana ao lado da data (Seg, Ter...) */
-.dia-da-semana { flex: none; min-width: 2.6rem; text-align: center; font-weight: 600; color: var(--texto-suave); }
+/* Caixa da data com a sigla do dia da semana dentro ("02/12/2026 – Qua") e o ícone do calendário no fim */
+.campo-data { display: inline-flex; align-items: center; gap: .35rem; padding-right: .7rem; cursor: pointer; font-size: .95rem;
+   border: 1px solid var(--borda); border-radius: var(--raio-pequeno); background: var(--superficie); transition: border-color .15s, box-shadow .15s; }
+.campo-data:focus-within { border-color: var(--cor-primaria); box-shadow: 0 0 0 3px var(--foco); }
+/* O campo fica só da largura da data (field-sizing; sem ele, uma largura fixa que cabe "00/00/0000") */
+.campo-data input[type="date"] { width: 7.3rem; field-sizing: content; flex: none; min-width: 0; border: 0; background: transparent;
+   box-shadow: none; padding-right: .1rem; cursor: pointer; }
+.campo-data input[type="date"]:focus { box-shadow: none; }
+.campo-data input::-webkit-calendar-picker-indicator { display: none; }
+.campo-data .dia-da-semana { flex: none; white-space: nowrap; color: var(--texto-suave); font-weight: 600; }
+.campo-data .icone-data { flex: none; width: 1.05rem; height: 1.05rem; color: var(--texto); }
+/* Navegadores sem o seletor do Chrome (Firefox) mantêm o ícone próprio do campo: o nosso some */
+@supports not selector(::-webkit-calendar-picker-indicator) { .campo-data .icone-data { display: none; } }
+/* Chrome/Edge guardam o espaço do ícone escondido (~20px) mesmo com field-sizing: o traço encosta na data */
+@supports selector(::-webkit-calendar-picker-indicator) { .campo-data input[type="date"] { margin-right: -1.15rem; } }
 /* A lista de ambientes fica na mesma linha, à direita de "Hoje" (no celular, desce se não couber) */
 .navegacao-data select { width: auto; min-width: 12rem; max-width: 100%; }
 
@@ -1380,6 +1393,9 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
 
    /* Agenda: ‹ data › Hoje na mesma linha e o ambiente embaixo, na largura toda */
    .navegacao-data input[type="date"] { flex: 1; min-width: 0; }
+   .navegacao-data .campo-data { flex: 1; min-width: 0; }
+   .navegacao-data .campo-data input[type="date"] { flex: none; }
+   .campo-data .icone-data { display: none; }  /* no celular, tocar na caixa já abre o calendário */
    .navegacao-data select { flex-basis: 100%; min-width: 0; }
 
    /* Calendário: só as setas, para o nome do mês caber */
