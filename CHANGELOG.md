@@ -17,6 +17,16 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.78.0-alfa] - 2026-11-30
+
+### Alterado
+- **Cancelar uma aula que já terminou registra "Não usei"** em vez de apagar a reserva. Vale para "Cancelar horário" (coordenação e administrador) e para o cancelamento em lote.
+  - A reserva continua no histórico com `uso = NAO_USOU`, a data e quem marcou.
+  - Alterações de reservas mostra a linha como "Alterada", com "Cancelada depois da aula: registrada como Não usei".
+  - Não há "Desfazer" (para mudar, use Usei / Não usei).
+  - Num lote ou numa série com reservas que ainda não terminaram, essas continuam sendo excluídas, como antes.
+- Reservas (lista e cards): as aulas que já terminaram mostram a etiqueta "Usei" ou "Não usei". Uma aula já marcada como "Não usei" não mostra mais o botão de cancelar.
+
 ## [0.77.2-alfa] - 2026-11-30
 
 ### Corrigido

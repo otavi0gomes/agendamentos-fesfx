@@ -208,6 +208,38 @@ def _salvar_edicao(salvo):
     return None
 
 
+DETALHE_NAO_USOU = 'Cancelada depois da aula: registrada como "Não usei"'
+
+
+def _cancelar(request, reservas, detalhes=''):
+    """Cancela reservas: as que já terminaram ficam no histórico como "Não usei";
+    as outras são excluídas (com "Desfazer" e aviso ao dono). Devolve (marcadas, excluidas)."""
+    passadas = [r for r in reservas if r.ja_passou]
+    excluir = [r for r in reservas if not r.ja_passou]
+    if passadas:
+        Agendamento.objects.filter(pk__in=[r.pk for r in passadas]).update(
+            uso=Agendamento.NAO_USOU, uso_em=timezone.now(), uso_por=request.user)
+        historico.registrar(passadas, HistoricoReserva.ALTERADA, request.user, DETALHE_NAO_USOU)
+    if excluir:
+        _guardar_para_desfazer(request, excluir)
+        historico.registrar(excluir, HistoricoReserva.EXCLUIDA, request.user, detalhes)
+        Agendamento.objects.filter(pk__in=[a.pk for a in excluir]).delete()
+        avisos.avisar_exclusao(excluir, request.user)
+    return passadas, excluir
+
+
+def _mensagem_do_cancelamento(passadas, excluidas, sufixo=''):
+    """Texto do aviso; o "Desfazer" só aparece quando algo foi excluído"""
+    partes = []
+    if excluidas:
+        partes.append(f'{plural(len(excluidas), "horário cancelado", "horários cancelados")}{sufixo}.'
+                      if len(excluidas) > 1 or sufixo else 'Horário cancelado.')
+    if passadas:
+        partes.append('A aula já tinha terminado: ficou registrada como "Não usei".' if len(passadas) == 1 else
+                      f'{len(passadas)} aulas já tinham terminado: ficaram registradas como "Não usei".')
+    return ' '.join(partes)
+
+
 @login_required
 def deletar_agendamento(request, pk):
     agendamento = get_object_or_404(Agendamento.objects.com_relacionados(), pk=pk)
@@ -224,21 +256,15 @@ def deletar_agendamento(request, pk):
         ).futuros() | Agendamento.objects.com_relacionados().filter(pk=agendamento.pk)
 
     if request.method == 'POST':
-        if request.POST.get('serie') == '1' and agendamento.serie:
-            excluidos = list(restantes_serie.distinct())
-            mensagem = f'{plural(len(excluidos), "horário cancelado", "horários cancelados")} da série.'
-        else:
-            excluidos = [agendamento]
-            mensagem = 'Horário cancelado.'
-        _guardar_para_desfazer(request, excluidos)
-        historico.registrar(excluidos, HistoricoReserva.EXCLUIDA, request.user,
-                            'Série a partir desta data' if len(excluidos) > 1 else '')
-        Agendamento.objects.filter(pk__in=[a.pk for a in excluidos]).delete()
-        avisos.avisar_exclusao(excluidos, request.user)
+        serie = request.POST.get('serie') == '1' and agendamento.serie
+        escolhidos = list(restantes_serie.distinct()) if serie else [agendamento]
+        # A aula que já terminou não some: fica como "Não usei" (docs/REGRAS.md, 4.5)
+        passadas, excluidos = _cancelar(request, escolhidos, 'Série a partir desta data' if len(escolhidos) > 1 else '')
+        mensagem = _mensagem_do_cancelamento(passadas, excluidos, ' da série' if serie else '')
         if requisicao_ajax(request):
-            return JsonResponse({'status': 'success', 'message': mensagem})
-        # A mensagem traz o botão "Desfazer" (ver partials/mensagens.html)
-        messages.success(request, mensagem, extra_tags='desfazer')
+            return JsonResponse({'status': 'success', 'message': mensagem, 'nao_usou': [r.pk for r in passadas]})
+        # A mensagem traz o botão "Desfazer" quando algo foi excluído (ver partials/mensagens.html)
+        messages.success(request, mensagem, extra_tags='desfazer' if excluidos else '')
         return redirect(_voltar_seguro(request, 'home'))
 
     return render(request, 'agendamentos/confirmar_exclusao.html', {
@@ -269,11 +295,9 @@ def acoes_em_lote(request):
 
     acao = request.POST.get('acao')
     if acao == 'excluir':
-        _guardar_para_desfazer(request, reservas)
-        historico.registrar(reservas, HistoricoReserva.EXCLUIDA, request.user, 'Exclusão em lote')
-        Agendamento.objects.filter(pk__in=[r.pk for r in reservas]).delete()
-        avisos.avisar_exclusao(reservas, request.user)
-        messages.success(request, f'{plural(len(reservas), "horário cancelado", "horários cancelados")}.', extra_tags='desfazer')
+        passadas, excluidas = _cancelar(request, reservas, 'Exclusão em lote')
+        messages.success(request, _mensagem_do_cancelamento(passadas, excluidas),
+                         extra_tags='desfazer' if excluidas else '')
     elif acao == 'transferir':
         novo = next((u for u in _professores_para_lote() if str(u.pk) == request.POST.get('para')), None)
         if novo is None:

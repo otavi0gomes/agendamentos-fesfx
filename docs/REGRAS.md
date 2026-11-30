@@ -49,6 +49,8 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 2. Numa série, dá para excluir só a reserva escolhida ou ela e as seguintes. As que já aconteceram nunca são excluídas junto.
 3. Excluir uma reserva é na hora, sem janela de confirmação: o aviso no rodapé traz **Desfazer**, que vale por **10 minutos**. Numa série, a janela abre para perguntar se as seguintes vão junto. Sem JavaScript, continua a página de confirmação. A reserva volta só se o horário ainda estiver livre e não tiver passado. Horário **guardado para a lista de espera** não conta como livre: se a exclusão já ofereceu o horário a alguém da fila, o "Desfazer" não passa por cima (quem excluiu pode reservar de novo se a pessoa da fila não quiser).
 4. Quando a coordenação exclui a reserva de outra pessoa, o dono recebe um e-mail; se ela desfizer, o dono é avisado de novo.
+5. **Cancelar uma aula que já terminou não apaga a reserva:** ela continua no histórico e fica registrada como **"Não usei"** (com a data e quem marcou). Vale para o botão "Cancelar horário" e para as ações em lote. Em Alterações de reservas aparece como "Alterada", com o detalhe "Cancelada depois da aula: registrada como Não usei". Não há "Desfazer" para isso: para trocar a resposta, use Usei / Não usei.
+   - Junto com reservas que ainda não terminaram (ex.: em lote), as que ainda vão acontecer ou estão acontecendo são excluídas, como antes, e só as que já terminaram viram "Não usei".
 
 ## 5. Dias sem aula
 

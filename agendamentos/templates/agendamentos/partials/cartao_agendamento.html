@@ -26,12 +26,12 @@
    </ul>
    <div class="agendamento-acoes">
       {% if agendamento.ja_passou %}
-         {# Reserva que já aconteceu: só leitura; a coordenação ainda pode excluir #}
-         <span class="etiqueta etiqueta-neutra">já aconteceu</span>
+         {# Reserva que já aconteceu: só leitura; a coordenação ainda pode cancelar (vira "Não usei") #}
+         {% if agendamento.uso %}<span class="etiqueta etiqueta-uso-{{ agendamento.uso }}">{{ agendamento.get_uso_display }}</span>{% else %}<span class="etiqueta etiqueta-neutra">já aconteceu</span>{% endif %}
          {% if pode_agendar and agendamento.usuario_id == user.id or user.is_superuser %}
          <a class="botao botao-pequeno" href="{{ request.path }}?repetir={{ agendamento.pk }}" title="Mesma reserva na próxima semana">Repetir</a>
          {% endif %}
-         {% if pode_ver_todos %}
+         {% if pode_ver_todos and agendamento.uso != 'NAO_USOU' %}
          <button type="button" class="botao botao-pequeno botao-icone botao-excluir" data-excluir title="Cancelar horário" aria-label="Cancelar horário"
                  data-url="{% url 'deletar_agendamento' agendamento.pk %}"
                  data-descricao="{{ agendamento.data|date:'d/m/Y' }}, {{ agendamento.horario }} — {{ agendamento.ambiente.nome }}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M5 6l1 14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-14"/><path d="M10 11v6M14 11v6"/></svg></button>

@@ -27,10 +27,32 @@ class ReservasPassadasTest(BaseTestCase):
         self.assertNotContains(resposta, reverse('deletar_agendamento', args=[self.passada.pk]))
         self.assertNotContains(resposta, reverse('editar_agendamento', args=[self.passada.pk]))
 
-    def test_coordenacao_exclui_reserva_passada(self):
+    def test_coordenacao_cancela_reserva_passada_e_fica_nao_usei(self):
+        # Cancelar uma aula que já terminou não apaga: fica no histórico como "Não usei" (REGRAS 4.5)
+        from ..models import HistoricoReserva
         self.entrar(self.coordenador)
-        self.client.post(reverse('deletar_agendamento', args=[self.passada.pk]))
-        self.assertFalse(Agendamento.objects.filter(pk=self.passada.pk).exists())
+        resposta = self.client.post(reverse('deletar_agendamento', args=[self.passada.pk]), follow=True)
+        self.passada.refresh_from_db()
+        self.assertEqual(self.passada.uso, Agendamento.NAO_USOU)
+        self.assertEqual(self.passada.uso_por, self.coordenador)
+        self.assertIsNotNone(self.passada.uso_em)
+        self.assertTrue(HistoricoReserva.objects.filter(agendamento=self.passada, acao=HistoricoReserva.ALTERADA,
+                                                        detalhes__contains='Não usei').exists())
+        self.assertFalse(HistoricoReserva.objects.filter(numero_reserva=self.passada.pk, acao=HistoricoReserva.EXCLUIDA).exists())
+        self.assertContains(resposta, 'ficou registrada como')
+        self.assertNotContains(resposta, 'Desfazer')
+        # Na lista, a linha mostra "Não usei" e não oferece cancelar de novo
+        lista = self.client.get(reverse('reservas'), {'busca': 'Antiga', 'todos': '1', 'visao': 'lista', 'filtrar': '1'})
+        self.assertContains(lista, 'etiqueta-uso-NAO_USOU')
+        self.assertNotContains(lista, reverse('deletar_agendamento', args=[self.passada.pk]))
+
+    def test_cancelar_em_lote_marca_as_passadas_e_exclui_as_futuras(self):
+        futura = self.criar_agendamento(data=self.amanha)
+        self.entrar(self.admin)
+        self.client.post(reverse('acoes_em_lote'), {'acao': 'excluir', 'ids': f'{self.passada.pk},{futura.pk}'})
+        self.passada.refresh_from_db()
+        self.assertEqual(self.passada.uso, Agendamento.NAO_USOU)
+        self.assertFalse(Agendamento.objects.filter(pk=futura.pk).exists())
 
     def test_excluir_serie_nao_apaga_o_que_ja_aconteceu(self):
         serie = uuid.uuid4()
