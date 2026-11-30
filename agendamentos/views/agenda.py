@@ -249,12 +249,10 @@ def reserva_rapida(request):
 
 
 def resumo_do_dia(grade):
-    """Lotação do dia (sem os ambientes indisponíveis), o próximo horário livre, quantos livres cada
-    ambiente ainda tem (fica em ambiente.livres_hoje) e a ocupação de cada turno (em linha['resumo_turno'],
-    uma lista [ocupados, total] por turno). None quando a escola está fechada."""
+    """Lotação do dia (sem os ambientes indisponíveis), o próximo horário livre e a ocupação de cada
+    turno (em linha['resumo_turno'], uma lista [ocupados, total] por turno). None quando a escola está fechada."""
     if grade['fechado'] or not grade['linhas']:
         return None
-    livres = {a.pk: 0 for a in grade['ambientes']}
     turnos = {}
     total = ocupados = 0
     proximo = None
@@ -269,11 +267,7 @@ def resumo_do_dia(grade):
             if celula['ocupado']:
                 ocupados += 1
                 turno[0] += 1
-            elif not linha['encerrado'] and not celula['guardado_ate']:
-                livres[celula['ambiente'].pk] += 1
-                if proximo is None:
-                    proximo = {'horario': linha['horario'], 'ambiente': celula['ambiente']}
-    for ambiente in grade['ambientes']:
-        ambiente.livres_hoje = livres.get(ambiente.pk, 0)
+            elif not linha['encerrado'] and not celula['guardado_ate'] and proximo is None:
+                proximo = {'horario': linha['horario'], 'ambiente': celula['ambiente']}
     return {'ocupados': ocupados, 'total': total, 'proximo': proximo,
             'porcento': round(ocupados * 100 / total) if total else 0}

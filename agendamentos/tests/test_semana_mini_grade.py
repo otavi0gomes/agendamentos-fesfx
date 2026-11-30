@@ -81,7 +81,7 @@ class DisposicaoDoDiaTests(BaseTestCase):
         self.assertEqual(resumo['ocupados'], 1)
         self.assertGreater(resumo['total'], 1)
         self.assertContains(resposta, f"{resumo['ocupados']}/{resumo['total']} ocupados")
-        self.assertContains(resposta, 'class="th-livres"')
+        self.assertNotContains(resposta, 'class="th-livres"')  # o cabeçalho das colunas tem só o nome
         self.assertContains(resposta, 'class="turno-resumo"')
         self.assertContains(resposta, 'Próximo livre:')
 

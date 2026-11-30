@@ -17,6 +17,11 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.83.1-alfa] - 2026-11-30
+
+### Alterado
+- **Agenda do dia:** saiu o "N livres" do cabeçalho de cada ambiente, que volta a mostrar só o nome. A lotação do dia e a ocupação por turno continuam.
+
 ## [0.83.0-alfa] - 2026-11-30
 
 ### Alterado

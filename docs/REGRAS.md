@@ -128,7 +128,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 0.1. **Disposição do Dia** (mesmas cores e letras de antes):
    - O topo é uma barra só: à esquerda a data (‹ data › Hoje) e o ambiente; à direita Dia · Semana · Mês, Grade · Clássica e o menu **⋯**, com Modo TV e Imprimir.
    - Acima da grade, a **lotação do dia** (horários ocupados sobre o total, sem contar os ambientes indisponíveis) com uma barrinha, e o **próximo horário livre** (que ainda não terminou).
-   - Na Grade, cada coluna mostra **quantos horários livres** o ambiente ainda tem no dia, e cada faixa de turno mostra quantos estão ocupados ("9/18 ocupados").
+   - Na Grade, cada faixa de turno mostra quantos horários estão ocupados ("9/18 ocupados"). O cabeçalho das colunas mostra só o nome do ambiente.
    - A reserva ocupa duas linhas: turma e aula na primeira, professor na segunda (a observação, se houver, numa terceira). O bloco inteiro é o link para alterar; o texto "Alterar ›" saiu.
 1. O cabeçalho mostra só o dia e o ambiente. As dicas ("clique em um horário livre", "reservas de outros professores aparecem como Reservado") ficam na legenda, embaixo da grade.
 2. Hoje, os horários que já passaram começam escondidos (quando são dois ou mais). O botão "Mostrar passados (N)", acima da grade, mostra e volta a ocultar. Na folha impressa aparecem sempre.

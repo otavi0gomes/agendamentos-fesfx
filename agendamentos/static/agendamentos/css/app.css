@@ -506,7 +506,6 @@ button.link-pilula { border: 0; background: none; font-family: inherit; cursor: 
 /* Lotação do dia, acima da grade */
 .lotacao-dia { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; margin-bottom: .75rem; font-size: .9rem; }
 .lotacao-dia .mini-barra { flex: 0 1 14rem; min-width: 6rem; }
-.th-livres { display: block; margin-top: .1rem; font-size: .72rem; text-transform: none; letter-spacing: 0; font-weight: 500; }
 .turno-resumo { margin-left: .6rem; font-size: .72rem; font-weight: 500; text-transform: none; letter-spacing: 0; opacity: .8; }
 .card-hoje-fechado { margin: 0; font-size: .84rem; }
 

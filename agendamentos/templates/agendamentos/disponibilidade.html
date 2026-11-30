@@ -104,7 +104,7 @@
          <thead>
             <tr>
                <th scope="col">Horário</th>
-               {% for ambiente in ambientes %}<th scope="col">{{ ambiente.nome }}{% if resumo_dia and ambiente.livres_hoje is not None %}<small class="th-livres">{{ ambiente.livres_hoje }} livre{{ ambiente.livres_hoje|pluralize }}</small>{% endif %}</th>{% endfor %}
+               {% for ambiente in ambientes %}<th scope="col">{{ ambiente.nome }}</th>{% endfor %}
             </tr>
          </thead>
          <tbody>
