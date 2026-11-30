@@ -7,6 +7,16 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-11-30-semana',
+        'titulo': 'Semana da Agenda de cara nova',
+        'data': '30/11/2026',
+        'itens': [
+            ('todos', 'Na Agenda, em Semana, cada dia virou uma grade pequena: horários nas linhas, ambientes nas colunas (LAB, SAL, ANF). Dá para ver de relance o que está livre; passe o mouse num quadradinho para ver os detalhes.'),
+            ('todos', 'No topo de cada dia, a lotação (ex.: 25/36) com uma barrinha. Suas reservas aparecem em azul forte.'),
+            ('todos', 'Sábado e domingo fechados viraram uma faixa estreita. Prefere texto? A troca Grade · Lista fica acima da semana.'),
+        ],
+    },
+    {
         'id': '2026-11-30-nao-usou-classica',
         'titulo': '"Não usou" em vermelho na Agenda clássica',
         'data': '30/11/2026',
@@ -297,6 +307,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.82.0-alfa', '30/11/2026', 'Semana da Agenda em mini grade, com lotação, fim de semana estreito e lista enxuta.'),
     ('0.81.0-alfa', '30/11/2026', 'Agenda clássica: aulas usadas aparecem como "Encerrado" depois que terminam.'),
     ('0.80.0-alfa', '30/11/2026', 'Trocar o nome da conta atualiza o nome do professor em todas as reservas dele.'),
     ('0.79.0-alfa', '30/11/2026', 'Agenda clássica: reservas "Não usei" em vermelho, com o título "Não usou".'),

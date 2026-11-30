@@ -1,0 +1,67 @@
+"""Semana da Agenda em mini grade: ocupação de todos, detalhes conforme a permissão, lista enxuta"""
+from datetime import timedelta
+
+from django.urls import reverse
+
+from ..models import Agendamento
+from ..views.calendario import sigla
+from .base import BaseTestCase
+
+
+class SemanaMiniGradeTests(BaseTestCase):
+    def api(self, usuario, data, **extra):
+        self.entrar(usuario)
+        return self.client.get(reverse('api_calendario'), {'mes': data.strftime('%Y-%m'), **extra}).json()
+
+    def test_ocupacao_traz_todos_mas_detalhes_so_de_quem_pode(self):
+        self.criar_agendamento(aula='Minha aula')
+        self.criar_agendamento(usuario=self.outro_professor, horario=self.manha_2, aula='Aula do colega',
+                               uso=Agendamento.NAO_USOU)
+        dados = self.api(self.professor, self.daqui_5)
+        do_dia = dados['ocupacao'][self.daqui_5.isoformat()]
+        self.assertEqual(len(do_dia), 2)  # a ocupação é de todos, mesmo em "Meus"
+        por_horario = {r[1]: r for r in do_dia}
+        self.assertEqual(por_horario[self.manha_1.pk][2], 'minha')
+        self.assertIn('Minha aula', por_horario[self.manha_1.pk][3])
+        colega = por_horario[self.manha_2.pk]
+        self.assertEqual(colega[2], 'ocupado')  # "Não usou" do colega não aparece para o professor
+        self.assertIn('Reservado', colega[3])
+        self.assertNotIn('Aula do colega', colega[3])
+        # A lista (escopo Meus) continua só com as próprias
+        self.assertEqual(len(dados['dias'][self.daqui_5.isoformat()]), 1)
+
+    def test_coordenacao_ve_detalhes_e_nao_usou(self):
+        self.criar_agendamento(usuario=self.outro_professor, aula='Aula do colega', uso=Agendamento.NAO_USOU)
+        dados = self.api(self.coordenador, self.daqui_5)
+        r = dados['ocupacao'][self.daqui_5.isoformat()][0]
+        self.assertEqual(r[2], 'nao-usou')
+        self.assertIn('Aula do colega', r[3])
+
+    def test_aula_usada_que_terminou_e_encerrado(self):
+        ontem = self.hoje - timedelta(days=1)
+        self.criar_agendamento(data=ontem, uso=Agendamento.USOU)
+        dados = self.api(self.professor, ontem)
+        self.assertEqual(dados['ocupacao'][ontem.isoformat()][0][2], 'encerrado')
+        self.assertEqual(dados['dias'][ontem.isoformat()][0]['estado'], 'encerrado')
+
+    def test_pagina_da_semana_traz_a_estrutura_e_a_troca_grade_lista(self):
+        self.entrar(self.professor)
+        resposta = self.client.get(reverse('disponibilidade'), {'periodo': 'semana'})
+        self.assertContains(resposta, 'data-modo-semana')
+        self.assertContains(resposta, 'data-modo="lista"')
+        self.assertNotContains(resposta, 'Com reservas')
+        dados = resposta.context['agendamentos_dados']
+        self.assertTrue(dados['grade']['horarios'])
+        siglas = {a['sigla'] for a in dados['grade']['ambientes']}
+        self.assertIn('LAB', siglas)
+
+    def test_mes_nao_mostra_a_troca(self):
+        self.entrar(self.professor)
+        resposta = self.client.get(reverse('disponibilidade'), {'periodo': 'mes'})
+        self.assertNotContains(resposta, 'data-modo-semana')
+        self.assertContains(resposta, 'Com reservas')
+
+    def test_sigla_do_ambiente(self):
+        self.assertEqual(sigla('Laboratório de Informática'), 'LAB')
+        self.assertEqual(sigla('Anfiteatro'), 'ANF')
+        self.assertEqual(sigla('Área externa'), 'ARE')

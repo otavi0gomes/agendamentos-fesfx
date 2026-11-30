@@ -17,6 +17,19 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.82.0-alfa] - 2026-11-30
+
+### Alterado
+- **Semana da Agenda em mini grade.** Cada dia é uma grade pequena: horários nas linhas (Manhã, Tarde e, se ligada, Noite) e ambientes nas colunas (LAB, SAL, ANF; o nome inteiro aparece no título).
+  - Cada quadradinho tem a cor do estado: livre, ocupado, minha reserva, Não usou e Encerrado.
+  - A ocupação é de todos, mesmo em "Meus". Os detalhes ao passar o mouse seguem a permissão: para o professor, a reserva do colega aparece como "Reservado", e o "Não usou" dela não é mostrado.
+  - No topo de cada dia, a lotação (ocupados/total) e uma barrinha, que fica laranja a partir de 80%.
+  - Os dias que já passaram ficam apagados.
+- **Fim de semana fechado** (os dias da semana fechados nas Configurações) vira uma faixa estreita.
+- **Lista enxuta** como alternativa (troca Grade · Lista, guardada no navegador): uma reserva por linha, com o ambiente abreviado, uma bolinha da cor do ambiente e a cor do estado; mostra 8 reservas e "+N mais".
+- No celular, a semana mostra dois dias por linha e esconde o fim de semana fechado.
+- A API do calendário (`api/calendario/`) passa a devolver `ocupacao`, e a página passa a trazer `grade` (horários e ambientes); os itens ganham `ambiente_id` e `estado`.
+
 ## [0.81.0-alfa] - 2026-11-30
 
 ### Adicionado

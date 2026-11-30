@@ -1717,14 +1717,50 @@ a.celula-editavel[draggable="true"] { cursor: grab; }
 .calendario-semana td { height: auto; min-height: 9rem; }
 .calendario-semana .item { white-space: normal; }
 .calendario-semana .item-vazio { display: block; margin-top: .3rem; font-size: .72rem; color: var(--texto-suave); }
+.semana-opcoes { display: flex; justify-content: flex-end; margin: -.5rem 0 .5rem; }
+/* Dias que já passaram: apagados */
+.calendario-semana td.passou { opacity: .65; }
+/* Fim de semana fechado: faixa estreita com "Fechado" na vertical */
+.calendario-semana th.coluna-fds { width: 2.6rem; }
+.calendario-semana td.fds { padding: .4rem .1rem; text-align: center; }
+.calendario-semana td.fds .dia { font-size: .7rem; }
+.calendario-semana td.fds .item-fechado { writing-mode: vertical-rl; transform: rotate(180deg); margin: .5rem auto 0; padding: 0; }
+/* Mini grade de cada dia: lotação no topo; linhas = horários, colunas = ambientes */
+.mini-lotacao { display: flex; align-items: center; gap: .4rem; margin: .25rem 0 .4rem; font-size: .72rem; color: var(--texto-suave); }
+.mini-numero { font-variant-numeric: tabular-nums; font-weight: 600; }
+.mini-barra { flex: 1; height: 5px; border-radius: 99px; background: var(--superficie-2); overflow: hidden; }
+.mini-barra i { display: block; height: 100%; background: var(--cor-primaria); border-radius: 99px; }
+.mini-barra-cheia i { background: var(--cor-aviso); }
+.mini-grade { display: grid; grid-template-columns: 2.4rem repeat(var(--mini-colunas, 3), minmax(0, 1fr)); gap: 2px; align-items: center; }
+.mini-ambiente { font-size: .6rem; font-weight: 700; letter-spacing: .04em; text-align: center; color: var(--texto-suave); }
+.mini-turno { grid-column: 1 / -1; margin-top: .3rem; font-size: .62rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--texto-suave); }
+.mini-hora { font-size: .62rem; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+.mini-celula { height: .85rem; border-radius: 3px; }
+.mini-livre { background: var(--superficie); border: 1px solid var(--borda); }
+.mini-ocupado { background: color-mix(in srgb, var(--cor-primaria) 30%, var(--superficie)); }
+.mini-minha { background: var(--cor-primaria); }
+.mini-nao-usou { background: var(--cor-perigo); }
+.mini-encerrado { background: var(--borda); }
+.amostra.mini-livre, .amostra.mini-ocupado, .amostra.mini-minha, .amostra.mini-nao-usou, .amostra.mini-encerrado { border-radius: 3px; }
+/* Lista enxuta: uma reserva por linha, a bolinha com a cor do ambiente */
+.semana-lista .item-compacto { white-space: nowrap; display: flex; align-items: center; gap: .3rem; }
+.ponto-ambiente { flex: none; width: .5rem; height: .5rem; border-radius: 50%; }
+.cor-ambiente-0 { background: #2f6fd6; } .cor-ambiente-1 { background: #1f9d6b; } .cor-ambiente-2 { background: #c77d12; }
+.cor-ambiente-3 { background: #8a4fd1; } .cor-ambiente-4 { background: #d1477a; } .cor-ambiente-5 { background: #2a9bb3; }
+.calendario .item.item-minha { background: var(--cor-primaria); color: #fff; }
+.calendario .item.item-nao-usou { background: var(--cor-perigo-suave); color: var(--cor-perigo); }
+.calendario .item.item-encerrado { background: var(--superficie-2); color: var(--texto-suave); }
 @media (max-width: 640px) {
    .calendario-navegacao { flex-wrap: wrap; }
    .calendario-navegacao .seletor { order: 3; flex-basis: 100%; justify-content: center; display: flex; }
-   /* No celular a semana vira uma lista de dias, um embaixo do outro */
+   /* No celular a semana mostra dois dias por linha; o fim de semana fechado some */
    .calendario-semana thead { display: none; }
-   .calendario-semana, .calendario-semana tbody, .calendario-semana tr { display: block; }
-   .calendario-semana td { display: block; height: auto; min-height: 0; margin-bottom: .4rem; padding: .5rem .6rem; }
+   .calendario-semana, .calendario-semana tbody { display: block; }
+   .calendario-semana tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; }
+   .calendario-semana td { display: block; height: auto; min-height: 0; padding: .5rem .5rem; }
+   .calendario-semana td.fds { display: none; }
    .calendario-semana .item { display: block; }
+   .calendario-semana .item-compacto { display: flex; }
    .calendario-semana .dia::before { content: attr(data-semana); }
    .calendario-semana td.tem-itens .dia::after { content: ''; }
 }

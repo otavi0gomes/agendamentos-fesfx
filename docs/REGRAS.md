@@ -115,6 +115,15 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
    - **Semana** e **Mês** (o antigo Calendário, `?periodo=semana` ou `?periodo=mes`): as reservas de cada dia, com Meus / Todos para a coordenação e os dias fechados com o motivo. Clicar num dia abre o **Dia** daquela data (a grade), em vez de abrir a reserva direto: ali se vê o que está livre e quem já reservou.
    - O endereço antigo `/calendario/` leva ao Mês da Agenda (os links e favoritos antigos continuam valendo).
    - Semana e Mês mostram quantas reservas há no período exibido; os totais de hoje e geral ficam no Início.
+   - **Semana em mini grade** (padrão): cada dia é uma grade pequena, com os horários nas linhas (separados em Manhã, Tarde e, se ligada, Noite) e os ambientes nas colunas (abreviados: LAB, SAL, ANF; o nome inteiro aparece ao passar o mouse).
+     - Cada quadradinho tem a cor do estado: livre, ocupado, **minha reserva**, **Não usou** (vermelho) e **Encerrado** (aula que terminou e foi usada), as mesmas cores da Agenda clássica.
+     - A mini grade mostra a **ocupação do dia**, de todos, mesmo em "Meus": é o que se precisa ver para achar horário. Os detalhes (turma, aula, professor), ao passar o mouse, seguem a regra de sempre: a coordenação e o administrador veem todos; o professor, os dele (os dos colegas aparecem como "Reservado"; "Não usou" só aparece para quem vê os dados).
+     - No topo de cada dia, a **lotação**: horários ocupados sobre o total (ambientes × horários) e uma barrinha.
+     - Clicar em qualquer lugar do dia, inclusive num quadradinho, abre o **Dia** daquela data.
+     - Dias que já passaram ficam apagados.
+   - **Fim de semana encolhido:** os dias da semana em que a escola não abre (⚙, padrão domingo; sábado também, se marcado) viram uma faixa estreita com "Fechado". Feriado num dia útil continua do tamanho normal, com o motivo.
+   - **Lista** (troca Grade · Lista, acima da semana; a escolha fica guardada neste navegador): as reservas do dia em texto, uma por linha, com o ambiente abreviado e a cor dele, no escopo Meus / Todos. Aparecem as 8 primeiras e "+N mais", que abre o dia.
+   - No celular, a semana mostra dois dias por linha e esconde o fim de semana fechado.
 1. O cabeçalho mostra só o dia e o ambiente. As dicas ("clique em um horário livre", "reservas de outros professores aparecem como Reservado") ficam na legenda, embaixo da grade.
 2. Hoje, os horários que já passaram começam escondidos (quando são dois ou mais). O botão "Mostrar passados (N)", acima da grade, mostra e volta a ocultar. Na folha impressa aparecem sempre.
 3. Horário livre cuja aula já começou aparece como "já começou", com borda tracejada amarela (o mesmo jeito do card Hoje).

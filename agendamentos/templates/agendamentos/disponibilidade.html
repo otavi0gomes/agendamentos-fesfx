@@ -181,6 +181,15 @@
       <h2 id="mes-atual" aria-live="polite"></h2>
       <button type="button" class="botao" id="mes-proximo" aria-label="Próximo" data-deslizar="proximo"><span class="texto-largo">Próximo </span>›</button>
    </div>
+   {% if periodo == 'semana' %}
+   {# Semana em mini grade (ocupação) ou em lista (as reservas em texto); a escolha fica neste navegador (calendario.js) #}
+   <div class="semana-opcoes">
+      <div class="seletor" role="group" aria-label="Exibição da semana" data-modo-semana>
+         <button type="button" class="seletor-opcao ativo" data-modo="grade" aria-pressed="true" title="Cada dia em uma grade pequena: horários × ambientes">Grade</button>
+         <button type="button" class="seletor-opcao" data-modo="lista" aria-pressed="false" title="As reservas de cada dia em texto">Lista</button>
+      </div>
+   </div>
+   {% endif %}
    <table class="calendario{% if periodo == 'semana' %} calendario-semana{% endif %}" id="calendario" data-periodo="{{ periodo }}"
           data-api="{% url 'api_calendario' %}" data-dia="{% url 'disponibilidade' %}"{% if pode_ver_todos %} data-todos="{{ ver_todos|yesno:'1,0' }}"{% endif %} aria-busy="false">
       <thead>
@@ -189,8 +198,15 @@
       <tbody id="corpo-calendario"></tbody>
    </table>
    <ul class="legenda mt" aria-label="Legenda do Calendário">
+      {% if periodo == 'semana' %}
+      <li data-so-grade><span class="amostra mini-livre" aria-hidden="true"></span>Livre</li>
+      <li data-so-grade><span class="amostra mini-ocupado" aria-hidden="true"></span>Ocupado</li>
+      <li><span class="amostra mini-minha" aria-hidden="true"></span>Minha reserva</li>
+      <li><span class="amostra mini-nao-usou" aria-hidden="true"></span>Não usou</li>
+      <li><span class="amostra mini-encerrado" aria-hidden="true"></span>Encerrado</li>
+      {% endif %}
       <li><span class="amostra amostra-hoje" aria-hidden="true"></span>Hoje</li>
-      <li><span class="amostra amostra-com-reservas" aria-hidden="true"></span>Com reservas</li>
+      {% if periodo != 'semana' %}<li><span class="amostra amostra-com-reservas" aria-hidden="true"></span>Com reservas</li>{% endif %}
       <li><span class="amostra amostra-fechada" aria-hidden="true"></span>Fechado</li>
    </ul>
 </section>
