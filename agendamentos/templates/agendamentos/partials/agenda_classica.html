@@ -1,10 +1,10 @@
 {# Visão clássica da Agenda: como a planilha antiga (um ambiente, turnos em colunas, Ocupado/Livre com Prof., Turma e Aula) #}
-<div class="agenda-classica">
+<div class="agenda-classica" data-url-reserva-rapida="{% url 'reserva_rapida' %}" data-meu-nome="{{ user.get_full_name|default:user.first_name|default:user.username }}">
    {% for nome, linhas_turno in colunas_classicas %}
    <section class="classica-coluna" aria-label="{{ nome }}">
       <h2 class="classica-turno">{{ nome }}</h2>
       {% for linha in linhas_turno %}{% with celula=linha.celulas.0 %}
-      <div class="classica-bloco{% if celula.agendamento %} classica-ocupado{% if celula.agendamento.usuario_id == user.id %} classica-minha{% endif %}{% elif fechado or celula.bloqueado %} classica-fechado{% elif linha.encerrado %} classica-encerrado{% else %} classica-livre-bloco{% endif %}">
+      <div class="classica-bloco{% if celula.agendamento %} classica-ocupado{% if celula.agendamento.usuario_id == user.id %} classica-minha{% endif %}{% elif fechado or celula.bloqueado %} classica-fechado{% elif linha.encerrado %} classica-encerrado{% else %} classica-livre-bloco{% endif %}"{% if pode_agendar and not celula.agendamento and not fechado and not celula.bloqueado and not linha.encerrado and not celula.guardado_ate %} data-celula-planilha data-data="{{ data|date:'Y-m-d' }}" data-ambiente="{{ celula.ambiente.pk }}" data-horario="{{ linha.horario.pk }}"{% endif %}>
          <div class="classica-hora">
             <span>{{ linha.horario.inicio|time:"H:i" }}</span><span class="texto-suave">{{ linha.horario.fim|time:"H:i" }}</span>
             {% if linha.em_andamento %}<small class="texto-suave">já começou</small>{% endif %}
@@ -45,10 +45,15 @@
                   data-reservar data-data="{{ data|date:'Y-m-d' }}" data-ambiente="{{ celula.ambiente.pk }}" data-horario="{{ linha.horario.pk }}"
                   data-nome-ambiente="{{ celula.ambiente.nome }}" data-rotulo-horario="{{ linha.horario.inicio|time:'H:i' }}"
                   aria-label="Reservar {{ celula.ambiente.nome }}, {{ linha.horario }}">Livre</a>
+               {# Como numa planilha: clicar em Turma ou Aula preenche ali mesmo (agenda_classica.js) #}
+               <dl><dt>Prof.</dt><dd></dd>
+                  <dt>Turma</dt><dd class="classica-campo" data-campo="turma" tabindex="0" role="button" aria-label="Preencher a turma, {{ linha.horario.inicio|time:'H:i' }}" title="Clique para preencher"></dd>
+                  <dt>Aula</dt><dd class="classica-campo" data-campo="aula" tabindex="0" role="button" aria-label="Preencher a aula, {{ linha.horario.inicio|time:'H:i' }}" title="Clique para preencher"></dd></dl>
+               <p class="classica-erro" data-erro-celula role="alert" hidden></p>
                {% else %}
                <div class="classica-status classica-livre">Livre</div>
-               {% endif %}
                <dl><dt>Prof.</dt><dd></dd><dt>Turma</dt><dd></dd><dt>Aula</dt><dd></dd></dl>
+               {% endif %}
             {% endif %}
          </div>
       </div>

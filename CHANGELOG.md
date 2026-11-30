@@ -17,6 +17,17 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.76.0-alfa] - 2026-11-30
+
+### Adicionado
+- **Agenda clássica como numa planilha.** Num horário Livre, clicar em Turma ou Aula transforma a célula em campos. Também dá para chegar pelo teclado e apertar Enter (ou F2), ou simplesmente começar a digitar. Como funciona:
+  - Turma com a lista das turmas do ano da data (só as ligadas à conta, para quem tem);
+  - Enter na Turma passa para a Aula, Enter na Aula grava e desce para o próximo horário livre da coluna, Esc desiste;
+  - as setas para cima e para baixo andam entre as células;
+  - sair da célula com as duas preenchidas também grava.
+- Gravada, a célula vira "Ocupado · você", sem recarregar a página. Erros (turma não encontrada, horário ocupado nesse meio-tempo, horário que já começou, turma em outro ambiente no mesmo horário) aparecem na própria célula.
+- Endereço novo `agenda/reserva-rapida/` (POST, JSON). Ele usa o mesmo `AgendamentoForm` da janela de nova reserva, sempre em nome de quem digita, e registra o histórico e o aviso por e-mail como a janela.
+
 ## [0.75.0-alfa] - 2026-11-30
 
 ### Adicionado

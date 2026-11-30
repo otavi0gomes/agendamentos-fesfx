@@ -76,6 +76,15 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 1. A Agenda tem duas visões: **Grade** (todos os ambientes lado a lado) e **Clássica** (como a planilha antiga: um ambiente, os turnos em colunas, com Prof., Turma e Aula em cada horário).
 2. As regras são as mesmas nas duas: o professor vê as reservas dos colegas só como "Reservado"; a coordenação e o administrador veem tudo.
 3. Clicar numa reserva abre a alteração: o professor, só nas próprias; a coordenação e o administrador, em qualquer uma. **Arrastar** uma reserva para outro horário vale para a própria pessoa e para o administrador; a coordenação não arrasta as reservas dos outros (para não mover sem querer).
+4. **Preencher como numa planilha** (Clássica, para quem pode reservar): num horário **Livre**, clicar em **Turma** ou **Aula** (ou chegar nelas pelo teclado e apertar Enter ou começar a digitar) transforma a célula em campos.
+   - **Prof.** é sempre a própria pessoa. Para reservar em nome de outro professor, o administrador usa o "Livre", que abre a janela completa.
+   - **Turma**: digitar e escolher da lista. Valem só as turmas do ano da data e, para quem tem turmas ligadas à conta, só essas.
+   - **Enter** na Turma passa para a Aula; **Enter** na Aula grava e desce para o próximo horário livre da coluna. **Tab** passa de um campo ao outro; **Esc** desiste.
+   - Sair da célula com Turma e Aula preenchidas também grava. Com só uma delas, a célula avisa o que falta e não grava.
+   - Valem as mesmas regras da janela de nova reserva: horário que já começou, limite de dias à frente, dia fechado, horário ocupado nesse meio-tempo. Se algo impedir, o motivo aparece na própria célula.
+   - Se a mesma turma (ou a mesma pessoa) já estiver em outro ambiente nesse horário, a célula avisa e manda usar a janela completa, que pede a confirmação.
+   - As **setas para cima e para baixo** andam entre as células da mesma coluna (Turma com Turma, Aula com Aula).
+   - Gravada, a célula vira "Ocupado · você", como as outras reservas. Para mudar depois, clicar em "Ocupado" abre a alteração.
 
 ### Janela de nova reserva
 

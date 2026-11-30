@@ -3,6 +3,7 @@ from django.urls import path, reverse_lazy
 
 from . import views
 from .views import avisos, configuracoes, dias, novidades, painel, publico, repetir, saude, turmas, usuarios, ver_como
+from .views import agenda as agenda_views
 from .views import historico as historico_views
 from .views.auth import RecuperarSenhaView
 
@@ -39,6 +40,7 @@ urlpatterns = [
     path('calendario/assinatura/<str:token>.ics', avisos.calendario_assinatura, name='calendario_assinatura'),
     path('avisar-quando-liberar/', avisos.avisar_quando_liberar, name='avisar_quando_liberar'),
     path('api/horarios-ocupados/', views.api_horarios_ocupados, name='api_horarios_ocupados'),
+    path('agenda/reserva-rapida/', agenda_views.reserva_rapida, name='reserva_rapida'),
     path('api/calendario/', views.api_calendario, name='api_calendario'),
     path('api/pendencias/', views.api_pendencias, name='api_pendencias'),
 

@@ -203,6 +203,7 @@
 {% if periodo == 'dia' %}
 <script src="{% static 'agendamentos/js/agendamento_form.js' %}?v={{ versao }}"></script>
 <script src="{% static 'agendamentos/js/disponibilidade.js' %}?v={{ versao }}"></script>
+{% if visao == 'classica' %}<script src="{% static 'agendamentos/js/agenda_classica.js' %}?v={{ versao }}"></script>{% endif %}
 {% else %}
 <script src="{% static 'agendamentos/js/calendario.js' %}?v={{ versao }}"></script>
 {% endif %}

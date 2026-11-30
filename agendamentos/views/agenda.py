@@ -184,3 +184,49 @@ def api_horarios_ocupados(request):
             motivos[horario_id] = 'reservado'
     return JsonResponse({'ocupados': sorted(reservas | na_espera),
                          'motivos': {str(h): texto for h, texto in motivos.items()}})
+
+
+@login_required
+def reserva_rapida(request):
+    """Agenda clássica, "como numa planilha": grava a reserva digitada na própria célula (Turma e Aula).
+
+    Usa o mesmo formulário da janela de nova reserva (as mesmas regras), sempre em nome de quem digita.
+    Responde em JSON: os dados para a célula virar "Ocupado · você", ou o motivo para a célula mostrar.
+    """
+    from django.urls import reverse
+
+    from ..models import HistoricoReserva
+    from ..permissoes import pode_agendar
+    from ..services import avisos, historico
+    from ..services.recorrencia import criar_agendamentos
+    from ..usuarios import nome_exibicao
+    if request.method != 'POST':
+        return JsonResponse({'ok': False, 'erro': 'Use o envio do formulário.'}, status=405)
+    if not pode_agendar(request.user):
+        return JsonResponse({'ok': False, 'erro': 'Sua conta ainda não foi liberada para agendar.'}, status=403)
+    dados = {campo: request.POST.get(campo, '') for campo in ('data', 'ambiente', 'horario', 'turma', 'aula')}
+    form = AgendamentoForm(dados, usuario=request.user)
+    if not form.is_valid():
+        if getattr(form, 'pede_confirmar_simultaneo', False):
+            erro = 'Esta turma (ou você) já está em outro ambiente neste horário. Use o "Livre" para confirmar na janela.'
+        else:
+            erros = [str(e) for campo in form.errors.values() for e in campo]
+            erro = erros[0] if erros else 'Não deu para reservar.'
+        return JsonResponse({'ok': False, 'erro': erro}, status=400)
+    if 'para' in form.cleaned_data:
+        form.cleaned_data['para'] = None  # na célula, sempre em nome de quem digita
+    resultado = criar_agendamentos(form.cleaned_data, request.user)
+    if resultado.bloqueado_por_conflito or not resultado.criados:
+        return JsonResponse({'ok': False, 'erro': 'Este horário acabou de ser reservado. Recarregue a página.'}, status=409)
+    historico.registrar(resultado.criados, HistoricoReserva.CRIADA, request.user, '')
+    avisos.avisar_serie(request.user, resultado.criados)
+    reserva = resultado.criados[0]
+    return JsonResponse({
+        'ok': True,
+        'id': reserva.pk,
+        'professor': reserva.professor or nome_exibicao(request.user),
+        'turma': str(reserva.turma),
+        'aula': reserva.aula,
+        'editar': reverse('editar_agendamento', args=[reserva.pk]),
+        'mensagem': 'Reserva criada.',
+    })

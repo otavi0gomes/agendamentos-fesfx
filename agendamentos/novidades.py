@@ -7,6 +7,15 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-11-30-planilha',
+        'titulo': 'Agenda clássica: preencha como numa planilha',
+        'data': '30/11/2026',
+        'itens': [
+            ('todos', 'Na Agenda, visão Clássica, clique em Turma ou Aula de um horário livre e digite ali mesmo. Enter na Turma passa para a Aula; Enter na Aula grava e desce para o próximo horário livre. Esc desiste.'),
+            ('todos', 'As setas para cima e para baixo andam entre as células. A reserva fica no seu nome, com as mesmas regras da janela de nova reserva.'),
+        ],
+    },
+    {
         'id': '2026-11-30',
         'titulo': 'Check de uso pelo QR da porta',
         'data': '30/11/2026',
@@ -260,6 +269,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.76.0-alfa', '30/11/2026', 'Agenda clássica: Turma e Aula preenchidas na própria célula, como numa planilha.'),
     ('0.75.0-alfa', '30/11/2026', 'Check de uso pelo QR da porta e nomes dos ambientes presos na Agenda.'),
     ('0.74.4-alfa', '27/11/2026', 'Janela de editar reserva: os botões do rodapé ficam numa linha só.'),
     ('0.74.3-alfa', '27/11/2026', 'Modo TV: o rodapé mostra só a hora da última atualização.'),
