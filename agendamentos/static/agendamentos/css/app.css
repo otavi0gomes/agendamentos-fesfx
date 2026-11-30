@@ -850,7 +850,8 @@ a.celula-editavel:hover { border-color: var(--cor-primaria); box-shadow: 0 0 0 3
    box-shadow: none; padding-right: .1rem; cursor: pointer; }
 .campo-data input[type="date"]:focus { box-shadow: none; }
 .campo-data input::-webkit-calendar-picker-indicator { display: none; }
-.campo-data .dia-da-semana { flex: none; white-space: nowrap; color: var(--texto-suave); font-weight: 600; }
+/* A sigla é um complemento da data: peso normal e cor suave */
+.campo-data .dia-da-semana { flex: none; white-space: nowrap; color: var(--texto-suave); font-weight: 400; }
 .campo-data .icone-data { flex: none; width: 1.05rem; height: 1.05rem; color: var(--texto); }
 /* Navegadores sem o seletor do Chrome (Firefox) mantêm o ícone próprio do campo: o nosso some */
 @supports not selector(::-webkit-calendar-picker-indicator) { .campo-data .icone-data { display: none; } }
