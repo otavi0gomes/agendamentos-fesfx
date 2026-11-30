@@ -23,38 +23,9 @@
       });
       return lista;
    }
-   function listaDoAno(ano) {
-      var id = 'classica-turmas-' + ano;
-      if (!document.getElementById(id)) {
-         var lista = document.createElement('datalist');
-         lista.id = id;
-         turmasDoAno(ano).forEach(function (turma) {
-            var opcao = document.createElement('option');
-            opcao.value = turma.rotulo;
-            opcao.label = turma.segmento;
-            lista.appendChild(opcao);
-         });
-         document.body.appendChild(lista);
-      }
-      return id;
-   }
    // Professores (só o administrador digita o professor): as sugestões do campo Prof.
    var professores = [];
    try { professores = JSON.parse(document.getElementById('professores-classica').textContent) || []; } catch (e) { professores = []; }
-   function listaDeProfessores() {
-      var id = 'classica-professores';
-      if (!document.getElementById(id)) {
-         var lista = document.createElement('datalist');
-         lista.id = id;
-         professores.forEach(function (p) {
-            var opcao = document.createElement('option');
-            opcao.value = p.nome;
-            lista.appendChild(opcao);
-         });
-         document.body.appendChild(lista);
-      }
-      return id;
-   }
    // O nome digitado: o exato ou, se só um começar assim, esse
    function acharNaLista(lista, texto, campo) {
       var procurado = simples(texto);
@@ -69,6 +40,97 @@
       return (texto || '').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
    }
    function acharTurma(texto, ano) { return acharNaLista(turmasDoAno(ano), texto, 'rotulo'); }
+
+   // ----- Lista de sugestões própria (a do navegador, datalist, abria fora do lugar) -----
+   // Uma só para a página, presa logo abaixo da célula que está sendo digitada
+   var caixa = document.createElement('ul');
+   caixa.className = 'classica-sugestoes';
+   caixa.id = 'classica-sugestoes';
+   caixa.setAttribute('role', 'listbox');
+   caixa.hidden = true;
+   document.body.appendChild(caixa);
+   var aberta = null;  // {campo, itens, ativo}
+   caixa.addEventListener('mousedown', function (e) { e.preventDefault(); });  // o campo não perde o foco
+   caixa.addEventListener('click', function (e) {
+      var li = e.target.closest('li');
+      if (li && aberta) escolher(Number(li.dataset.indice));
+   });
+   function posicionar() {
+      if (!aberta) return;
+      var r = aberta.campo.parentNode.getBoundingClientRect();
+      caixa.style.setProperty('top', (r.bottom + window.scrollY) + 'px');
+      caixa.style.setProperty('left', (r.left + window.scrollX) + 'px');
+      caixa.style.setProperty('width', r.width + 'px');
+   }
+   function fecharSugestoes() {
+      if (aberta) aberta.campo.setAttribute('aria-expanded', 'false');
+      aberta = null;
+      caixa.hidden = true;
+   }
+   // As que começam com o texto primeiro, depois as que o contêm
+   function filtrar(nomes, texto) {
+      var q = simples(texto);
+      if (!q) return nomes.slice(0, 60);
+      var comeco = [], meio = [];
+      nomes.forEach(function (n) {
+         var i = simples(n).indexOf(q);
+         if (i === 0) comeco.push(n);
+         else if (i > 0) meio.push(n);
+      });
+      return comeco.concat(meio).slice(0, 60);
+   }
+   function mostrarSugestoes(campo, fonte) {
+      var itens = filtrar(fonte(), campo.value);
+      if (!itens.length || (itens.length === 1 && simples(itens[0]) === simples(campo.value))) { fecharSugestoes(); return; }
+      aberta = { campo: campo, itens: itens, ativo: -1 };
+      caixa.textContent = '';
+      itens.forEach(function (nome, i) {
+         var li = document.createElement('li');
+         li.id = 'classica-sugestao-' + i;
+         li.setAttribute('role', 'option');
+         li.dataset.indice = i;
+         li.textContent = nome;
+         caixa.appendChild(li);
+      });
+      campo.setAttribute('aria-expanded', 'true');
+      campo.removeAttribute('aria-activedescendant');
+      caixa.hidden = false;
+      posicionar();
+   }
+   function marcarAtivo(i) {
+      aberta.ativo = i;
+      caixa.querySelectorAll('li').forEach(function (li, j) {
+         li.classList.toggle('ativo', j === i);
+         li.setAttribute('aria-selected', j === i ? 'true' : 'false');
+      });
+      var li = caixa.children[i];
+      if (li) {
+         li.scrollIntoView({ block: 'nearest' });
+         aberta.campo.setAttribute('aria-activedescendant', li.id);
+      }
+   }
+   function escolher(i) {
+      if (!aberta || !aberta.itens[i]) return;
+      aberta.campo.value = aberta.itens[i];
+      fecharSugestoes();
+   }
+   // Setas, Enter e Esc com a lista aberta; devolve true quando a tecla foi só da lista
+   function teclaNaLista(e) {
+      if (!aberta || aberta.campo !== e.target) return false;
+      var n = aberta.itens.length;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+         e.preventDefault();
+         marcarAtivo(((aberta.ativo + (e.key === 'ArrowDown' ? 1 : -1)) % n + n) % n);
+         return true;
+      }
+      if (e.key === 'Escape') { e.preventDefault(); fecharSugestoes(); return true; }
+      // Enter ou Tab com uma sugestão marcada: escolhe e segue (Enter passa para o próximo campo)
+      if ((e.key === 'Enter' || e.key === 'Tab') && aberta.ativo >= 0) escolher(aberta.ativo);
+      else if (e.key === 'Enter' || e.key === 'Tab') fecharSugestoes();
+      return false;
+   }
+   window.addEventListener('resize', posicionar);
+   window.addEventListener('scroll', posicionar, { passive: true });
 
    // A turma sugerida (a da última reserva da pessoa), se valer para o ano da data
    function sugestaoDeTurma(ano) {
@@ -114,9 +176,22 @@
             campoTexto.placeholder = dd.dataset.sugestao ? dd.dataset.sugestao : par[1];
             campoTexto.setAttribute('aria-label', par[1]);
             campoTexto.autocomplete = 'off';
-            if (par[0] === 'turma') campoTexto.setAttribute('list', listaDoAno(bloco.dataset.data.slice(0, 4)));
-            else if (par[0] === 'prof') campoTexto.setAttribute('list', listaDeProfessores());
-            else campoTexto.maxLength = 100;
+            var fonte = null;
+            if (par[0] === 'turma') {
+               var ano = bloco.dataset.data.slice(0, 4);
+               fonte = function () { return turmasDoAno(ano).map(function (t) { return t.rotulo; }); };
+            } else if (par[0] === 'prof') {
+               fonte = function () { return professores.map(function (pr) { return pr.nome; }); };
+            } else campoTexto.maxLength = 100;
+            if (fonte) {
+               campoTexto.setAttribute('role', 'combobox');
+               campoTexto.setAttribute('aria-autocomplete', 'list');
+               campoTexto.setAttribute('aria-controls', 'classica-sugestoes');
+               campoTexto.setAttribute('aria-expanded', 'false');
+               campoTexto.addEventListener('input', function () { mostrarSugestoes(campoTexto, fonte); });
+               campoTexto.addEventListener('focus', function () { mostrarSugestoes(campoTexto, fonte); });
+               campoTexto.addEventListener('blur', function () { if (aberta && aberta.campo === campoTexto) fecharSugestoes(); });
+            }
             dd.tabIndex = -1;
             dd.appendChild(campoTexto);
             campoTexto.addEventListener('keydown', function (e) { teclaNoCampo(e, bloco, par[0]); });
@@ -130,6 +205,7 @@
    }
 
    function desistir(bloco) {
+      fecharSugestoes();
       var p = partes(bloco);
       bloco.classList.remove('classica-editando');
       p.prof.textContent = '';
@@ -143,6 +219,7 @@
 
    function teclaNoCampo(e, bloco, campo) {
       e.stopPropagation();  // as setas não trocam o dia enquanto se digita
+      if (teclaNaLista(e)) return;
       if (e.key === 'Escape') {
          e.preventDefault();
          desistir(bloco);
@@ -212,6 +289,7 @@
 
    // A célula vira "Ocupado · você", como as reservas que já estavam na página
    function gravada(bloco, j) {
+      fecharSugestoes();
       var p = partes(bloco);
       bloco.classList.remove('classica-editando', 'classica-livre-bloco');
       bloco.classList.add('classica-ocupado', 'classica-gravada');

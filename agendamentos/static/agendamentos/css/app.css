@@ -1176,6 +1176,15 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
 .classica-dados input.classica-entrada:focus { outline: 0; box-shadow: none; }
 .classica-editando .classica-dados dd:focus-within { outline: 2px solid var(--cor-primaria); outline-offset: -2px; background: var(--superficie); }
 .classica-salvando { opacity: .6; pointer-events: none; }
+/* Sugestões de Prof. e Turma: logo abaixo da célula, por cima das outras (agenda_classica.js) */
+.classica-sugestoes {
+   position: absolute; z-index: 60; margin: 0; padding: .25rem 0; list-style: none; max-height: 14rem; overflow-y: auto;
+   background: var(--superficie); border: 1px solid var(--cor-primaria); border-radius: 0 0 var(--raio-pequeno) var(--raio-pequeno);
+   box-shadow: 0 8px 20px rgba(16, 38, 70, .14); font-size: .85rem;
+}
+.classica-sugestoes[hidden] { display: none; }
+.classica-sugestoes li { padding: .35rem .6rem; cursor: pointer; }
+.classica-sugestoes li:hover, .classica-sugestoes li.ativo { background: var(--cor-primaria-suave); color: var(--cor-primaria); }
 .classica-erro { margin: 0; padding: .3rem .5rem; font-size: .78rem; color: var(--cor-perigo); background: var(--cor-perigo-suave); }
 .classica-erro[hidden] { display: none; }
 .classica-gravada { animation: classica-gravou 1.2s ease; }

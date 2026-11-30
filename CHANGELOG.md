@@ -17,6 +17,17 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.77.2-alfa] - 2026-11-30
+
+### Corrigido
+- **Agenda clássica: as sugestões de Prof. e Turma abrem logo abaixo da célula.** A lista do navegador (datalist) abria deslocada, fora da célula. Agora a lista é do próprio sistema:
+  - fica presa embaixo da célula que está sendo digitada, com a mesma largura;
+  - mostra primeiro os nomes que começam com o texto digitado, depois os que o contêm;
+  - setas para cima e para baixo marcam uma sugestão, e Enter ou Tab escolhem (Enter já passa para o próximo campo);
+  - o clique também escolhe;
+  - Esc fecha a lista, e um segundo Esc desiste da célula;
+  - funciona com leitor de tela (combobox).
+
 ## [0.77.1-alfa] - 2026-11-30
 
 ### Corrigido

@@ -126,3 +126,15 @@ class CelulaNaoCresceTests(BaseTestCase):
         for parte in ('height: auto', 'min-height: 0', 'padding: 0', 'border: 0', 'line-height: inherit'):
             self.assertIn(parte, regra)
         self.assertNotIn('.classica-editando .classica-dados dd { padding: 0; }', css)
+
+    def test_sugestoes_em_lista_propria_logo_abaixo_da_celula(self):
+        from pathlib import Path
+
+        from django.conf import settings
+        pasta = Path(settings.BASE_DIR) / 'agendamentos/static/agendamentos'
+        js = (pasta / 'js/agenda_classica.js').read_text(encoding='utf-8')
+        self.assertNotIn("setAttribute('list'", js)  # a datalist do navegador abria fora do lugar
+        self.assertIn("caixa.className = 'classica-sugestoes'", js)
+        self.assertIn('getBoundingClientRect', js)
+        css = (pasta / 'css/app.css').read_text(encoding='utf-8')
+        self.assertIn('.classica-sugestoes {', css)
