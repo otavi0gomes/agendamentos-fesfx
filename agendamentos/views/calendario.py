@@ -117,7 +117,7 @@ def estado_da_reserva(agendamento, usuario, ve_detalhes):
 
 
 def _ocupacao_do_mes(usuario, mes):
-    """Todas as reservas do mês (de todos), para a mini grade: {data: [[ambiente, horário, estado, dica]]}.
+    """Todas as reservas do mês (de todos), para a mini grade: {data: [[ambiente, horário, estado, dica, turma]]}.
     A dica só traz turma, aula e professor para quem pode ver os dados daquela reserva."""
     from ..models import Agendamento
     proximo = (mes + timedelta(days=32)).replace(day=1)
@@ -129,5 +129,6 @@ def _ocupacao_do_mes(usuario, mes):
         hora = a.horario.inicio.strftime('%H:%M')
         dica = (f'{hora} · {a.ambiente.nome} · {a.turma.nome} · {a.aula} · {a.professor}' if ve
                 else f'{hora} · {a.ambiente.nome} · Reservado')
-        dias.setdefault(a.data.isoformat(), []).append([a.ambiente_id, a.horario_id, estado_da_reserva(a, usuario, ve), dica])
+        dias.setdefault(a.data.isoformat(), []).append(
+            [a.ambiente_id, a.horario_id, estado_da_reserva(a, usuario, ve), dica, a.turma.nome if ve else ''])
     return dias

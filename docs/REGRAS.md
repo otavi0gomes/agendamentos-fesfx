@@ -118,6 +118,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
    - **Semana em mini grade** (padrão): cada dia é uma grade pequena, com os horários nas linhas (separados em Manhã, Tarde e, se ligada, Noite) e os ambientes nas colunas (abreviados: LAB, SAL, ANF; o nome inteiro aparece ao passar o mouse).
      - Cada quadradinho tem a cor do estado: livre, ocupado, **minha reserva**, **Não usou** (vermelho) e **Encerrado** (aula que terminou e foi usada), as mesmas cores da Agenda clássica.
      - A mini grade mostra a **ocupação do dia**, de todos, mesmo em "Meus": é o que se precisa ver para achar horário. Os detalhes (turma, aula, professor), ao passar o mouse, seguem a regra de sempre: a coordenação e o administrador veem todos; o professor, os dele (os dos colegas aparecem como "Reservado"; "Não usou" só aparece para quem vê os dados).
+     - O quadradinho ocupado mostra a **turma** dentro dele (para quem vê os dados daquela reserva; para os outros fica só a cor).
      - No topo de cada dia, a **lotação**: horários ocupados sobre o total (ambientes × horários) e uma barrinha.
      - Clicar em qualquer lugar do dia, inclusive num quadradinho, abre o **Dia** daquela data.
      - Dias que já passaram ficam apagados.

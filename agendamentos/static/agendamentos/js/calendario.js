@@ -277,6 +277,7 @@
             var r = porCelula[amb.id + '-' + h.id];
             var quadro = el('span', 'mini-celula mini-' + (r ? r[2] : 'livre'));
             quadro.title = r ? r[3] : h.inicio + ' · ' + amb.nome + ' · Livre';
+            if (r && r[4]) quadro.textContent = r[4];  // a turma, para quem vê os dados
             if (r) ocupados++;
             tabelaMini.appendChild(quadro);
          });

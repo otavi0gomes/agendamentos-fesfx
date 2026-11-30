@@ -12,7 +12,7 @@ NOVIDADES = [
         'data': '30/11/2026',
         'itens': [
             ('todos', 'Na Agenda, em Semana, cada dia virou uma grade pequena: horários nas linhas, ambientes nas colunas (LAB, SAL, ANF). Dá para ver de relance o que está livre; passe o mouse num quadradinho para ver os detalhes.'),
-            ('todos', 'No topo de cada dia, a lotação (ex.: 25/36) com uma barrinha. Suas reservas aparecem em azul forte.'),
+            ('todos', 'No topo de cada dia, a lotação (ex.: 25/36) com uma barrinha. Suas reservas aparecem em azul forte, e cada horário ocupado mostra a turma.'),
             ('todos', 'Sábado e domingo fechados viraram uma faixa estreita. Prefere texto? A troca Grade · Lista fica acima da semana.'),
         ],
     },
@@ -307,6 +307,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.82.1-alfa', '30/11/2026', 'Semana da Agenda: mini grade maior, com a turma dentro de cada horário ocupado.'),
     ('0.82.0-alfa', '30/11/2026', 'Semana da Agenda em mini grade, com lotação, fim de semana estreito e lista enxuta.'),
     ('0.81.0-alfa', '30/11/2026', 'Agenda clássica: aulas usadas aparecem como "Encerrado" depois que terminam.'),
     ('0.80.0-alfa', '30/11/2026', 'Trocar o nome da conta atualiza o nome do professor em todas as reservas dele.'),

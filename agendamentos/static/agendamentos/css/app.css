@@ -1716,6 +1716,8 @@ a.celula-editavel[draggable="true"] { cursor: grab; }
 .calendario-navegacao .seletor { flex: none; }
 .calendario-semana td { height: auto; min-height: 9rem; }
 .calendario-semana .item { white-space: normal; }
+.calendario-semana:not(.semana-lista) { border-spacing: 6px; }
+.calendario-semana:not(.semana-lista) .dia { font-size: 1rem; }
 .calendario-semana .item-vazio { display: block; margin-top: .3rem; font-size: .72rem; color: var(--texto-suave); }
 .semana-opcoes { display: flex; justify-content: flex-end; margin: -.5rem 0 .5rem; }
 /* Dias que já passaram: apagados */
@@ -1726,21 +1728,22 @@ a.celula-editavel[draggable="true"] { cursor: grab; }
 .calendario-semana td.fds .dia { font-size: .7rem; }
 .calendario-semana td.fds .item-fechado { writing-mode: vertical-rl; transform: rotate(180deg); margin: .5rem auto 0; padding: 0; }
 /* Mini grade de cada dia: lotação no topo; linhas = horários, colunas = ambientes */
-.mini-lotacao { display: flex; align-items: center; gap: .4rem; margin: .25rem 0 .4rem; font-size: .72rem; color: var(--texto-suave); }
+.mini-lotacao { display: flex; align-items: center; gap: .5rem; margin: .3rem 0 .5rem; font-size: .85rem; color: var(--texto-suave); }
 .mini-numero { font-variant-numeric: tabular-nums; font-weight: 600; }
-.mini-barra { flex: 1; height: 5px; border-radius: 99px; background: var(--superficie-2); overflow: hidden; }
+.mini-barra { flex: 1; height: 7px; border-radius: 99px; background: var(--superficie-2); overflow: hidden; }
 .mini-barra i { display: block; height: 100%; background: var(--cor-primaria); border-radius: 99px; }
 .mini-barra-cheia i { background: var(--cor-aviso); }
-.mini-grade { display: grid; grid-template-columns: 2.4rem repeat(var(--mini-colunas, 3), minmax(0, 1fr)); gap: 2px; align-items: center; }
-.mini-ambiente { font-size: .6rem; font-weight: 700; letter-spacing: .04em; text-align: center; color: var(--texto-suave); }
-.mini-turno { grid-column: 1 / -1; margin-top: .3rem; font-size: .62rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--texto-suave); }
-.mini-hora { font-size: .62rem; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
-.mini-celula { height: .85rem; border-radius: 3px; }
+.mini-grade { display: grid; grid-template-columns: 2.9rem repeat(var(--mini-colunas, 3), minmax(0, 1fr)); gap: 3px; align-items: center; }
+.mini-ambiente { font-size: .74rem; font-weight: 700; letter-spacing: .04em; text-align: center; color: var(--texto-suave); }
+.mini-turno { grid-column: 1 / -1; margin-top: .45rem; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--texto-suave); }
+.mini-hora { font-size: .78rem; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+.mini-celula { display: block; height: 1.6rem; line-height: 1.6rem; padding: 0 2px; border-radius: 5px; text-align: center;
+   overflow: hidden; font-size: .74rem; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
 .mini-livre { background: var(--superficie); border: 1px solid var(--borda); }
-.mini-ocupado { background: color-mix(in srgb, var(--cor-primaria) 30%, var(--superficie)); }
-.mini-minha { background: var(--cor-primaria); }
-.mini-nao-usou { background: var(--cor-perigo); }
-.mini-encerrado { background: var(--borda); }
+.mini-ocupado { background: color-mix(in srgb, var(--cor-primaria) 30%, var(--superficie)); color: var(--cor-primaria); }
+.mini-minha { background: var(--cor-primaria); color: #fff; }
+.mini-nao-usou { background: var(--cor-perigo); color: #fff; }
+.mini-encerrado { background: var(--borda); color: var(--texto-suave); }
 .amostra.mini-livre, .amostra.mini-ocupado, .amostra.mini-minha, .amostra.mini-nao-usou, .amostra.mini-encerrado { border-radius: 3px; }
 /* Lista enxuta: uma reserva por linha, a bolinha com a cor do ambiente */
 .semana-lista .item-compacto { white-space: nowrap; display: flex; align-items: center; gap: .3rem; }

@@ -27,6 +27,8 @@ class SemanaMiniGradeTests(BaseTestCase):
         self.assertEqual(colega[2], 'ocupado')  # "Não usou" do colega não aparece para o professor
         self.assertIn('Reservado', colega[3])
         self.assertNotIn('Aula do colega', colega[3])
+        self.assertEqual(colega[4], '')  # a turma do colega não aparece no quadradinho
+        self.assertEqual(por_horario[self.manha_1.pk][4], '1A')
         # A lista (escopo Meus) continua só com as próprias
         self.assertEqual(len(dados['dias'][self.daqui_5.isoformat()]), 1)
 

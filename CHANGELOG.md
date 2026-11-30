@@ -17,6 +17,11 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.82.1-alfa] - 2026-11-30
+
+### Alterado
+- **Semana da Agenda: mini grade maior.** Os quadradinhos ficaram mais altos (1,6rem) e as letras maiores (horários, siglas, turnos, lotação e o dia). Cada horário ocupado mostra a turma dentro dele, só para quem vê os dados daquela reserva; para os outros fica só a cor. Nomes compridos terminam em "…" e aparecem inteiros ao passar o mouse. A API manda a turma como 5º campo de cada item de `ocupacao`, vazio quando a pessoa não vê os dados.
+
 ## [0.82.0-alfa] - 2026-11-30
 
 ### Alterado
