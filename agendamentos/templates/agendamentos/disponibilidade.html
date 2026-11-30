@@ -172,9 +172,8 @@
       <p>Cadastre ambientes e horários na administração.</p>
    </div>
    {% endif %}
+   {% include 'agendamentos/partials/legenda_agenda.html' %}
 </section>
-
-{% include 'agendamentos/partials/legenda_agenda.html' %}
 
 {% if pode_agendar %}
 <div class="barra-selecao" data-barra-selecao hidden role="region" aria-label="Horários selecionados">

@@ -99,3 +99,14 @@ class DisposicaoDoDiaTests(BaseTestCase):
         resposta = self.client.get(reverse('disponibilidade'), {'periodo': 'semana'})
         self.assertContains(resposta, 'class="seletor seletor-periodo"')
         self.assertNotContains(resposta, 'class="barra-agenda"')
+
+    def test_legenda_no_rodape_e_selecao_escondida_no_celular(self):
+        from pathlib import Path
+
+        from django.conf import settings
+        resposta = self.dia(self.professor)
+        html = resposta.content.decode()
+        self.assertLess(html.index('class="legenda-agenda"'), html.index('</section>'))  # dentro do quadro
+        css = (Path(settings.BASE_DIR) / 'agendamentos/static/agendamentos/css/app.css').read_text(encoding='utf-8')
+        celular = css.split('.seletor-visao-agenda[data-visao="grade"] { display: none; }', 1)[1][:400]
+        self.assertIn('.barra-grade [data-modo-selecao]', celular)

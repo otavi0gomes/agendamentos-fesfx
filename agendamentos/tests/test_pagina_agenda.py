@@ -24,7 +24,7 @@ class PaginaAgendaTests(BaseTestCase):
         cabecalho = html.split('<div class="cabecalho-pagina">')[1].split('</form>')[0]
         self.assertNotIn('Clique em um horário livre', cabecalho)
         self.assertIn('todos os ambientes', cabecalho)
-        legenda = html.split('aria-label="Legenda da Agenda"')[1].split('</ul>')[0]
+        legenda = html.split('aria-label="Legenda da Agenda"')[1].split('</div>')[0]
         self.assertIn('Clique em um horário livre para reservar.', legenda)
         self.assertIn('aparecem só como "Reservado"', legenda)
         # A coordenação vê tudo: a dica do "Reservado" não vale para ela

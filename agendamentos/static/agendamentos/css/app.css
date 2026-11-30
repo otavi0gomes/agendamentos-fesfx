@@ -1694,6 +1694,13 @@ a.celula-editavel.carregando::before { display: none; }
 .legenda { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; margin: 0; padding: 0; list-style: none; font-size: .8rem; color: var(--texto-suave); }
 .legenda li { display: inline-flex; align-items: center; gap: .4rem; }
 .legenda .legenda-dica { flex-basis: 100%; font-style: italic; }
+/* Legenda da Agenda no rodapé da grade: as cores à esquerda, as dicas à direita (empilhadas no celular) */
+.legenda-agenda { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: .6rem 2rem;
+   margin-top: 1rem; padding-top: .85rem; border-top: 1px solid var(--borda); }
+.legenda-agenda .legenda:first-child { flex: 1 1 24rem; }
+.legenda-agenda .legenda-dicas { flex: 0 1 22rem; flex-direction: column; gap: .2rem; }
+.legenda-agenda .legenda-dicas:empty { display: none; }
+.legenda-agenda .legenda-dicas .legenda-dica { flex-basis: auto; }
 @media (hover: none) { .legenda .so-computador-agenda { display: none; } }  /* arrastar é só com mouse */
 .amostra {
    display: inline-grid; place-items: center; width: 1.1rem; height: .85rem; border-radius: 3px;
@@ -2079,6 +2086,9 @@ kbd {
 @media (max-width: 640px) {
    .atalhos-agenda { display: none; }
    .seletor-visao-agenda[data-visao="grade"] { display: none; }
+   /* Vários horários de uma vez é coisa do computador; no celular, um toque reserva um horário */
+   .barra-grade [data-modo-selecao], .barra-grade [data-dica-selecao] { display: none; }
+   .barra-grade:not(:has(.botao-passados)) { display: none; }
    .disponibilidade-um thead { display: none; }
    .disponibilidade .hora-inicio { display: block; font-weight: 600; }
    .disponibilidade .hora-fim { display: block; font-size: .75rem; color: var(--texto-suave); }

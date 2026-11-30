@@ -130,7 +130,8 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
    - Acima da grade, a **lotação do dia** (horários ocupados sobre o total, sem contar os ambientes indisponíveis) com uma barrinha, e o **próximo horário livre** (que ainda não terminou).
    - Na Grade, cada faixa de turno mostra quantos horários estão ocupados ("9/18 ocupados"). O cabeçalho das colunas mostra só o nome do ambiente.
    - A reserva ocupa duas linhas: turma e aula na primeira, professor na segunda (a observação, se houver, numa terceira). O bloco inteiro é o link para alterar; o texto "Alterar ›" saiu.
-1. O cabeçalho mostra só o dia e o ambiente. As dicas ("clique em um horário livre", "reservas de outros professores aparecem como Reservado") ficam na legenda, embaixo da grade.
+1. O cabeçalho mostra só o dia e o ambiente. As dicas ("clique em um horário livre", "reservas de outros professores aparecem como Reservado") ficam na legenda, no rodapé do quadro da grade: as cores à esquerda, as dicas à direita (no celular, uma embaixo da outra).
+   - No celular não aparece "Selecionar vários horários" (um toque num horário livre já reserva); vários horários de uma vez continuam na janela de nova reserva.
 2. Hoje, os horários que já passaram começam escondidos (quando são dois ou mais). O botão "Mostrar passados (N)", acima da grade, mostra e volta a ocultar. Na folha impressa aparecem sempre.
 3. Horário livre cuja aula já começou aparece como "já começou", com borda tracejada amarela (o mesmo jeito do card Hoje).
 4. No celular (tela de até 640 px): "Modo TV" e "Imprimir" saem; a troca Grade / Clássica só aparece para quem está na Clássica; o cabeçalho da tabela some quando há um ambiente só (o nome já está no seletor); a coluna de horário mostra o início em destaque e o fim embaixo; os horários livres têm pelo menos 44 px de altura.
