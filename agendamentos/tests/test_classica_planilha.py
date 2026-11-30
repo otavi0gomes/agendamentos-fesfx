@@ -138,3 +138,34 @@ class CelulaNaoCresceTests(BaseTestCase):
         self.assertIn('getBoundingClientRect', js)
         css = (pasta / 'css/app.css').read_text(encoding='utf-8')
         self.assertIn('.classica-sugestoes {', css)
+
+
+class NaoUsouNaClassicaTests(BaseTestCase):
+    def classica(self, usuario):
+        self.entrar(usuario)
+        return self.client.get(reverse('disponibilidade'), {
+            'visao': 'classica', 'ambiente': self.lab.pk, 'data': self.daqui_5.isoformat()})
+
+    def test_coordenacao_ve_nao_usou_em_vermelho(self):
+        self.criar_agendamento(data=self.daqui_5, ambiente=self.lab, horario=self.manha_1, uso=Agendamento.NAO_USOU)
+        resposta = self.classica(self.coordenador)
+        self.assertContains(resposta, 'classica-nao-usou')
+        self.assertContains(resposta, 'Não usou')
+
+    def test_dono_ve_o_proprio_nao_usou(self):
+        self.criar_agendamento(data=self.daqui_5, ambiente=self.lab, horario=self.manha_1, uso=Agendamento.NAO_USOU)
+        resposta = self.classica(self.professor)
+        self.assertContains(resposta, 'classica-nao-usou')
+        self.assertContains(resposta, 'Não usou · você')
+
+    def test_professor_nao_ve_o_nao_usou_do_colega(self):
+        self.criar_agendamento(data=self.daqui_5, ambiente=self.lab, horario=self.manha_1, uso=Agendamento.NAO_USOU,
+                               usuario=self.outro_professor)
+        resposta = self.classica(self.professor)
+        self.assertNotContains(resposta, 'classica-nao-usou')
+        self.assertNotContains(resposta, 'Não usou')
+
+    def test_usei_continua_ocupado(self):
+        self.criar_agendamento(data=self.daqui_5, ambiente=self.lab, horario=self.manha_1, uso=Agendamento.USOU)
+        resposta = self.classica(self.coordenador)
+        self.assertNotContains(resposta, 'classica-nao-usou')

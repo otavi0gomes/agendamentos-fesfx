@@ -17,6 +17,11 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.79.0-alfa] - 2026-11-30
+
+### Adicionado
+- **Agenda clássica: "Não usou" em vermelho.** Uma reserva marcada como "Não usei" aparece com o bloco em vermelho e o título "Não usou" no lugar de "Ocupado"; passar o mouse mostra quando foi marcada. A coordenação e o administrador veem em todas as reservas; o professor, só nas próprias. A reserva de um colega continua só "Ocupado".
+
 ## [0.78.0-alfa] - 2026-11-30
 
 ### Alterado

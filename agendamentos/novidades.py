@@ -7,6 +7,15 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-11-30-nao-usou-classica',
+        'titulo': '"Não usou" em vermelho na Agenda clássica',
+        'data': '30/11/2026',
+        'itens': [
+            ('coordenacao', 'Na Agenda clássica, as reservas marcadas como "Não usei" aparecem em vermelho, com o título "Não usou".'),
+            ('todos', 'Você também vê em vermelho as suas próprias aulas marcadas como "Não usei".'),
+        ],
+    },
+    {
         'id': '2026-11-30-nao-usei',
         'titulo': 'Cancelar uma aula que já terminou',
         'data': '30/11/2026',
@@ -287,6 +296,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.79.0-alfa', '30/11/2026', 'Agenda clássica: reservas "Não usei" em vermelho, com o título "Não usou".'),
     ('0.78.0-alfa', '30/11/2026', 'Cancelar uma aula que já terminou a registra como "Não usei".'),
     ('0.77.2-alfa', '30/11/2026', 'Agenda clássica: sugestões de professor e turma logo abaixo da célula.'),
     ('0.77.1-alfa', '30/11/2026', 'Agenda clássica: a célula mantém o tamanho ao ser preenchida.'),

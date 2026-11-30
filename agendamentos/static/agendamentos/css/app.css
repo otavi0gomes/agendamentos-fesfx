@@ -1155,6 +1155,11 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
 .classica-fechado .classica-status { color: var(--cor-perigo); }
 .classica-minha { border-color: var(--cor-primaria); }
 .classica-minha .classica-dados dd { font-weight: 700; color: var(--texto); }
+/* Reserva marcada como "Não usei": bloco em vermelho, título "Não usou" */
+.classica-nao-usou { border-color: var(--cor-perigo); background: var(--cor-perigo-suave); }
+.classica-nao-usou .classica-status { background: var(--cor-perigo); color: #fff; }
+.classica-nao-usou .classica-hora { background: var(--cor-perigo-suave); color: var(--cor-perigo); border-right-color: var(--cor-perigo); }
+.classica-nao-usou .classica-dados dt { color: var(--cor-perigo); }
 /* Como numa planilha: Turma e Aula de um horário livre se preenchem ali mesmo (agenda_classica.js) */
 .classica-campo { cursor: cell; }
 .classica-campo:hover { background: var(--superficie-2); }
