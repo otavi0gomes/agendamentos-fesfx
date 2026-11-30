@@ -169,3 +169,38 @@ class NaoUsouNaClassicaTests(BaseTestCase):
         self.criar_agendamento(data=self.daqui_5, ambiente=self.lab, horario=self.manha_1, uso=Agendamento.USOU)
         resposta = self.classica(self.coordenador)
         self.assertNotContains(resposta, 'classica-nao-usou')
+
+
+class EncerradoNaClassicaTests(BaseTestCase):
+    def classica(self, usuario, data):
+        self.entrar(usuario)
+        return self.client.get(reverse('disponibilidade'), {
+            'visao': 'classica', 'ambiente': self.lab.pk, 'data': data.isoformat()})
+
+    def passada(self, **campos):
+        from datetime import timedelta
+        return self.criar_agendamento(data=self.hoje - timedelta(days=1), ambiente=self.lab, horario=self.manha_1, **campos)
+
+    def test_aula_usada_que_terminou_fica_encerrado(self):
+        reserva = self.passada(uso=Agendamento.USOU, aula='Robótica usada')
+        resposta = self.classica(self.coordenador, reserva.data)
+        self.assertContains(resposta, 'classica-usou')
+        self.assertContains(resposta, '>Encerrado</div>')
+        self.assertContains(resposta, 'Robótica usada')  # os dados continuam à vista
+
+    def test_sem_resposta_continua_ocupado(self):
+        reserva = self.passada()
+        resposta = self.classica(self.coordenador, reserva.data)
+        self.assertNotContains(resposta, 'classica-usou')
+        self.assertContains(resposta, '>Ocupado</div>')
+
+    def test_colega_tambem_ve_encerrado(self):
+        reserva = self.passada(uso=Agendamento.USOU, usuario=self.outro_professor)
+        resposta = self.classica(self.professor, reserva.data)
+        self.assertContains(resposta, 'classica-usou')
+        self.assertContains(resposta, '>Encerrado</div>')
+
+    def test_usei_numa_aula_futura_nao_e_encerrado(self):
+        self.criar_agendamento(data=self.daqui_5, ambiente=self.lab, horario=self.manha_1, uso=Agendamento.USOU)
+        resposta = self.classica(self.coordenador, self.daqui_5)
+        self.assertNotContains(resposta, 'classica-usou')

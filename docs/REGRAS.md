@@ -91,6 +91,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
    - As **setas para cima e para baixo** andam entre as células da mesma coluna (Turma com Turma, Aula com Aula).
    - Gravada, a célula vira "Ocupado · você", como as outras reservas. Para mudar depois, clicar em "Ocupado" abre a alteração.
 5. **"Não usou" em vermelho:** na Clássica, uma reserva marcada como **Não usei** (pelo professor, pela coordenação ou ao cancelar depois da aula) aparece com o bloco em vermelho e o título **"Não usou"** no lugar de "Ocupado". Quem vê é quem já vê os dados da reserva: a coordenação e o administrador, em todas; o professor, nas próprias. Para o professor, a reserva de um colega continua só "Ocupado".
+6. **"Encerrado" nas aulas usadas:** depois que a aula termina, uma reserva marcada como **Usei** aparece com o título **"Encerrado"** e o bloco apagado (como os horários livres que já passaram), mas com Prof., Turma e Aula à vista. Quem não vê os dados da reserva (o professor, na reserva de um colega) também vê "Encerrado". Aula que terminou **sem resposta** continua "Ocupado" até alguém marcar Usei ou Não usei.
 
 ### Janela de nova reserva
 

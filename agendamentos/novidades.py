@@ -13,6 +13,7 @@ NOVIDADES = [
         'itens': [
             ('coordenacao', 'Na Agenda clássica, as reservas marcadas como "Não usei" aparecem em vermelho, com o título "Não usou".'),
             ('todos', 'Você também vê em vermelho as suas próprias aulas marcadas como "Não usei".'),
+            ('todos', 'Depois que a aula termina, as reservas marcadas como "Usei" aparecem como "Encerrado", apagadas, com professor, turma e aula à vista.'),
         ],
     },
     {
@@ -296,6 +297,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.81.0-alfa', '30/11/2026', 'Agenda clássica: aulas usadas aparecem como "Encerrado" depois que terminam.'),
     ('0.80.0-alfa', '30/11/2026', 'Trocar o nome da conta atualiza o nome do professor em todas as reservas dele.'),
     ('0.79.0-alfa', '30/11/2026', 'Agenda clássica: reservas "Não usei" em vermelho, com o título "Não usou".'),
     ('0.78.0-alfa', '30/11/2026', 'Cancelar uma aula que já terminou a registra como "Não usei".'),

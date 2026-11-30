@@ -1155,6 +1155,10 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
 .classica-fechado .classica-status { color: var(--cor-perigo); }
 .classica-minha { border-color: var(--cor-primaria); }
 .classica-minha .classica-dados dd { font-weight: 700; color: var(--texto); }
+/* Aula que terminou e foi usada: "Encerrado", apagada como os horários que já passaram (dados à vista) */
+.classica-usou { opacity: .6; }
+.classica-usou .classica-status { background: var(--superficie-2); color: var(--texto-suave); }
+.classica-usou.classica-minha { border-color: var(--borda); }
 /* Reserva marcada como "Não usei": bloco em vermelho, título "Não usou" */
 .classica-nao-usou { border-color: var(--cor-perigo); background: var(--cor-perigo-suave); }
 .classica-nao-usou .classica-status { background: var(--cor-perigo); color: #fff; }

@@ -17,6 +17,11 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.81.0-alfa] - 2026-11-30
+
+### Adicionado
+- **Agenda clássica: "Encerrado" nas aulas usadas.** Depois que a aula termina, uma reserva marcada como "Usei" aparece com o título "Encerrado" e o bloco apagado, como os horários que já passaram, mas com Prof., Turma e Aula à vista. Para o professor, a reserva usada de um colega também vira "Encerrado". Uma aula que terminou sem resposta continua "Ocupado". Passar o mouse no título mostra quando o uso foi marcado.
+
 ## [0.80.0-alfa] - 2026-11-30
 
 ### Corrigido
