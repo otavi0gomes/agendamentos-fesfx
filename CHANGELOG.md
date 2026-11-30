@@ -17,6 +17,11 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.77.1-alfa] - 2026-11-30
+
+### Corrigido
+- **Agenda clássica: a célula não cresce ao clicar.** O campo ocupa só o espaço do texto, sem borda, fundo, altura ou seta próprios, e o contorno azul fica na própria célula. O bloco mantém a mesma altura antes e depois do clique.
+
 ## [0.77.0-alfa] - 2026-11-30
 
 ### Adicionado

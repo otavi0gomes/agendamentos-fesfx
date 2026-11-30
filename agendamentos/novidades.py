@@ -278,6 +278,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.77.1-alfa', '30/11/2026', 'Agenda clássica: a célula mantém o tamanho ao ser preenchida.'),
     ('0.77.0-alfa', '30/11/2026', 'Agenda clássica: professor digitável (administrador) e sugestões de professor e turma.'),
     ('0.76.0-alfa', '30/11/2026', 'Agenda clássica: Turma e Aula preenchidas na própria célula, como numa planilha.'),
     ('0.75.0-alfa', '30/11/2026', 'Check de uso pelo QR da porta e nomes dos ambientes presos na Agenda.'),

@@ -1165,11 +1165,16 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
 }
 .classica-campo:focus-visible { outline: 2px solid var(--cor-primaria); outline-offset: -2px; }
 .classica-editando { border-color: var(--cor-primaria); box-shadow: 0 0 0 2px var(--cor-primaria-suave); }
-.classica-editando .classica-dados dd { padding: 0; }
-.classica-editando .classica-prof { padding: .28rem .5rem; color: var(--texto-suave); font-style: italic; }
-.classica-entrada { width: 100%; height: 100%; min-height: 1.9rem; border: 0; border-radius: 0; padding: .28rem .5rem; font: inherit;
-   text-align: center; background: var(--superficie); color: var(--texto); }
-.classica-entrada:focus { outline: 2px solid var(--cor-primaria); outline-offset: -2px; }
+/* Editando: a célula não muda de tamanho. O campo ocupa só o texto da célula (o dd mantém o espaço de sempre),
+   sem borda, fundo, altura ou seta próprios; o contorno azul fica no dd. */
+.classica-editando .classica-prof { color: var(--texto-suave); font-style: italic; }
+.classica-dados input.classica-entrada {
+   display: block; width: 100%; height: auto; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none;
+   font: inherit; line-height: inherit; text-align: center; background: transparent; color: var(--texto);
+}
+.classica-dados input.classica-entrada::-webkit-calendar-picker-indicator { display: none !important; }
+.classica-dados input.classica-entrada:focus { outline: 0; box-shadow: none; }
+.classica-editando .classica-dados dd:focus-within { outline: 2px solid var(--cor-primaria); outline-offset: -2px; background: var(--superficie); }
 .classica-salvando { opacity: .6; pointer-events: none; }
 .classica-erro { margin: 0; padding: .3rem .5rem; font-size: .78rem; color: var(--cor-perigo); background: var(--cor-perigo-suave); }
 .classica-erro[hidden] { display: none; }

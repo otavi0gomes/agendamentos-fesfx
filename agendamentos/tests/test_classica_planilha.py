@@ -113,3 +113,16 @@ class CelulasDaClassicaTests(BaseTestCase):
         resposta = self.classica(self.sem_permissao)
         self.assertNotContains(resposta, 'data-celula-planilha')
         self.assertNotContains(resposta, 'classica-campo')
+
+
+class CelulaNaoCresceTests(BaseTestCase):
+    def test_campo_da_celula_nao_tem_altura_nem_borda_propria(self):
+        from pathlib import Path
+
+        from django.conf import settings
+        css = (Path(settings.BASE_DIR) / 'agendamentos/static/agendamentos/css/app.css').read_text(encoding='utf-8')
+        self.assertIn('.classica-dados input.classica-entrada {', css)
+        regra = css.split('.classica-dados input.classica-entrada {', 1)[1].split('}', 1)[0]
+        for parte in ('height: auto', 'min-height: 0', 'padding: 0', 'border: 0', 'line-height: inherit'):
+            self.assertIn(parte, regra)
+        self.assertNotIn('.classica-editando .classica-dados dd { padding: 0; }', css)
