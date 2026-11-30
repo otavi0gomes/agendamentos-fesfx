@@ -7,6 +7,16 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-11-30-dia',
+        'titulo': 'Agenda do dia mais organizada',
+        'data': '30/11/2026',
+        'itens': [
+            ('todos', 'O topo da Agenda virou uma barra só: data e ambiente à esquerda; Dia · Semana · Mês e Grade · Clássica à direita. Modo TV e Imprimir ficam no menu ⋯.'),
+            ('todos', 'Acima da grade, a lotação do dia e o próximo horário livre. Cada ambiente mostra quantos horários livres ainda tem, e cada turno, quantos estão ocupados.'),
+            ('todos', 'As reservas ocupam duas linhas: turma e aula, depois o professor. Clique em qualquer parte da reserva para alterar.'),
+        ],
+    },
+    {
         'id': '2026-11-30-semana',
         'titulo': 'Semana da Agenda de cara nova',
         'data': '30/11/2026',
@@ -307,6 +317,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.83.0-alfa', '30/11/2026', 'Agenda do dia: topo numa barra, lotação do dia, livres por ambiente e reservas em duas linhas.'),
     ('0.82.1-alfa', '30/11/2026', 'Semana da Agenda: mini grade maior, com a turma dentro de cada horário ocupado.'),
     ('0.82.0-alfa', '30/11/2026', 'Semana da Agenda em mini grade, com lotação, fim de semana estreito e lista enxuta.'),
     ('0.81.0-alfa', '30/11/2026', 'Agenda clássica: aulas usadas aparecem como "Encerrado" depois que terminam.'),

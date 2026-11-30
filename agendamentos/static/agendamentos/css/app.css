@@ -497,7 +497,17 @@ button.link-pilula { border: 0; background: none; font-family: inherit; cursor: 
 .link-pilula svg { transition: transform .15s ease; }
 .link-pilula:hover svg { transform: translateX(2px); }
 /* "Modo TV" e "Imprimir" juntos, na mesma altura dos botões ao lado */
-.atalhos-agenda { display: flex; align-items: center; gap: .25rem; align-self: center; margin-left: auto; }
+/* Topo do Dia numa barra só: data e ambiente à esquerda; períodos, visões e o menu ⋯ à direita */
+.barra-agenda { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
+.barra-agenda-direita { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-left: auto; }
+.atalhos-agenda .menu-mais-lista button { font: inherit; font-size: .9rem; text-align: left; background: none; border: 0; cursor: pointer; width: 100%;
+   padding: .5rem .65rem; border-radius: 6px; color: var(--texto); }
+.atalhos-agenda .menu-mais-lista button:hover, .atalhos-agenda .menu-mais-lista button:focus-visible { background: var(--superficie-2); }
+/* Lotação do dia, acima da grade */
+.lotacao-dia { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; margin-bottom: .75rem; font-size: .9rem; }
+.lotacao-dia .mini-barra { flex: 0 1 14rem; min-width: 6rem; }
+.th-livres { display: block; margin-top: .1rem; font-size: .72rem; text-transform: none; letter-spacing: 0; font-weight: 500; }
+.turno-resumo { margin-left: .6rem; font-size: .72rem; font-weight: 500; text-transform: none; letter-spacing: 0; opacity: .8; }
 .card-hoje-fechado { margin: 0; font-size: .84rem; }
 
 /* Horários sem login no celular: cartões por ambiente no lugar da tabela */
@@ -774,7 +784,10 @@ a.celula-editavel {
    border: 1px solid transparent; transition: border-color .15s, box-shadow .15s;
 }
 a.celula-editavel:hover { border-color: var(--cor-primaria); box-shadow: 0 0 0 3px var(--foco); }
-a.celula-editavel::after { content: 'Alterar ›'; display: block; margin-top: .15rem; font-size: .75rem; color: var(--cor-primaria); font-weight: 500; }
+/* Reserva em duas linhas (turma · aula / professor); o bloco inteiro é o link para alterar */
+.celula-linha { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.celula-linha strong { display: inline; }
+.celula-linha .celula-aula { display: inline; }
 .linha-encerrada td { opacity: .55; }
 .mensagem-acao { margin-left: auto; }
 .mensagem-acao + .mensagem-fechar { margin-left: .25rem; }
@@ -1932,7 +1945,7 @@ kbd {
    @page { size: A4 landscape; margin: 10mm; }
    .so-impressao { display: block; }
    .titulo-impressao { margin: 0 0 4mm; font-size: 13pt; font-weight: 600; color: #000; }
-   .topo, .rodape, .barra-inferior, .navegacao-data, .seletor, .link-pilula, .barra-grade, .barra-selecao,
+   .topo, .rodape, .barra-inferior, .navegacao-data, .seletor, .link-pilula, .barra-grade, .barra-selecao, .menu-mais,
    .legenda-dica, .mensagens, .mensagens-flutuantes, .cabecalho-pagina > div:first-child, .sino { display: none !important; }
    body { background: #fff !important; font-size: 9pt; }
    .pagina { max-width: none; padding: 0; }

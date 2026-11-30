@@ -67,3 +67,35 @@ class SemanaMiniGradeTests(BaseTestCase):
         self.assertEqual(sigla('Laboratório de Informática'), 'LAB')
         self.assertEqual(sigla('Anfiteatro'), 'ANF')
         self.assertEqual(sigla('Área externa'), 'ARE')
+
+
+class DisposicaoDoDiaTests(BaseTestCase):
+    def dia(self, usuario):
+        self.entrar(usuario)
+        return self.client.get(reverse('disponibilidade'), {'visao': 'grade', 'data': self.daqui_5.isoformat()})
+
+    def test_lotacao_livres_por_ambiente_e_turno(self):
+        self.criar_agendamento(data=self.daqui_5, horario=self.manha_1, ambiente=self.lab)
+        resposta = self.dia(self.professor)
+        resumo = resposta.context['resumo_dia']
+        self.assertEqual(resumo['ocupados'], 1)
+        self.assertGreater(resumo['total'], 1)
+        self.assertContains(resposta, f"{resumo['ocupados']}/{resumo['total']} ocupados")
+        self.assertContains(resposta, 'class="th-livres"')
+        self.assertContains(resposta, 'class="turno-resumo"')
+        self.assertContains(resposta, 'Próximo livre:')
+
+    def test_barra_do_topo_e_cards_em_duas_linhas(self):
+        self.criar_agendamento(data=self.daqui_5, horario=self.manha_1, ambiente=self.lab, aula='Robótica')
+        resposta = self.dia(self.coordenador)
+        html = resposta.content.decode()
+        self.assertIn('class="barra-agenda"', html)
+        self.assertLess(html.index('class="navegacao-data"'), html.index('class="seletor seletor-periodo"'))
+        self.assertContains(resposta, '<span class="celula-aula">· Robótica</span>')
+        self.assertNotContains(resposta, "content: 'Alterar")
+
+    def test_semana_mantem_o_seletor_de_periodo(self):
+        self.entrar(self.professor)
+        resposta = self.client.get(reverse('disponibilidade'), {'periodo': 'semana'})
+        self.assertContains(resposta, 'class="seletor seletor-periodo"')
+        self.assertNotContains(resposta, 'class="barra-agenda"')

@@ -64,6 +64,7 @@ def disponibilidade(request):
             return redirect(f'{request.path}?{parametros.urlencode()}')
 
     grade = montar_grade(request, data)
+    resumo = resumo_do_dia(grade)
     colunas_classicas = []
     if visao == 'classica':
         for codigo, nome in Horario.TURNO_CHOICES:
@@ -79,6 +80,7 @@ def disponibilidade(request):
         **grade,
         'periodo': 'dia',
         'professores_classica': professores_classica,
+        'resumo_dia': resumo,
         'visao': visao,
         'colunas_classicas': colunas_classicas,
         'form': form,
@@ -243,3 +245,35 @@ def reserva_rapida(request):
         'editar': reverse('editar_agendamento', args=[reserva.pk]),
         'mensagem': f'Reserva criada em nome de {nome_exibicao(dono)}.' if em_nome else 'Reserva criada.',
     })
+
+
+
+def resumo_do_dia(grade):
+    """Lotação do dia (sem os ambientes indisponíveis), o próximo horário livre, quantos livres cada
+    ambiente ainda tem (fica em ambiente.livres_hoje) e a ocupação de cada turno (em linha['resumo_turno'],
+    uma lista [ocupados, total] por turno). None quando a escola está fechada."""
+    if grade['fechado'] or not grade['linhas']:
+        return None
+    livres = {a.pk: 0 for a in grade['ambientes']}
+    turnos = {}
+    total = ocupados = 0
+    proximo = None
+    for linha in grade['linhas']:
+        turno = turnos.setdefault(linha['horario'].turno, [0, 0])
+        linha['resumo_turno'] = turno
+        for celula in linha['celulas']:
+            if celula['bloqueado']:
+                continue
+            total += 1
+            turno[1] += 1
+            if celula['ocupado']:
+                ocupados += 1
+                turno[0] += 1
+            elif not linha['encerrado'] and not celula['guardado_ate']:
+                livres[celula['ambiente'].pk] += 1
+                if proximo is None:
+                    proximo = {'horario': linha['horario'], 'ambiente': celula['ambiente']}
+    for ambiente in grade['ambientes']:
+        ambiente.livres_hoje = livres.get(ambiente.pk, 0)
+    return {'ocupados': ocupados, 'total': total, 'proximo': proximo,
+            'porcento': round(ocupados * 100 / total) if total else 0}

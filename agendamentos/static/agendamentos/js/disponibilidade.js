@@ -4,6 +4,11 @@
 // e a reserva sai com todos eles de uma vez.
 (function () {
    'use strict';
+   // Barrinha da lotação do dia: a largura vem do servidor em data-largura (sem style= no HTML, pela CSP)
+   document.querySelectorAll('.lotacao-dia [data-largura]').forEach(function (barra) {
+      barra.style.setProperty('width', Math.max(0, Math.min(100, Number(barra.dataset.largura) || 0)) + '%');
+   });
+
    // No celular, a grade com todos os ambientes não cabe: sem um ambiente escolhido,
    // abre direto no que a pessoa mais usa ("Todos os ambientes" continua disponível)
    var navegacao = document.querySelector('[data-ambiente-preferido]');

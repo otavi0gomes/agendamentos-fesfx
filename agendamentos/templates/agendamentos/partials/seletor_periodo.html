@@ -1,0 +1,6 @@
+{# Dia · Semana · Mês: a grade do dia ou as reservas da semana e do mês (o antigo Calendário) #}
+<nav class="seletor seletor-periodo" aria-label="Período da agenda">
+   <a class="seletor-opcao{% if periodo == 'dia' %} ativo{% endif %}" href="{% url 'disponibilidade' %}"{% if periodo == 'dia' %} aria-current="page"{% endif %}>Dia</a>
+   <a class="seletor-opcao{% if periodo == 'semana' %} ativo{% endif %}" data-manter-mes href="{% url 'disponibilidade' %}?periodo=semana{% if periodo == 'dia' %}&amp;mes={{ data|date:'Y-m' }}{% endif %}"{% if periodo == 'semana' %} aria-current="page"{% endif %}>Semana</a>
+   <a class="seletor-opcao{% if periodo == 'mes' %} ativo{% endif %}" data-manter-mes href="{% url 'disponibilidade' %}?periodo=mes{% if periodo == 'dia' %}&amp;mes={{ data|date:'Y-m' }}{% endif %}"{% if periodo == 'mes' %} aria-current="page"{% endif %}>Mês</a>
+</nav>

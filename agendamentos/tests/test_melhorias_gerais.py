@@ -598,7 +598,8 @@ class AchadosDoQaTests(BaseTestCase):
     def test_modo_tv_e_imprimir_ficam_juntos(self):
         self.entrar(self.professor)
         html = self.client.get(reverse('disponibilidade')).content.decode()
-        self.assertRegex(html, r'<div class="atalhos-agenda">\s*<a class="link-pilula link-painel"')
+        # Os dois ficam juntos no menu ⋯ da barra do topo
+        self.assertRegex(html, r'<details class="menu-mais atalhos-agenda" data-menu-mais>[\s\S]*?<a class="link-painel"[\s\S]*?data-imprimir')
 
     def test_mensagens_falam_reserva(self):
         self.entrar(self.professor)

@@ -17,6 +17,15 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.83.0-alfa] - 2026-11-30
+
+### Alterado
+- **Agenda do dia: nova disposição** (mesmas cores e tipografia).
+  - O topo virou uma barra só: data (‹ data › Hoje) e ambiente à esquerda; Dia · Semana · Mês, Grade · Clássica e o menu ⋯ (Modo TV e Imprimir) à direita. O seletor de período foi para `partials/seletor_periodo.html`, também usado na Semana e no Mês.
+  - Acima da grade aparecem a lotação do dia (ocupados/total, sem contar os ambientes indisponíveis, com uma barrinha) e o próximo horário livre (`resumo_do_dia` em `views/agenda.py`).
+  - Na Grade, cada coluna mostra quantos horários livres o ambiente ainda tem, e cada faixa de turno mostra quantos estão ocupados.
+  - A reserva ocupa duas linhas: turma · aula na primeira, professor na segunda. O "Alterar ›" saiu, e o bloco inteiro continua sendo o link.
+
 ## [0.82.1-alfa] - 2026-11-30
 
 ### Alterado
