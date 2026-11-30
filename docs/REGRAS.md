@@ -40,6 +40,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 3. Mudar a data ou o horário passa pelas mesmas regras de uma reserva nova (item 2).
 4. O administrador pode **passar a reserva para outro professor**; os dois recebem aviso.
 5. Quando a coordenação ou o administrador alteram a reserva de outra pessoa, o dono recebe um e-mail com o que mudou.
+6. **Nome do professor nas reservas:** cada reserva mostra o nome de quem é dona dela. Quando o nome da conta muda (em Usuários e grupos ou em Meu perfil), **todas as reservas dessa pessoa** passam a mostrar o nome novo, inclusive as que já aconteceram: é a mesma pessoa, só com o nome corrigido. O histórico de alterações não muda (ele guarda como a reserva estava em cada momento).
 
 ## 4. Excluir uma reserva
 

@@ -296,6 +296,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.80.0-alfa', '30/11/2026', 'Trocar o nome da conta atualiza o nome do professor em todas as reservas dele.'),
     ('0.79.0-alfa', '30/11/2026', 'Agenda clássica: reservas "Não usei" em vermelho, com o título "Não usou".'),
     ('0.78.0-alfa', '30/11/2026', 'Cancelar uma aula que já terminou a registra como "Não usei".'),
     ('0.77.2-alfa', '30/11/2026', 'Agenda clássica: sugestões de professor e turma logo abaixo da célula.'),

@@ -17,6 +17,15 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.80.0-alfa] - 2026-11-30
+
+### Corrigido
+- **Nome do professor nas reservas acompanha o nome da conta.** Cada reserva guarda o nome do dono (campo `professor`); trocar o nome em Usuários e grupos ou em Meu perfil não mudava as reservas já feitas, e a Agenda mostrava o nome antigo. Agora:
+  - um sinal (`sinais.atualizar_nome_nas_reservas`) atualiza todas as reservas da pessoa quando o nome, o e-mail ou o login mudam, inclusive as que já aconteceram;
+  - um save que não mexe no nome, como o último acesso no login, não faz nada;
+  - o histórico de alterações continua como estava.
+- **Migração 0038** (`nome_do_professor_nas_reservas`): acerta o nome nas reservas que já existem. Só faz updates e roda em SQLite e MySQL. O caminho de volta não faz nada, porque não há como voltar aos nomes antigos. **Faça backup antes de migrar.**
+
 ## [0.79.0-alfa] - 2026-11-30
 
 ### Adicionado

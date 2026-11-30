@@ -1,5 +1,5 @@
 from django.apps import AppConfig
-from django.db.models.signals import post_delete, post_migrate
+from django.db.models.signals import post_delete, post_migrate, post_save
 
 
 class AgendamentosConfig(AppConfig):
@@ -16,5 +16,7 @@ class AgendamentosConfig(AppConfig):
         from .confirmar_uso import marcar_no_login
         user_logged_in.connect(marcar_no_login, dispatch_uid='agendamentos.confirmar_uso')
 
-        from .sinais import avisar_interessados
+        from .sinais import atualizar_nome_nas_reservas, avisar_interessados
         post_delete.connect(avisar_interessados, sender='agendamentos.Agendamento', dispatch_uid='agendamentos.avisar_interessados')
+        # Nome da conta mudou: as reservas da pessoa mostram o nome novo
+        post_save.connect(atualizar_nome_nas_reservas, sender='auth.User', dispatch_uid='agendamentos.nome_nas_reservas')
