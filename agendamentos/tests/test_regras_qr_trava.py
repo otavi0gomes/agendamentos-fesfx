@@ -121,5 +121,6 @@ class QrDaPortaTests(BaseTestCase):
         from ..models import Configuracao
         Configuracao.objects.update_or_create(pk=1, defaults={'agenda_publica': False})
         resposta = self.client.get(reverse('porta_ambiente', args=['LAB_INFO']))
-        destino = f"{reverse('disponibilidade')}?ambiente={self.lab.pk}"
+        # Depois de entrar, volta para a porta (que leva à Agenda ou ao check de uso)
+        destino = reverse('porta_ambiente', args=['LAB_INFO'])
         self.assertRedirects(resposta, f"{reverse('login')}?next={quote(destino, safe='/')}", fetch_redirect_response=False)

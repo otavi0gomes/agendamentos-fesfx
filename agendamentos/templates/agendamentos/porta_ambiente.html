@@ -1,0 +1,32 @@
+{% extends 'agendamentos/base_app.html' %}
+
+{% block titulo %}Sua aula agora · {{ ambiente.nome }}{% endblock %}
+{% block classe_pagina %}pagina-estreita{% endblock %}
+
+{% block conteudo %}
+{# Aberta pelo QR da porta quando a pessoa tem aula ali agora: o check de uso com um toque #}
+<section class="cartao porta-checkin" aria-labelledby="titulo-porta">
+   <p class="porta-ambiente">{{ ambiente.nome }}</p>
+   <h1 id="titulo-porta">{% if comecou %}Sua aula agora{% else %}Sua aula daqui a pouco{% endif %}</h1>
+   <dl class="porta-reserva">
+      <div><dt>Horário</dt><dd>{{ reserva.horario.inicio|time:"H:i" }} às {{ reserva.horario.fim|time:"H:i" }}</dd></div>
+      <div><dt>Turma</dt><dd>{{ reserva.turma }}</dd></div>
+      <div><dt>Aula</dt><dd>{{ reserva.aula }}</dd></div>
+   </dl>
+
+   {% if not comecou %}
+   <p class="porta-aviso">O check abre quando a aula começar, às {{ reserva.horario.inicio|time:"H:i" }}. Escaneie o QR de novo nessa hora.</p>
+   {% elif reserva.uso == 'USOU' %}
+   <p class="porta-feito" role="status"><span aria-hidden="true">✓</span> Uso confirmado{% if reserva.uso_em %} às {{ reserva.uso_em|time:"H:i" }}{% endif %}</p>
+   {% else %}
+   <form method="post" action="{% url 'marcar_uso' reserva.pk %}" class="porta-form">
+      {% csrf_token %}
+      <input type="hidden" name="voltar" value="{{ request.path }}">
+      <button type="submit" name="uso" value="USOU" class="botao botao-primario porta-botao">Estou aqui (Usei)</button>
+      {% if reserva.uso == 'NAO_USOU' %}<p class="texto-suave">Esta aula estava marcada como "Não usei". O toque troca para "Usei".</p>{% endif %}
+   </form>
+   {% endif %}
+
+   <a class="botao porta-agenda" href="{{ agenda }}">Ver a agenda deste ambiente</a>
+</section>
+{% endblock %}

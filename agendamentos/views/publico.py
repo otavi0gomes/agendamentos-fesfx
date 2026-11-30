@@ -62,7 +62,9 @@ def agenda_publica(request):
         'pode_voltar': data > hoje,
         'pode_avancar': data < limite,
         'ambiente_preferido': padrao,
-        'entrar': f"{reverse('login')}?" + urlencode({'next': reverse('disponibilidade')}),
+        # Aberta pela porta (um ambiente escolhido), "Entrar" volta para a porta: lá está o check de uso
+        'entrar': f"{reverse('login')}?" + urlencode({'next': reverse('porta_ambiente', args=[grade['ambiente_escolhido'].codigo])
+                                                      if grade.get('ambiente_escolhido') else reverse('disponibilidade')}),
     })
 
 

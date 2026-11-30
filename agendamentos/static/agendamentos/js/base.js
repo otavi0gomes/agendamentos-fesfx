@@ -2,6 +2,14 @@
 (function () {
    'use strict';
 
+   // ----- Altura do topo (preso na tela): o que fica preso logo abaixo dele usa --altura-topo -----
+   var topoFixo = document.querySelector('.topo');
+   function medirTopoFixo() {
+      if (topoFixo) document.documentElement.style.setProperty('--altura-topo', topoFixo.offsetHeight + 'px');
+   }
+   medirTopoFixo();
+   window.addEventListener('resize', medirTopoFixo);
+
    // ----- Tema claro/escuro (a escolha fica salva neste navegador) -----
    function temaSalvo() {
       try { return localStorage.getItem('tema'); } catch (e) { return null; }

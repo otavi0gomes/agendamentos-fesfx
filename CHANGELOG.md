@@ -17,6 +17,20 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.75.0-alfa] - 2026-11-30
+
+### Adicionado
+- **Check de uso pelo QR da porta**. Quem escaneia o QR (`/a/CODIGO/`) com login e tem uma reserva sua naquele ambiente acontecendo agora vê a página "Sua aula agora", com o botão **Estou aqui (Usei)**. É o mesmo "Usei" de sempre. Detalhes:
+  - abrir a página não marca nada: é preciso o toque;
+  - já marcada, a página mostra "Uso confirmado às HH:MM";
+  - até 15 minutos antes, a página mostra a aula e avisa que o check abre quando ela começar;
+  - fora disso, a porta continua abrindo a Agenda do ambiente.
+- Sem login, "Entrar" da página pública aberta pela porta (e o login pedido quando ela está desligada) volta para a porta, e não mais direto para a Agenda.
+- Placa do QR: o texto convida o professor a escanear na hora da aula.
+
+### Alterado
+- **Agenda: nomes dos ambientes presos ao rolar** (computador e tablet). O cabeçalho da grade fica logo abaixo do topo. O `base.js` mede a altura do topo (`--altura-topo`). No celular, a grade continua rolando para o lado como antes.
+
 ## [0.74.4-alfa] - 2026-11-27
 
 ### Alterado

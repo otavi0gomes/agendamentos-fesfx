@@ -165,21 +165,51 @@ def qr_ambiente(request, pk):
     })
 
 
+# A página da porta mostra a reserva que vai começar até 15 minutos antes (o check só abre quando a aula começa)
+MINUTOS_ANTES_DO_CHECK = 15
+
+
+def _reserva_na_porta(usuario, ambiente):
+    """A reserva da pessoa nesse ambiente acontecendo agora (ou começando em até 15 minutos)"""
+    from datetime import datetime, timedelta
+    agora = timezone.localtime()
+    hoje = agora.date()
+    reservas = (Agendamento.objects.com_relacionados()
+                .filter(usuario=usuario, ambiente=ambiente, data=hoje, horario__fim__gt=agora.time())
+                .order_by('horario__inicio'))
+    for reserva in reservas:
+        inicio = datetime.combine(hoje, reserva.horario.inicio)
+        if inicio - timedelta(minutes=MINUTOS_ANTES_DO_CHECK) <= agora.replace(tzinfo=None):
+            return reserva
+    return None
+
+
 def porta_ambiente(request, codigo):
     """Endereço do QR da porta (/a/CODIGO/): os horários daquele ambiente.
 
     Sem login, a página pública (Horários dos ambientes) já no ambiente, para ver sem entrar.
-    Com login, ou com a página pública desligada, a Agenda do dia (que pede o login antes).
+    Com login e uma reserva sua ali acontecendo agora, a página "Sua aula agora", com o check
+    de uso (Estou aqui = Usei). Fora disso, a Agenda do dia (que pede o login antes).
     """
     from urllib.parse import urlencode
+    from ..permissoes import pode_agendar
     ambiente = get_object_or_404(Ambiente, codigo=codigo, ativo=True)
     consulta = urlencode({'ambiente': ambiente.pk})
     if not request.user.is_authenticated and regras().agenda_publica:
         return redirect(f"{reverse('agenda_publica')}?{consulta}")
-    destino = f"{reverse('disponibilidade')}?{consulta}"
     if not request.user.is_authenticated:
-        return redirect(f"{reverse('login')}?{urlencode({'next': destino})}")
-    return redirect(destino)
+        # Depois de entrar, volta para a porta: aí vê o check, se tiver aula ali agora
+        return redirect(f"{reverse('login')}?{urlencode({'next': request.path})}")
+    destino = f"{reverse('disponibilidade')}?{consulta}"
+    reserva = _reserva_na_porta(request.user, ambiente) if pode_agendar(request.user) else None
+    if reserva is None:
+        return redirect(destino)
+    return render(request, 'agendamentos/porta_ambiente.html', {
+        'ambiente': ambiente,
+        'reserva': reserva,
+        'comecou': reserva.ja_comecou,
+        'agenda': destino,
+    })
 
 
 

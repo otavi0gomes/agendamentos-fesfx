@@ -246,8 +246,15 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 2. Quem escaneia (endereço curto `/a/CODIGO/`) abre os **horários daquele ambiente**:
    - sem login, a página **Horários dos ambientes** (sem login), já no ambiente da porta: dá para ver o que está livre sem entrar, e "Reservar" pede o login;
    - com login, a **Agenda do dia** daquele ambiente, onde já dá para reservar;
-   - se a página sem login estiver desligada em Configurações, o sistema pede para entrar e depois leva para a Agenda.
-3. O endereço usa o `SITE_URL` do `.env`; sem ele, o endereço com que a página foi aberta. Imprima a placa a partir do site publicado, não do computador local.
+   - se a página sem login estiver desligada em Configurações, o sistema pede para entrar e depois volta para o endereço da porta.
+   - Na página sem login aberta pela porta, **Entrar** também volta para o endereço da porta (para o check abaixo).
+3. **Check de uso pela porta:** quem escaneia com login e tem uma reserva **sua** naquele ambiente **acontecendo agora** (a aula já começou e ainda não acabou) vê a página **"Sua aula agora"**, com a reserva e o botão **Estou aqui (Usei)**. Um toque marca a reserva como **Usei**, o mesmo "Usei" do Início e do card "Confirme o uso".
+   - O check não é feito sozinho ao abrir a página: precisa do toque (um link aberto por engano não marca nada).
+   - Já marcada, a página mostra "Uso confirmado às HH:MM". Se estava "Não usei", o botão troca para Usei.
+   - Faltando até **15 minutos** para a aula começar, a página mostra a reserva e avisa que o check abre quando a aula começar.
+   - Fora disso (sem reserva sua ali agora), a porta continua abrindo a Agenda do ambiente.
+   - Vale só para as reservas da própria pessoa; a coordenação, com a conta dela, também só faz o check das dela.
+4. O endereço usa o `SITE_URL` do `.env`; sem ele, o endereço com que a página foi aberta. Imprima a placa a partir do site publicado, não do computador local.
 
 ### Ligar os computadores antes da aula
 

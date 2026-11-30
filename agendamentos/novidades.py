@@ -7,6 +7,15 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-11-30',
+        'titulo': 'Check de uso pelo QR da porta',
+        'data': '30/11/2026',
+        'itens': [
+            ('todos', 'Na hora da sua aula, escaneie o QR code da porta do ambiente: abre "Sua aula agora" com o botão Estou aqui (Usei). Um toque e o uso fica confirmado.'),
+            ('todos', 'Na Agenda, os nomes dos ambientes ficam presos no alto da tela ao rolar a grade (no computador e no tablet).'),
+        ],
+    },
+    {
         'id': '2026-11-27',
         'titulo': 'Modo TV de cara nova',
         'data': '27/11/2026',
@@ -251,6 +260,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.75.0-alfa', '30/11/2026', 'Check de uso pelo QR da porta e nomes dos ambientes presos na Agenda.'),
     ('0.74.4-alfa', '27/11/2026', 'Janela de editar reserva: os botões do rodapé ficam numa linha só.'),
     ('0.74.3-alfa', '27/11/2026', 'Modo TV: o rodapé mostra só a hora da última atualização.'),
     ('0.74.2-alfa', '27/11/2026', 'Modo TV: os nomes dos ambientes ficam fixos ao rolar a grade.'),
