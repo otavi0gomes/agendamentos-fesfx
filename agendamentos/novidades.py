@@ -317,6 +317,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.83.5-alfa', '30/11/2026', 'Agenda do dia: "Selecionar vários horários" e "Mostrar passados" na mesma linha da lotação.'),
     ('0.83.4-alfa', '30/11/2026', 'Agenda: a sigla do dia da semana fica dentro da caixa da data ("02/12/2026 – Qua").'),
     ('0.83.3-alfa', '30/11/2026', 'Agenda: sigla do dia da semana ao lado da data; no celular, Dia · Semana · Mês ao lado do título.'),
     ('0.83.2-alfa', '30/11/2026', 'Agenda do dia: legenda no rodapé da grade e, no celular, sem "Selecionar vários horários".'),

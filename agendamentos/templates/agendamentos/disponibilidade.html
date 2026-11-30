@@ -79,8 +79,9 @@
 
 <section class="cartao">
    {% if ambientes and linhas %}
+   {# Uma linha só: a lotação do dia, o próximo livre e, ao lado, "Selecionar vários horários" e "Mostrar passados" #}
+   <div class="topo-grade">
    {% if resumo_dia %}
-   {# Lotação do dia e o próximo horário livre #}
    <div class="lotacao-dia">
       <strong>{{ resumo_dia.ocupados }}/{{ resumo_dia.total }} ocupados</strong>
       <span class="mini-barra{% if resumo_dia.porcento >= 80 %} mini-barra-cheia{% endif %}" title="{{ resumo_dia.porcento }}% dos horários ocupados"><i data-largura="{{ resumo_dia.porcento }}"></i></span>
@@ -101,6 +102,7 @@
       {% endif %}
    </div>
    {% endif %}
+   </div>
    {% if visao == 'classica' %}
    {% include 'agendamentos/partials/agenda_classica.html' %}
    {% else %}

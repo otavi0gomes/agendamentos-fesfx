@@ -125,3 +125,9 @@ class DisposicaoDoDiaTests(BaseTestCase):
         trecho = html.split('id="data"', 1)[1].split('aria-label="Próximo dia"', 1)[0]
         self.assertIn('class="dia-da-semana"', trecho)
         self.assertIn('class="campo-data"', html.split('id="data"', 1)[0][-300:])  # dentro da caixa da data
+
+    def test_botoes_na_mesma_linha_da_lotacao(self):
+        html = self.dia(self.professor).content.decode()
+        linha = html.split('class="topo-grade"', 1)[1].split('<div class="tabela-rolagem">', 1)[0]
+        self.assertIn('class="lotacao-dia"', linha)
+        self.assertIn('data-modo-selecao', linha)
