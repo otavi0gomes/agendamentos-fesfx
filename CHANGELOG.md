@@ -17,6 +17,14 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.84.0-alfa] - 2026-11-30
+
+### Corrigido
+- **Linha "agora" da Agenda sumia.** Ela só aparecia enquanto a aula ainda aceitava reserva. Com "bloquear ao iniciar" ligado não aparecia nunca, e sem ele sumia nos últimos 15 minutos (a linha ia para os passados recolhidos). Agora a grade tem o campo `agora` (aula acontecendo), separado de `em_andamento` (já começou e ainda aceita reserva). A linha "agora" vale do início ao fim da aula, no Dia e na página sem login, e nunca fica recolhida nem conta como passada.
+
+### Alterado
+- **"Livre · já começou"** deixou de ser amarelo: usa o verde do livre com uma pulsação leve (sem animação para quem pede menos movimento no sistema).
+
 ## [0.83.6-alfa] - 2026-11-30
 
 ### Alterado

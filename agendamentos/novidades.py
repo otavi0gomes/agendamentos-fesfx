@@ -7,6 +7,15 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-11-30-agora',
+        'titulo': 'Agenda: a aula de agora sempre à vista',
+        'data': '30/11/2026',
+        'itens': [
+            ('todos', 'Na Agenda, a linha vermelha "agora" marca a aula que está acontecendo do começo ao fim, mesmo quando ela já não aceita reserva.'),
+            ('todos', 'O horário livre cuja aula já começou não é mais amarelo: fica verde, como os outros livres, com uma pulsação leve.'),
+        ],
+    },
+    {
         'id': '2026-11-30-dia',
         'titulo': 'Agenda do dia mais organizada',
         'data': '30/11/2026',
@@ -317,6 +326,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.84.0-alfa', '30/11/2026', 'Agenda: linha "agora" durante toda a aula e "Livre · já começou" em verde com pulsação.'),
     ('0.83.6-alfa', '30/11/2026', 'Agenda: sigla do dia da semana mais suave na caixa da data.'),
     ('0.83.5-alfa', '30/11/2026', 'Agenda do dia: "Selecionar vários horários" e "Mostrar passados" na mesma linha da lotação.'),
     ('0.83.4-alfa', '30/11/2026', 'Agenda: a sigla do dia da semana fica dentro da caixa da data ("02/12/2026 – Qua").'),

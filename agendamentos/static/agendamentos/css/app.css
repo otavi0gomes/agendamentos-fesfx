@@ -2103,9 +2103,13 @@ kbd {
 .disponibilidade.ocultar-passados .linha-encerrada,
 .disponibilidade.ocultar-passados .turno-encerrado { display: none; }
 .botao-passados { display: inline-flex; align-items: center; gap: .35rem; }
-.celula-livre .celula-ja-comecou { border-color: #b7791f; color: #8a5a00; background: #fff8e6; }
-.celula-livre .celula-ja-comecou .celula-andamento { color: inherit; }
-:root[data-tema="escuro"] .celula-livre .celula-ja-comecou { border-color: #d9a441; color: #f0c674; background: #3a2c10; }
+/* Livre cuja aula já começou: o mesmo verde do "Livre", com uma pulsação leve (em vez do amarelo) */
+.celula-livre .celula-ja-comecou { animation: livre-agora 2.4s ease-in-out infinite; }
+@keyframes livre-agora {
+   0%, 100% { background: transparent; border-color: var(--borda); }
+   50% { background: var(--cor-sucesso-suave); border-color: var(--cor-sucesso); }
+}
+@media (prefers-reduced-motion: reduce) { .celula-livre .celula-ja-comecou { animation: none; border-color: var(--cor-sucesso); } }
 @media print {
    .disponibilidade.ocultar-passados .linha-encerrada, .disponibilidade.ocultar-passados .turno-encerrado { display: table-row; }
 }

@@ -123,7 +123,10 @@ def montar_grade(request, data, so_ocupacao=False):
     linhas = []
     for horario in horarios:
         encerrado = data < agora.date() or (data == agora.date() and horario_passou(horario, agora.time(), bloquear))
-        andamento = not encerrado and data == agora.date() and em_andamento(horario, agora.time())
+        # "Agora": a aula está acontecendo (aceite reserva ou não). "em_andamento" é o caso em que ela já
+        # começou e ainda aceita reserva ("Livre · já começou")
+        acontecendo = data == agora.date() and em_andamento(horario, agora.time())
+        andamento = not encerrado and acontecendo
         celulas = []
         for amb in ambientes:
             reserva = por_celula.get((amb.pk, horario.pk))
@@ -133,14 +136,16 @@ def montar_grade(request, data, so_ocupacao=False):
                       'ocupado': reserva is not None,
                       'agendamento': None if so_ocupacao else reserva}
             celulas.append(celula)
-        linhas.append({'horario': horario, 'encerrado': encerrado, 'em_andamento': andamento, 'celulas': celulas})
+        linhas.append({'horario': horario, 'encerrado': encerrado, 'em_andamento': andamento, 'agora': acontecendo,
+                       'celulas': celulas})
 
     # Hoje, os horários que já passaram ficam recolhidos (um clique mostra); turno inteiro passado some junto
     hoje = data == agora.date()
-    passados = sum(1 for linha in linhas if linha['encerrado']) if hoje else 0
+    # A aula de agora nunca fica recolhida, mesmo que já não aceite reserva
+    passados = sum(1 for linha in linhas if linha['encerrado'] and not linha['agora']) if hoje else 0
     turnos_encerrados = {codigo for codigo, _ in Horario.TURNO_CHOICES
                          if hoje and any(linha['horario'].turno == codigo for linha in linhas)
-                         and all(linha['encerrado'] for linha in linhas if linha['horario'].turno == codigo)}
+                         and all(linha['encerrado'] and not linha['agora'] for linha in linhas if linha['horario'].turno == codigo)}
     return {
         'data': data,
         'recolher_passados': passados if passados >= 2 else 0,

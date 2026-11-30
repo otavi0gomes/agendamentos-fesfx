@@ -119,7 +119,7 @@
                {% ifchanged linha.horario.turno %}
                <tr class="linha-turno{% if linha.horario.turno in turnos_encerrados %} turno-encerrado{% endif %}"><th colspan="{{ ambientes|length|add:1 }}"><span class="turno-rotulo">{{ linha.horario.get_turno_display }}{% if linha.resumo_turno %}<small class="turno-resumo">{{ linha.resumo_turno.0 }}/{{ linha.resumo_turno.1 }} ocupados</small>{% endif %}</span></th></tr>
                {% endifchanged %}
-               <tr{% if linha.encerrado %} class="linha-encerrada"{% elif linha.em_andamento %} class="linha-andamento"{% endif %}>
+               <tr{% if linha.agora %} class="linha-andamento"{% elif linha.encerrado %} class="linha-encerrada"{% endif %}>
                   <td><span class="hora-inicio">{{ linha.horario.inicio|time:"H:i" }}</span><span class="hora-fim"> às {{ linha.horario.fim|time:"H:i" }}</span></td>
                   {% for celula in linha.celulas %}
                   <td>

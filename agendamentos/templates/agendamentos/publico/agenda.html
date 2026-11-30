@@ -140,7 +140,7 @@
                   {% ifchanged linha.horario.turno %}
                   <tr class="linha-turno"><th colspan="{{ ambientes|length|add:1 }}"><span class="turno-rotulo">{{ linha.horario.get_turno_display }}</span></th></tr>
                   {% endifchanged %}
-                  <tr{% if linha.encerrado %} class="linha-encerrada"{% elif linha.em_andamento %} class="linha-andamento"{% endif %}>
+                  <tr{% if linha.agora %} class="linha-andamento"{% elif linha.encerrado %} class="linha-encerrada"{% endif %}>
                      <td>{{ linha.horario }}{% if linha.em_andamento %}{% endif %}</td>
                      {% for celula in linha.celulas %}
                      <td>
