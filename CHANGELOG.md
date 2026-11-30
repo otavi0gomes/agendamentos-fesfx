@@ -17,6 +17,12 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.83.3-alfa] - 2026-11-30
+
+### Alterado
+- **Agenda no celular:** Dia · Semana · Mês fica na mesma linha do título "Agenda" (no Dia, na Semana, no Mês e na Clássica); o subtítulo, a data e o ambiente vêm embaixo, na largura toda. No Dia, o subtítulo (dia · ambiente) some no celular, porque repete a data e o ambiente escolhidos logo abaixo. No computador nada muda.
+- **Sigla do dia da semana** (Seg, Ter...) à direita do campo de data da Agenda do dia, no computador e no celular; o nome inteiro aparece ao passar o mouse.
+
 ## [0.83.2-alfa] - 2026-11-30
 
 ### Alterado

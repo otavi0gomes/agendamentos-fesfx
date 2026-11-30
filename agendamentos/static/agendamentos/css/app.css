@@ -834,6 +834,8 @@ a.celula-editavel:hover { border-color: var(--cor-primaria); box-shadow: 0 0 0 3
 .mensagem-fechado { background: var(--cor-perigo-suave); color: var(--cor-perigo); border-color: color-mix(in srgb, var(--cor-perigo) 30%, transparent); }
 .navegacao-data { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
 .navegacao-data input { width: auto; }
+/* Sigla do dia da semana ao lado da data (Seg, Ter...) */
+.dia-da-semana { flex: none; min-width: 2.6rem; text-align: center; font-weight: 600; color: var(--texto-suave); }
 /* A lista de ambientes fica na mesma linha, à direita de "Hoje" (no celular, desce se não couber) */
 .navegacao-data select { width: auto; min-width: 12rem; max-width: 100%; }
 
@@ -2086,6 +2088,19 @@ kbd {
 @media (max-width: 640px) {
    .atalhos-agenda { display: none; }
    .seletor-visao-agenda[data-visao="grade"] { display: none; }
+   /* Agenda no celular: Dia · Semana · Mês na mesma linha do título; o resto embaixo, na largura toda */
+   .cabecalho-pagina:has(.seletor-periodo) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .5rem .75rem; }
+   .cabecalho-pagina:has(.seletor-periodo) > div:first-child,
+   .cabecalho-pagina:has(.seletor-periodo) .barra-agenda,
+   .cabecalho-pagina:has(.seletor-periodo) .barra-agenda-direita { display: contents; }
+   .cabecalho-pagina:has(.seletor-periodo) h1 { grid-column: 1; grid-row: 1; }
+   .cabecalho-pagina:has(.seletor-periodo) .seletor-periodo { grid-column: 2; grid-row: 1; justify-self: end; }
+   .cabecalho-pagina:has(.seletor-periodo) > div:first-child > p { grid-column: 1 / -1; grid-row: 2; margin-top: -.35rem; }
+   /* No Dia, o subtítulo (dia e ambiente) repete a data e o ambiente escolhidos logo abaixo: some no celular */
+   .cabecalho-pagina:has(.barra-agenda) > div:first-child > p { display: none; }
+   .cabecalho-pagina:has(.seletor-periodo) .navegacao-data,
+   .cabecalho-pagina:has(.seletor-periodo) > .acoes { grid-column: 1 / -1; }
+   .cabecalho-pagina:has(.seletor-periodo) .seletor-visao-agenda { grid-column: 1 / -1; justify-self: end; }
    /* Vários horários de uma vez é coisa do computador; no celular, um toque reserva um horário */
    .barra-grade [data-modo-selecao], .barra-grade [data-dica-selecao] { display: none; }
    .barra-grade:not(:has(.botao-passados)) { display: none; }

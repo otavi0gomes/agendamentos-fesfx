@@ -24,6 +24,8 @@
       <a class="botao" href="{% querystring data=anterior|date:'Y-m-d' %}" aria-label="Dia anterior" data-deslizar="anterior">‹</a>
       <label class="sr-only" for="data">Data</label>
       <input type="date" id="data" name="data" value="{{ data|date:'Y-m-d' }}" data-enviar-ao-mudar>
+      {# A sigla do dia da semana ao lado da data (o campo de data não mostra o dia da semana) #}
+      <span class="dia-da-semana" title="{{ data|date:'l' }}">{{ data|date:"D" }}</span>
       <a class="botao" href="{% querystring data=proximo|date:'Y-m-d' %}" aria-label="Próximo dia" data-deslizar="proximo">›</a>
       <a class="botao" href="{% querystring data=None %}">Hoje</a>
       <label class="sr-only" for="ambiente">Ambiente</label>

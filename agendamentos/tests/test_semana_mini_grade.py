@@ -108,5 +108,19 @@ class DisposicaoDoDiaTests(BaseTestCase):
         html = resposta.content.decode()
         self.assertLess(html.index('class="legenda-agenda"'), html.index('</section>'))  # dentro do quadro
         css = (Path(settings.BASE_DIR) / 'agendamentos/static/agendamentos/css/app.css').read_text(encoding='utf-8')
-        celular = css.split('.seletor-visao-agenda[data-visao="grade"] { display: none; }', 1)[1][:400]
+        celular = css.split('.seletor-visao-agenda[data-visao="grade"] { display: none; }', 1)[1][:3000]
         self.assertIn('.barra-grade [data-modo-selecao]', celular)
+
+    def test_celular_poe_o_periodo_ao_lado_do_titulo(self):
+        from pathlib import Path
+
+        from django.conf import settings
+        css = (Path(settings.BASE_DIR) / 'agendamentos/static/agendamentos/css/app.css').read_text(encoding='utf-8')
+        self.assertIn('.cabecalho-pagina:has(.seletor-periodo) .seletor-periodo { grid-column: 2; grid-row: 1;', css)
+        self.assertIn('.cabecalho-pagina:has(.seletor-periodo) h1 { grid-column: 1; grid-row: 1; }', css)
+        self.assertIn('.cabecalho-pagina:has(.barra-agenda) > div:first-child > p { display: none; }', css)  # subtítulo do Dia
+
+    def test_sigla_do_dia_da_semana_ao_lado_da_data(self):
+        html = self.dia(self.professor).content.decode()
+        trecho = html.split('id="data"', 1)[1].split('aria-label="Próximo dia"', 1)[0]
+        self.assertIn('class="dia-da-semana"', trecho)

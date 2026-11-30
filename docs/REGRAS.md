@@ -126,11 +126,12 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
    - **Lista** (troca Grade · Lista, acima da semana; a escolha fica guardada neste navegador): as reservas do dia em texto, uma por linha, com o ambiente abreviado e a cor dele, no escopo Meus / Todos. Aparecem as 8 primeiras e "+N mais", que abre o dia.
    - No celular, a semana mostra dois dias por linha e esconde o fim de semana fechado.
 0.1. **Disposição do Dia** (mesmas cores e letras de antes):
-   - O topo é uma barra só: à esquerda a data (‹ data › Hoje) e o ambiente; à direita Dia · Semana · Mês, Grade · Clássica e o menu **⋯**, com Modo TV e Imprimir.
+   - O topo é uma barra só: à esquerda a data (‹ data, com a sigla do dia da semana ao lado, › Hoje) e o ambiente; à direita Dia · Semana · Mês, Grade · Clássica e o menu **⋯**, com Modo TV e Imprimir.
    - Acima da grade, a **lotação do dia** (horários ocupados sobre o total, sem contar os ambientes indisponíveis) com uma barrinha, e o **próximo horário livre** (que ainda não terminou).
    - Na Grade, cada faixa de turno mostra quantos horários estão ocupados ("9/18 ocupados"). O cabeçalho das colunas mostra só o nome do ambiente.
    - A reserva ocupa duas linhas: turma e aula na primeira, professor na segunda (a observação, se houver, numa terceira). O bloco inteiro é o link para alterar; o texto "Alterar ›" saiu.
 1. O cabeçalho mostra só o dia e o ambiente. As dicas ("clique em um horário livre", "reservas de outros professores aparecem como Reservado") ficam na legenda, no rodapé do quadro da grade: as cores à esquerda, as dicas à direita (no celular, uma embaixo da outra).
+   - No celular, Dia · Semana · Mês fica na mesma linha do título "Agenda"; a data e o ambiente vêm embaixo, na largura toda. No Dia, o subtítulo ("Segunda-feira, 30 de novembro · todos os ambientes") não aparece no celular, porque repete a data e o ambiente escolhidos logo abaixo.
    - No celular não aparece "Selecionar vários horários" (um toque num horário livre já reserva); vários horários de uma vez continuam na janela de nova reserva.
 2. Hoje, os horários que já passaram começam escondidos (quando são dois ou mais). O botão "Mostrar passados (N)", acima da grade, mostra e volta a ocultar. Na folha impressa aparecem sempre.
 3. Horário livre cuja aula já começou aparece como "já começou", com borda tracejada amarela (o mesmo jeito do card Hoje).
