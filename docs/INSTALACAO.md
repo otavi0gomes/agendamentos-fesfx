@@ -112,7 +112,7 @@ O primeiro deve mostrar `Python 3.12` ou mais novo. Se mostrar uma versão antig
 O código está num repositório **privado** do GitHub. Você precisa de uma conta com acesso a ele.
 
 ```powershell
-git clone https://github.com/otaviogomes1000-debug/agendamentos-csfx.git
+git clone https://github.com/otavi0gomes/agendamentos-csfx.git
 ```
 
 ```powershell
@@ -422,7 +422,7 @@ Se o problema não estiver aqui, a mensagem de erro completa (no terminal do `ru
 Instalação completa no Windows com SQLite, do zero:
 
 ```powershell
-git clone https://github.com/otaviogomes1000-debug/agendamentos-csfx.git
+git clone https://github.com/otavi0gomes/agendamentos-csfx.git
 cd agendamentos-csfx
 python -m venv venv
 venv\Scripts\Activate.ps1

@@ -1,7 +1,7 @@
 # Trabalhar no projeto em outro computador
 
 O projeto está no GitHub, em repositório **privado**:
-https://github.com/otaviogomes1000-debug/agendamentos-csfx
+https://github.com/otavi0gomes/agendamentos-csfx
 
 O `.env` (senhas), o banco de dados, os backups e os e-mails de teste **não estão** no GitHub, de propósito. Em casa você usa um banco próprio, com dados de exemplo.
 
@@ -11,10 +11,10 @@ O que cada passo faz, e o que fazer quando um deles dá erro, está no [guia de 
 
 1. Instale o **Git** (git-scm.com) e o **Python 3.13 ou mais novo** (python.org; marque "Add python.exe to PATH").
 2. Instale o **Claude** (claude.ai/download, aba Code) e entre com a mesma conta.
-3. Baixe o projeto. O Git pede para entrar no GitHub na primeira vez; use a conta `otaviogomes1000-debug`.
+3. Baixe o projeto. O Git pede para entrar no GitHub na primeira vez; use a conta `otavi0gomes`.
 
 ```bash
-git clone https://github.com/otaviogomes1000-debug/agendamentos-csfx.git
+git clone https://github.com/otavi0gomes/agendamentos-csfx.git
 ```
 
 4. Entre na pasta, crie o ambiente Python e instale as dependências:
