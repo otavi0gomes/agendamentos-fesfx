@@ -131,3 +131,12 @@ class DisposicaoDoDiaTests(BaseTestCase):
         linha = html.split('class="topo-grade"', 1)[1].split('<div class="tabela-rolagem">', 1)[0]
         self.assertIn('class="lotacao-dia"', linha)
         self.assertIn('data-modo-selecao', linha)
+
+
+class ConfirmarUsoNoMeioTests(BaseTestCase):
+    def test_card_obrigatorio_centralizado(self):
+        from pathlib import Path
+
+        from django.conf import settings
+        css = (Path(settings.BASE_DIR) / 'agendamentos/static/agendamentos/css/app.css').read_text(encoding='utf-8')
+        self.assertIn('.modal-obrigatorio { z-index: 200; align-items: center; }', css)

@@ -17,6 +17,11 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.84.1-alfa] - 2026-12-01
+
+### Alterado
+- **Card "Confirme o uso"** (obrigatório ao entrar) aparece no meio da tela, na vertical, em vez de colado no topo. As outras janelas continuam no topo, porque podem ser altas.
+
 ## [0.84.0-alfa] - 2026-11-30
 
 ### Corrigido

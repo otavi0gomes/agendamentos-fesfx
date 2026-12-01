@@ -326,6 +326,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.84.1-alfa', '01/12/2026', 'O card "Confirme o uso" aparece no meio da tela.'),
     ('0.84.0-alfa', '30/11/2026', 'Agenda: linha "agora" durante toda a aula e "Livre · já começou" em verde com pulsação.'),
     ('0.83.6-alfa', '30/11/2026', 'Agenda: sigla do dia da semana mais suave na caixa da data.'),
     ('0.83.5-alfa', '30/11/2026', 'Agenda do dia: "Selecionar vários horários" e "Mostrar passados" na mesma linha da lotação.'),
