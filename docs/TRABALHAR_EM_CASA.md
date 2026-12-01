@@ -7,6 +7,8 @@ O `.env` (senhas), o banco de dados, os backups e os e-mails de teste **não est
 
 ## Na primeira vez
 
+O que cada passo faz, e o que fazer quando um deles dá erro, está no [guia de instalação](INSTALACAO.md).
+
 1. Instale o **Git** (git-scm.com) e o **Python 3.13 ou mais novo** (python.org; marque "Add python.exe to PATH").
 2. Instale o **Claude** (claude.ai/download, aba Code) e entre com a mesma conta.
 3. Baixe o projeto. O Git pede para entrar no GitHub na primeira vez; use a conta `otaviogomes1000-debug`.

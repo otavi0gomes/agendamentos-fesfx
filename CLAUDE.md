@@ -9,7 +9,7 @@
 
 Sistema de Agendamentos FESFX: reserva de ambientes da escola (laboratório, sala invertida, anfiteatro) por data e horário de aula. Django 6, Python 3.13+. Telas principais: **Início** (endereço `/`), **Reservas** (`/reservas/`, a lista com busca e filtros), **Agenda** (`/disponibilidade/`: a grade do dia e, no seletor Dia · Semana · Mês, o antigo Calendário), Histórico e Relatórios; cada uma tem seu arquivo em `agendamentos/views/`. O administrador tem também Usuários e grupos, Turmas e segmentos, Dias sem aula, Configurações e Alterações de reservas.
 
-Código no GitHub (privado): https://github.com/otaviogomes1000-debug/agendamentos-csfx. Ao começar, `git pull`; ao terminar, commit e `git push`. Instalação em outro computador: `docs/TRABALHAR_EM_CASA.md`.
+Código no GitHub (privado): https://github.com/otaviogomes1000-debug/agendamentos-csfx. Ao começar, `git pull`; ao terminar, commit e `git push`. Guia de instalação (passo a passo explicado e problemas comuns): `docs/INSTALACAO.md`; dia a dia em outro computador: `docs/TRABALHAR_EM_CASA.md`.
 
 Leia antes de mudar regras: `docs/REGRAS.md` (regras de negócio, com perguntas ainda abertas), `CHANGELOG.md` (o que mudou em cada versão) e `docs/AUTENTICACAO.md` (papéis e acesso).
 
