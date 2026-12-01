@@ -344,6 +344,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.86.2-alfa', '01/12/2026', 'Configurações: sem o parágrafo de explicação acima das regras.'),
     ('0.86.1-alfa', '01/12/2026', 'Agenda: arrastar uma reserva volta a funcionar (confirmação numa janela do sistema).'),
     ('0.86.0-alfa', '01/12/2026', 'Aparência num botão de acessibilidade no canto inferior direito.'),
     ('0.85.2-alfa', '01/12/2026', 'Reservas: sugestões da busca logo abaixo da caixa.'),
