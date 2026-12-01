@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="900" height="400" fill="#ffffff"/>
+  <rect x="10" y="10" width="880" height="380" rx="10" fill="#f9fafb" stroke="#d1d5db"/>
+  <rect x="10" y="10" width="880" height="36" rx="10" fill="#e5e7eb"/>
+  <rect x="10" y="36" width="880" height="10" fill="#e5e7eb"/>
+  <circle cx="32" cy="28" r="6" fill="#f87171"/><circle cx="52" cy="28" r="6" fill="#fbbf24"/><circle cx="72" cy="28" r="6" fill="#34d399"/>
+  <rect x="100" y="17" width="420" height="22" rx="11" fill="#ffffff"/>
+  <text x="114" y="33" font-size="12" fill="#6b7280">www.pythonanywhere.com/user/SEUUSUARIO/webapps/</text>
+  <text x="878" y="33" text-anchor="end" font-size="11" fill="#9ca3af">ilustração: a tela real pode variar</text>
+
+  <text x="40" y="84" font-size="20" font-weight="600" fill="#111827">Configuration for agendamentos.fsfx.com.br</text>
+
+  <!-- caixa DNS -->
+  <rect x="40" y="104" width="820" height="118" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+  <text x="60" y="132" font-size="14" font-weight="600" fill="#92400e">DNS setup</text>
+  <text x="60" y="156" font-size="13" fill="#374151">Para o domínio funcionar, crie um registro CNAME apontando para:</text>
+  <rect x="60" y="168" width="330" height="36" rx="5" fill="#ffffff" stroke="#f97316" stroke-width="2.5"/>
+  <text x="74" y="191" font-size="15" font-family="Consolas, monospace" fill="#111827">webapp-1234567.pythonanywhere.com</text>
+  <circle cx="410" cy="186" r="13" fill="#f97316"/><text x="410" y="191" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">4</text>
+  <text x="432" y="191" font-size="13" fill="#9a3412" font-weight="600">copie este valor e mande para a TI da FSFX</text>
+
+  <!-- demais seções -->
+  <text x="40" y="262" font-size="15" font-weight="600" fill="#111827">Code:</text>
+  <text x="60" y="288" font-size="13" fill="#374151">Source code: <tspan font-family="Consolas, monospace">/home/SEUUSUARIO/agendamentos</tspan></text>
+  <text x="60" y="312" font-size="13" fill="#374151">WSGI configuration file: <tspan fill="#2563eb" text-decoration="underline">/var/www/agendamentos_fsfx_com_br_wsgi.py</tspan></text>
+  <text x="40" y="350" font-size="15" font-weight="600" fill="#111827">Virtualenv:</text>
+  <text x="140" y="350" font-size="13" font-family="Consolas, monospace" fill="#374151">/home/SEUUSUARIO/.virtualenvs/agendamentos</text>
+</svg>

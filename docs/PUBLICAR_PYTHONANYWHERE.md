@@ -363,6 +363,10 @@ Ninguém consegue entrar enquanto o e-mail estiver fora. Para liberar o acesso t
 - **W008 (redirecionamento HTTPS):** quem força o HTTPS é a opção "Force HTTPS" da aba Web.
 - **W021 (HSTS preload):** opcional.
 
+### Endereço próprio (agendamentos.fsfx.com.br)
+
+Com um plano pago, o sistema pode usar um endereço do domínio da escola em vez de `SEUUSUARIO.pythonanywhere.com`. O passo a passo, com imagens e o pedido pronto para a TI da FSFX, está em [`DOMINIO_FSFX.md`](DOMINIO_FSFX.md). Depois da troca, use o endereço novo também no monitor de `/saude/`.
+
 ### Se o sistema crescer
 
-Se um dia o SQLite ficar lento (muitas pessoas gravando ao mesmo tempo) ou a escola quiser domínio próprio, um plano pago do PythonAnywhere libera o MySQL. O sistema já funciona com MySQL: basta trocar as variáveis `DB_*` do `.env`, rodar `migrate` e copiar os dados (`dumpdata`/`loaddata`).
+Se um dia o SQLite ficar lento (muitas pessoas gravando ao mesmo tempo), um plano pago do PythonAnywhere libera o MySQL. O sistema já funciona com MySQL: basta trocar as variáveis `DB_*` do `.env`, rodar `migrate` e copiar os dados (`dumpdata`/`loaddata`).
