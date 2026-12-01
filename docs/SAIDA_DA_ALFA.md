@@ -52,9 +52,7 @@ Ao entrar na beta: avisar os professores (página Novidades e um recado da coord
 
 ## Para decidir
 
-| # | Pergunta | Opções | Recomendação |
-|---|---|---|---|
-| C | Quem decide se um pedido entra no congelamento? | Administrador ou coordenação | Administrador, com a coordenação nos casos de regra |
+Nenhuma pergunta aberta (as três foram decididas em 01/12/2026).
 
 ## Decisões tomadas
 
@@ -62,6 +60,7 @@ Ao entrar na beta: avisar os professores (página Novidades e um recado da coord
 |---|---|---|---|---|
 | A | Como numerar as versões da beta? | A beta começa em `0.90.0-beta` (`python scripts/entregar.py 0.90.0-beta "resumo"`); as seguintes seguem `0.9X.Y-beta`, e a `1.0.0` fica para o fim da beta, sem problemas abertos | Administrador | 01/12/2026 |
 | B | Quanto tempo dura o congelamento? | **2 semanas**, contadas a partir da publicação (etapa 1); o teste com professores entra na 1ª semana | Administrador | 01/12/2026 |
+| C | Quem decide se um pedido entra no congelamento? | O **administrador**; quando o pedido mexe numa regra de `docs/REGRAS.md`, decide junto com a coordenação | Administrador | 01/12/2026 |
 
 ## Depois da beta (pedidos guardados)
 
