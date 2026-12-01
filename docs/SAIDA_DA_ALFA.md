@@ -12,12 +12,14 @@
 
 ### 1. Pôr tudo em dia (1 dia)
 
-- [ ] Publicar a versão atual no PythonAnywhere, com **backup antes**. Desde a 0.80 há a migração 0038.
-- [ ] Enviar ao GitHub as versões que ficaram só no computador.
+- [x] Publicar a versão atual no PythonAnywhere, com **backup antes**. Desde a 0.80 há a migração 0038. *(01/12/2026: 0.86.2-alfa publicada; backup em `~/backups/backup-antes-0.86.sqlite3`; migração 0038 aplicada.)*
+- [x] Enviar ao GitHub as versões que ficaram só no computador. *(01/12/2026)*
 - [ ] Conferir o site publicado com o roteiro rápido do administrador (`docs/PUBLICAR_PYTHONANYWHERE.md`, "Depois de publicar").
 - [ ] Imprimir e colar as placas do QR nas portas dos ambientes (Configurações → Ambientes → QR da porta), a partir do site publicado.
 
 ### 2. Congelamento (2 semanas)
+
+**De 01/12/2026 a 15/12/2026** (começou com a publicação da 0.86.2-alfa).
 
 Nada de funções novas nem mudanças de tela. Só entram:
 - **erros** (algo que não funciona como `docs/REGRAS.md` descreve);
