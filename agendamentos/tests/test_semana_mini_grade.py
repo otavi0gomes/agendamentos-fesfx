@@ -140,3 +140,19 @@ class ConfirmarUsoNoMeioTests(BaseTestCase):
         from django.conf import settings
         css = (Path(settings.BASE_DIR) / 'agendamentos/static/agendamentos/css/app.css').read_text(encoding='utf-8')
         self.assertIn('.modal-obrigatorio { z-index: 200; align-items: center; }', css)
+
+
+class BuscaSugestoesTests(BaseTestCase):
+    def test_busca_sem_datalist_e_com_lista_propria(self):
+        from pathlib import Path
+
+        from django.conf import settings
+        self.criar_agendamento()
+        self.entrar(self.professor)
+        resposta = self.client.get(reverse('reservas'))
+        self.assertContains(resposta, 'data-busca-sugestoes')
+        self.assertNotContains(resposta, '<datalist')
+        self.assertNotContains(resposta, 'Sugestões ao digitar')  # o comentário do template não vaza para a página
+        js = (Path(settings.BASE_DIR) / 'agendamentos/static/agendamentos/js/reservas.js').read_text(encoding='utf-8')
+        self.assertIn("lista.className = 'sugestoes-busca'", js)
+        self.assertIn('getBoundingClientRect', js)

@@ -48,16 +48,14 @@
    });
 
    // ----- Sugestões ao digitar na busca: as turmas (do formulário de reserva) e os ambientes (do filtro) -----
-   var sugestoes = document.getElementById('sugestoes-busca');
-   if (sugestoes) {
-      var vistos = {};
+   // Lista própria, presa logo embaixo da caixa (a datalist do navegador abria fora do lugar)
+   var busca = document.querySelector('[data-busca-sugestoes]');
+   if (busca) {
+      var itens = [], vistos = {};
       var sugerir = function (valor, dica) {
          if (!valor || vistos[valor]) return;
          vistos[valor] = true;
-         var opcao = document.createElement('option');
-         opcao.value = valor;
-         if (dica) opcao.label = dica;
-         sugestoes.appendChild(opcao);
+         itens.push({ valor: valor, dica: dica || '' });
       };
       var dadosTurmas = document.getElementById('turmas-dados');
       if (dadosTurmas) {
@@ -68,6 +66,100 @@
       document.querySelectorAll('[name=ambiente_filtro] option').forEach(function (opcao) {
          if (opcao.value) sugerir(opcao.textContent.trim(), 'Ambiente');
       });
+      var simples = function (t) {
+         return (t || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      };
+      var lista = document.createElement('ul');
+      lista.id = 'sugestoes-busca';
+      lista.className = 'sugestoes-busca';
+      lista.setAttribute('role', 'listbox');
+      lista.hidden = true;
+      document.body.appendChild(lista);
+      var mostrados = [], ativo = -1;
+      var posicionar = function () {
+         if (lista.hidden) return;
+         var r = busca.getBoundingClientRect();
+         lista.style.setProperty('top', (r.bottom + window.scrollY + 4) + 'px');
+         lista.style.setProperty('left', (r.left + window.scrollX) + 'px');
+         lista.style.setProperty('width', r.width + 'px');
+      };
+      var fechar = function () {
+         lista.hidden = true;
+         ativo = -1;
+         busca.setAttribute('aria-expanded', 'false');
+         busca.removeAttribute('aria-activedescendant');
+      };
+      var abrir = function () {
+         var q = simples(busca.value);
+         if (!q) { fechar(); return; }
+         var comeco = [], meio = [];
+         itens.forEach(function (item) {
+            var i = simples(item.valor).indexOf(q);
+            if (i === 0) comeco.push(item); else if (i > 0) meio.push(item);
+         });
+         mostrados = comeco.concat(meio).slice(0, 8);
+         if (!mostrados.length || (mostrados.length === 1 && simples(mostrados[0].valor) === q)) { fechar(); return; }
+         lista.textContent = '';
+         mostrados.forEach(function (item, i) {
+            var li = document.createElement('li');
+            li.id = 'sugestao-busca-' + i;
+            li.setAttribute('role', 'option');
+            li.dataset.indice = i;
+            li.appendChild(document.createTextNode(item.valor));
+            if (item.dica) {
+               var dica = document.createElement('small');
+               dica.textContent = item.dica;
+               li.appendChild(dica);
+            }
+            lista.appendChild(li);
+         });
+         ativo = -1;
+         lista.hidden = false;
+         busca.setAttribute('aria-expanded', 'true');
+         posicionar();
+      };
+      var marcar = function (i) {
+         ativo = i;
+         Array.prototype.forEach.call(lista.children, function (li, j) {
+            li.classList.toggle('ativo', j === i);
+            li.setAttribute('aria-selected', j === i ? 'true' : 'false');
+         });
+         if (lista.children[i]) {
+            lista.children[i].scrollIntoView({ block: 'nearest' });
+            busca.setAttribute('aria-activedescendant', lista.children[i].id);
+         }
+      };
+      // Escolher: escreve na busca e avisa o filtro automático (base.js), que atualiza a lista
+      var escolher = function (i) {
+         if (!mostrados[i]) return;
+         busca.value = mostrados[i].valor;
+         fechar();
+         busca.dispatchEvent(new Event('input', { bubbles: true }));
+      };
+      busca.addEventListener('input', function (e) { if (e.isTrusted) abrir(); });
+      busca.addEventListener('keydown', function (e) {
+         if (lista.hidden) return;
+         var n = mostrados.length;
+         if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            marcar(((ativo + (e.key === 'ArrowDown' ? 1 : -1)) % n + n) % n);
+         } else if (e.key === 'Enter' && ativo >= 0) {
+            e.preventDefault();
+            escolher(ativo);
+         } else if (e.key === 'Escape') {
+            e.preventDefault();
+            e.stopPropagation();
+            fechar();
+         }
+      });
+      busca.addEventListener('blur', function () { setTimeout(fechar, 150); });
+      lista.addEventListener('mousedown', function (e) { e.preventDefault(); });  // a busca não perde o foco
+      lista.addEventListener('click', function (e) {
+         var li = e.target.closest('li');
+         if (li) escolher(Number(li.dataset.indice));
+      });
+      window.addEventListener('resize', posicionar);
+      window.addEventListener('scroll', posicionar, { passive: true });
    }
 
    // ----- Ações em lote (só o administrador): marcar reservas e excluir ou passar para outro professor -----

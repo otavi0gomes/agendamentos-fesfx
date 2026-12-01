@@ -218,7 +218,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 ### Página Reservas (endereço `/reservas/`)
 
 1. Só as reservas: a busca, os filtros rápidos, "Mais filtros", a lista completa (com "Carregar mais"), a troca **Cards / Lista** e, para o administrador, as ações em lote. Tem também "+ Nova reserva", "Meus / Todos" e o menu de três pontos (exportar, repetir).
-2. A busca só aparece para quem já tem alguma reserva (futura ou passada) ou está buscando.
+2. A busca só aparece para quem já tem alguma reserva (futura ou passada) ou está buscando. Ao digitar, aparecem logo embaixo da caixa até 8 sugestões (turmas e ambientes, as que começam com o texto primeiro); setas e Enter escolhem, Esc fecha, e escolher já filtra a lista.
 3. O título da lista diz de quem são: "Minhas próximas reservas" ou "Próximas reservas da escola"; com filtro, "Resultados" (inclui as que já passaram).
 4. A troca **Cards / Lista** só aparece quando há reservas na lista; a escolha vale também para as próximas reservas do Início.
 5. **Lista vazia:** a mensagem acompanha o que está sendo visto: com filtro, "Nada corresponde aos filtros" e o botão **Limpar filtros**; vendo as da escola ("Todos"), "Nenhuma reserva futura na escola"; vendo as próprias, "Você não tem reservas futuras". Em vez de repetir o "+ Nova reserva" do topo, oferece **Ver horários livres na Agenda**.

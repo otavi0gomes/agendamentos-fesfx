@@ -336,6 +336,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.85.2-alfa', '01/12/2026', 'Reservas: sugestões da busca logo abaixo da caixa.'),
     ('0.85.1-alfa', '01/12/2026', 'Início: o aviso das aulas de agora é só aviso; a coordenação vê todas.'),
     ('0.85.0-alfa', '01/12/2026', 'Início: destaque "Sua aula agora" durante uma aula da pessoa.'),
     ('0.84.1-alfa', '01/12/2026', 'O card "Confirme o uso" aparece no meio da tela.'),

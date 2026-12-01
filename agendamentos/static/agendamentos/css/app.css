@@ -1227,6 +1227,13 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
    box-shadow: 0 8px 20px rgba(16, 38, 70, .14); font-size: .85rem;
 }
 .classica-sugestoes[hidden] { display: none; }
+/* Reservas: sugestões da busca, logo embaixo da caixa (reservas.js) */
+.sugestoes-busca { position: absolute; z-index: 60; margin: 0; padding: .3rem; list-style: none; max-height: 18rem; overflow-y: auto;
+   background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio-pequeno); box-shadow: var(--sombra); }
+.sugestoes-busca[hidden] { display: none; }
+.sugestoes-busca li { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem .6rem; border-radius: 6px; cursor: pointer; font-size: .9rem; }
+.sugestoes-busca li small { color: var(--texto-suave); }
+.sugestoes-busca li:hover, .sugestoes-busca li.ativo { background: var(--cor-primaria-suave); color: var(--cor-primaria); }
 .classica-sugestoes li { padding: .35rem .6rem; cursor: pointer; }
 .classica-sugestoes li:hover, .classica-sugestoes li.ativo { background: var(--cor-primaria-suave); color: var(--cor-primaria); }
 .classica-erro { margin: 0; padding: .3rem .5rem; font-size: .78rem; color: var(--cor-perigo); background: var(--cor-perigo-suave); }

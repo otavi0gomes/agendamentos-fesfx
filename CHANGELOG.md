@@ -17,6 +17,15 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.85.2-alfa] - 2026-12-01
+
+### Corrigido
+- **Reservas: as sugestões da busca abriam fora da caixa.** A lista do navegador (datalist) abria deslocada. Agora a lista é do próprio sistema (`reservas.js`):
+  - fica logo embaixo da caixa, com a mesma largura;
+  - mostra até 8 turmas e ambientes, os que começam com o texto primeiro, e o segmento (ou "Ambiente") à direita;
+  - setas e Enter escolhem, Esc fecha, e o clique também escolhe;
+  - escolher já filtra a lista.
+
 ## [0.85.1-alfa] - 2026-12-01
 
 ### Alterado

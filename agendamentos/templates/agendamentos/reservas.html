@@ -20,9 +20,9 @@
    {% if filtros.periodo %}<input type="hidden" name="periodo" value="{{ filtros.periodo }}">{% endif %}
    <div class="busca-linha">
       <label class="sr-only" for="busca">Buscar</label>
-      <input type="search" id="busca" name="busca" value="{{ filtros.busca }}" placeholder="Buscar turma, aula{% if pode_ver_todos %}, professor{% endif %} ou ambiente (atalho: /)" list="sugestoes-busca" autocomplete="off">
-      {# Sugestões ao digitar: reservas.js preenche com as turmas do formulário e os ambientes do filtro #}
-      <datalist id="sugestoes-busca"></datalist>
+      <input type="search" id="busca" name="busca" value="{{ filtros.busca }}" placeholder="Buscar turma, aula{% if pode_ver_todos %}, professor{% endif %} ou ambiente (atalho: /)" autocomplete="off"
+             role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugestoes-busca" data-busca-sugestoes>
+      {# Sugestões ao digitar (turmas e ambientes): lista própria, presa embaixo da caixa (reservas.js); a datalist abria fora #}
       <button type="submit" class="botao botao-primario">Buscar</button>
       {# "Limpar" é trocado junto com a lista na busca automática (base.js) #}<span class="limpar-filtros" data-parte-filtro="limpar">{% if filtros_ativos %}<a class="botao" href="{{ limpar_filtros }}">Limpar</a>{% endif %}</span>
    </div>
