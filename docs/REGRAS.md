@@ -206,6 +206,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 
 ### Página Início (endereço `/`)
 
+0. **Sua aula agora:** durante uma aula da própria pessoa (do início ao fim do horário), o Início abre com um destaque no topo, acima de tudo: o horário, o ambiente, a turma e a aula, quanto falta para terminar, o botão **Estou aqui (Usei)** (ou "Uso confirmado", se já respondeu) e **Ver na Agenda**. Com duas aulas ao mesmo tempo (dois ambientes), aparecem as duas. Fora do horário de aula da pessoa, o Início fica como sempre, sem o destaque. Vale só para as reservas da própria pessoa (a coordenação, em "Todos", não vê as aulas dos outros aqui).
 1. É a primeira página depois de entrar: o que importa **hoje**. Ordem: a saudação, os horários guardados da lista de espera, o card **Hoje**, "Confirme o uso", os números e as **próximas 5 reservas**, com o link **Ver todas as reservas**. Não há card "Como reservar": quem entra pela primeira vez vê o passeio de boas-vindas (tutorial), que explica o mesmo.
 2. Os números (próximos 7 dias, este mês ou futuras, próxima aula) só aparecem quando a pessoa tem alguma reserva; sem nenhuma, seriam só zeros. Clicar num número abre a página Reservas já filtrada.
 3. As próximas reservas vêm na mesma forma da página Reservas (cards ou lista), e dá para alterar, repetir ou cancelar ali mesmo. Sem nenhuma, a mensagem segue a regra da lista vazia (abaixo).

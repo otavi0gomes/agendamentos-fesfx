@@ -215,6 +215,20 @@ def _endereco_da_lista(request, **parametros):
 PROXIMAS_NO_INICIO = 5
 
 
+def _aulas_agora(usuario):
+    """As reservas da própria pessoa cuja aula está acontecendo agora, com os minutos que faltam"""
+    if not pode_agendar(usuario):
+        return []
+    agora = timezone.localtime()
+    aulas = list(Agendamento.objects.com_relacionados()
+                 .filter(usuario=usuario, data=agora.date(),
+                         horario__inicio__lte=agora.time(), horario__fim__gt=agora.time())
+                 .order_by('horario__inicio', 'ambiente__nome'))
+    for aula in aulas:
+        aula.faltam_minutos = max(1, int((aula.fim - agora).total_seconds() // 60))
+    return aulas
+
+
 @login_required
 def home_agendamento(request):
     """Página "Início" (endereço /): o dia de hoje, o que espera a pessoa, os números e as próximas reservas"""
@@ -245,6 +259,8 @@ def home_agendamento(request):
         'ofertas': lista_espera.abertas_de(request.user),
         # Usei / Não usei: as aulas recentes da pessoa ainda sem resposta
         **_confirmar_uso(request.user),
+        # Destaque no topo: as aulas da pessoa que estão acontecendo agora
+        'aulas_agora': _aulas_agora(request.user),
     }
     # Título da aba: "(2) Início" quando há algo esperando a pessoa (horário guardado, uso)
     contexto['pendencias'] = len(contexto['ofertas']) + len(contexto['confirmar_uso'])
