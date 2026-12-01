@@ -6,7 +6,7 @@
       <div class="modal-topo">
          <div>
             <h2 id="titulo-confirmar-obrigatorio">Confirme o uso</h2>
-            <p class="texto-suave">Você usou o ambiente nestas aulas? Responda <span data-uso-restantes>{% if uso_obrigatorio|length == 1 %}a aula{% else %}as {{ uso_obrigatorio|length }} aulas{% endif %}</span> para continuar.</p>
+            <p class="texto-suave">Faça o check-in das aulas que aconteceram ou marque como não utilizado. Responda <span data-uso-restantes>{% if uso_obrigatorio|length == 1 %}a aula{% else %}as {{ uso_obrigatorio|length }} aulas{% endif %}</span> para continuar.</p>
          </div>
       </div>
       <div class="modal-corpo">
@@ -24,7 +24,7 @@
       <form method="post" action="{% url 'confirmar_uso' %}" class="modal-rodape">
          {% csrf_token %}
          <input type="hidden" name="next" value="{{ request.get_full_path }}">
-         <button type="submit" name="todas" value="1" class="botao botao-primario">Marcar todas como Usei</button>
+         <button type="submit" name="todas" value="1" class="botao botao-primario">Fazer check-in em todas</button>
       </form>
       {% endif %}
    </div>

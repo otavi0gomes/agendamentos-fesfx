@@ -17,13 +17,13 @@
    {% if not comecou %}
    <p class="porta-aviso">O check abre quando a aula começar, às {{ reserva.horario.inicio|time:"H:i" }}. Escaneie o QR de novo nessa hora.</p>
    {% elif reserva.uso == 'USOU' %}
-   <p class="porta-feito" role="status"><span aria-hidden="true">✓</span> Uso confirmado{% if reserva.uso_em %} às {{ reserva.uso_em|time:"H:i" }}{% endif %}</p>
+   <p class="porta-feito" role="status"><span aria-hidden="true">✓</span> Check-in feito{% if reserva.uso_em %} às {{ reserva.uso_em|time:"H:i" }}{% endif %}</p>
    {% else %}
    <form method="post" action="{% url 'marcar_uso' reserva.pk %}" class="porta-form">
       {% csrf_token %}
       <input type="hidden" name="voltar" value="{{ request.path }}">
-      <button type="submit" name="uso" value="USOU" class="botao botao-primario porta-botao">Estou aqui (Usei)</button>
-      {% if reserva.uso == 'NAO_USOU' %}<p class="texto-suave">Esta aula estava marcada como "Não usei". O toque troca para "Usei".</p>{% endif %}
+      <button type="submit" name="uso" value="USOU" class="botao botao-primario porta-botao">Fazer check-in</button>
+      {% if reserva.uso == 'NAO_USOU' %}<p class="texto-suave">Esta aula estava marcada como "Não utilizado". O toque faz o check-in.</p>{% endif %}
    </form>
    {% endif %}
 

@@ -55,7 +55,7 @@ def historico_agendamentos(request):
     filtros['ate'] = fim.isoformat() if fim else ''
 
     # Usei / Não usei
-    USOS = [('pendente', 'Sem resposta'), (Agendamento.USOU, 'Usei'), (Agendamento.NAO_USOU, 'Não usei')]
+    USOS = [('pendente', 'Sem resposta'), (Agendamento.USOU, 'Check-in feito'), (Agendamento.NAO_USOU, 'Não utilizado')]
     uso = request.GET.get('uso', '')
     filtros['uso'] = uso if uso in dict(USOS) else ''
     if filtros['uso']:
@@ -104,7 +104,7 @@ def _sem(request, *chaves):
 def _atalhos_de_uso(request, uso):
     """Filtros rápidos de uso: "Sem resposta" e "Não usei" (clicar de novo desliga)"""
     atalhos = []
-    for valor, rotulo in (('pendente', 'Sem resposta'), (Agendamento.NAO_USOU, 'Não usei')):
+    for valor, rotulo in (('pendente', 'Sem resposta'), (Agendamento.NAO_USOU, 'Não utilizado')):
         ativo = uso == valor
         parametros = request.GET.copy()
         parametros.pop('page', None)
@@ -137,7 +137,7 @@ def _filtros_ligados(request, filtros, inicio, fim, professores):
         if nome:
             ligados.append((f'Segmento: {nome}', ('segmento_filtro',)))
     if filtros['uso']:
-        rotulo = {'pendente': 'Sem resposta', Agendamento.USOU: 'Usei', Agendamento.NAO_USOU: 'Não usei'}[filtros['uso']]
+        rotulo = {'pendente': 'Sem resposta', Agendamento.USOU: 'Check-in feito', Agendamento.NAO_USOU: 'Não utilizado'}[filtros['uso']]
         ligados.append((f'Uso: {rotulo}', ('uso',)))
     if filtros['professor']:
         pessoa = next(p for p in professores if str(p.pk) == filtros['professor'])

@@ -37,7 +37,7 @@ class ReservasPassadasTest(BaseTestCase):
         self.assertEqual(self.passada.uso_por, self.coordenador)
         self.assertIsNotNone(self.passada.uso_em)
         self.assertTrue(HistoricoReserva.objects.filter(agendamento=self.passada, acao=HistoricoReserva.ALTERADA,
-                                                        detalhes__contains='Não usei').exists())
+                                                        detalhes__contains='Não utilizado').exists())
         self.assertFalse(HistoricoReserva.objects.filter(numero_reserva=self.passada.pk, acao=HistoricoReserva.EXCLUIDA).exists())
         self.assertContains(resposta, 'ficou registrada como')
         self.assertNotContains(resposta, 'Desfazer')

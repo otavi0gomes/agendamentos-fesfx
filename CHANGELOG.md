@@ -17,6 +17,12 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.86.3-alfa] - 2026-12-01
+
+### Alterado
+- **"Fazer check-in" e "Não utilizado"** no lugar de "Usei" e "Não usei", em todas as telas: botões de uso, card "Confirme o uso" ("Fazer check-in em todas"), QR da porta ("Fazer check-in", "Check-in feito às…"), mensagens, Agenda clássica e legenda da Semana ("Não utilizado"), Histórico (filtros e atalho) e Relatórios ("Com check-in", "Não utilizadas por professor"). Os valores no banco não mudam (`USOU` / `NAO_USOU`).
+- **Migração 0039** (`rotulos_check_in`): só os rótulos do campo `uso` e o texto de ajuda da configuração; nenhum dado muda.
+
 ## [0.86.2-alfa] - 2026-12-01
 
 ### Alterado

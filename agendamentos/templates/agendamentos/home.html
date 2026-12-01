@@ -69,12 +69,12 @@
 {% include 'agendamentos/partials/card_hoje.html' with card=card_hoje %}
 
 {% if confirmar_uso %}
-{# Usei / Não usei: as aulas recentes da pessoa ainda sem resposta #}
+{# Check-in / Não utilizado: as aulas recentes da pessoa ainda sem resposta #}
 <section class="cartao mt confirmar-uso" aria-labelledby="titulo-confirmar-uso">
    <div class="cartao-titulo">
       <div>
          <h2 id="titulo-confirmar-uso">Confirme o uso</h2>
-         <p class="texto-suave">Você usou o ambiente nestas aulas? Ajuda a coordenação a ver o uso de verdade.</p>
+         <p class="texto-suave">Faça o check-in das aulas que aconteceram ou marque como não utilizado. Ajuda a coordenação a ver o uso de verdade.</p>
       </div>
       {% if mais_confirmar_uso %}<a class="botao botao-pequeno" href="{% url 'historico' %}?uso=pendente&todos=0">Ver todas</a>{% endif %}
    </div>

@@ -7,6 +7,15 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-12-01-check-in',
+        'titulo': 'Check-in no lugar de "Usei"',
+        'data': '01/12/2026',
+        'itens': [
+            ('todos', 'Depois da aula, os botões agora são "Fazer check-in" e "Não utilizado" (antes "Usei" e "Não usei"). Na porta do ambiente, o QR também traz "Fazer check-in".'),
+            ('coordenacao', 'Nos Relatórios e no Histórico: "Com check-in" e "Não utilizadas". Na Agenda clássica, o bloco vermelho diz "Não utilizado".'),
+        ],
+    },
+    {
         'id': '2026-12-01-acessibilidade',
         'titulo': 'Botão de acessibilidade',
         'data': '01/12/2026',
@@ -344,6 +353,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.86.3-alfa', '01/12/2026', 'Textos: "Fazer check-in" e "Não utilizado" no lugar de "Usei" e "Não usei".'),
     ('0.86.2-alfa', '01/12/2026', 'Configurações: sem o parágrafo de explicação acima das regras.'),
     ('0.86.1-alfa', '01/12/2026', 'Agenda: arrastar uma reserva volta a funcionar (confirmação numa janela do sistema).'),
     ('0.86.0-alfa', '01/12/2026', 'Aparência num botão de acessibilidade no canto inferior direito.'),

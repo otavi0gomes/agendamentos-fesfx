@@ -64,8 +64,8 @@ def marcar_uso(request, pk):
     agendamento.uso_em = timezone.now() if valor else None
     agendamento.uso_por = request.user if valor else None
     agendamento.save(update_fields=['uso', 'uso_em', 'uso_por', 'atualizado_em'])
-    texto = {'': 'Resposta apagada.', Agendamento.USOU: 'Anotado: você usou.',
-             Agendamento.NAO_USOU: 'Anotado: não foi usado.'}[valor]
+    texto = {'': 'Resposta apagada.', Agendamento.USOU: 'Check-in feito.',
+             Agendamento.NAO_USOU: 'Anotado: não utilizado.'}[valor]
     if requisicao_ajax(request):
         return JsonResponse({'ok': True, 'uso': valor, 'mensagem': texto})
     messages.success(request, texto)
@@ -83,7 +83,7 @@ def confirmar_uso(request):
         total = pendentes_obrigatorios(request.user).update(uso=Agendamento.USOU, uso_em=timezone.now(),
                                                              uso_por=request.user)
         request.session.pop(CHAVE, None)
-        messages.success(request, 'Anotado: ' + (f'{total} aulas marcadas como usadas.' if total != 1
+        messages.success(request, (f'Check-in feito em {total} aulas.' if total != 1
                                                   else '1 aula marcada como usada.'))
     return redirect(seguir)
 

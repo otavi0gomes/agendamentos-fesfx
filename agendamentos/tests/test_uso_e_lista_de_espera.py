@@ -56,7 +56,7 @@ class UsoTests(BaseTestCase):
         self.entrar(self.professor)
         pendentes = self.client.get(reverse('historico'), {'uso': 'pendente'})
         self.assertEqual([a.pk for a in pendentes.context['agendamentos']], [self.passada.pk])
-        self.assertContains(pendentes, 'Usei')
+        self.assertContains(pendentes, 'Fazer check-in')
         relatorio = self.client.get(reverse('relatorios'))
         self.assertEqual(relatorio.context['uso'], {'usadas': 1, 'nao_usadas': 0, 'sem_resposta': 1, 'taxa': 100})
 
@@ -145,7 +145,7 @@ class ConfirmarUsoNoLoginTests(BaseTestCase):
         pagina = self.client.get(reverse('historico'))
         self.assertEqual(pagina.status_code, 200)
         self.assertContains(pagina, 'data-obrigatorio')
-        self.assertContains(pagina, 'Marcar todas como Usei')
+        self.assertContains(pagina, 'Fazer check-in em todas')
         self.assertEqual(len(pagina.context['uso_obrigatorio']), 2)
         # Responder uma não basta; respondendo a outra (pelo card, sem recarregar), o card some
         resposta = self.client.post(reverse('marcar_uso', args=[self.passada.pk]), {'uso': 'USOU'},

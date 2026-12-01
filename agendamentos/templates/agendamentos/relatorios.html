@@ -43,12 +43,12 @@
 <section class="cartao mt" aria-labelledby="titulo-uso">
    <div class="cartao-titulo">
       <h2 id="titulo-uso">Uso de verdade</h2>
-      <span class="texto-suave">o que os professores responderam em "Usei / Não usei"</span>
+      <span class="texto-suave">o que os professores responderam em "Fazer check-in / Não utilizado"</span>
    </div>
    <div class="grade grade-4">
-      <div class="indicador"><span class="indicador-rotulo">Taxa de uso</span><span class="indicador-valor">{% if uso.taxa is not None %}{{ uso.taxa }}%{% else %}—{% endif %}</span><span class="indicador-detalhe">usadas ÷ respondidas</span></div>
-      <div class="indicador"><span class="indicador-rotulo">Usadas</span><span class="indicador-valor">{{ uso.usadas }}</span><span class="indicador-detalhe">marcaram "Usei"</span></div>
-      <div class="indicador"><span class="indicador-rotulo">Não usadas</span><span class="indicador-valor">{{ uso.nao_usadas }}</span><span class="indicador-detalhe">marcaram "Não usei"</span></div>
+      <div class="indicador"><span class="indicador-rotulo">Taxa de uso</span><span class="indicador-valor">{% if uso.taxa is not None %}{{ uso.taxa }}%{% else %}—{% endif %}</span><span class="indicador-detalhe">com check-in ÷ respondidas</span></div>
+      <div class="indicador"><span class="indicador-rotulo">Com check-in</span><span class="indicador-valor">{{ uso.usadas }}</span><span class="indicador-detalhe">fizeram o check-in</span></div>
+      <div class="indicador"><span class="indicador-rotulo">Não utilizadas</span><span class="indicador-valor">{{ uso.nao_usadas }}</span><span class="indicador-detalhe">marcaram "Não utilizado"</span></div>
       <div class="indicador"><span class="indicador-rotulo">Sem resposta</span><span class="indicador-valor">{{ uso.sem_resposta }}</span><span class="indicador-detalhe"><a href="{% url 'historico' %}?uso=pendente">ver no Histórico</a></span></div>
    </div>
 </section>
@@ -57,13 +57,13 @@
 {# Coordenação e administrador: quem reserva e não usa (aulas que já terminaram, no filtro escolhido) #}
 <section class="cartao mt" aria-labelledby="titulo-nao-usadas">
    <div class="cartao-titulo">
-      <h2 id="titulo-nao-usadas">Não usadas por professor</h2>
-      <span class="texto-suave">aulas que já terminaram, mais não usadas primeiro</span>
+      <h2 id="titulo-nao-usadas">Não utilizadas por professor</h2>
+      <span class="texto-suave">aulas que já terminaram, mais não utilizadas primeiro</span>
    </div>
    <div class="tabela-rolagem">
       <table class="tabela tabela-nao-usadas" data-ordenavel>
          <thead>
-            <tr><th scope="col">Professor</th><th scope="col">Aulas</th><th scope="col">Usadas</th><th scope="col">Não usadas</th><th scope="col">Sem resposta</th><th scope="col">% não usadas</th></tr>
+            <tr><th scope="col">Professor</th><th scope="col">Aulas</th><th scope="col">Com check-in</th><th scope="col">Não utilizadas</th><th scope="col">Sem resposta</th><th scope="col">% não utilizadas</th></tr>
          </thead>
          <tbody>
             {% for linha in nao_usadas_por_professor %}
@@ -79,7 +79,7 @@
          </tbody>
       </table>
    </div>
-   <p class="campo-ajuda mt">"% não usadas" conta só as aulas respondidas. Para ver as aulas de um professor, use o Histórico com o filtro de professor e "Uso".</p>
+   <p class="campo-ajuda mt">"% não utilizadas" conta só as aulas respondidas. Para ver as aulas de um professor, use o Histórico com o filtro de professor e "Uso".</p>
 </section>
 {% endif %}
 

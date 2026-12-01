@@ -70,13 +70,13 @@ class NaoUsadasPorProfessorTests(BaseTestCase):
         linhas = resposta.context['nao_usadas_por_professor']
         self.assertEqual([(l['professor'], l['total'], l['nao_usadas'], l['taxa_nao_usadas']) for l in linhas],
                          [('Bruno', 3, 2, 67), ('Ana', 1, 0, 0)])
-        self.assertContains(resposta, 'Não usadas por professor')
+        self.assertContains(resposta, 'Não utilizadas por professor')
 
     def test_professor_nao_ve_a_tabela(self):
         self.entrar(self.professor)
         resposta = self.client.get(reverse('relatorios'))
         self.assertIsNone(resposta.context['nao_usadas_por_professor'])
-        self.assertNotContains(resposta, 'Não usadas por professor')
+        self.assertNotContains(resposta, 'Não utilizadas por professor')
 
 
 class QrDaPortaTests(BaseTestCase):

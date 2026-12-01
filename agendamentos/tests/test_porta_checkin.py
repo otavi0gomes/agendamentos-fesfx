@@ -30,7 +30,7 @@ class CheckNaPortaTests(BaseTestCase):
         resposta = self.porta(time(7, 10))
         self.assertEqual(resposta.status_code, 200)
         self.assertContains(resposta, 'Sua aula agora')
-        self.assertContains(resposta, 'Estou aqui (Usei)')
+        self.assertContains(resposta, 'Fazer check-in')
         self.assertContains(resposta, reverse('marcar_uso', args=[reserva.pk]))
         # Abrir a página não marca nada sozinho
         reserva.refresh_from_db()
@@ -46,21 +46,21 @@ class CheckNaPortaTests(BaseTestCase):
             pagina = self.client.get(porta)
         reserva.refresh_from_db()
         self.assertEqual(reserva.uso, Agendamento.USOU)
-        self.assertContains(pagina, 'Uso confirmado')
-        self.assertNotContains(pagina, 'Estou aqui (Usei)')
+        self.assertContains(pagina, 'Check-in feito')
+        self.assertNotContains(pagina, 'Fazer check-in')
 
     def test_nao_usei_pode_virar_usei_pela_porta(self):
         self.reserva_das_7(uso=Agendamento.NAO_USOU)
         resposta = self.porta(time(7, 30))
-        self.assertContains(resposta, 'Estou aqui (Usei)')
-        self.assertContains(resposta, 'troca para')
+        self.assertContains(resposta, 'Fazer check-in')
+        self.assertContains(resposta, 'faz o check-in')
 
     def test_ate_15_minutos_antes_mostra_a_aula_sem_o_check(self):
         self.reserva_das_7()
         resposta = self.porta(time(6, 50))
         self.assertContains(resposta, 'Sua aula daqui a pouco')
         self.assertContains(resposta, 'O check abre quando a aula começar')
-        self.assertNotContains(resposta, 'Estou aqui (Usei)')
+        self.assertNotContains(resposta, 'Fazer check-in')
 
     def test_fora_do_horario_vai_para_a_agenda(self):
         self.reserva_das_7()

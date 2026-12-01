@@ -208,7 +208,7 @@ def _salvar_edicao(salvo):
     return None
 
 
-DETALHE_NAO_USOU = 'Cancelada depois da aula: registrada como "Não usei"'
+DETALHE_NAO_USOU = 'Cancelada depois da aula: registrada como "Não utilizado"'
 
 
 def _cancelar(request, reservas, detalhes=''):
@@ -235,8 +235,8 @@ def _mensagem_do_cancelamento(passadas, excluidas, sufixo=''):
         partes.append(f'{plural(len(excluidas), "horário cancelado", "horários cancelados")}{sufixo}.'
                       if len(excluidas) > 1 or sufixo else 'Horário cancelado.')
     if passadas:
-        partes.append('A aula já tinha terminado: ficou registrada como "Não usei".' if len(passadas) == 1 else
-                      f'{len(passadas)} aulas já tinham terminado: ficaram registradas como "Não usei".')
+        partes.append('A aula já tinha terminado: ficou registrada como "Não utilizado".' if len(passadas) == 1 else
+                      f'{len(passadas)} aulas já tinham terminado: ficaram registradas como "Não utilizado".')
     return ' '.join(partes)
 
 

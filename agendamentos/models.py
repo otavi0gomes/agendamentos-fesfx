@@ -200,7 +200,7 @@ class Configuracao(models.Model):
     )
     confirmar_uso_no_login = models.BooleanField(
         'pedir a confirmação de uso ao entrar', default=True,
-        help_text='Quem tem aulas dos últimos 14 dias sem "Usei/Não usei" vê o card "Confirme o uso" ao entrar '
+        help_text='Quem tem aulas dos últimos 14 dias sem check-in nem "Não utilizado" vê o card "Confirme o uso" ao entrar '
                   'e só segue depois de responder.',
     )
     prazo_lista_espera = models.PositiveSmallIntegerField(
@@ -370,7 +370,7 @@ class Agendamento(models.Model):
     # Usei / Não usei: o professor confirma depois da aula
     USOU = 'USOU'
     NAO_USOU = 'NAO_USOU'
-    USO_CHOICES = [(USOU, 'Usei'), (NAO_USOU, 'Não usei')]
+    USO_CHOICES = [(USOU, 'Check-in feito'), (NAO_USOU, 'Não utilizado')]
     uso = models.CharField('uso', max_length=10, choices=USO_CHOICES, blank=True, default='')
     uso_em = models.DateTimeField(null=True, blank=True)
     uso_por = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')

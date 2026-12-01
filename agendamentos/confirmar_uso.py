@@ -63,7 +63,7 @@ class ConfirmarUsoMiddleware:
             request.uso_obrigatorio = pendentes  # o base_app.html mostra o card por cima da página
             return None
         # Outro envio (reservar, excluir...) espera as respostas
-        texto = 'Antes de continuar, responda se usou o ambiente nas aulas do card "Confirme o uso".'
+        texto = 'Antes de continuar, faça o check-in (ou marque "Não utilizado") nas aulas do card "Confirme o uso".'
         if requisicao_ajax(request):
             return JsonResponse({'erro': texto}, status=409)
         messages.warning(request, texto)

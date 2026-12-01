@@ -70,10 +70,10 @@ class HistoricoFiltroRefinadoTests(BaseTestCase):
 
     def test_atalhos_de_uso(self):
         resposta = self.get()
-        nao_usei = next(a for a in resposta.context['atalhos'] if a['rotulo'] == 'Não usei')
+        nao_usei = next(a for a in resposta.context['atalhos'] if a['rotulo'] == 'Não utilizado')
         resposta = self.client.get(reverse('historico') + nao_usei['url'])
         self.assertEqual(list(resposta.context['agendamentos']), [self.recente])
-        ligado = next(a for a in resposta.context['atalhos'] if a['rotulo'] == 'Não usei')
+        ligado = next(a for a in resposta.context['atalhos'] if a['rotulo'] == 'Não utilizado')
         self.assertTrue(ligado['ativo'])
         self.assertNotIn('uso=', ligado['url'])  # clicar de novo desliga
 

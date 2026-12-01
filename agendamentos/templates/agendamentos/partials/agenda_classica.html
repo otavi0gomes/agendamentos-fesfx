@@ -15,10 +15,10 @@
                {% with a=celula.agendamento %}
                {% if pode_ver_todos or a.usuario_id == user.id %}
                   {% if not linha.encerrado and pode_ver_todos or not linha.encerrado and a.usuario_id == user.id %}
-                  <a class="classica-status" href="{% url 'editar_agendamento' a.pk %}?voltar={{ request.get_full_path|urlencode }}" title="Alterar esta reserva">{% if a.uso == 'NAO_USOU' %}Não usou{% else %}Ocupado{% endif %}{% if a.usuario_id == user.id %} · você{% endif %}</a>
+                  <a class="classica-status" href="{% url 'editar_agendamento' a.pk %}?voltar={{ request.get_full_path|urlencode }}" title="Alterar esta reserva">{% if a.uso == 'NAO_USOU' %}Não utilizado{% else %}Ocupado{% endif %}{% if a.usuario_id == user.id %} · você{% endif %}</a>
                   {% else %}
-                  {# Depois da aula: "Não usou" (vermelho) ou, se usou, "Encerrado" (apagado); sem resposta, "Ocupado" #}
-                  <div class="classica-status"{% if a.uso and a.uso_em %} title="Marcada como {{ a.get_uso_display }} em {{ a.uso_em|date:'d/m H:i' }}"{% endif %}>{% if a.uso == 'NAO_USOU' %}Não usou{% elif a.uso == 'USOU' and a.ja_passou %}Encerrado{% else %}Ocupado{% endif %}{% if a.usuario_id == user.id %} · você{% endif %}</div>
+                  {# Depois da aula: "Não utilizado" (vermelho) ou, com check-in, "Encerrado" (apagado); sem resposta, "Ocupado" #}
+                  <div class="classica-status"{% if a.uso and a.uso_em %} title="Marcada como {{ a.get_uso_display }} em {{ a.uso_em|date:'d/m H:i' }}"{% endif %}>{% if a.uso == 'NAO_USOU' %}Não utilizado{% elif a.uso == 'USOU' and a.ja_passou %}Encerrado{% else %}Ocupado{% endif %}{% if a.usuario_id == user.id %} · você{% endif %}</div>
                   {% endif %}
                   <dl>
                      <dt>Prof.</dt><dd>{{ a.professor }}</dd>

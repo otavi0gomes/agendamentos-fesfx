@@ -150,20 +150,20 @@ class NaoUsouNaClassicaTests(BaseTestCase):
         self.criar_agendamento(data=self.daqui_5, ambiente=self.lab, horario=self.manha_1, uso=Agendamento.NAO_USOU)
         resposta = self.classica(self.coordenador)
         self.assertContains(resposta, 'classica-nao-usou')
-        self.assertContains(resposta, 'Não usou')
+        self.assertContains(resposta, 'Não utilizado')
 
     def test_dono_ve_o_proprio_nao_usou(self):
         self.criar_agendamento(data=self.daqui_5, ambiente=self.lab, horario=self.manha_1, uso=Agendamento.NAO_USOU)
         resposta = self.classica(self.professor)
         self.assertContains(resposta, 'classica-nao-usou')
-        self.assertContains(resposta, 'Não usou · você')
+        self.assertContains(resposta, 'Não utilizado · você')
 
     def test_professor_nao_ve_o_nao_usou_do_colega(self):
         self.criar_agendamento(data=self.daqui_5, ambiente=self.lab, horario=self.manha_1, uso=Agendamento.NAO_USOU,
                                usuario=self.outro_professor)
         resposta = self.classica(self.professor)
         self.assertNotContains(resposta, 'classica-nao-usou')
-        self.assertNotContains(resposta, 'Não usou')
+        self.assertNotContains(resposta, 'Não utilizado')
 
     def test_usei_continua_ocupado(self):
         self.criar_agendamento(data=self.daqui_5, ambiente=self.lab, horario=self.manha_1, uso=Agendamento.USOU)

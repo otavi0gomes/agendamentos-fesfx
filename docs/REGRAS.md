@@ -269,6 +269,8 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 
 ### Usei / Não usei
 
+0. **Nas telas, os botões se chamam "Fazer check-in" e "Não utilizado"** (decidido em 01/12/2026). Respondida, a aula mostra "Check-in feito" ou "Não utilizado"; na Agenda clássica, o bloco vermelho diz "Não utilizado". Aqui e no código continua "Usei / Não usei" (USOU / NAO_USOU).
+
 1. Depois que a aula começa, o dono da reserva pode marcar **Usei** ou **Não usei**. A coordenação e o administrador podem marcar por qualquer professor.
 2. Na página Início aparece o card **Confirme o uso** com as aulas dos últimos 14 dias ainda sem resposta (até 5); o Histórico mostra a coluna **Uso** e o filtro "Sem resposta".
 3. Dá para trocar a resposta depois. Marcar não muda nada na reserva: serve para saber o uso de verdade.
