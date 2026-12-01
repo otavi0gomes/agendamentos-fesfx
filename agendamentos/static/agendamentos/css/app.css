@@ -1904,16 +1904,16 @@ kbd {
 .contagem-aula.contagem-agora { color: #fff; background: var(--cor-perigo); }
 /* Início: "Sua aula agora", só durante uma aula da pessoa */
 .aula-agora { border: 2px solid var(--cor-primaria); background: var(--cor-primaria-suave); margin-bottom: 1rem; display: grid; gap: .75rem; }
-.aula-agora-linha { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
-.aula-agora-linha + .aula-agora-linha { padding-top: .75rem; border-top: 1px solid var(--borda); }
+.aula-agora-topo { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
 .aula-agora-selo { flex: none; padding: .15rem .6rem; border-radius: 999px; font-size: .75rem; font-weight: 700; letter-spacing: .04em;
    text-transform: uppercase; color: #fff; background: var(--cor-perigo); animation: selo-agora 2.4s ease-in-out infinite; }
 @keyframes selo-agora { 0%, 100% { opacity: 1; } 50% { opacity: .65; } }
 @media (prefers-reduced-motion: reduce) { .aula-agora-selo { animation: none; } }
-.aula-agora-texto { flex: 1 1 16rem; display: grid; gap: .1rem; min-width: 0; }
-.aula-agora-titulo { font-size: 1.1rem; color: var(--texto); }
-.aula-agora-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
-.aula-agora-acoes form { margin: 0; }
+.aula-agora-titulo { margin: 0; font-size: 1.1rem; color: var(--texto); }
+.aula-agora-agenda { margin-left: auto; }
+.aula-agora-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: .1rem; }
+.aula-agora-lista li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .75rem; padding: .45rem 0; border-top: 1px solid var(--borda); }
+.aula-agora-lista li strong { min-width: 12rem; }
 
 /* ---------- Sem conexão ---------- */
 .faixa-sem-conexao {

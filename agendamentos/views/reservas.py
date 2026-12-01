@@ -216,14 +216,17 @@ PROXIMAS_NO_INICIO = 5
 
 
 def _aulas_agora(usuario):
-    """As reservas da própria pessoa cuja aula está acontecendo agora, com os minutos que faltam"""
-    if not pode_agendar(usuario):
+    """Aviso do Início: as aulas acontecendo agora, com os minutos que faltam.
+    A coordenação e o administrador (que cuidam dos espaços) veem todas; o professor, só as dele."""
+    ve_todas = pode_ver_todos(usuario)
+    if not (ve_todas or pode_agendar(usuario)):
         return []
     agora = timezone.localtime()
-    aulas = list(Agendamento.objects.com_relacionados()
-                 .filter(usuario=usuario, data=agora.date(),
-                         horario__inicio__lte=agora.time(), horario__fim__gt=agora.time())
-                 .order_by('horario__inicio', 'ambiente__nome'))
+    aulas = (Agendamento.objects.com_relacionados()
+             .filter(data=agora.date(), horario__inicio__lte=agora.time(), horario__fim__gt=agora.time()))
+    if not ve_todas:
+        aulas = aulas.filter(usuario=usuario)
+    aulas = list(aulas.order_by('horario__inicio', 'ambiente__nome'))
     for aula in aulas:
         aula.faltam_minutos = max(1, int((aula.fim - agora).total_seconds() // 60))
     return aulas
@@ -259,7 +262,7 @@ def home_agendamento(request):
         'ofertas': lista_espera.abertas_de(request.user),
         # Usei / Não usei: as aulas recentes da pessoa ainda sem resposta
         **_confirmar_uso(request.user),
-        # Destaque no topo: as aulas da pessoa que estão acontecendo agora
+        # Aviso no topo: as aulas acontecendo agora (todas, para quem cuida dos espaços)
         'aulas_agora': _aulas_agora(request.user),
     }
     # Título da aba: "(2) Início" quando há algo esperando a pessoa (horário guardado, uso)

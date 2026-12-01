@@ -1,12 +1,13 @@
-"""Início: destaque "Sua aula agora" só durante uma aula da própria pessoa"""
+"""Início: aviso das aulas acontecendo agora (todas para a coordenação; as próprias para o professor)"""
 from datetime import datetime, time
 from unittest import mock
 
 from django.urls import reverse
 from django.utils import timezone
 
-from ..models import Agendamento
 from .base import BaseTestCase
+
+AVISO = 'class="cartao aula-agora"'
 
 
 class AulaAgoraNoInicioTests(BaseTestCase):
@@ -16,26 +17,30 @@ class AulaAgoraNoInicioTests(BaseTestCase):
         with mock.patch('django.utils.timezone.now', return_value=momento):
             return self.client.get(reverse('home'))
 
-    def test_durante_a_aula_aparece_o_destaque(self):
-        reserva = self.criar_agendamento(data=self.hoje, horario=self.manha_1, aula='Robótica')
+    def test_professor_ve_a_propria_aula_sem_botao_de_uso(self):
+        self.criar_agendamento(data=self.hoje, horario=self.manha_1, aula='Robótica')
         resposta = self.inicio(time(7, 20))
-        self.assertContains(resposta, 'class="cartao aula-agora"')
-        self.assertContains(resposta, 'Sua aula agora · 07:00–07:50')
-        self.assertContains(resposta, 'Termina em 30 min')
-        self.assertContains(resposta, reverse('marcar_uso', args=[reserva.pk]))
+        self.assertContains(resposta, AVISO)
+        self.assertContains(resposta, 'Sua aula agora')
+        self.assertContains(resposta, 'termina em 30 min')
+        aviso = resposta.content.decode().split(AVISO, 1)[1].split('</section>', 1)[0]
+        self.assertNotIn('/uso/', aviso)  # só aviso: sem botão de uso
+        self.assertNotIn('Estou aqui', aviso)
 
-    def test_com_uso_confirmado_mostra_a_etiqueta(self):
-        self.criar_agendamento(data=self.hoje, horario=self.manha_1, uso=Agendamento.USOU)
-        resposta = self.inicio(time(7, 20))
-        self.assertContains(resposta, 'Uso confirmado')
-        self.assertNotContains(resposta, 'Estou aqui (Usei)')
+    def test_coordenacao_ve_todas_as_aulas_de_agora(self):
+        self.criar_agendamento(data=self.hoje, horario=self.manha_1, ambiente=self.lab, aula='Robótica')
+        self.criar_agendamento(data=self.hoje, horario=self.manha_1, ambiente=self.sala, aula='Física',
+                               usuario=self.outro_professor, professor='Bruno')
+        resposta = self.inicio(time(7, 20), self.coordenador)
+        self.assertContains(resposta, '2 aulas acontecendo agora')
+        self.assertContains(resposta, 'Robótica')
+        self.assertContains(resposta, 'Física · Bruno')
 
-    def test_fora_da_aula_o_inicio_fica_normal(self):
-        self.criar_agendamento(data=self.hoje, horario=self.manha_1)
-        self.assertNotContains(self.inicio(time(6, 50)), 'class="cartao aula-agora"')  # antes de começar
-        self.assertNotContains(self.inicio(time(7, 50)), 'class="cartao aula-agora"')  # acabou às 07:50
-
-    def test_aula_de_outra_pessoa_nao_aparece(self):
+    def test_professor_nao_ve_a_aula_do_colega(self):
         self.criar_agendamento(data=self.hoje, horario=self.manha_1, usuario=self.outro_professor)
-        self.assertNotContains(self.inicio(time(7, 20)), 'class="cartao aula-agora"')
-        self.assertNotContains(self.inicio(time(7, 20), self.admin), 'class="cartao aula-agora"')
+        self.assertNotContains(self.inicio(time(7, 20)), AVISO)
+
+    def test_sem_aula_agora_o_inicio_fica_normal(self):
+        self.criar_agendamento(data=self.hoje, horario=self.manha_1)
+        self.assertNotContains(self.inicio(time(6, 50), self.coordenador), AVISO)  # antes de começar
+        self.assertNotContains(self.inicio(time(7, 50), self.coordenador), AVISO)  # acabou às 07:50

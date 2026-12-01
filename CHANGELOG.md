@@ -17,6 +17,14 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.85.1-alfa] - 2026-12-01
+
+### Alterado
+- **Aviso "Aula agora" do Início** é só aviso: saiu o botão "Estou aqui (Usei)".
+  - A coordenação e o administrador (quem cuida dos laboratórios e espaços) veem todas as aulas acontecendo agora, uma linha por ambiente, com horário, turma, aula, professor e quanto falta para terminar.
+  - O professor continua vendo só as próprias ("Sua aula agora").
+  - Um único "Ver na Agenda" fica no topo do aviso.
+
 ## [0.85.0-alfa] - 2026-12-01
 
 ### Adicionado

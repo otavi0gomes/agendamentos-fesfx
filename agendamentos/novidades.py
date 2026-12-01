@@ -11,7 +11,8 @@ NOVIDADES = [
         'titulo': 'Sua aula agora, no topo do Início',
         'data': '01/12/2026',
         'itens': [
-            ('todos', 'Durante uma aula sua, o Início abre com um destaque: horário, ambiente, turma, quanto falta para terminar e o botão "Estou aqui (Usei)". Fora do horário de aula, o Início fica como sempre.'),
+            ('todos', 'Durante uma aula sua, o Início abre com um aviso no topo: horário, ambiente, turma e quanto falta para terminar. Fora do horário de aula, o Início fica como sempre.'),
+            ('coordenacao', 'Para a coordenação, o aviso do Início mostra todas as aulas acontecendo agora nos espaços, com professor e turma.'),
             ('todos', 'O card "Confirme o uso" agora aparece no meio da tela.'),
         ],
     },
@@ -335,6 +336,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.85.1-alfa', '01/12/2026', 'Início: o aviso das aulas de agora é só aviso; a coordenação vê todas.'),
     ('0.85.0-alfa', '01/12/2026', 'Início: destaque "Sua aula agora" durante uma aula da pessoa.'),
     ('0.84.1-alfa', '01/12/2026', 'O card "Confirme o uso" aparece no meio da tela.'),
     ('0.84.0-alfa', '30/11/2026', 'Agenda: linha "agora" durante toda a aula e "Livre · já começou" em verde com pulsação.'),

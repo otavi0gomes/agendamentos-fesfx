@@ -14,31 +14,22 @@
 </div>
 
 {% if aulas_agora %}
-{# Durante uma aula da pessoa: destaque no topo. Fora dela, o Início fica como sempre. #}
+{# Aviso: aula acontecendo agora (todas, para a coordenação e o administrador; as próprias, para o professor). Sem aula, nada aparece. #}
 <section class="cartao aula-agora" aria-labelledby="titulo-aula-agora">
-   <h2 id="titulo-aula-agora" class="sr-only">Sua aula agora</h2>
-   {% for a in aulas_agora %}
-   <div class="aula-agora-linha">
+   <div class="aula-agora-topo">
       <span class="aula-agora-selo">Agora</span>
-      <div class="aula-agora-texto">
-         <strong class="aula-agora-titulo">Sua aula agora · {{ a.horario.inicio|time:"H:i" }}–{{ a.horario.fim|time:"H:i" }}</strong>
-         <span>{{ a.ambiente.nome }} · Turma {{ a.turma }} · {{ a.aula }}</span>
-         <span class="texto-suave">Termina em {{ a.faltam_minutos }} min</span>
-      </div>
-      <div class="aula-agora-acoes">
-         {% if a.uso == 'USOU' %}
-         <span class="etiqueta etiqueta-uso-USOU">Uso confirmado</span>
-         {% else %}
-         <form method="post" action="{% url 'marcar_uso' a.pk %}">
-            {% csrf_token %}
-            <input type="hidden" name="voltar" value="{{ request.get_full_path }}">
-            <button type="submit" name="uso" value="USOU" class="botao botao-primario">Estou aqui (Usei)</button>
-         </form>
-         {% endif %}
-         <a class="botao" href="{% url 'disponibilidade' %}?data={{ a.data|date:'Y-m-d' }}&amp;ambiente={{ a.ambiente_id }}">Ver na Agenda</a>
-      </div>
+      <h2 id="titulo-aula-agora" class="aula-agora-titulo">{% if pode_ver_todos %}{% if aulas_agora|length == 1 %}Aula acontecendo agora{% else %}{{ aulas_agora|length }} aulas acontecendo agora{% endif %}{% else %}Sua aula agora{% endif %}</h2>
+      <a class="botao botao-pequeno aula-agora-agenda" href="{% url 'disponibilidade' %}">Ver na Agenda</a>
    </div>
-   {% endfor %}
+   <ul class="aula-agora-lista">
+      {% for a in aulas_agora %}
+      <li>
+         <strong>{{ a.ambiente.nome }}</strong>
+         <span>{{ a.horario.inicio|time:"H:i" }}–{{ a.horario.fim|time:"H:i" }} · Turma {{ a.turma }} · {{ a.aula }}{% if pode_ver_todos %} · {{ a.professor }}{% endif %}</span>
+         <span class="texto-suave">termina em {{ a.faltam_minutos }} min</span>
+      </li>
+      {% endfor %}
+   </ul>
 </section>
 {% endif %}
 
