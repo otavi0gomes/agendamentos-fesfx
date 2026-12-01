@@ -67,7 +67,6 @@
                <a href="{% url 'lista_turmas' %}" class="item-com-icone{% if nome == 'lista_turmas' or nome == 'nova_turma' or nome == 'editar_turma' or nome == 'lista_segmentos' or nome == 'novo_segmento' or nome == 'editar_segmento' %} ativo{% endif %}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l9-4 9 4-9 4z"/><path d="M7 10v5c0 1.5 2.2 3 5 3s5-1.5 5-3v-5"/><path d="M21 8v5"/></svg>Turmas e segmentos</a>
                <a href="{% url 'configuracoes' %}" class="item-com-icone{% if nome == 'configuracoes' or nome == 'lista_dias_sem_aula' or nome == 'manutencao' or nome == 'historico_alteracoes' or nome == 'lista_ambientes' or nome == 'editar_ambiente' or nome == 'registro_seguranca' %} ativo{% endif %}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Configurações</a>
                {% endif %}
-               {% include 'agendamentos/partials/acessibilidade.html' with sufixo='-menu' %}
                <form method="post" action="{% url 'logout' %}">
                   {% csrf_token %}
                   <button type="submit" class="item-com-icone"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Sair</button>
@@ -102,6 +101,14 @@
 
 <footer class="rodape">Sistema de Agendamentos · FESFX · <a href="{% url 'novidades' %}" class="link-rodape" data-link-novidades data-novidade="{{ novidade_recente }}">Novidades · versão {{ versao }}<span class="ponto-novidade" hidden aria-label="(tem novidade)"></span></a> <button type="button" class="botao-link" data-abrir-modal="modal-atalhos">Atalhos de teclado (?)</button></footer>
 {% include 'agendamentos/partials/barra_inferior.html' %}
+{# Aparência (modo escuro, contraste, compacto, letra): botão de acessibilidade fixo no canto inferior direito (base.js) #}
+<div class="acessibilidade-flutuante" data-acessibilidade-flutuante>
+   <div class="painel-acessibilidade" id="painel-acessibilidade" role="dialog" aria-label="Aparência e acessibilidade" hidden>
+      {% include 'agendamentos/partials/acessibilidade.html' with sufixo='-flutuante' %}
+   </div>
+   <button type="button" class="botao-acessibilidade" data-abrir-acessibilidade aria-expanded="false" aria-controls="painel-acessibilidade"
+           aria-label="Aparência e acessibilidade" title="Aparência e acessibilidade"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="4.5" r="1.8"/><path d="M5 8.5c2.3.7 4.6 1 7 1s4.7-.3 7-1"/><path d="M12 9.5v4.5"/><path d="M12 14l-3 6.5M12 14l3 6.5"/></svg></button>
+</div>
 {% include 'agendamentos/partials/modal_atalhos.html' %}
 {% if uso_obrigatorio %}{% include 'agendamentos/partials/modal_confirmar_uso.html' %}{% endif %}
 {% endblock %}

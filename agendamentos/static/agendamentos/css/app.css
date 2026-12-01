@@ -1647,6 +1647,23 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
 
 /* Botões de acessibilidade no menu do usuário e em Meu perfil */
 .acessibilidade { display: grid; gap: .5rem; padding: .5rem .75rem; border-top: 1px solid var(--borda); }
+/* Botão de acessibilidade fixo no canto inferior direito; abre a Aparência por cima da página */
+.acessibilidade-flutuante { position: fixed; right: 1rem; bottom: 1rem; z-index: 95; display: flex; flex-direction: column; align-items: flex-end; gap: .5rem; }
+.botao-acessibilidade { width: 3rem; height: 3rem; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center;
+   color: #fff; background: var(--cor-primaria); box-shadow: 0 4px 14px rgba(16, 38, 70, .25); transition: transform .15s ease, filter .15s ease; }
+.botao-acessibilidade:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.botao-acessibilidade:focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; }
+.botao-acessibilidade[aria-expanded="true"] { filter: brightness(.92); }
+.painel-acessibilidade { width: 17rem; max-width: calc(100vw - 2rem); background: var(--superficie); border: 1px solid var(--borda);
+   border-radius: var(--raio); box-shadow: var(--sombra); padding: .35rem 0; }
+.painel-acessibilidade[hidden] { display: none; }
+.painel-acessibilidade .acessibilidade { border-top: 0; }
+@media (max-width: 640px) {
+   /* No celular, acima da barra de baixo */
+   body:has(.barra-inferior) .acessibilidade-flutuante { bottom: calc(4.6rem + env(safe-area-inset-bottom)); right: .75rem; }
+   .botao-acessibilidade { width: 2.75rem; height: 2.75rem; }
+}
+@media print { .acessibilidade-flutuante { display: none !important; } }
 .acessibilidade-titulo { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--texto-suave); }
 .acessibilidade-linha { display: flex; align-items: center; justify-content: space-between; gap: .75rem; font-size: .88rem; }
 .acessibilidade-linha > span, .acessibilidade-linha > label { white-space: nowrap; }

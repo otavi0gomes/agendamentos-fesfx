@@ -7,6 +7,14 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-12-01-acessibilidade',
+        'titulo': 'Botão de acessibilidade',
+        'data': '01/12/2026',
+        'itens': [
+            ('todos', 'Modo escuro, alto contraste, modo compacto e tamanho da letra agora ficam no botão redondo do canto inferior direito da tela (antes ficavam no menu com o seu nome).'),
+        ],
+    },
+    {
         'id': '2026-12-01-aula-agora',
         'titulo': 'Sua aula agora, no topo do Início',
         'data': '01/12/2026',
@@ -336,6 +344,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.86.0-alfa', '01/12/2026', 'Aparência num botão de acessibilidade no canto inferior direito.'),
     ('0.85.2-alfa', '01/12/2026', 'Reservas: sugestões da busca logo abaixo da caixa.'),
     ('0.85.1-alfa', '01/12/2026', 'Início: o aviso das aulas de agora é só aviso; a coordenação vê todas.'),
     ('0.85.0-alfa', '01/12/2026', 'Início: destaque "Sua aula agora" durante uma aula da pessoa.'),

@@ -314,6 +314,12 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 3. As que podem vêm marcadas; a pessoa desmarca o que não quer e confirma. Se outra pessoa reservar um horário nesse meio-tempo, só aquela reserva fica de fora, e a tela avisa.
 4. A coordenação e o administrador repetem só as próprias reservas, como os professores.
 
+### Aparência e acessibilidade
+
+1. Em todas as páginas (depois de entrar), um **botão redondo de acessibilidade** fica fixo no **canto inferior direito**. No celular, ele fica acima da barra de baixo.
+2. O botão abre a **Aparência**: modo escuro, alto contraste, modo compacto e tamanho da letra. Fecha com outro clique, com Esc ou clicando fora. A escolha fica guardada neste navegador.
+3. A Aparência saiu do menu do usuário. Também continua em **Meu perfil**. O botão não aparece na folha impressa.
+
 ### Ocupação (Relatórios)
 
 1. A coordenação e o administrador veem, em **Relatórios**, a parte dos horários de aula que foi reservada em cada ambiente e turno.

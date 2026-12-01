@@ -21,8 +21,8 @@ class AjustesDaSimulacaoTests(BaseTestCase):
         self.client.force_login(self.professor)
         html = self.client.get(reverse('home')).content.decode()
         for nome in ('tema', 'contraste', 'compacto'):
-            self.assertIn(f'<label id="rotulo-{nome}-menu" for="interruptor-{nome}-menu">', html)
-            self.assertIn(f'id="interruptor-{nome}-menu"', html)
+            self.assertIn(f'<label id="rotulo-{nome}-flutuante" for="interruptor-{nome}-flutuante">', html)
+            self.assertIn(f'id="interruptor-{nome}-flutuante"', html)
 
     def test_filtros_do_relatorio_com_largura_minima(self):
         self.client.force_login(self.professor)

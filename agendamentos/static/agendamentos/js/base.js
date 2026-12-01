@@ -10,6 +10,28 @@
    medirTopoFixo();
    window.addEventListener('resize', medirTopoFixo);
 
+   // ----- Botão de acessibilidade (canto inferior direito): abre e fecha a Aparência -----
+   var acessibilidade = document.querySelector('[data-acessibilidade-flutuante]');
+   if (acessibilidade) {
+      var botaoAcess = acessibilidade.querySelector('[data-abrir-acessibilidade]');
+      var painelAcess = acessibilidade.querySelector('.painel-acessibilidade');
+      var abrirAcess = function (abrir) {
+         painelAcess.hidden = !abrir;
+         botaoAcess.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+         if (abrir) {
+            var primeiro = painelAcess.querySelector('button');
+            if (primeiro) primeiro.focus();
+         }
+      };
+      botaoAcess.addEventListener('click', function () { abrirAcess(painelAcess.hidden); });
+      document.addEventListener('click', function (evento) {
+         if (!painelAcess.hidden && !acessibilidade.contains(evento.target)) abrirAcess(false);
+      });
+      document.addEventListener('keydown', function (evento) {
+         if (evento.key === 'Escape' && !painelAcess.hidden) { abrirAcess(false); botaoAcess.focus(); }
+      });
+   }
+
    // ----- Tema claro/escuro (a escolha fica salva neste navegador) -----
    function temaSalvo() {
       try { return localStorage.getItem('tema'); } catch (e) { return null; }

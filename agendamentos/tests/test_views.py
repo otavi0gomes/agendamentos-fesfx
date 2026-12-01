@@ -43,15 +43,17 @@ class MenuUsuarioTest(BaseTestCase):
         # ... e não ficam mais no fim da aba Regras
         self.assertNotContains(self.client.get(reverse('configuracoes')), f'href="{reverse("baixar_backup")}"')
 
-    def test_engrenagem_e_modo_escuro_ficam_dentro_do_menu(self):
+    def test_engrenagem_no_menu_e_modo_escuro_no_botao_de_acessibilidade(self):
         self.entrar(self.admin)
         html = self.client.get(reverse('home')).content.decode()
         topo, menu = html.split('id="menu-usuario-lista"')
         menu = menu.split('</form>')[0]
-        # O topo não tem mais o botão de tema; dentro do menu ele é o interruptor "Modo escuro"
+        # O modo escuro não fica no topo nem no menu: fica no botão de acessibilidade (canto inferior direito)
         self.assertNotIn('data-alternar-tema', topo)
-        self.assertIn('data-alternar-tema', menu)
-        self.assertIn('Modo escuro', menu)
+        self.assertNotIn('data-alternar-tema', menu)
+        acessibilidade = html.split('data-acessibilidade-flutuante', 1)[1]
+        self.assertIn('data-alternar-tema', acessibilidade)
+        self.assertIn('Modo escuro', acessibilidade)
         # Configurações aparece com a engrenagem
         self.assertRegex(menu, r'class="item-com-icone[^"]*"><svg[^>]*>.*?</svg>Configurações</a>')
 

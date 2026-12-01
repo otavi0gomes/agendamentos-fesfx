@@ -192,10 +192,10 @@ class PontaAPontaTests(StaticLiveServerTestCase):
         pagina = self.abrir(self.professor)
         self.ir(pagina, '/')
         self.assertEqual(pagina.locator('html').get_attribute('data-tema'), 'claro')
-        pagina.locator('button[aria-label^="Menu do usuário"]').click()
-        pagina.locator('#rotulo-tema-menu').click()  # clicar no nome, não na chavinha
+        pagina.locator('[data-abrir-acessibilidade]').click()  # botão do canto inferior direito
+        pagina.locator('#rotulo-tema-flutuante').click()  # clicar no nome, não na chavinha
         expect(pagina.locator('html')).to_have_attribute('data-tema', 'escuro')
-        expect(pagina.locator('#interruptor-tema-menu')).to_have_attribute('aria-checked', 'true')
+        expect(pagina.locator('#interruptor-tema-flutuante')).to_have_attribute('aria-checked', 'true')
         pagina.reload()
         expect(pagina.locator('html')).to_have_attribute('data-tema', 'escuro')
 

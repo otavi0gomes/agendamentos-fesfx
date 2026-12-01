@@ -17,6 +17,11 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.86.0-alfa] - 2026-12-01
+
+### Alterado
+- **Aparência num botão de acessibilidade**, fixo no canto inferior direito; no celular, acima da barra de baixo. Ele abre o painel com modo escuro, alto contraste, modo compacto e tamanho da letra, que fecha com Esc, outro clique ou clicando fora. A Aparência saiu do menu do usuário e continua em Meu perfil. Os interruptores mudaram de sufixo: `-menu` virou `-flutuante`.
+
 ## [0.85.2-alfa] - 2026-12-01
 
 ### Corrigido
