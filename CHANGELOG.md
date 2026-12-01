@@ -17,6 +17,12 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.86.1-alfa] - 2026-12-01
+
+### Corrigido
+- **Arrastar na Agenda em grade não movia a reserva.** O arraste funcionava, mas a confirmação usava a caixa do navegador (`window.confirm`). Quando o navegador a bloqueia (como no painel do app, ou depois de "impedir esta página de abrir caixas"), ela responde "não" sozinha, sem aparecer. Agora a confirmação é a janela "Mover a reserva?" do sistema, também usada no "Mover mesmo assim" (turma ou professor já em outro lugar).
+- Teste novo: nenhum template tem comentário `{# #}` em várias linhas (que aparecia como texto na página), e nenhum script usa `window.confirm`.
+
 ## [0.86.0-alfa] - 2026-12-01
 
 ### Alterado

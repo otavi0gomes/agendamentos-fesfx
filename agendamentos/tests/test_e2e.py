@@ -352,10 +352,13 @@ class PontaAPontaTests(StaticLiveServerTestCase):
         expect(pagina.locator('a.celula-minha .celula-observacao')).to_have_text('Observação: Preciso do projetor')
         # Arrastar para outro horário: a observação não pode se perder
         manha_3 = Horario.objects.get(inicio=time(8, 40))
-        pagina.once('dialog', lambda dialogo: dialogo.accept())
+        # Soltar abre a janela "Mover a reserva?" do sistema (não a confirmação do navegador)
+        pagina.locator('a.celula-minha').drag_to(
+            pagina.locator(f'a[data-reservar][data-ambiente="{self.lab.pk}"][data-horario="{manha_3.pk}"]'))
+        janela = pagina.locator('#modal-mover.aberto')
+        expect(janela).to_contain_text('Mover a turma')
         with pagina.expect_navigation():
-            pagina.locator('a.celula-minha').drag_to(
-                pagina.locator(f'a[data-reservar][data-ambiente="{self.lab.pk}"][data-horario="{manha_3.pk}"]'))
+            janela.locator('[data-mover-confirmar]').click()
         reserva.refresh_from_db()
         self.assertEqual((reserva.horario, reserva.observacao), (manha_3, 'Preciso do projetor'))
         self.assertEqual(self.erros, [])

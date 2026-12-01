@@ -74,9 +74,29 @@
       var origem = arrastando;
       alvo.classList.remove('alvo-soltar');
       var turma = origem.querySelector('strong') ? origem.querySelector('strong').textContent.trim() : 'a reserva';
-      if (!window.confirm('Mover ' + turma + ' para ' + alvo.dataset.nomeAmbiente + ', ' + alvo.dataset.rotuloHorario + '?')) return;
-      mover(origem, alvo, false);
+      perguntar('Mover a reserva?', 'Mover a turma ' + turma + ' para ' + alvo.dataset.nomeAmbiente + ', ' + alvo.dataset.rotuloHorario + '?',
+         'Mover', function () { mover(origem, alvo, false); });
    });
+
+   // Confirmação numa janela do sistema (a confirmação do navegador pode vir bloqueada e responder "não" sozinha)
+   var janelaMover = document.getElementById('modal-mover');
+   var aoConfirmar = null;
+   function perguntar(titulo, texto, rotulo, acao) {
+      if (!janelaMover || !window.Agenda) { acao(); return; }
+      janelaMover.querySelector('[data-mover-titulo]').textContent = titulo;
+      janelaMover.querySelector('[data-mover-texto]').textContent = texto;
+      janelaMover.querySelector('[data-mover-confirmar]').textContent = rotulo;
+      aoConfirmar = acao;
+      window.Agenda.abrirModal(janelaMover);
+   }
+   if (janelaMover) {
+      janelaMover.querySelector('[data-mover-confirmar]').addEventListener('click', function () {
+         var acao = aoConfirmar;
+         aoConfirmar = null;
+         window.Agenda.fecharModal(janelaMover);
+         if (acao) acao();
+      });
+   }
 
    function csrf() {
       var campo = document.querySelector('input[name=csrfmiddlewaretoken]');
@@ -117,7 +137,7 @@
                function (e) { return e.textContent.trim(); }).filter(Boolean);
             var texto = erros.join(' ') || (r.json && r.corpo.erro) || 'Não foi possível mover a reserva.';
             if (!mesmoAssim && doc.querySelector('[name=confirmar_simultaneo]')) {
-               if (window.confirm(texto + '\n\nMover mesmo assim?')) mover(origem, alvo, true);
+               perguntar('Mover mesmo assim?', texto, 'Mover mesmo assim', function () { mover(origem, alvo, true); });
                return;
             }
             window.Agenda.avisar(texto, 'error');

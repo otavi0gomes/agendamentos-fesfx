@@ -183,6 +183,20 @@
 </section>
 
 {% if pode_agendar %}
+{# Confirmação de mover uma reserva arrastada: janela do sistema (a do navegador pode vir bloqueada e responder "não" sozinha) #}
+<div class="modal" id="modal-mover" role="dialog" aria-modal="true" aria-labelledby="titulo-mover">
+   <div class="modal-caixa pequena">
+      <div class="modal-topo">
+         <h2 id="titulo-mover" data-mover-titulo>Mover a reserva?</h2>
+         <button type="button" class="fechar" data-fechar-modal aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-corpo"><p data-mover-texto></p></div>
+      <div class="modal-rodape">
+         <button type="button" class="botao" data-fechar-modal>Cancelar</button>
+         <button type="button" class="botao botao-primario" data-mover-confirmar>Mover</button>
+      </div>
+   </div>
+</div>
 <div class="barra-selecao" data-barra-selecao hidden role="region" aria-label="Horários selecionados">
    <span data-resumo-selecao aria-live="polite"></span>
    <button type="button" class="botao botao-pequeno" data-limpar-selecao>Limpar</button>
