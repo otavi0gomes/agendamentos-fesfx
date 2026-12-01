@@ -24,33 +24,33 @@ class ImportarProfessoresTests(BaseTestCase):
         return saida.getvalue()
 
     def test_arruma_o_nome(self):
-        self.assertEqual(arrumar_nome('JULIANA DE FÁTIMA ALMEIDA FERNANDES.'), 'Juliana de Fátima Almeida Fernandes')
-        self.assertEqual(arrumar_nome('JANE LUIZA DOS SANTOS E LIMA'), 'Jane Luiza dos Santos e Lima')
-        self.assertEqual(arrumar_nome('CARLOS ALBERTO PEREIRA SANTOS JÚNIOR'), 'Carlos Alberto Pereira Santos Júnior')
+        self.assertEqual(arrumar_nome('LÚCIA DE FÁTIMA ROCHA MENDES.'), 'Lúcia de Fátima Rocha Mendes')
+        self.assertEqual(arrumar_nome('RITA HELENA DOS ANJOS E COSTA'), 'Rita Helena dos Anjos e Costa')
+        self.assertEqual(arrumar_nome('PAULO HENRIQUE VIEIRA NUNES JÚNIOR'), 'Paulo Henrique Vieira Nunes Júnior')
 
     def test_le_nome_e_email_e_ignora_repetidos(self):
-        self.assertEqual(ler_linhas('ANA SOUZA\n\nBRUNO LIMA; bruno@csfx.com.br\nana souza\n'),
-                         [('Ana Souza', ''), ('Bruno Lima', 'bruno@csfx.com.br')])
+        self.assertEqual(ler_linhas('ANA SOUZA\n\nBRUNO LIMA; bruno@example.com\nana souza\n'),
+                         [('Ana Souza', ''), ('Bruno Lima', 'bruno@example.com')])
 
     def test_cria_professores_com_email_provisorio(self):
-        self.importar('ALCEBÍADES FERNANDO DE OLIVEIRA TRINDADE\nDANIEL LOPES MIRANDA\nDANIEL SOARES MIRANDA\n')
-        alcebiades = User.objects.get(first_name='Alcebíades')
-        self.assertEqual(alcebiades.last_name, 'Fernando de Oliveira Trindade')
-        self.assertEqual(alcebiades.email, f'alcebiades.trindade@{DOMINIO_PROVISORIO}')
-        self.assertEqual(alcebiades.username, alcebiades.email)
-        self.assertFalse(alcebiades.has_usable_password())
-        self.assertTrue(alcebiades.groups.filter(pk=self.grupo_professores.pk).exists())
-        self.assertTrue(alcebiades.perfil.email_confirmado)
+        self.importar('ANÍBAL FERNANDO DE MOURA TEIXEIRA\nJOÃO LOPES SILVA\nJOÃO SOARES SILVA\n')
+        anibal = User.objects.get(first_name='Aníbal')
+        self.assertEqual(anibal.last_name, 'Fernando de Moura Teixeira')
+        self.assertEqual(anibal.email, f'anibal.teixeira@{DOMINIO_PROVISORIO}')
+        self.assertEqual(anibal.username, anibal.email)
+        self.assertFalse(anibal.has_usable_password())
+        self.assertTrue(anibal.groups.filter(pk=self.grupo_professores.pk).exists())
+        self.assertTrue(anibal.perfil.email_confirmado)
         # Mesmo primeiro e último nome: o e-mail provisório ganha um número
-        self.assertEqual(sorted(User.objects.filter(email__startswith='daniel.miranda').values_list('email', flat=True)),
-                         [f'daniel.miranda2@{DOMINIO_PROVISORIO}', f'daniel.miranda@{DOMINIO_PROVISORIO}'])
+        self.assertEqual(sorted(User.objects.filter(email__startswith='joao.silva').values_list('email', flat=True)),
+                         [f'joao.silva2@{DOMINIO_PROVISORIO}', f'joao.silva@{DOMINIO_PROVISORIO}'])
 
     def test_rodar_de_novo_atualiza_sem_duplicar_e_troca_o_email(self):
-        self.importar('MARINA DE OLIVEIRA PARO\n')
-        self.importar('Marina de Oliveira Paro; marina.paro@csfx.com.br\n')
-        marina = User.objects.get(first_name='Marina')
-        self.assertEqual((marina.email, marina.username), ('marina.paro@csfx.com.br', 'marina.paro@csfx.com.br'))
-        self.assertEqual(User.objects.filter(first_name='Marina').count(), 1)
+        self.importar('HELENA DE ANDRADE PRADO\n')
+        self.importar('Helena de Andrade Prado; helena.prado@example.com\n')
+        helena = User.objects.get(first_name='Helena')
+        self.assertEqual((helena.email, helena.username), ('helena.prado@example.com', 'helena.prado@example.com'))
+        self.assertEqual(User.objects.filter(first_name='Helena').count(), 1)
 
     def test_conta_que_ja_existe_pelo_nome_vira_professor(self):
         self.sem_permissao.last_name = 'Dias'
@@ -67,9 +67,9 @@ class ImportarProfessoresTests(BaseTestCase):
         self.assertEqual(User.objects.count(), antes)
 
     def test_tela_usuarios_mostra_falta_o_email(self):
-        self.importar('THALYTA XAVIER\n')
+        self.importar('GILBERTO XAVIER\n')
         self.entrar(self.admin)
         resposta = self.client.get(reverse('lista_usuarios'), {'filtro': 'sem_email'})
         self.assertContains(resposta, 'Falta o e-mail (1)')
-        self.assertContains(resposta, 'Thalyta Xavier')
+        self.assertContains(resposta, 'Gilberto Xavier')
         self.assertNotContains(resposta, 'Ana')

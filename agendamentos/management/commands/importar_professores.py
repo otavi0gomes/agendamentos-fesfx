@@ -3,7 +3,7 @@
 Uma pessoa por linha, só o nome ou "nome; e-mail" (também aceita tabulação ou vírgula antes do e-mail):
 
     ANA MARIA DE SOUZA
-    BRUNO CARVALHO; bruno.carvalho@csfx.com.br
+    BRUNO LIMA; bruno.lima@example.com
 
     python manage.py importar_professores professores.txt
     python manage.py importar_professores professores.txt --mostrar   (só mostra, sem gravar)
