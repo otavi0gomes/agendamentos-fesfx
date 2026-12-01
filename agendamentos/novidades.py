@@ -7,6 +7,15 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-12-01-ocioso',
+        'titulo': 'Histórico dentro de Relatórios e "Ocioso" na Agenda',
+        'data': '01/12/2026',
+        'itens': [
+            ('todos', 'O Histórico agora fica dentro de Relatórios, na aba "Histórico". No celular, o botão de baixo virou "Relatórios".'),
+            ('todos', 'Na Agenda em grade, o horário que passou sem ninguém reservar agora aparece como "Ocioso" (antes era só um traço).'),
+        ],
+    },
+    {
         'id': '2026-12-01-prazos-chamados',
         'titulo': 'Prazos dos chamados',
         'data': '01/12/2026',
@@ -384,6 +393,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.89.1-alfa', '01/12/2026', 'Histórico dentro de Relatórios; Agenda em grade: "Ocioso" no horário que passou sem reserva.'),
     ('0.89.0-alfa', '01/12/2026', 'Prazos dos chamados (SLA) no horário escolar, Aguardando, atrasos e relatório.'),
     ('0.88.0-alfa', '01/12/2026', 'Painel de controle: os chamados das salas com atualização em tempo real, num botão azul do menu.'),
     ('0.87.0-alfa', '01/12/2026', 'Chamados das salas de aula: QR em cada sala, para a equipe de Tecnologia Educacional.'),

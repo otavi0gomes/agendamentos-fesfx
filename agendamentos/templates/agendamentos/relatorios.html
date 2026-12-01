@@ -7,7 +7,8 @@
 <div class="cabecalho-pagina">
    <div>
       <h1>Relatórios</h1>
-      <p>Uso dos ambientes{% if ver_todos %} por todos os professores{% endif %}.</p>
+      {% include 'agendamentos/partials/abas_relatorios.html' with aba='geral' %}
+      <p class="mt">Uso dos ambientes{% if ver_todos %} por todos os professores{% endif %}.</p>
    </div>
    <div class="acoes">
       {% include 'agendamentos/partials/alternar_todos.html' %}

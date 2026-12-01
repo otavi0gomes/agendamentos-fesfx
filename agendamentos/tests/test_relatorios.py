@@ -99,3 +99,24 @@ class FiltroPorSegmentoETurmaTest(BaseTestCase):
     def test_pdf_respeita_o_filtro(self):
         resposta = self.client.get(reverse('exportar_pdf'), {'segmento': self.em.pk})
         self.assertEqual(resposta.status_code, 200)
+
+
+class HistoricoDentroDeRelatoriosTest(BaseTestCase):
+    """docs/REGRAS.md: o Histórico fica dentro de Relatórios (abas Visão geral e Histórico)"""
+
+    def test_menu_sem_historico_e_abas_nas_duas_paginas(self):
+        from django.urls import reverse
+        self.entrar(self.professor)
+        for nome, aba in (('relatorios', 'Visão geral'), ('historico', 'Histórico')):
+            html = self.client.get(reverse(nome)).content.decode()
+            menu = html.split('id="menu-principal"')[1].split('</nav>')[0]
+            self.assertNotIn('>Histórico<', menu, nome)
+            self.assertIn(f'href="{reverse("relatorios")}" class="ativo"', menu, nome)
+            self.assertIn('aria-label="Relatórios"', html, nome)
+            self.assertIn(f'aria-current="page">{aba}</a>', html, nome)
+
+    def test_aba_mantem_o_todos(self):
+        from django.urls import reverse
+        self.entrar(self.coordenador)
+        html = self.client.get(reverse('relatorios'), {'todos': '1'}).content.decode()
+        self.assertIn(f'href="{reverse("historico")}?todos=1"', html)

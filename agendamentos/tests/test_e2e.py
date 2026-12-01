@@ -481,6 +481,9 @@ class PontaAPontaTests(StaticLiveServerTestCase):
                                    horario=self.manha_1, turma=self.turma, aula='Astronomia')
         pagina = self.abrir(self.professor)
         self.ir(pagina, '/reservas/')
+        # Espera o sininho carregar: o servidor de teste (banco em memória) não atende dois pedidos juntos,
+        # e a busca automática abaixo também consulta o servidor
+        expect(pagina.locator('[data-sino-itens] li').first).not_to_have_text('Carregando…')
         limpar = pagina.locator('.busca-linha').get_by_role('link', name='Limpar')
         expect(limpar).to_have_count(0)
         pagina.locator('#busca').fill('Astronomia')

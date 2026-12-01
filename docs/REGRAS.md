@@ -134,7 +134,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
    - No celular, Dia · Semana · Mês fica na mesma linha do título "Agenda"; a data e o ambiente vêm embaixo, na largura toda. No Dia, o subtítulo ("Segunda-feira, 30 de novembro · todos os ambientes") não aparece no celular, porque repete a data e o ambiente escolhidos logo abaixo.
    - No celular não aparece "Selecionar vários horários" (um toque num horário livre já reserva); vários horários de uma vez continuam na janela de nova reserva.
 1.1. **Agora:** a linha da aula que está acontecendo ganha o traço vermelho e o selo "agora", do início ao fim da aula, mesmo depois que ela deixa de aceitar reserva (com "bloquear ao iniciar", desde o início; sem ele, nos últimos 15 minutos). Essa linha nunca fica escondida com os horários que já passaram.
-2. Hoje, os horários que já passaram começam escondidos (quando são dois ou mais). O botão "Mostrar passados (N)", acima da grade, mostra e volta a ocultar. Na folha impressa aparecem sempre.
+2. Na grade, o horário que passou **sem reserva** aparece como **"Ocioso"**, em cinza (antes, um traço "—"). Hoje, os horários que já passaram começam escondidos (quando são dois ou mais). O botão "Mostrar passados (N)", acima da grade, mostra e volta a ocultar. Na folha impressa aparecem sempre.
 3. Horário livre cuja aula já começou aparece como "Livre · já começou", com o mesmo verde do livre e uma pulsação leve (sem animação para quem pediu menos movimento no sistema do computador ou celular).
 4. No celular (tela de até 640 px): "Modo TV" e "Imprimir" saem; a troca Grade / Clássica só aparece para quem está na Clássica; o cabeçalho da tabela some quando há um ambiente só (o nome já está no seletor); a coluna de horário mostra o início em destaque e o fim embaixo; os horários livres têm pelo menos 44 px de altura.
 
@@ -237,9 +237,11 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
    - o rodapé fica menor;
    - na página Reservas, a busca some quando a lista está vazia e não há filtro (com reservas só no passado, ela ocupava a tela à toa; as antigas ficam no Histórico).
 
-3. Menu do topo: **Início**, **Reservas**, Agenda, Histórico e Relatórios (o Calendário está dentro da Agenda). Barra de baixo do celular: Início, Reservas, o "+" da nova reserva, Agenda e Histórico.
+3. Menu do topo: **Início**, **Reservas**, Agenda e Relatórios (o Calendário está dentro da Agenda; o **Histórico**, dentro de Relatórios). Barra de baixo do celular: Início, Reservas, o "+" da nova reserva, Agenda e Relatórios.
 
 ### Página Histórico (filtro)
+
+0. O Histórico fica **dentro de Relatórios**: a página Relatórios tem as abas **Visão geral** e **Histórico** (o endereço `/historico/` continua o mesmo). O "Meus | Todos" escolhido passa de uma aba para a outra.
 
 1. Ficam sempre à vista: a busca (turma, aula, professor ou ambiente) e os **filtros rápidos**: "Últimos 7 dias", "Este mês", "Mês passado", "Sem resposta" e "Não usei". Clicar de novo num filtro rápido ligado o desliga.
 2. Os outros (De / Até, Ambiente, Turno, Segmento, Uso e, para quem vê todos, Professor) ficam recolhidos em **Mais filtros**, que mostra quantos estão ligados ("Mais filtros (2)") e abre sozinho quando algum está.

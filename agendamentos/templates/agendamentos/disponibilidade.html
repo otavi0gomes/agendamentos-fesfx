@@ -151,7 +151,8 @@
                      {% elif fechado or celula.bloqueado %}
                         <div class="celula-livre celula-fechada"{% if celula.bloqueado %} title="{{ celula.bloqueado }}"{% endif %}><span>{% if fechado %}Fechado{% else %}Indisponível{% endif %}</span></div>
                      {% elif linha.encerrado %}
-                        <div class="celula-livre"><span class="texto-suave" aria-hidden="true">—</span><span class="sr-only">Encerrado</span></div>
+                        {# Horário que passou sem reserva #}
+                        <div class="celula-livre celula-ociosa" title="O horário passou sem reserva"><span>Ocioso</span></div>
                      {% elif celula.guardado_ate %}
                         {# Lista de espera: guardado para outra pessoa por um tempo #}
                         <div class="celula-livre celula-guardada" title="Liberou e está guardado para quem estava na lista de espera"><span>Guardado para a fila<small class="celula-andamento">até {{ celula.guardado_ate|time:"H:i" }}</small></span></div>

@@ -124,7 +124,7 @@ class AcessibilidadeTests(BaseTestCase):
             for ident in apontados:
                 self.assertIn(f'id="{ident}"', html, f'{nome}: {ident}')
 
-    def test_horario_encerrado_tem_texto_para_leitor_de_tela(self):
+    def test_horario_que_passou_sem_reserva_e_ocioso(self):
         from datetime import datetime
         from unittest import mock
         from django.utils import timezone
@@ -132,4 +132,6 @@ class AcessibilidadeTests(BaseTestCase):
         self.entrar(self.professor)
         with mock.patch('django.utils.timezone.now', return_value=tarde):
             html = self.client.get(reverse('disponibilidade')).content.decode()
-        self.assertIn('<span class="texto-suave" aria-hidden="true">—</span><span class="sr-only">Encerrado</span>', html)
+        # Na Agenda em grade, o horário que passou sem reserva aparece como "Ocioso" (visível, também ao leitor de tela)
+        self.assertIn('<div class="celula-livre celula-ociosa" title="O horário passou sem reserva"><span>Ocioso</span></div>', html)
+        self.assertNotIn('<span class="sr-only">Encerrado</span>', html)

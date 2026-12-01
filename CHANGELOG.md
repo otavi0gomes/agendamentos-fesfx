@@ -17,6 +17,13 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.89.1-alfa] - 2026-12-01
+
+### Alterado
+- **Histórico dentro de Relatórios**: saiu do menu do topo; Relatórios ganhou as abas **Visão geral** e **Histórico** (`partials/abas_relatorios.html`, mantendo o "Meus | Todos"). O endereço `/historico/` continua. Na barra de baixo do celular, "Histórico" virou "Relatórios" (ativo nas duas abas).
+- Teste de ponta a ponta da busca automática (Reservas) espera o sininho carregar antes de digitar: falhava às vezes na bateria completa, com os dois pedidos ao mesmo tempo no servidor de teste.
+- **Agenda em grade: "Ocioso" no horário que passou sem reserva. Antes, a célula mostrava só um traço "—" (com "Encerrado" para o leitor de tela); agora mostra "Ocioso", em cinza, com a dica "O horário passou sem reserva". O "Encerrado" da Semana e da Agenda clássica (aula que terminou e foi usada) continua igual.
+
 ## [0.89.0-alfa] - 2026-12-01
 
 ### Adicionado

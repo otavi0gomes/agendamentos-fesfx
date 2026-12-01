@@ -2342,3 +2342,6 @@ form.inline { display: inline; }
 .painel-numero-alerta { border-color: var(--cor-aviso); }
 .painel-resumo { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
 .tabela caption.texto-esquerda { text-align: left; font-weight: 600; padding-bottom: .4rem; }
+
+/* Agenda em grade: horário que passou sem reserva ("Ocioso") */
+.celula-ociosa span { color: var(--texto-suave); font-size: .8rem; font-style: italic; }

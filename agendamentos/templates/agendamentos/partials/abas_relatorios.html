@@ -1,0 +1,5 @@
+{# Abas de Relatórios: a visão geral e o Histórico (as reservas que já aconteceram). Uso: include com aba #}
+<nav class="seletor seletor-abas mt" aria-label="Relatórios">
+   <a class="seletor-opcao{% if aba == 'geral' %} ativo{% endif %}" href="{% url 'relatorios' %}{% if request.GET.todos %}?todos={{ request.GET.todos }}{% endif %}"{% if aba == 'geral' %} aria-current="page"{% endif %}>Visão geral</a>
+   <a class="seletor-opcao{% if aba == 'historico' %} ativo{% endif %}" href="{% url 'historico' %}{% if request.GET.todos %}?todos={{ request.GET.todos }}{% endif %}"{% if aba == 'historico' %} aria-current="page"{% endif %}>Histórico</a>
+</nav>
