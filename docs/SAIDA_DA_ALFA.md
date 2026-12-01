@@ -1,0 +1,71 @@
+# Saída da fase alfa
+
+**Rascunho para decidir com a coordenação.** O sistema está em fase **alfa** desde o começo (versões `0.X.Y-alfa`): as telas mudam quase todo dia e cada pedido vira uma versão. Este plano leva o sistema para a fase **beta**: pronto para os professores usarem de verdade, com mudanças mais raras e previsíveis.
+
+## Por que agora
+
+- As funções principais estão completas: reservar (inclusive vários horários e em série), alterar, cancelar com Desfazer, lista de espera, confirmação de uso (Início, card obrigatório e QR da porta), Agenda (Dia, Semana, Mês, Clássica), Histórico, Relatórios, Modo TV e acessibilidade.
+- Nos últimos dias quase todas as mudanças foram de **aparência e disposição**, não de regra: sinal de que o essencial está no lugar.
+- Mudanças diárias confundem quem usa: o professor aprende uma tela e, no dia seguinte, ela está diferente.
+
+## As quatro etapas
+
+### 1. Pôr tudo em dia (1 dia)
+
+- [ ] Publicar a versão atual no PythonAnywhere, com **backup antes**. Desde a 0.80 há a migração 0038.
+- [ ] Enviar ao GitHub as versões que ficaram só no computador.
+- [ ] Conferir o site publicado com o roteiro rápido do administrador (`docs/PUBLICAR_PYTHONANYWHERE.md`, "Depois de publicar").
+- [ ] Imprimir e colar as placas do QR nas portas dos ambientes (Configurações → Ambientes → QR da porta), a partir do site publicado.
+
+### 2. Congelamento (2 semanas)
+
+Nada de funções novas nem mudanças de tela. Só entram:
+- **erros** (algo que não funciona como `docs/REGRAS.md` descreve);
+- **textos** que confundem;
+- o que impede alguém de usar o sistema (acessibilidade, celular).
+
+Pedidos novos vão para uma lista ("Depois da beta", no fim deste arquivo), sem implementar. Cada correção continua com teste e entrada no `CHANGELOG.md`, como sempre.
+
+### 3. Teste com professores (na 1ª semana do congelamento)
+
+- Rodar o roteiro `docs/TESTE_USABILIDADE.md` com **3 a 5 professores** e, se possível, uma sessão com a coordenação.
+- Juntar os problemas na tabela do fim do roteiro. O que aparecer com **2 ou mais pessoas** e for "impede" ou "atrapalha" é corrigido ainda no congelamento.
+- O resto vai para "Depois da beta".
+
+### 4. Entrar na beta
+
+Critérios para virar beta (todos precisam valer):
+
+- [ ] Nenhum problema "impede" aberto no teste com professores.
+- [ ] Todos os testes automáticos passando, inclusive os de ponta a ponta (navegador).
+- [ ] Uma semana inteira de uso no site publicado sem erro 500 nos registros do PythonAnywhere.
+- [ ] Backup diário funcionando (o arquivo do dia em `~/backups`) e a renovação mensal do site anotada na agenda de quem cuida dele.
+- [ ] Coordenação de acordo com as regras de `docs/REGRAS.md` (nenhuma pergunta aberta em "Para decidir").
+
+Ao entrar na beta: avisar os professores (página Novidades e um recado da coordenação), com o link do site e um resumo de 5 linhas do que dá para fazer.
+
+## Depois da beta: como passa a funcionar
+
+- Mudanças juntas em **uma versão por semana** (ou quando houver um erro urgente), não uma por pedido.
+- Cada versão com o resumo na página **Novidades** em linguagem simples, como hoje.
+- Mudança de tela grande passa antes por um teste rápido com 1 ou 2 professores.
+
+## Para decidir
+
+| # | Pergunta | Opções | Recomendação |
+|---|---|---|---|
+| A | Como numerar as versões da beta? | `0.90.0-beta` (e a `1.0.0` só no fim da beta) ou já `1.0.0-beta` | `0.90.0-beta`: deixa a 1.0 para quando a beta terminar sem problemas |
+| B | Quanto tempo dura o congelamento? | 1, 2 ou 3 semanas | 2 semanas: dá para fazer o teste e corrigir o que aparecer |
+| C | Quem decide se um pedido entra no congelamento? | Administrador ou coordenação | Administrador, com a coordenação nos casos de regra |
+
+## Depois da beta (pedidos guardados)
+
+Ideias já levantadas que esperam a beta:
+
+- "Preparar hoje": lista do dia com as observações das reservas e um visto de "pronto".
+- Relatar problema pelo QR da porta ("o projetor não liga").
+- Mapa de calor da ocupação (dias e horários mais cheios).
+- Tablet na porta com a aula de agora e a próxima.
+- Mesmas cores de "Não usou" e "Encerrado" na Grade do Dia.
+- "Já começou" do card Hoje (Início) ainda em amarelo; na Agenda virou verde com pulsação.
+- Separar o CSS principal por página.

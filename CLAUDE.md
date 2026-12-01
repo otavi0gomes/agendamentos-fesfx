@@ -42,7 +42,7 @@ Os testes rodam com o relógio fixo numa quarta-feira às 06:30 (`core/executor_
 - Rode os testes e o `ruff check .` antes de cada commit; todos precisam passar. Cada mudança nova ganha testes.
 - Mudanças de regra entram primeiro em `docs/REGRAS.md`.
 - Mudança que os professores vão notar: acrescente também um bloco no topo de `NOVIDADES` em `agendamentos/novidades.py` (página Novidades, em linguagem simples, por papel). Toda entrega: uma linha da versão no topo de `VERSOES`, no mesmo arquivo.
-- Fase alfa: as versões são `0.X.Y-alfa` (ex.: `python scripts/entregar.py 0.55.0-alfa "resumo"`).
+- Fase alfa: as versões são `0.X.Y-alfa` (ex.: `python scripts/entregar.py 0.55.0-alfa "resumo"`). O plano para sair dela (congelamento, teste com professores e critérios da beta) está em `docs/SAIDA_DA_ALFA.md`: durante o congelamento, só correções de erro e de texto; pedidos novos vão para a lista "Depois da beta" do mesmo arquivo.
 - A versão fica em `VERSAO` (`core/settings/base.py`) e vai no endereço do CSS/JS para o navegador baixar os arquivos novos. A cada entrega: escrever no `CHANGELOG.md` a seção da versão e rodar `python scripts/entregar.py X.Y.Z "resumo"`, que troca `VERSAO`, roda os testes, faz o commit, a tag, o pacote e o envio.
 - Pacote para publicar: `git archive --format=zip --prefix=agendamentos/ -o publicar/agendamentos-vX.Y.Z.zip vX.Y.Z`. O passo a passo da publicação no PythonAnywhere (SQLite) está em `docs/PUBLICAR_PYTHONANYWHERE.md`.
 - Migrações que mexem em dados precisam funcionar em SQLite (produção) e MySQL, e ter caminho de volta. Antes de migrar um banco com dados reais, faça backup.
