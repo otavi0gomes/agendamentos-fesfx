@@ -2,6 +2,8 @@
 
 Passo a passo para o sistema deixar de usar `SEUUSUARIO.pythonanywhere.com` e passar a responder em **`https://agendamentos.fsfx.com.br`**, usando o domínio da FSFX registrado no Registro.br.
 
+> **Atalho:** o assistente `python3 ~/agendamentos/scripts/instalar_pythonanywhere.py` faz os passos 1, 3 e 4 sozinho: na pergunta "Endereço", responda `agendamentos.fsfx.com.br`. Depois que a TI criar o CNAME (passo 2), rode `python3 ~/agendamentos/scripts/instalar_pythonanywhere.py --so-https` para ativar o HTTPS. O passo a passo abaixo é o caminho manual.
+
 > As imagens são **ilustrações** das telas, com os pontos importantes numerados. Os nomes dos botões podem mudar um pouco nos sites do PythonAnywhere e do Registro.br.
 
 ![Como o endereço chega ao sistema](img/dominio/1-visao-geral.svg)

@@ -1,5 +1,6 @@
 # Segurança: não versionar variáveis de ambiente
 .env
+.env.anterior
 
 # Python
 __pycache__/

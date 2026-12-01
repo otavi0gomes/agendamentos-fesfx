@@ -11,6 +11,14 @@ Onde aparecer **`SEUUSUARIO`**, use o nome de usuário escolhido no PythonAnywhe
 > - O PythonAnywhere desativa aplicações de contas gratuitas que ficam muito tempo sem confirmação. Na aba **Web** há um botão para estender o prazo; confira o prazo exibido lá e anote no calendário.
 > - O sistema **precisa enviar e-mail** para entrar (código de acesso). Isso é configurado no passo 2.
 
+> **Atalho: assistente de instalação.** Depois do passo 1 (código no PythonAnywhere) e com os dados de e-mail do passo 2 em mãos, rode no console Bash:
+>
+> ```bash
+> python3 ~/agendamentos/scripts/instalar_pythonanywhere.py
+> ```
+>
+> Ele faz perguntas em português e cuida dos passos 3 a 6: ambiente Python, dependências, `.env` com chave secreta nova, banco, arquivos estáticos, administrador, teste de e-mail, aplicação web, arquivo WSGI e tarefa diária. Com domínio próprio, também ativa o HTTPS quando o CNAME estiver valendo (veja [`DOMINIO_FSFX.md`](DOMINIO_FSFX.md)). Para a aplicação web, ele pede o **token da API**: aba **Account → API token → Create a new API token**. Pode ser rodado de novo sem estragar nada: o que já está feito é mantido. Os passos abaixo continuam valendo para quem preferir fazer à mão ou precisar entender o que o assistente fez.
+
 ---
 
 ## 1. Levar o código para o PythonAnywhere

@@ -33,6 +33,7 @@ python manage.py makemigrations agendamentos && python manage.py migrate
 python manage.py tarefas_diarias                                    # backup, lembretes da véspera e limpeza (tarefa agendada)
 python manage.py backup_banco                                       # só o backup (SQLite ou MySQL)
 python scripts/entregar.py X.Y.Z "resumo"                            # entrega de versão (veja abaixo)
+python3 scripts/instalar_pythonanywhere.py                          # assistente de instalação (no console do PythonAnywhere)
 ```
 
 Os testes rodam com o relógio fixo numa quarta-feira às 06:30 (`core/executor_testes.py`); `TESTES_RELOGIO_REAL=1` usa o de verdade. No GitHub, os testes rodam sozinhos a cada envio (`.github/workflows/testes.yml`).
