@@ -1,7 +1,7 @@
 # Trabalhar no projeto em outro computador
 
 O projeto está no GitHub, em repositório **privado**:
-https://github.com/otavi0gomes/agendamentos-csfx
+https://github.com/otavi0gomes/agendamentos-fesfx
 
 O `.env` (senhas), o banco de dados, os backups e os e-mails de teste **não estão** no GitHub, de propósito. Em casa você usa um banco próprio, com dados de exemplo.
 
@@ -14,13 +14,13 @@ O que cada passo faz, e o que fazer quando um deles dá erro, está no [guia de 
 3. Baixe o projeto. O Git pede para entrar no GitHub na primeira vez; use a conta `otavi0gomes`.
 
 ```bash
-git clone https://github.com/otavi0gomes/agendamentos-csfx.git
+git clone https://github.com/otavi0gomes/agendamentos-fesfx.git
 ```
 
 4. Entre na pasta, crie o ambiente Python e instale as dependências:
 
 ```bash
-cd agendamentos-csfx
+cd agendamentos-fesfx
 ```
 
 ```bash
