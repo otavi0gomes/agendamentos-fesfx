@@ -573,4 +573,26 @@ class PontaAPontaTests(StaticLiveServerTestCase):
         pagina.clock.run_for(21000)
         expect(pagina.locator('[data-contador-chamados]')).to_have_text('1')
         self.assertEqual(pagina.evaluate('window.__notificacoes'), [])
+        # Quando o prazo de assumir vence, chega o aviso de atraso (uma vez)
+        Chamado.objects.filter(pk=chamado.pk).update(prazo_assumir=timezone.now() - timedelta(minutes=1))
+        pagina.clock.run_for(21000)
+        pagina.wait_for_function('window.__notificacoes.length > 0')
+        self.assertEqual(pagina.evaluate('window.__notificacoes'), [['Chamado atrasado', f'nº {chamado.pk} · Sala 4 · Internet']])
+        pagina.clock.run_for(21000)
+        self.assertEqual(len(pagina.evaluate('window.__notificacoes')), 1)
         self.assertEqual(self.erros, [])
+
+    def test_contador_do_sino_nao_pisca_ao_trocar_de_pagina(self):
+        # Uma aula de ontem sem check-in: 1 aviso no sininho
+        ontem = self.hoje - timedelta(days=1)
+        Agendamento.objects.create(usuario=self.professor, professor='Ana', data=ontem, ambiente=self.lab,
+                                   horario=self.manha_1, turma=self.turma, aula='Ciências')
+        pagina = self.abrir(self.professor)
+        self.ir(pagina, '/historico/')
+        contador = pagina.locator('[data-sino-contador]')
+        expect(contador).to_have_text('1')
+        # Na página seguinte, mesmo com a busca dos avisos ainda sem resposta, o número já está lá
+        pagina.route('**/api/pendencias/**', lambda rota: None)
+        self.ir(pagina, '/relatorios/')
+        expect(contador).to_be_visible()
+        expect(contador).to_have_text('1')

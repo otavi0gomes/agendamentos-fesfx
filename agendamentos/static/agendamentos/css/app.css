@@ -2330,3 +2330,15 @@ form.inline { display: inline; }
    .tabela-chamados tr.linha-nova td { animation: linha-nova 2s ease-out 3; }
    @keyframes linha-nova { 50% { background: color-mix(in srgb, var(--cor-primaria) 25%, transparent); } }
 }
+
+/* Prazos dos chamados (SLA): no painel e no detalhe */
+.prazo { display: inline-block; padding: .1rem .5rem; border-radius: 999px; font-size: .8rem; font-weight: 600; white-space: nowrap; }
+.prazo-ok { background: var(--superficie-2); color: var(--texto); }
+.prazo-perto { background: var(--cor-aviso-suave); color: var(--cor-aviso); }
+.prazo-atrasado, .prazo-fora { background: var(--cor-perigo-suave); color: var(--cor-perigo); }
+.prazo-pausado { background: var(--superficie-2); color: var(--texto-suave); font-weight: 400; }
+.prazo-cumprido { background: var(--cor-sucesso-suave); color: var(--cor-sucesso); }
+.etiqueta-chamado-aguardando { background: var(--superficie-2); color: var(--texto-suave); }
+.painel-numero-alerta { border-color: var(--cor-aviso); }
+.painel-resumo { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.tabela caption.texto-esquerda { text-align: left; font-weight: 600; padding-bottom: .4rem; }

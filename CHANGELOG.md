@@ -17,6 +17,23 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.89.0-alfa] - 2026-12-01
+
+### Adicionado
+- **Prazos dos chamados (SLA)**, contados só no horário escolar (`services/sla.py`; regras em `docs/REGRAS.md`, "Prazos dos chamados"; exceção ao congelamento, como os chamados):
+  - Horário escolar: de cada turno, do primeiro ao último horário de aula ativo, nos dias de aula (sem dias fechados nem Dias sem aula da escola toda).
+  - Prazos calculados ao abrir (`Chamado.save()`): impede a aula, assumir em 15 min de aula e resolver até o fim do turno (a menos de 30 min do fim, o turno seguinte); demais, assumir em 2 h de aula e resolver até o fim do 3º dia de aula seguinte. Ajustáveis em **Configurações → Regras → Prazos dos chamados**.
+  - Situação **Aguardando** (com motivo): o relógio para; ao retomar, resolver ou fechar, os prazos andam o tempo de aula parado. Conta como assumir. Reabrir dá novo prazo para resolver.
+  - **Painel de controle**: coluna **Prazo** ("Assumir até 07:15", laranja a menos de 30 min, vermelho "atrasado há…", "Pausado"), cards **Aguardando** e **Atrasados**, e a lista em aberto ordenada pelo prazo que vence primeiro (pausados no fim). O detalhe mostra os prazos e se foram cumpridos.
+  - **Aviso de atraso**: com som e notificação ligados, chamado que passa a estar atrasado toca o bipe e notifica "Chamado atrasado", em qualquer página, uma vez por chamado (`api/chamados-novos/` traz `atrasados`; lista guardada em `chamados-atrasos-avisados`).
+  - **Relatórios → Chamados das salas** (equipe, coordenação e administrador), no período do filtro: abertos, resolvidos, fechados, % assumidos e resolvidos no prazo, tempo médio para assumir e resolver (em tempo de aula) e tabelas por sala e por tipo.
+  - O e-mail de chamado novo traz o "Assumir até".
+- **Migração 0041** (`prazos_dos_chamados`): campos novos em `Chamado` (`prazo_assumir`, `prazo_resolver`, `assumido_em`, `pausado_em`) e em `Configuracao` (3 prazos), situação "Aguardando"; preenche `assumido_em` dos chamados existentes pelo histórico (os prazos deles ficam vazios). Caminho de volta sem perda.
+- Testes: `test_sla.py` (20) e o aviso de atraso no teste de ponta a ponta.
+
+### Corrigido
+- **Contador vermelho do sininho piscava a cada troca de página**: começava escondido e só aparecia quando a busca dos avisos respondia (400 ms depois). Agora o último número fica guardado na aba (por conta) e aparece na hora; a busca corrige se mudou. Teste de ponta a ponta novo.
+
 ## [0.88.0-alfa] - 2026-12-01
 
 ### Adicionado

@@ -3,7 +3,7 @@
 <div class="tabela-rolagem mt">
    <table class="tabela tabela-chamados">
       <thead>
-         <tr><th scope="col">Nº</th><th scope="col">Sala</th><th scope="col">Problema</th><th scope="col">Professor</th><th scope="col">Aberto em</th><th scope="col">Situação</th></tr>
+         <tr><th scope="col">Nº</th><th scope="col">Sala</th><th scope="col">Problema</th><th scope="col">Professor</th><th scope="col">Aberto em</th><th scope="col">Situação</th>{% if ver_todos %}<th scope="col">Prazo</th>{% endif %}</tr>
       </thead>
       <tbody>
          {% for chamado in pagina.object_list %}
@@ -20,6 +20,16 @@
                {% include 'agendamentos/chamados/situacao.html' %}
                {% if chamado.responsavel and chamado.em_aberto %}<div class="campo-ajuda">{{ chamado.responsavel.get_full_name|default:chamado.responsavel.email }}</div>{% endif %}
             </td>
+            {% if ver_todos %}
+            <td>
+               {% with prazo=chamado.prazo_atual %}
+               {% if prazo %}<span class="prazo prazo-{{ prazo.estado }}">{{ prazo.texto }}</span>
+               {% elif chamado.no_prazo_resolver is False %}<span class="prazo prazo-fora">Resolvido fora do prazo</span>
+               {% elif chamado.no_prazo_resolver %}<span class="prazo prazo-cumprido">No prazo</span>
+               {% else %}<span class="texto-suave">—</span>{% endif %}
+               {% endwith %}
+            </td>
+            {% endif %}
          </tr>
          {% endfor %}
       </tbody>

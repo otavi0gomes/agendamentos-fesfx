@@ -17,7 +17,8 @@ class ConfiguracaoForm(forms.ModelForm):
         model = Configuracao
         fields = ('reserva_max_dias', 'horario_bloqueia_ao_iniciar', 'noturno_ativo', 'lembrete_vespera', 'resumo_semanal', 'backup_por_email', 'dias_fechados', 'ambiente_padrao',
                   'cadastro_dominios', 'agenda_publica', 'confirmar_uso_no_login', 'prazo_lista_espera',
-                  'ligar_computadores', 'minutos_ligar_antes')
+                  'ligar_computadores', 'minutos_ligar_antes',
+                  'chamado_assumir_urgente', 'chamado_assumir_normal', 'chamado_resolver_dias')
         widgets = {'cadastro_dominios': forms.TextInput(attrs={'placeholder': 'csfx.com.br'})}
 
     def __init__(self, *args, **kwargs):
@@ -32,6 +33,19 @@ class ConfiguracaoForm(forms.ModelForm):
         self.fields['prazo_lista_espera'].widget.attrs.update({'min': 15, 'max': 240, 'step': 5})
         self.fields['minutos_ligar_antes'].required = False
         self.fields['minutos_ligar_antes'].widget.attrs.update({'min': 5, 'max': 60})
+        for campo, minimo, maximo in (('chamado_assumir_urgente', 5, 240), ('chamado_assumir_normal', 15, 1440),
+                                      ('chamado_resolver_dias', 1, 30)):
+            self.fields[campo].required = False
+            self.fields[campo].widget.attrs.update({'min': minimo, 'max': maximo})
+
+    def clean_chamado_assumir_urgente(self):
+        return self.cleaned_data.get('chamado_assumir_urgente') or 15
+
+    def clean_chamado_assumir_normal(self):
+        return self.cleaned_data.get('chamado_assumir_normal') or 120
+
+    def clean_chamado_resolver_dias(self):
+        return self.cleaned_data.get('chamado_resolver_dias') or 3
 
     def clean_prazo_lista_espera(self):
         return self.cleaned_data.get('prazo_lista_espera') or 60

@@ -20,6 +20,8 @@
       <dt>Professor</dt><dd>{{ chamado.professor }}{% if not chamado.aberto_por_id %} <span class="texto-suave">(sem login)</span>{% endif %}</dd>
       <dt>Aberto em</dt><dd>{{ chamado.aberto_em|date:"d/m/Y \à\s H:i" }}</dd>
       <dt>O que aconteceu</dt><dd class="texto-chamado">{{ chamado.descricao|linebreaksbr }}</dd>
+      {% if chamado.prazo_assumir %}<dt>Prazo para assumir</dt><dd>{{ chamado.prazo_assumir|date:"D d/m/Y H:i" }}{% if chamado.assumido_em %} · assumido em {{ chamado.assumido_em|date:"d/m H:i" }}{% if chamado.no_prazo_assumir %} <span class="prazo prazo-cumprido">no prazo</span>{% else %} <span class="prazo prazo-fora">fora do prazo</span>{% endif %}{% endif %}</dd>{% endif %}
+      {% if chamado.prazo_resolver %}<dt>Prazo para resolver</dt><dd>{{ chamado.prazo_resolver|date:"D d/m/Y H:i" }}{% if chamado.no_prazo_resolver is True %} <span class="prazo prazo-cumprido">resolvido no prazo</span>{% elif chamado.no_prazo_resolver is False %} <span class="prazo prazo-fora">resolvido fora do prazo</span>{% endif %}{% with prazo=chamado.prazo_atual %}{% if prazo %} <span class="prazo prazo-{{ prazo.estado }}">{{ prazo.texto }}</span>{% endif %}{% endwith %}</dd>{% endif %}
       {% if chamado.responsavel %}<dt>Responsável</dt><dd>{{ chamado.responsavel.get_full_name|default:chamado.responsavel.email }}</dd>{% endif %}
       {% if chamado.solucao %}<dt>{% if chamado.situacao == 'resolvido' %}O que foi feito{% else %}Motivo{% endif %}</dt><dd class="texto-chamado">{{ chamado.solucao|linebreaksbr }}</dd>{% endif %}
       {% if chamado.concluido_em %}<dt>Concluído em</dt><dd>{{ chamado.concluido_em|date:"d/m/Y \à\s H:i" }}</dd>{% endif %}
@@ -35,6 +37,25 @@
       {% csrf_token %}
       <input type="hidden" name="acao" value="assumir">
       <button type="submit" class="botao botao-primario">{% if chamado.responsavel %}Assumir no lugar de {{ chamado.responsavel.get_full_name|default:chamado.responsavel.email }}{% else %}Assumir o chamado{% endif %}</button>
+   </form>
+   {% endif %}
+   {% if chamado.situacao == 'aguardando' %}
+   <form method="post" class="formulario mt">
+      {% csrf_token %}
+      <div class="campo">
+         <label for="texto-retomar">Retomar o atendimento (opcional: o que mudou)</label>
+         <input type="text" id="texto-retomar" name="texto" maxlength="2000" placeholder="Ex.: a peça chegou">
+      </div>
+      <div class="acoes"><button type="submit" name="acao" value="retomar" class="botao botao-primario">Retomar (o prazo volta a contar)</button></div>
+   </form>
+   {% else %}
+   <form method="post" class="formulario mt">
+      {% csrf_token %}
+      <div class="campo">
+         <label for="texto-aguardar">Aguardando o quê?</label>
+         <input type="text" id="texto-aguardar" name="texto" maxlength="2000" placeholder="Ex.: peça encomendada, sala ocupada até as 10h">
+      </div>
+      <div class="acoes"><button type="submit" name="acao" value="aguardar" class="botao">Pôr em aguardando (o prazo para)</button></div>
    </form>
    {% endif %}
    <form method="post" class="formulario mt">

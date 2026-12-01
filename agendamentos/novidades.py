@@ -7,6 +7,17 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-12-01-prazos-chamados',
+        'titulo': 'Prazos dos chamados',
+        'data': '01/12/2026',
+        'itens': [
+            ('coordenacao', 'Cada chamado das salas tem prazo para ser assumido e para ser resolvido, contado só no horário de aula. O Painel de controle mostra o prazo de cada um, em vermelho quando atrasa, e o card "Atrasados".'),
+            ('coordenacao', 'Esperando uma peça? Ponha o chamado em "Aguardando": o prazo para até a equipe retomar.'),
+            ('coordenacao', 'Em Relatórios, a parte "Chamados das salas" mostra quantos foram resolvidos no prazo, o tempo médio e as salas com mais chamados.'),
+            ('administrador', 'Os prazos se ajustam em Configurações → Regras → Prazos dos chamados.'),
+        ],
+    },
+    {
         'id': '2026-12-01-painel-controle',
         'titulo': 'Painel de controle dos chamados',
         'data': '01/12/2026',
@@ -373,6 +384,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.89.0-alfa', '01/12/2026', 'Prazos dos chamados (SLA) no horário escolar, Aguardando, atrasos e relatório.'),
     ('0.88.0-alfa', '01/12/2026', 'Painel de controle: os chamados das salas com atualização em tempo real, num botão azul do menu.'),
     ('0.87.0-alfa', '01/12/2026', 'Chamados das salas de aula: QR em cada sala, para a equipe de Tecnologia Educacional.'),
     ('0.86.4-alfa', '01/12/2026', 'Configurações → Ambientes: botão "+ Novo ambiente" abre o formulário num card.'),

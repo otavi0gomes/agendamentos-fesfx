@@ -296,7 +296,7 @@ class PainelDeControleTest(ChamadosBase):
         self.chamado(situacao=Chamado.RESOLVIDO, concluido_em=timezone.now())
         self.entrar(self.tecnico)
         resumo = self.client.get(reverse('painel_controle')).context['resumo']
-        self.assertEqual(resumo, {'abertos': 1, 'atendimento': 1, 'impedem': 1, 'resolvidos_hoje': 1})
+        self.assertEqual(resumo, {'abertos': 1, 'atendimento': 1, 'aguardando': 0, 'atrasados': 0, 'impedem': 1, 'resolvidos_hoje': 1})
 
     def test_atualizacao_traz_so_o_resumo_e_a_tabela_com_os_filtros(self):
         self.chamado(descricao='Da sala cinco')

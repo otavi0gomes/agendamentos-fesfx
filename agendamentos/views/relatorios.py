@@ -196,7 +196,20 @@ def relatorios(request):
         # Ocupação é da escola toda: só para quem vê as reservas de todos
         'ocupacao': ocupacao(*_periodo_ocupacao(form)) if ver_todos else None,
         'mapa_uso': mapa_de_uso(*_periodo_ocupacao(form)) if ver_todos else None,
+        # Chamados das salas (equipe, coordenação e administrador), no mesmo período da ocupação
+        'chamados': _relatorio_chamados(request, form),
     })
+
+
+def _relatorio_chamados(request, form):
+    from ..permissoes import pode_ver_chamados
+    from ..services.sla import relatorio
+    if not pode_ver_chamados(request.user):
+        return None
+    inicio, fim, _ = _periodo_ocupacao(form)
+    dados = relatorio(inicio, fim)
+    dados['grupos'] = [('Por sala', dados['por_sala']), ('Por tipo', dados['por_tipo'])]
+    return dados
 
 
 def _nao_usadas_por_professor(agendamentos, limite=20):

@@ -224,6 +224,21 @@ class Configuracao(models.Model):
         help_text='Página "Horários dos ambientes": qualquer pessoa vê o que está livre ou ocupado '
                   '(sem turma, aula nem professor). Para reservar, precisa entrar.',
     )
+    chamado_assumir_urgente = models.PositiveSmallIntegerField(
+        'assumir chamado que impede a aula em (minutos de aula)', default=15,
+        validators=[MinValueValidator(5), MaxValueValidator(240)],
+        help_text='De 5 a 240. O prazo para resolver é o fim do turno.',
+    )
+    chamado_assumir_normal = models.PositiveSmallIntegerField(
+        'assumir os demais chamados em (minutos de aula)', default=120,
+        validators=[MinValueValidator(15), MaxValueValidator(1440)],
+        help_text='De 15 a 1440 (120 = 2 horas de aula).',
+    )
+    chamado_resolver_dias = models.PositiveSmallIntegerField(
+        'resolver os demais chamados em (dias de aula)', default=3,
+        validators=[MinValueValidator(1), MaxValueValidator(30)],
+        help_text='Até o fim desse dia de aula, contado a partir do dia seguinte à abertura. De 1 a 30.',
+    )
     atualizado_em = models.DateTimeField(auto_now=True)
     atualizado_por = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
 
@@ -568,6 +583,9 @@ class EventoSeguranca(models.Model):
         return f'{self.quando:%d/%m/%Y %H:%M} {self.get_tipo_display()} {self.alvo}'
 
 
+DIAS_CURTOS = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom']
+
+
 def _codigo_da_sala():
     """Código curto e difícil de adivinhar para o endereço do QR da sala (/s/CODIGO/)"""
     import secrets
@@ -612,15 +630,17 @@ class Chamado(models.Model):
 
     ABERTO = 'aberto'
     EM_ATENDIMENTO = 'atendimento'
+    AGUARDANDO = 'aguardando'
     RESOLVIDO = 'resolvido'
     FECHADO = 'fechado'
     SITUACOES = [
         (ABERTO, 'Aberto'),
         (EM_ATENDIMENTO, 'Em atendimento'),
+        (AGUARDANDO, 'Aguardando'),
         (RESOLVIDO, 'Resolvido'),
         (FECHADO, 'Fechado sem resolver'),
     ]
-    EM_ABERTO = (ABERTO, EM_ATENDIMENTO)
+    EM_ABERTO = (ABERTO, EM_ATENDIMENTO, AGUARDANDO)
 
     TIPOS = [
         ('computador', 'Computador'),
@@ -647,6 +667,11 @@ class Chamado(models.Model):
     aberto_em = models.DateTimeField(auto_now_add=True, db_index=True)
     concluido_em = models.DateTimeField(null=True, blank=True)
     solucao = models.TextField('o que foi feito', blank=True)
+    # Prazos (SLA), contados só no horário escolar (services/sla.py)
+    prazo_assumir = models.DateTimeField(null=True, blank=True)
+    prazo_resolver = models.DateTimeField(null=True, blank=True)
+    assumido_em = models.DateTimeField(null=True, blank=True, help_text='Quando alguém da equipe assumiu pela primeira vez')
+    pausado_em = models.DateTimeField(null=True, blank=True, help_text='Desde quando está em Aguardando')
 
     class Meta:
         ordering = ['-aberto_em']
@@ -659,6 +684,54 @@ class Chamado(models.Model):
     @property
     def em_aberto(self):
         return self.situacao in self.EM_ABERTO
+
+    def save(self, *args, **kwargs):
+        if self._state.adding and self.prazo_resolver is None and self.prazo_assumir is None:
+            from .services.sla import definir_prazos
+            definir_prazos(self)
+        super().save(*args, **kwargs)
+
+    def prazo_atual(self, agora=None):
+        """O próximo prazo para mostrar no painel: {'texto', 'estado'} (ok, perto, atrasado, pausado) ou None"""
+        from django.utils.timesince import timesince
+        if not self.em_aberto:
+            return None
+        if self.situacao == self.AGUARDANDO:
+            return {'texto': 'Pausado (aguardando)', 'estado': 'pausado'}
+        agora = agora or timezone.now()
+        assumir = self.assumido_em is None and self.prazo_assumir is not None
+        alvo = self.prazo_assumir if assumir else self.prazo_resolver
+        if alvo is None:
+            return None
+        acao = 'Assumir' if assumir else 'Resolver'
+        if agora > alvo:
+            return {'texto': f'{acao}: atrasado há {timesince(alvo, agora, depth=1)}', 'estado': 'atrasado'}
+        local = timezone.localtime(alvo)
+        if local.date() == timezone.localdate():
+            quando = f'{local:%H:%M}'
+        else:
+            quando = f'{DIAS_CURTOS[local.weekday()]} {local:%d/%m %H:%M}'
+        estado = 'perto' if alvo - agora <= timedelta(minutes=30) else 'ok'
+        return {'texto': f'{acao} até {quando}', 'estado': estado}
+
+    def no_prazo(self, campo):
+        """True/False se o prazo ('assumir' ou 'resolver') foi cumprido, ou None se ainda não se sabe"""
+        if campo == 'assumir':
+            feito, prazo = self.assumido_em, self.prazo_assumir
+        else:
+            feito = self.concluido_em if self.situacao == self.RESOLVIDO else None
+            prazo = self.prazo_resolver
+        if not feito or not prazo:
+            return None
+        return feito <= prazo
+
+    @property
+    def no_prazo_assumir(self):
+        return self.no_prazo('assumir')
+
+    @property
+    def no_prazo_resolver(self):
+        return self.no_prazo('resolver')
 
     @property
     def resumo_curto(self):

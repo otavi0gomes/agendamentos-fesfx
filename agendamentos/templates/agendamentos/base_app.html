@@ -27,7 +27,7 @@
          <span class="relogio" id="relogio" aria-label="Hora atual"></span>
          {% if pode_agendar %}
          {# Sininho: o que espera a pessoa (troca, horário guardado, uso). Os itens vêm depois que a página abre. #}
-         <div class="sino" data-sino data-url="{% url 'api_pendencias' %}">
+         <div class="sino" data-sino data-url="{% url 'api_pendencias' %}" data-usuario="{{ user.pk }}">
             <button type="button" class="botao botao-texto botao-icone sino-botao" aria-haspopup="true" aria-expanded="false"
                     aria-controls="sino-lista" aria-label="Avisos" title="Avisos">
                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>

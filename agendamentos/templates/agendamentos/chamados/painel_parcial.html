@@ -1,8 +1,10 @@
 {# Parte do Painel de controle que se atualiza sozinha (painel_controle.js troca este bloco a cada 20 s) #}
-<div class="painel-resumo" data-abertos="{{ resumo.abertos }}" data-em-aberto="{{ resumo.abertos|add:resumo.atendimento }}">
+<div class="painel-resumo" data-abertos="{{ resumo.abertos }}" data-em-aberto="{{ resumo.abertos|add:resumo.atendimento|add:resumo.aguardando }}">
    <a class="painel-numero painel-numero-aberto" href="?situacao=abertos"><strong>{{ resumo.abertos }}</strong><span>Aberto{{ resumo.abertos|pluralize }}, esperando alguém</span></a>
    <a class="painel-numero" href="?situacao=abertos"><strong>{{ resumo.atendimento }}</strong><span>Em atendimento</span></a>
-   <a class="painel-numero{% if resumo.impedem %} painel-numero-urgente{% endif %}" href="?situacao=abertos"><strong>{{ resumo.impedem }}</strong><span>Impede{{ resumo.impedem|pluralize:"m" }} a aula</span></a>
+   <a class="painel-numero" href="?situacao=abertos"><strong>{{ resumo.aguardando }}</strong><span>Aguardando</span></a>
+   <a class="painel-numero{% if resumo.atrasados %} painel-numero-urgente{% endif %}" href="?situacao=abertos" data-atrasados="{{ resumo.atrasados }}"><strong>{{ resumo.atrasados }}</strong><span>Atrasado{{ resumo.atrasados|pluralize }}</span></a>
+   <a class="painel-numero{% if resumo.impedem %} painel-numero-alerta{% endif %}" href="?situacao=abertos"><strong>{{ resumo.impedem }}</strong><span>Impede{{ resumo.impedem|pluralize:"m" }} a aula</span></a>
    <a class="painel-numero" href="?situacao=resolvidos"><strong>{{ resumo.resolvidos_hoje }}</strong><span>Resolvido{{ resumo.resolvidos_hoje|pluralize }} hoje</span></a>
 </div>
 <div class="painel-tabela">

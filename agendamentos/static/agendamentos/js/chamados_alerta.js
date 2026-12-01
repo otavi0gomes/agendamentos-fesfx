@@ -4,6 +4,7 @@
 // - com "Ativar som e notificação" ligado (botão no Painel de controle, guardado neste navegador),
 //   toca dois bipes e mostra uma notificação do computador, também com a aba em segundo plano.
 // No Painel de controle, cada consulta daqui dispara a atualização da lista (painel_controle.js).
+// Chamado que passa a estar atrasado também toca e notifica ("Chamado atrasado"), uma vez por chamado.
 // O maior número de chamado já avisado fica guardado no navegador: trocar de página ou ter várias abas
 // abertas não repete o aviso do mesmo chamado.
 (function () {
@@ -15,6 +16,7 @@
    var INTERVALO = 20000;
    var CHAVE_ALERTAS = 'alertas-chamados';
    var CHAVE_VISTO = 'chamados-maior-visto';
+   var CHAVE_ATRASOS = 'chamados-atrasos-avisados';
    var tituloOriginal = document.title;
    var naoVistos = 0;
    var audio = null;
@@ -24,6 +26,9 @@
    }
    function gravar(chave, valor) {
       try { localStorage.setItem(chave, valor); } catch (e) { /* navegador sem armazenamento */ }
+   }
+   function lerLista(chave) {
+      try { var lista = JSON.parse(ler(chave) || '[]'); return Array.isArray(lista) ? lista : []; } catch (e) { return []; }
    }
    function alertasLigados() { return ler(CHAVE_ALERTAS) === '1'; }
    function notificacaoPermitida() { return 'Notification' in window && Notification.permission === 'granted'; }
@@ -65,12 +70,16 @@
          oscilador.stop(inicio + 0.2);
       });
    }
-   function notificar(novos) {
+   function notificar(novos, atrasados) {
       if (!notificacaoPermitida() || !novos.length) return;
       try {
-         var titulo = novos.length === 1 ? 'Chamado novo' : novos.length + ' chamados novos';
+         var titulo = atrasados
+            ? (novos.length === 1 ? 'Chamado atrasado' : novos.length + ' chamados atrasados')
+            : (novos.length === 1 ? 'Chamado novo' : novos.length + ' chamados novos');
          var corpo = novos.slice(0, 3).map(function (n) { return n.aviso; }).join('\n');
-         var notificacao = new Notification(titulo, { body: corpo, tag: 'chamados-salas', renotify: true });
+         var notificacao = new Notification(titulo, {
+            body: corpo, tag: atrasados ? 'chamados-atrasados' : 'chamados-salas', renotify: true,
+         });
          notificacao.onclick = function () {
             window.focus();
             notificacao.close();
@@ -124,20 +133,26 @@
             atualizarMenu(dados.em_aberto);
             // O Painel de controle atualiza a lista logo depois desta consulta (uma de cada vez)
             document.dispatchEvent(new CustomEvent('chamados:verificados', { detail: dados }));
+            // Atrasos: cada chamado avisa uma vez (a lista guardada fica só com os atrasados de agora)
+            var atrasados = dados.atrasados || [];
+            var avisados = lerLista(CHAVE_ATRASOS);
+            var atrasosNovos = atrasados.filter(function (a) { return avisados.indexOf(a.numero) === -1; });
+            gravar(CHAVE_ATRASOS, JSON.stringify(atrasados.map(function (a) { return a.numero; })));
             // Primeira vez neste navegador: só anota até onde já existe, sem avisar o que é antigo
             if (visto === null) { gravar(CHAVE_VISTO, String(dados.maior)); return; }
             // Outra aba pode ter avisado enquanto esta perguntava
             var jaVisto = parseInt(ler(CHAVE_VISTO), 10) || 0;
             var novos = (dados.novos || []).filter(function (n) { return n.numero > jaVisto; });
             gravar(CHAVE_VISTO, String(Math.max(jaVisto, dados.maior)));
-            if (!novos.length) return;
+            if (!novos.length && !atrasosNovos.length) return;
             if (document.visibilityState === 'hidden' || (document.hasFocus && !document.hasFocus())) {
-               naoVistos += novos.length;
+               naoVistos += novos.length + atrasosNovos.length;
                document.title = '(' + naoVistos + ') ' + tituloOriginal;
             }
             if (ligado) {
                tocar();
-               notificar(novos);
+               notificar(novos, false);
+               notificar(atrasosNovos, true);
             }
          })
          .catch(function () { /* sem conexão: tenta de novo na próxima volta */ });

@@ -1,0 +1,34 @@
+{# Relatórios → Chamados das salas (equipe, coordenação e administrador). Uso: include com chamados #}
+<section class="cartao mt" aria-labelledby="titulo-relatorio-chamados">
+   <div class="cartao-titulo">
+      <h2 id="titulo-relatorio-chamados">Chamados das salas</h2>
+      <span class="texto-suave">{{ chamados.inicio|date:"d/m/Y" }} a {{ chamados.fim|date:"d/m/Y" }}</span>
+   </div>
+   {% if chamados.total %}
+   <div class="painel-resumo">
+      <div class="painel-numero"><strong>{{ chamados.total }}</strong><span>Aberto{{ chamados.total|pluralize }} no período</span></div>
+      <div class="painel-numero"><strong>{{ chamados.resolvidos }}</strong><span>Resolvido{{ chamados.resolvidos|pluralize }}{% if chamados.fechados %} · {{ chamados.fechados }} fechado{{ chamados.fechados|pluralize }} sem resolver{% endif %}{% if chamados.em_aberto %} · {{ chamados.em_aberto }} ainda em aberto{% endif %}</span></div>
+      <div class="painel-numero"><strong>{% if chamados.pct_assumir is not None %}{{ chamados.pct_assumir }}%{% else %}—{% endif %}</strong><span>Assumidos no prazo ({{ chamados.assumidos_no_prazo }} de {{ chamados.assumidos_com_prazo }})</span></div>
+      <div class="painel-numero"><strong>{% if chamados.pct_resolver is not None %}{{ chamados.pct_resolver }}%{% else %}—{% endif %}</strong><span>Resolvidos no prazo ({{ chamados.resolvidos_no_prazo }} de {{ chamados.resolvidos_com_prazo }})</span></div>
+      <div class="painel-numero"><strong>{{ chamados.media_assumir }}</strong><span>Tempo médio para assumir (em tempo de aula)</span></div>
+      <div class="painel-numero"><strong>{{ chamados.media_resolver }}</strong><span>Tempo médio para resolver (em tempo de aula)</span></div>
+   </div>
+   <div class="grade grade-2 mt">
+      {% for titulo, linhas in chamados.grupos %}
+      <div class="tabela-rolagem">
+         <table class="tabela">
+            <caption class="texto-esquerda">{{ titulo }}</caption>
+            <thead><tr><th scope="col">{% if forloop.first %}Sala{% else %}Tipo{% endif %}</th><th scope="col">Chamados</th><th scope="col">Resolvidos</th><th scope="col">Resolvidos fora do prazo</th></tr></thead>
+            <tbody>
+               {% for linha in linhas %}
+               <tr><td>{{ linha.nome }}</td><td>{{ linha.total }}</td><td>{{ linha.resolvidos }}</td><td>{% if linha.fora_do_prazo %}<span class="texto-perigo">{{ linha.fora_do_prazo }}</span>{% else %}0{% endif %}</td></tr>
+               {% endfor %}
+            </tbody>
+         </table>
+      </div>
+      {% endfor %}
+   </div>
+   {% else %}
+   <p class="texto-suave">Nenhum chamado aberto neste período.</p>
+   {% endif %}
+</section>

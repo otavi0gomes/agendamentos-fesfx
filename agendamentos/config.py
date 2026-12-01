@@ -33,6 +33,9 @@ class Regras:
     resumo_semanal: bool = True      # domingo: as reservas da semana por e-mail
     backup_por_email: bool = True    # cópia do backup diário para os administradores
     minutos_ligar_antes: int = 10    # quantos minutos antes da aula
+    chamado_assumir_urgente: int = 15   # prazos dos chamados das salas (minutos de aula)
+    chamado_assumir_normal: int = 120
+    chamado_resolver_dias: int = 3      # dias de aula
 
 
 _memoria = {'linha': None, 'expira': 0.0}
@@ -93,6 +96,9 @@ def regras():
         minutos_ligar_antes=linha.minutos_ligar_antes,
         resumo_semanal=linha.resumo_semanal,
         backup_por_email=linha.backup_por_email,
+        chamado_assumir_urgente=linha.chamado_assumir_urgente,
+        chamado_assumir_normal=linha.chamado_assumir_normal,
+        chamado_resolver_dias=linha.chamado_resolver_dias,
     )
 
 

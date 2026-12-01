@@ -23,6 +23,7 @@ from ..models import Chamado, EventoSeguranca, HistoricoChamado, RedeBloqueada, 
 from ..permissoes import pode_atender_chamados, pode_ver_chamados
 from ..services import chamados as servico
 from ..services import seguranca
+from ..services import sla
 from ..usuarios import nome_exibicao
 from ..utils import exibir_erros_formulario, plural
 from .usuarios import superusuario_obrigatorio
@@ -127,10 +128,13 @@ def api_chamados_novos(request):
     if desde.isdigit():
         novos = [{'numero': c.pk, 'aviso': c.resumo_curto, 'urgente': c.impede_aula}
                  for c in em_aberto.filter(pk__gt=int(desde)).select_related('sala').order_by('pk')[:5]]
+    atrasados = [{'numero': c.pk, 'aviso': c.resumo_curto}
+                 for c in Chamado.objects.filter(sla.filtro_atrasados()).select_related('sala').order_by('pk')[:10]]
     return JsonResponse({
         'em_aberto': em_aberto.count(),
         'maior': Chamado.objects.aggregate(maior=Max('pk'))['maior'] or 0,
         'novos': novos,
+        'atrasados': atrasados,
     })
 
 
@@ -141,9 +145,22 @@ def _resumo():
     return {
         'abertos': em_aberto.filter(situacao=Chamado.ABERTO).count(),
         'atendimento': em_aberto.filter(situacao=Chamado.EM_ATENDIMENTO).count(),
+        'aguardando': em_aberto.filter(situacao=Chamado.AGUARDANDO).count(),
+        'atrasados': Chamado.objects.filter(sla.filtro_atrasados()).count(),
         'impedem': em_aberto.filter(impede_aula=True).count(),
         'resolvidos_hoje': Chamado.objects.filter(situacao=Chamado.RESOLVIDO, concluido_em__date=hoje).count(),
     }
+
+
+def _pelo_prazo(chamados):
+    """Em aberto: o prazo que vence primeiro (assumir, enquanto ninguém assumiu; depois, resolver).
+    Os que estão em "Aguardando" vão para o fim; sem prazo, o que impede a aula e o mais antigo antes."""
+    from django.db.models import Case, F, IntegerField, Value, When
+    return chamados.annotate(
+        vencimento=Case(When(assumido_em__isnull=True, prazo_assumir__isnull=False, then=F('prazo_assumir')),
+                        default=F('prazo_resolver')),
+        pausado=Case(When(situacao=Chamado.AGUARDANDO, then=Value(1)), default=Value(0), output_field=IntegerField()),
+    ).order_by('pausado', F('vencimento').asc(nulls_last=True), '-impede_aula', 'aberto_em')
 
 
 def _contexto_da_lista(request, ver_todos):
@@ -162,9 +179,8 @@ def _contexto_da_lista(request, ver_todos):
     tipo_filtro = request.GET.get('tipo', '')
     if tipo_filtro in dict(Chamado.TIPOS):
         chamados = chamados.filter(tipo=tipo_filtro)
-    # Em aberto: o que impede a aula primeiro, depois o mais antigo. Nos outros, o mais novo primeiro.
     if filtro == 'abertos':
-        chamados = chamados.order_by('-impede_aula', 'aberto_em')
+        chamados = _pelo_prazo(chamados)
     else:
         chamados = chamados.order_by('-aberto_em')
     pagina = Paginator(chamados, 50).get_page(request.GET.get('page'))
@@ -203,32 +219,58 @@ def _atender(request, chamado, acao, texto):
     """Aplica a ação da equipe; devolve o texto do erro ou None"""
     eu = request.user
     texto = texto[:TAMANHO_TEXTO]
+    agora = timezone.now()
+    campos = ['situacao', 'responsavel', 'assumido_em', 'pausado_em', 'prazo_assumir', 'prazo_resolver']
     with transaction.atomic():
         if acao == 'assumir':
             if not chamado.em_aberto or chamado.responsavel_id == eu.id:
                 return 'Este chamado não pode ser assumido agora.'
+            sla.descontar_pausa(chamado, agora)
             chamado.situacao, chamado.responsavel = Chamado.EM_ATENDIMENTO, eu
-            chamado.save(update_fields=['situacao', 'responsavel'])
+            chamado.assumido_em = chamado.assumido_em or agora
+            chamado.save(update_fields=campos)
             _mudar(chamado, eu, Chamado.EM_ATENDIMENTO, f'Assumido por {nome_exibicao(eu)}.')
             messages.success(request, f'Você assumiu o chamado nº {chamado.pk}.')
+        elif acao == 'aguardar':
+            if not chamado.em_aberto or chamado.situacao == Chamado.AGUARDANDO:
+                return 'Este chamado não pode ficar aguardando agora.'
+            if not texto:
+                return 'Conte o que o chamado está aguardando.'
+            chamado.situacao, chamado.pausado_em = Chamado.AGUARDANDO, agora
+            chamado.responsavel = chamado.responsavel or eu
+            chamado.assumido_em = chamado.assumido_em or agora
+            chamado.save(update_fields=campos)
+            _mudar(chamado, eu, Chamado.AGUARDANDO, texto)
+            messages.success(request, f'Chamado nº {chamado.pk} aguardando: o prazo ficou parado.')
+        elif acao == 'retomar':
+            if chamado.situacao != Chamado.AGUARDANDO:
+                return 'Este chamado não está aguardando.'
+            sla.descontar_pausa(chamado, agora)
+            chamado.situacao = Chamado.EM_ATENDIMENTO
+            chamado.save(update_fields=campos)
+            _mudar(chamado, eu, Chamado.EM_ATENDIMENTO, texto or 'Atendimento retomado.')
+            messages.success(request, f'Chamado nº {chamado.pk} retomado: o prazo voltou a contar.')
         elif acao in ('resolver', 'fechar'):
             if not chamado.em_aberto:
                 return 'Este chamado já foi concluído.'
             if not texto:
                 return 'Conte o que foi feito.' if acao == 'resolver' else 'Informe o motivo.'
+            sla.descontar_pausa(chamado, agora)
             chamado.situacao = Chamado.RESOLVIDO if acao == 'resolver' else Chamado.FECHADO
-            chamado.solucao, chamado.concluido_em = texto, timezone.now()
-            if chamado.responsavel_id is None:
-                chamado.responsavel = eu
-            chamado.save(update_fields=['situacao', 'solucao', 'concluido_em', 'responsavel'])
+            chamado.solucao, chamado.concluido_em = texto, agora
+            chamado.responsavel = chamado.responsavel or eu
+            chamado.assumido_em = chamado.assumido_em or agora
+            chamado.save(update_fields=campos + ['solucao', 'concluido_em'])
             _mudar(chamado, eu, chamado.situacao, texto)
             servico.avisar_conclusao(chamado)
             messages.success(request, f'Chamado nº {chamado.pk} {"resolvido" if acao == "resolver" else "fechado"}.')
         elif acao == 'reabrir':
             if chamado.em_aberto:
                 return 'Este chamado já está em aberto.'
-            chamado.situacao, chamado.concluido_em = Chamado.ABERTO, None
-            chamado.save(update_fields=['situacao', 'concluido_em'])
+            chamado.situacao, chamado.concluido_em, chamado.pausado_em = Chamado.ABERTO, None, None
+            # Novo prazo para resolver, contado da reabertura
+            chamado.prazo_resolver = sla.prazo_resolver(agora, chamado.impede_aula)
+            chamado.save(update_fields=campos + ['concluido_em'])
             _mudar(chamado, eu, Chamado.ABERTO, texto or 'Chamado reaberto.')
             messages.success(request, f'Chamado nº {chamado.pk} reaberto.')
         elif acao == 'recado':

@@ -735,12 +735,22 @@
       var listaSino = sino.querySelector('.sino-lista');
       var contadorSino = sino.querySelector('[data-sino-contador]');
       var itensSino = sino.querySelector('[data-sino-itens]');
+      // O último número fica guardado nesta aba: ao trocar de página ele aparece na hora, sem piscar,
+      // e a busca logo abaixo corrige se tiver mudado
+      var mostrarContagem = function (total) {
+         contadorSino.hidden = !total;
+         contadorSino.textContent = total > 9 ? '9+' : String(total);
+      };
+      try {
+         var guardado = sessionStorage.getItem('sino-total-' + sino.dataset.usuario);
+         if (guardado !== null) mostrarContagem(parseInt(guardado, 10) || 0);
+      } catch (e) { /* navegador sem armazenamento */ }
       var carregarSino = function () {
          fetch(sino.dataset.url, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
             .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
             .then(function (dados) {
-               contadorSino.hidden = !dados.total;
-               contadorSino.textContent = dados.total > 9 ? '9+' : String(dados.total);
+               mostrarContagem(dados.total);
+               try { sessionStorage.setItem('sino-total-' + sino.dataset.usuario, String(dados.total)); } catch (e) { /* sem armazenamento */ }
                botaoSino.setAttribute('aria-label', dados.total ? 'Avisos: ' + dados.total + ' esperando você' : 'Avisos: nada esperando você');
                itensSino.innerHTML = '';
                if (!dados.itens.length) {

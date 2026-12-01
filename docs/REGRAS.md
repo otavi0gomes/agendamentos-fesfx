@@ -351,6 +351,33 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 11. **Quem vê o quê:** a equipe de Tecnologia Educacional e o administrador veem e atendem todos os chamados; a coordenação vê todos, sem atender. Eles acompanham pelo **Painel de controle** (botão azul no menu, com o número de chamados em aberto): no topo, quantos estão abertos, em atendimento, impedindo a aula e resolvidos hoje; embaixo, a lista com filtros. O painel se **atualiza sozinho a cada 20 segundos**, sem recarregar a página; um chamado novo aparece destacado, com o aviso "Chegou 1 chamado novo", o número no título da aba e no botão azul. Com **Ativar som e notificação** (botão no painel; escolha guardada em cada computador), cada chamado novo toca um bipe e mostra uma notificação do computador com o número, a sala e o tipo, **em qualquer página do sistema** e mesmo com a aba em segundo plano. O navegador pede licença para notificar na primeira vez; sem ela, fica só o som, que volta no primeiro clique depois de abrir uma página. Ter várias abas abertas ou trocar de página não repete o aviso do mesmo chamado. O número do botão azul também se atualiza sozinho em todas as páginas. Sem essa opção, com a aba escondida o painel espera e atualiza ao voltar; o professor vê só os que abriu com login. Só o administrador exclui.
 12. Um chamado não muda nenhuma reserva nem fecha nenhum ambiente.
 
+### Prazos dos chamados (SLA)
+
+1. Cada chamado tem dois prazos, calculados quando ele é aberto:
+   - **assumir**: alguém da equipe precisa assumir o chamado (ou colocá-lo em "Aguardando");
+   - **resolver**: o chamado precisa ser resolvido.
+2. Os prazos contam **só o horário escolar**: do primeiro ao último horário de aula de cada turno, nos dias em que a escola abre (sem domingos, dias fechados de Configurações e Dias sem aula da escola toda). Um chamado aberto à noite ou no feriado começa a contar no próximo turno.
+3. Prazos padrão (ajustáveis em **Configurações → Regras → Prazos dos chamados**):
+
+   | | Assumir em | Resolver |
+   |---|---|---|
+   | **Impede a aula** | 15 minutos de aula | até o fim do turno (aberto a menos de 30 minutos do fim, até o fim do turno seguinte) |
+   | **Demais** | 2 horas de aula | até o fim do 3º dia de aula seguinte |
+
+4. **Aguardando** (ex.: esperando peça, esperando a sala ficar livre): a equipe põe o chamado em espera com o motivo, que é obrigatório. Enquanto aguarda, o relógio **para**; ao **retomar**, os prazos andam o tempo de aula que ficou parado. Pôr em espera conta como assumir. Do "Aguardando" dá para retomar, resolver ou fechar.
+5. **Reaberto**, o chamado ganha um novo prazo para resolver, contado a partir da reabertura.
+6. **Atrasado**: em aberto, fora do "Aguardando", com o prazo de assumir vencido sem ninguém ter assumido, ou com o prazo de resolver vencido.
+7. No **Painel de controle**:
+   - cada chamado mostra o próximo prazo: "Assumir até 07:15", "Resolver até qui 03/12 17:30", em laranja quando falta menos de 30 minutos, em vermelho "Atrasado há 12 minutos", ou "Pausado";
+   - o resumo do topo ganha os cards **Aguardando** e **Atrasados**;
+   - em aberto, a lista vem pelo **prazo que vence primeiro** (os pausados no fim).
+8. **Aviso de atraso:** com "Ativar som e notificação" ligado, quando um chamado passa a estar atrasado chega o bipe e a notificação "Chamado atrasado", em qualquer página e uma vez por chamado.
+9. **Relatórios → Chamados das salas** (equipe, coordenação e administrador), no período do filtro (sem filtro, o mês atual):
+   - abertos, resolvidos e fechados sem resolver;
+   - quantos foram **assumidos no prazo** e **resolvidos no prazo** (em número e porcentagem; os fechados sem resolver não entram na conta de resolver);
+   - o **tempo médio** para assumir e para resolver, em tempo de aula;
+   - os chamados **por sala** e **por tipo**, das salas com mais chamados para as com menos.
+
 ## 9. Registro de tudo
 
 0. Cada reserva tem um **número interno** (o do banco de dados), mostrado como **#245**. Clicar no número mostra o resumo e todo o histórico dela. O número continua no histórico depois que a reserva é excluída, e o "Desfazer" devolve a reserva com o mesmo número. O dono vê o histórico das próprias reservas; a coordenação e o administrador, de todas, inclusive das excluídas.

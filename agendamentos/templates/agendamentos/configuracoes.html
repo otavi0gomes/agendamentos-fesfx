@@ -68,6 +68,12 @@
       </div>
       {% include 'agendamentos/partials/campo.html' with campo=form.minutos_ligar_antes %}
 
+      <h2>Prazos dos chamados</h2>
+      <p class="campo-ajuda">Contados só no horário escolar (do primeiro ao último horário de cada turno, nos dias de aula). Valem para os chamados abertos depois de salvar.</p>
+      {% include 'agendamentos/partials/campo.html' with campo=form.chamado_assumir_urgente %}
+      {% include 'agendamentos/partials/campo.html' with campo=form.chamado_assumir_normal %}
+      {% include 'agendamentos/partials/campo.html' with campo=form.chamado_resolver_dias %}
+
       <h2>Página pública</h2>
       <div class="campo">
          <label class="caixa-selecao">{{ form.agenda_publica }} {{ form.agenda_publica.label|capfirst }}</label>
