@@ -1,0 +1,31 @@
+{# Tabela de chamados (Painel de controle e "Meus chamados"). Uso: include com pagina e filtro #}
+{% if pagina.object_list %}
+<div class="tabela-rolagem mt">
+   <table class="tabela tabela-chamados">
+      <thead>
+         <tr><th scope="col">Nº</th><th scope="col">Sala</th><th scope="col">Problema</th><th scope="col">Professor</th><th scope="col">Aberto em</th><th scope="col">Situação</th></tr>
+      </thead>
+      <tbody>
+         {% for chamado in pagina.object_list %}
+         <tr data-chamado="{{ chamado.pk }}" data-aviso="{{ chamado.resumo_curto }}">
+            <td><a href="{% url 'detalhe_chamado' chamado.pk %}">nº {{ chamado.pk }}</a></td>
+            <td>{{ chamado.sala.nome }}</td>
+            <td>
+               <strong>{{ chamado.get_tipo_display }}</strong>{% if chamado.impede_aula %} <span class="etiqueta etiqueta-aviso">impede a aula</span>{% endif %}
+               <div class="campo-ajuda">{{ chamado.descricao|truncatechars:90 }}</div>
+            </td>
+            <td>{{ chamado.professor }}{% if not chamado.aberto_por_id %} <span class="texto-suave">(sem login)</span>{% endif %}</td>
+            <td>{{ chamado.aberto_em|date:"d/m/Y H:i" }}</td>
+            <td>
+               {% include 'agendamentos/chamados/situacao.html' %}
+               {% if chamado.responsavel and chamado.em_aberto %}<div class="campo-ajuda">{{ chamado.responsavel.get_full_name|default:chamado.responsavel.email }}</div>{% endif %}
+            </td>
+         </tr>
+         {% endfor %}
+      </tbody>
+   </table>
+</div>
+{% include 'agendamentos/partials/paginacao.html' %}
+{% else %}
+<p class="texto-suave mt">Nenhum chamado {% if filtro == 'abertos' %}em aberto{% else %}neste filtro{% endif %}.</p>
+{% endif %}

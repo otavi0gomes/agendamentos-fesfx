@@ -29,6 +29,7 @@ class ChamadoForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields['professor'].help_text = ''  # o texto de ajuda do modelo é para a equipe, não para quem preenche
         self.fields['tipo'].choices = Chamado.TIPOS  # sem a opção vazia "---------"
         self.fields['descricao'].max_length = Chamado.TAMANHO_DESCRICAO
         self.fields['descricao'].widget.attrs['maxlength'] = Chamado.TAMANHO_DESCRICAO

@@ -82,6 +82,8 @@ urlpatterns = [
     path('backup/', usuarios.baixar_backup, name='baixar_backup'),
     # Chamados das salas de aula (QR em cada sala)
     path('s/<slug:codigo>/', chamados.abrir_chamado, name='abrir_chamado'),
+    path('painel-de-controle/', chamados.painel_controle, name='painel_controle'),
+    path('api/chamados-novos/', chamados.api_chamados_novos, name='api_chamados_novos'),
     path('chamados/', chamados.lista_chamados, name='lista_chamados'),
     path('chamados/<int:pk>/', chamados.detalhe_chamado, name='detalhe_chamado'),
     path('chamados/<int:pk>/excluir/', chamados.excluir_chamado, name='excluir_chamado'),

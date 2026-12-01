@@ -7,6 +7,15 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-12-01-painel-controle',
+        'titulo': 'Painel de controle dos chamados',
+        'data': '01/12/2026',
+        'itens': [
+            ('coordenacao', 'O botão azul "Painel de controle", no menu, mostra os chamados das salas com o número dos que estão em aberto. A lista se atualiza sozinha a cada 20 segundos, e um chamado novo aparece destacado.'),
+            ('coordenacao', 'Quer ser avisado mesmo com outra janela aberta? No painel, clique em "Ativar som e notificação": cada chamado novo toca um bipe e aparece numa notificação do computador, em qualquer página do sistema.'),
+        ],
+    },
+    {
         'id': '2026-12-01-chamados',
         'titulo': 'Chamados das salas de aula pelo QR',
         'data': '01/12/2026',
@@ -364,6 +373,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.88.0-alfa', '01/12/2026', 'Painel de controle: os chamados das salas com atualização em tempo real, num botão azul do menu.'),
     ('0.87.0-alfa', '01/12/2026', 'Chamados das salas de aula: QR em cada sala, para a equipe de Tecnologia Educacional.'),
     ('0.86.4-alfa', '01/12/2026', 'Configurações → Ambientes: botão "+ Novo ambiente" abre o formulário num card.'),
     ('0.86.3-alfa', '01/12/2026', 'Textos: "Fazer check-in" e "Não utilizado" no lugar de "Usei" e "Não usei".'),

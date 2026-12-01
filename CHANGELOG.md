@@ -17,6 +17,22 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.88.0-alfa] - 2026-12-01
+
+### Adicionado
+- **Painel de controle** (`/painel-de-controle/`): os chamados das salas passam a ficar dentro dele.
+  - **Botão azul no menu** ("Painel de controle", com o número de chamados em aberto), no lugar do link "Chamados". Aparece para a equipe de Tecnologia Educacional, a coordenação e o administrador.
+  - **Resumo no topo**: abertos, em atendimento, impedindo a aula e resolvidos hoje.
+  - **Atualização em tempo real** (`painel_controle.js`): a cada 20 segundos busca o resumo e a lista (cabeçalho `X-Painel-Parcial`, mantendo os filtros) e troca na página sem recarregar. Chamado novo fica destacado, com o aviso "Chegou 1 chamado novo" e o número no título da aba. O número do botão azul também muda sem recarregar. Aba escondida não busca; ao voltar, atualiza na hora. Sem conexão ou com a sessão vencida, avisa no rodapé do painel em vez de trocar o conteúdo.
+
+  - **Som e notificação em todas as páginas** (`chamados_alerta.js`, carregado só para quem vê os chamados): a cada 20 segundos consulta `api/chamados-novos/?desde=N` (só números: em aberto, maior nº e até 5 novos em aberto) e atualiza o número do botão azul. Com "Ativar som e notificação" ligado (botão no painel, guardado em `alertas-chamados`), toca dois bipes do Web Audio (sem arquivo) e mostra uma notificação do computador ("Chamado novo", com nº, sala e tipo; clicar abre o painel), também com a aba em segundo plano. O maior nº avisado fica em `chamados-maior-visto`: várias abas e troca de página não repetem o aviso. Sem a licença de notificar, fica só o som, que volta no primeiro clique da página (regra dos navegadores).
+  - No painel, a lista se atualiza logo depois de cada consulta do aviso global (evento `chamados:verificados`), um pedido de cada vez.
+
+### Alterado
+- Formulário do QR: saiu o texto de ajuda "Nome informado no formulário" embaixo do campo Professor (era para a equipe).
+- `/chamados/` virou **Meus chamados**, só do professor; quem vê todos é levado ao Painel de controle (com os mesmos filtros). O detalhe do chamado volta para o painel.
+- Testes: 7 novos em `test_chamados.py` e um de ponta a ponta (chamado novo aparece no painel sem recarregar).
+
 ## [0.87.0-alfa] - 2026-12-01
 
 ### Adicionado

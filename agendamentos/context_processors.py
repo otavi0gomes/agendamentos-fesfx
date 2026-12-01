@@ -21,6 +21,8 @@ def permissoes(request):
         'pode_ver_chamados': (lambda: pode_ver_chamados(usuario)) if logado else False,
         'pode_atender_chamados': (lambda: pode_atender_chamados(usuario)) if logado else False,
         # Professor que já abriu chamado com login: o menu mostra "Meus chamados"
+        # Número no botão "Painel de controle" do menu
+        'chamados_em_aberto': (lambda: _chamados_em_aberto()) if logado else 0,
         'tem_chamados': (lambda: usuario.chamados_abertos.exists()) if logado else False,
         'versao': settings.VERSAO,
         # Página Novidades: o menu mostra um ponto até a pessoa ver a mais nova (base.js)
@@ -30,3 +32,8 @@ def permissoes(request):
         # Só quem não entrou precisa do link para os horários públicos (consulta lida só se usada)
         'agenda_publica_ativa': (lambda: regras().agenda_publica) if not logado else False,
     }
+
+
+def _chamados_em_aberto():
+    from .models import Chamado
+    return Chamado.objects.filter(situacao__in=Chamado.EM_ABERTO).count()

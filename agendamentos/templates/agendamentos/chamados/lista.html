@@ -1,72 +1,25 @@
 {% extends 'agendamentos/base_app.html' %}
 
-{% block titulo %}Chamados{% endblock %}
+{% block titulo %}Meus chamados{% endblock %}
 
 {% block conteudo %}
 <div class="cabecalho-pagina">
    <div>
-      <h1>{% if ver_todos %}Chamados das salas{% else %}Meus chamados{% endif %}</h1>
-      <p>{% if ver_todos %}Problemas relatados pelo QR das salas de aula.{% else %}Os chamados que você abriu com a sua conta.{% endif %}</p>
+      <h1>Meus chamados</h1>
+      <p>Os chamados que você abriu pelo QR das salas com a sua conta.</p>
    </div>
-   {% if user.is_superuser %}<div class="acoes"><a class="botao" href="{% url 'lista_salas' %}">Salas de aula e QR</a></div>{% endif %}
 </div>
 
 <section class="cartao">
-   <form method="get" class="filtros filtros-chamados" data-filtro-automatico aria-label="Filtrar chamados">
+   <form method="get" class="filtros filtros-usuarios" data-filtro-automatico aria-label="Filtrar chamados">
       <div class="campo">
          <label for="situacao">Mostrar</label>
          <select id="situacao" name="situacao">
             {% for valor, rotulo in filtros %}<option value="{{ valor }}"{% if filtro == valor %} selected{% endif %}>{{ rotulo }}</option>{% endfor %}
          </select>
       </div>
-      {% if ver_todos %}
-      <div class="campo">
-         <label for="sala">Sala</label>
-         <select id="sala" name="sala">
-            <option value="">Todas</option>
-            {% for sala in salas %}<option value="{{ sala.pk }}"{% if sala_filtro == sala.pk|stringformat:'d' %} selected{% endif %}>{{ sala.nome }}</option>{% endfor %}
-         </select>
-      </div>
-      <div class="campo">
-         <label for="tipo">Tipo</label>
-         <select id="tipo" name="tipo">
-            <option value="">Todos</option>
-            {% for valor, rotulo in tipos %}<option value="{{ valor }}"{% if tipo_filtro == valor %} selected{% endif %}>{{ rotulo }}</option>{% endfor %}
-         </select>
-      </div>
-      {% endif %}
       <div class="acoes"><button type="submit" class="botao botao-primario">Filtrar</button></div>
    </form>
-
-   {% if pagina.object_list %}
-   <div class="tabela-rolagem mt">
-      <table class="tabela tabela-chamados">
-         <thead>
-            <tr><th scope="col">Nº</th><th scope="col">Sala</th><th scope="col">Problema</th><th scope="col">Professor</th><th scope="col">Aberto em</th><th scope="col">Situação</th></tr>
-         </thead>
-         <tbody>
-            {% for chamado in pagina.object_list %}
-            <tr>
-               <td><a href="{% url 'detalhe_chamado' chamado.pk %}">nº {{ chamado.pk }}</a></td>
-               <td>{{ chamado.sala.nome }}</td>
-               <td>
-                  <strong>{{ chamado.get_tipo_display }}</strong>{% if chamado.impede_aula %} <span class="etiqueta etiqueta-aviso">impede a aula</span>{% endif %}
-                  <div class="campo-ajuda">{{ chamado.descricao|truncatechars:90 }}</div>
-               </td>
-               <td>{{ chamado.professor }}{% if not chamado.aberto_por_id %} <span class="texto-suave">(sem login)</span>{% endif %}</td>
-               <td>{{ chamado.aberto_em|date:"d/m/Y H:i" }}</td>
-               <td>
-                  {% include 'agendamentos/chamados/situacao.html' %}
-                  {% if chamado.responsavel and chamado.em_aberto %}<div class="campo-ajuda">{{ chamado.responsavel.get_full_name|default:chamado.responsavel.email }}</div>{% endif %}
-               </td>
-            </tr>
-            {% endfor %}
-         </tbody>
-      </table>
-   </div>
-   {% include 'agendamentos/partials/paginacao.html' %}
-   {% else %}
-   <p class="texto-suave mt">Nenhum chamado {% if filtro == 'abertos' %}em aberto{% else %}neste filtro{% endif %}.</p>
-   {% endif %}
+   {% include 'agendamentos/chamados/tabela.html' %}
 </section>
 {% endblock %}

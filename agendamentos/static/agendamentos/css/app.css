@@ -2310,3 +2310,23 @@ form.inline { display: inline; }
 @media print {
    .placa-sala + .placa-sala { break-before: page; }
 }
+
+/* Painel de controle: botão azul no menu, números do topo e chamado que acabou de chegar */
+.menu a.menu-destaque { background: var(--cor-primaria); color: #fff; font-weight: 600; display: inline-flex; align-items: center; gap: .4rem; }
+.menu a.menu-destaque:hover, .menu a.menu-destaque.ativo { background: color-mix(in srgb, var(--cor-primaria) 85%, #000); color: #fff; }
+.menu-contador { background: #fff; color: var(--cor-primaria); border-radius: 999px; min-width: 1.3rem; padding: 0 .35rem; font-size: .75rem; line-height: 1.3rem; text-align: center; }
+.painel-resumo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; margin-top: 1rem; }
+@media (max-width: 640px) { .painel-resumo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.painel-numero { display: flex; flex-direction: column; gap: .15rem; padding: .75rem 1rem; border: 1px solid var(--borda); border-radius: var(--raio); background: var(--superficie-2); color: var(--texto); text-decoration: none; }
+.painel-numero strong { font-size: 1.8rem; line-height: 1.1; }
+.painel-numero span { font-size: .85rem; color: var(--texto-suave); }
+.painel-numero-aberto strong { color: var(--cor-aviso); }
+.painel-numero-urgente { border-color: var(--cor-perigo); }
+.painel-numero-urgente strong { color: var(--cor-perigo); }
+.painel-atualizado { margin: .75rem 0 0; font-size: .8rem; }
+.painel-aviso-novo { cursor: pointer; }
+.tabela-chamados tr.linha-nova td { background: var(--cor-info-suave); }
+@media (prefers-reduced-motion: no-preference) {
+   .tabela-chamados tr.linha-nova td { animation: linha-nova 2s ease-out 3; }
+   @keyframes linha-nova { 50% { background: color-mix(in srgb, var(--cor-primaria) 25%, transparent); } }
+}

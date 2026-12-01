@@ -43,6 +43,10 @@
    {% block corpo %}{% endblock %}
    <script src="{% static 'agendamentos/js/base.js' %}?v={{ versao }}"></script>
    <script src="{% static 'agendamentos/js/historico_reserva.js' %}?v={{ versao }}"></script>
+   {% if pode_ver_chamados %}
+   {# Equipe, coordenação e administrador: chamado novo avisa em qualquer página (som, notificação e o número do menu) #}
+   <script src="{% static 'agendamentos/js/chamados_alerta.js' %}?v={{ versao }}" data-url="{% url 'api_chamados_novos' %}" data-painel="{% url 'painel_controle' %}"></script>
+   {% endif %}
    {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -9,7 +9,7 @@
       <h1>Chamado nº {{ chamado.pk }}</h1>
       <p>{{ chamado.sala.nome }} · {{ chamado.get_tipo_display }} {% include 'agendamentos/chamados/situacao.html' %}</p>
    </div>
-   <div class="acoes"><a class="botao" href="{% url 'lista_chamados' %}">← Chamados</a></div>
+   <div class="acoes">{% if pode_ver_chamados %}<a class="botao" href="{% url 'painel_controle' %}">← Painel de controle</a>{% else %}<a class="botao" href="{% url 'lista_chamados' %}">← Meus chamados</a>{% endif %}</div>
 </div>
 
 <section class="cartao" aria-labelledby="titulo-chamado">

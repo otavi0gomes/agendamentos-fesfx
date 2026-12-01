@@ -44,6 +44,7 @@ class AbrirPeloQrTest(ChamadosBase):
         self.assertContains(resposta, 'Sala 5')
         self.assertContains(resposta, 'name="professor"')
         self.assertNotContains(resposta, 'name="sala"')
+        self.assertNotContains(resposta, 'Nome informado no formulário')  # ajuda do modelo, só para a equipe
 
     def test_sem_login_cria_o_chamado_e_avisa_a_equipe(self):
         resposta = self.enviar(impede_aula='on')
@@ -210,7 +211,7 @@ class AtenderTest(ChamadosBase):
     def test_coordenacao_ve_todos_mas_nao_atende(self):
         chamado = self.chamado()
         self.entrar(self.coordenador)
-        self.assertContains(self.client.get(reverse('lista_chamados')), 'Sala 5')
+        self.assertContains(self.client.get(reverse('painel_controle')), 'Sala 5')
         resposta = self.client.get(reverse('detalhe_chamado', args=[chamado.pk]))
         self.assertContains(resposta, 'Não liga')
         self.assertNotContains(resposta, 'Assumir o chamado')
@@ -248,10 +249,10 @@ class AtenderTest(ChamadosBase):
         self.chamado(descricao='Urgente novo', impede_aula=True)
         self.chamado(descricao='Já resolvido', situacao=Chamado.RESOLVIDO)
         self.entrar(self.tecnico)
-        html = self.client.get(reverse('lista_chamados')).content.decode()
+        html = self.client.get(reverse('painel_controle')).content.decode()
         self.assertLess(html.index('Urgente novo'), html.index('Comum antigo'))
         self.assertNotIn('Já resolvido', html)
-        self.assertIn('Já resolvido', self.client.get(reverse('lista_chamados'), {'situacao': 'resolvidos'}).content.decode())
+        self.assertIn('Já resolvido', self.client.get(reverse('painel_controle'), {'situacao': 'resolvidos'}).content.decode())
 
     def test_so_o_administrador_exclui_e_pode_bloquear_a_rede(self):
         self.enviar()
@@ -265,6 +266,93 @@ class AtenderTest(ChamadosBase):
         self.assertTrue(EventoSeguranca.objects.filter(tipo=EventoSeguranca.CHAMADO, detalhe__contains='rede bloqueada').exists())
         self.client.post(reverse('desbloquear_rede', args=[RedeBloqueada.objects.get().pk]))
         self.assertFalse(RedeBloqueada.objects.exists())
+
+
+
+class PainelDeControleTest(ChamadosBase):
+    def test_botao_azul_no_menu_com_o_numero_em_aberto(self):
+        self.chamado()
+        self.chamado(situacao=Chamado.RESOLVIDO)
+        for usuario in (self.tecnico, self.coordenador, self.admin):
+            self.entrar(usuario)
+            html = self.client.get(reverse('home')).content.decode()
+            self.assertIn('class="menu-destaque"', html)
+            self.assertIn('Painel de controle <span class="menu-contador" data-contador-chamados aria-label="1 chamado em aberto">1</span>', html)
+        self.entrar(self.professor)
+        self.assertNotContains(self.client.get(reverse('home')), 'Painel de controle')
+
+    def test_professor_nao_abre_o_painel(self):
+        self.entrar(self.professor)
+        self.assertEqual(self.client.get(reverse('painel_controle')).status_code, 403)
+
+    def test_chamados_virou_parte_do_painel(self):
+        self.entrar(self.tecnico)
+        resposta = self.client.get(reverse('lista_chamados'), {'situacao': 'todos', 'sala': self.sala5.pk})
+        self.assertRedirects(resposta, f"{reverse('painel_controle')}?situacao=todos&sala={self.sala5.pk}")
+
+    def test_resumo_do_topo(self):
+        self.chamado(impede_aula=True)
+        self.chamado(situacao=Chamado.EM_ATENDIMENTO)
+        self.chamado(situacao=Chamado.RESOLVIDO, concluido_em=timezone.now())
+        self.entrar(self.tecnico)
+        resumo = self.client.get(reverse('painel_controle')).context['resumo']
+        self.assertEqual(resumo, {'abertos': 1, 'atendimento': 1, 'impedem': 1, 'resolvidos_hoje': 1})
+
+    def test_atualizacao_traz_so_o_resumo_e_a_tabela_com_os_filtros(self):
+        self.chamado(descricao='Da sala cinco')
+        self.chamado(sala=self.sala6, descricao='Da sala seis')
+        self.entrar(self.tecnico)
+        resposta = self.client.get(reverse('painel_controle'), {'sala': self.sala6.pk}, HTTP_X_PAINEL_PARCIAL='1')
+        html = resposta.content.decode()
+        self.assertNotIn('<html', html)
+        self.assertIn('data-abertos="2"', html)  # o resumo conta todos
+        self.assertIn('Da sala seis', html)
+        self.assertNotIn('Da sala cinco', html)
+        self.assertIn('Atualizado às', html)
+
+    def test_pagina_do_painel_carrega_o_script_e_nao_tem_estilo_inline(self):
+        self.entrar(self.tecnico)
+        html = self.client.get(reverse('painel_controle')).content.decode()
+        self.assertIn('js/painel_controle.js', html)
+        self.assertIn('data-painel-ao-vivo', html)
+        self.assertNotIn(' style="', html)
+        self.assertNotRegex(html, r'\son[a-z]+="')
+
+    def test_paginacao_nao_leva_o_pedido_de_atualizacao(self):
+        for _ in range(55):
+            self.chamado()
+        self.entrar(self.tecnico)
+        html = self.client.get(reverse('painel_controle'), HTTP_X_PAINEL_PARCIAL='1').content.decode()
+        self.assertIn('page=2', html)
+        self.assertNotIn('parcial', html)
+
+
+
+class AvisoEmTodasAsPaginasTest(ChamadosBase):
+    def test_script_do_aviso_so_para_quem_acompanha(self):
+        for usuario, carrega in ((self.tecnico, True), (self.coordenador, True), (self.admin, True), (self.professor, False)):
+            self.entrar(usuario)
+            for nome in ('home', 'reservas'):
+                html = self.client.get(reverse(nome)).content.decode()
+                self.assertEqual('js/chamados_alerta.js' in html, carrega, f'{usuario} em {nome}')
+        self.client.logout()
+        self.assertNotContains(self.client.get(self.endereco()), 'chamados_alerta.js')
+
+    def test_api_traz_os_numeros_e_so_os_novos_em_aberto(self):
+        antigo = self.chamado()
+        self.chamado(situacao=Chamado.RESOLVIDO)
+        novo = self.chamado(sala=self.sala6, tipo='internet', impede_aula=True)
+        self.entrar(self.tecnico)
+        dados = self.client.get(reverse('api_chamados_novos')).json()
+        self.assertEqual((dados['em_aberto'], dados['maior'], dados['novos']), (2, novo.pk, []))
+        dados = self.client.get(reverse('api_chamados_novos'), {'desde': antigo.pk}).json()
+        self.assertEqual(dados['novos'], [{'numero': novo.pk, 'aviso': f'nº {novo.pk} · Sala 6 · Internet · impede a aula',
+                                           'urgente': True}])
+
+    def test_api_fechada_para_professor_e_sem_login(self):
+        self.assertEqual(self.client.get(reverse('api_chamados_novos')).status_code, 302)
+        self.entrar(self.professor)
+        self.assertEqual(self.client.get(reverse('api_chamados_novos')).status_code, 403)
 
 
 class SalasTest(ChamadosBase):

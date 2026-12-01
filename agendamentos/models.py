@@ -660,6 +660,12 @@ class Chamado(models.Model):
     def em_aberto(self):
         return self.situacao in self.EM_ABERTO
 
+    @property
+    def resumo_curto(self):
+        """Uma linha para a notificação, ex.: nº 12 · Sala 5 · Projetor/TV · impede a aula"""
+        urgencia = ' · impede a aula' if self.impede_aula else ''
+        return f'nº {self.pk} · {self.sala.nome} · {self.get_tipo_display()}{urgencia}'
+
 
 class HistoricoChamado(models.Model):
     """Cada mudança de um chamado: quem fez, quando e o recado"""

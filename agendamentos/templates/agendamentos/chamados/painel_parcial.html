@@ -1,0 +1,11 @@
+{# Parte do Painel de controle que se atualiza sozinha (painel_controle.js troca este bloco a cada 20 s) #}
+<div class="painel-resumo" data-abertos="{{ resumo.abertos }}" data-em-aberto="{{ resumo.abertos|add:resumo.atendimento }}">
+   <a class="painel-numero painel-numero-aberto" href="?situacao=abertos"><strong>{{ resumo.abertos }}</strong><span>Aberto{{ resumo.abertos|pluralize }}, esperando alguém</span></a>
+   <a class="painel-numero" href="?situacao=abertos"><strong>{{ resumo.atendimento }}</strong><span>Em atendimento</span></a>
+   <a class="painel-numero{% if resumo.impedem %} painel-numero-urgente{% endif %}" href="?situacao=abertos"><strong>{{ resumo.impedem }}</strong><span>Impede{{ resumo.impedem|pluralize:"m" }} a aula</span></a>
+   <a class="painel-numero" href="?situacao=resolvidos"><strong>{{ resumo.resolvidos_hoje }}</strong><span>Resolvido{{ resumo.resolvidos_hoje|pluralize }} hoje</span></a>
+</div>
+<div class="painel-tabela">
+   {% include 'agendamentos/chamados/tabela.html' %}
+</div>
+<p class="texto-suave painel-atualizado">Atualizado às {{ agora|time:"H:i:s" }} · atualiza sozinho a cada 20 segundos</p>

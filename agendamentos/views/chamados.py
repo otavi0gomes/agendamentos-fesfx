@@ -89,7 +89,64 @@ def _pode_ver(usuario, chamado):
 
 @login_required
 def lista_chamados(request):
-    ver_todos = pode_ver_chamados(request.user)
+    """Professor: os chamados que abriu com login. Quem vê todos vai para o Painel de controle."""
+    if pode_ver_chamados(request.user):
+        destino = reverse('painel_controle')
+        return redirect(f'{destino}?{request.GET.urlencode()}' if request.GET else destino)
+    return render(request, 'agendamentos/chamados/lista.html', _contexto_da_lista(request, ver_todos=False))
+
+
+@login_required
+def painel_controle(request):
+    """Painel de controle: os chamados das salas, com resumo e atualização automática (painel_controle.js).
+
+    Com o cabeçalho X-Painel-Parcial, devolve só o resumo e a tabela, que o script troca na página a
+    cada 20 segundos (cabeçalho, e não parâmetro, para os links da paginação não o levarem junto).
+    """
+    if not pode_ver_chamados(request.user):
+        raise PermissionDenied('O Painel de controle é da equipe de Tecnologia Educacional, da coordenação e do administrador.')
+    contexto = _contexto_da_lista(request, ver_todos=True)
+    contexto['resumo'] = _resumo()
+    contexto['agora'] = timezone.localtime()
+    if request.headers.get('X-Painel-Parcial'):
+        return render(request, 'agendamentos/chamados/painel_parcial.html', contexto)
+    return render(request, 'agendamentos/chamados/painel_controle.html', contexto)
+
+
+@login_required
+def api_chamados_novos(request):
+    """Para o aviso em todas as páginas (chamados_alerta.js): quantos estão em aberto e os que chegaram
+    depois do maior número que o navegador já viu (?desde=N). Sem ?desde, só os números."""
+    from django.db.models import Max
+    from django.http import JsonResponse
+    if not pode_ver_chamados(request.user):
+        raise PermissionDenied('Só quem acompanha os chamados.')
+    desde = request.GET.get('desde', '')
+    em_aberto = Chamado.objects.filter(situacao__in=Chamado.EM_ABERTO)
+    novos = []
+    if desde.isdigit():
+        novos = [{'numero': c.pk, 'aviso': c.resumo_curto, 'urgente': c.impede_aula}
+                 for c in em_aberto.filter(pk__gt=int(desde)).select_related('sala').order_by('pk')[:5]]
+    return JsonResponse({
+        'em_aberto': em_aberto.count(),
+        'maior': Chamado.objects.aggregate(maior=Max('pk'))['maior'] or 0,
+        'novos': novos,
+    })
+
+
+def _resumo():
+    """Os números do topo do painel"""
+    hoje = timezone.localdate()
+    em_aberto = Chamado.objects.filter(situacao__in=Chamado.EM_ABERTO)
+    return {
+        'abertos': em_aberto.filter(situacao=Chamado.ABERTO).count(),
+        'atendimento': em_aberto.filter(situacao=Chamado.EM_ATENDIMENTO).count(),
+        'impedem': em_aberto.filter(impede_aula=True).count(),
+        'resolvidos_hoje': Chamado.objects.filter(situacao=Chamado.RESOLVIDO, concluido_em__date=hoje).count(),
+    }
+
+
+def _contexto_da_lista(request, ver_todos):
     chamados = Chamado.objects.select_related('sala', 'responsavel', 'aberto_por')
     if not ver_todos:
         chamados = chamados.filter(aberto_por=request.user)
@@ -112,11 +169,11 @@ def lista_chamados(request):
         chamados = chamados.order_by('-aberto_em')
     pagina = Paginator(chamados, 50).get_page(request.GET.get('page'))
     salas = sorted(SalaDeAula.objects.all(), key=lambda s: ordem_natural(s.nome)) if ver_todos else []
-    return render(request, 'agendamentos/chamados/lista.html', {
+    return {
         'pagina': pagina, 'ver_todos': ver_todos, 'filtro': filtro,
         'filtros': [(chave, rotulo) for chave, (rotulo, _) in FILTROS_SITUACAO.items()],
         'salas': salas, 'sala_filtro': sala_filtro, 'tipos': Chamado.TIPOS, 'tipo_filtro': tipo_filtro,
-    })
+    }
 
 
 def _mudar(chamado, autor, situacao, texto):
@@ -201,7 +258,7 @@ def excluir_chamado(request, pk):
             chamado.delete()
         seguranca.registrar(request, EventoSeguranca.CHAMADO, alvo=sala, detalhe=detalhe)
         messages.success(request, detalhe + '.')
-        return redirect('lista_chamados')
+        return redirect('painel_controle')
     return render(request, 'agendamentos/chamados/excluir.html', {'chamado': chamado})
 
 

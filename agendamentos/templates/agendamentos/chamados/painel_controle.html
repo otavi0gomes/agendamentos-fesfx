@@ -1,0 +1,53 @@
+{% extends 'agendamentos/base_app.html' %}
+{% load static %}
+
+{% block titulo %}Painel de controle{% endblock %}
+
+{% block conteudo %}
+<div class="cabecalho-pagina">
+   <div>
+      <h1>Painel de controle</h1>
+      <p>Chamados das salas de aula, relatados pelo QR de cada sala. A lista se atualiza sozinha.</p>
+   </div>
+   <div class="acoes">
+      <button type="button" class="botao" data-alertas aria-pressed="false" title="Toca um som e mostra uma notificação do computador quando chega um chamado">🔔 Ativar som e notificação</button>
+      {% if user.is_superuser %}<a class="botao" href="{% url 'lista_salas' %}">Salas de aula e QR</a>{% endif %}
+   </div>
+</div>
+
+<p class="mensagem mensagem-info painel-aviso-novo" data-aviso-novo role="status" hidden></p>
+
+<section class="cartao" aria-labelledby="titulo-chamados-painel">
+   <h2 id="titulo-chamados-painel">Chamados</h2>
+   <form method="get" class="filtros filtros-chamados" data-filtro-automatico aria-label="Filtrar chamados">
+      <div class="campo">
+         <label for="situacao">Mostrar</label>
+         <select id="situacao" name="situacao">
+            {% for valor, rotulo in filtros %}<option value="{{ valor }}"{% if filtro == valor %} selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+         </select>
+      </div>
+      <div class="campo">
+         <label for="sala">Sala</label>
+         <select id="sala" name="sala">
+            <option value="">Todas</option>
+            {% for sala in salas %}<option value="{{ sala.pk }}"{% if sala_filtro == sala.pk|stringformat:'d' %} selected{% endif %}>{{ sala.nome }}</option>{% endfor %}
+         </select>
+      </div>
+      <div class="campo">
+         <label for="tipo">Tipo</label>
+         <select id="tipo" name="tipo">
+            <option value="">Todos</option>
+            {% for valor, rotulo in tipos %}<option value="{{ valor }}"{% if tipo_filtro == valor %} selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+         </select>
+      </div>
+      <div class="acoes"><button type="submit" class="botao botao-primario">Filtrar</button></div>
+   </form>
+   <div class="painel-ao-vivo" data-painel-ao-vivo data-url="{% url 'painel_controle' %}" aria-live="polite">
+      {% include 'agendamentos/chamados/painel_parcial.html' %}
+   </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'agendamentos/js/painel_controle.js' %}?v={{ versao }}"></script>
+{% endblock %}

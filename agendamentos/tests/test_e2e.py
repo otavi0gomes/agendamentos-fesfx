@@ -510,3 +510,67 @@ class PontaAPontaTests(StaticLiveServerTestCase):
         expect(pagina.get_by_text(f'Chamado nº {chamado.pk} aberto para a Sala 7')).to_be_visible()
         self.assertEqual((chamado.tipo, chamado.impede_aula, chamado.aberto_por), ('projetor', True, None))
         self.assertEqual(self.erros, [])
+
+    def test_painel_de_controle_mostra_chamado_novo_sem_recarregar(self):
+        from ..models import Chamado, SalaDeAula
+        sala = SalaDeAula.objects.create(nome='Sala 3')
+        tecnico = User.objects.create_user('tec@example.com', 'tec@example.com', first_name='Tiago')
+        tecnico.groups.add(Group.objects.get(name=settings.GRUPO_TECNOLOGIA))
+        pagina = self.abrir(tecnico)
+        self.ir(pagina, '/painel-de-controle/')
+        expect(pagina.get_by_role('link', name='Painel de controle')).to_be_visible()
+        expect(pagina.get_by_text('Nenhum chamado em aberto')).to_be_visible()
+        expect(pagina.locator('[data-contador-chamados]')).to_be_hidden()
+        # Notificação do computador de mentira, para conferir o que seria mostrado
+        pagina.evaluate("""() => {
+            window.__notificacoes = [];
+            window.Notification = function (titulo, opcoes) { window.__notificacoes.push([titulo, opcoes.body]); };
+            window.Notification.permission = 'granted';
+            window.Notification.requestPermission = () => Promise.resolve('granted');
+        }""")
+        botao = pagina.get_by_role('button', name=re.compile('Ativar som e notificação'))
+        botao.click()
+        expect(pagina.get_by_role('button', name=re.compile('Som e notificação ligados'))).to_have_attribute('aria-pressed', 'true')
+        chamado = Chamado.objects.create(sala=sala, tipo='som', descricao='Caixa de som muda.', professor='Paula Teste')
+        pagina.clock.run_for(21000)
+        linha = pagina.locator(f'tr[data-chamado="{chamado.pk}"]')
+        expect(linha).to_be_visible()
+        expect(linha).to_have_class(re.compile('linha-nova'))
+        expect(pagina.get_by_text('Chegou 1 chamado novo.')).to_be_visible()
+        expect(pagina.locator('[data-contador-chamados]')).to_have_text('1')
+        self.assertEqual(pagina.evaluate('window.__notificacoes'), [['Chamado novo', f'nº {chamado.pk} · Sala 3 · Som']])
+        # A escolha fica guardada neste navegador
+        pagina.reload()
+        expect(pagina.get_by_role('button', name=re.compile('Som e notificação ligados|Som ligado'))).to_have_attribute('aria-pressed', 'true')
+        self.assertEqual(pagina.url, self.live_server_url + '/painel-de-controle/')
+        self.assertEqual(self.erros, [])
+
+    def test_chamado_novo_toca_e_notifica_em_outra_pagina(self):
+        from ..models import Chamado, SalaDeAula
+        sala = SalaDeAula.objects.create(nome='Sala 4')
+        # Só da equipe (sem o sino de avisos, que também consultaria o servidor ao mesmo tempo: o servidor
+        # de teste, com o banco em memória, não atende dois pedidos juntos)
+        tecnica = User.objects.create_user('tec2@example.com', 'tec2@example.com', first_name='Clara')
+        tecnica.groups.add(Group.objects.get(name=settings.GRUPO_TECNOLOGIA))
+        pagina = self.abrir(tecnica)
+        # Som e notificação já ligados neste navegador, com uma notificação de mentira para conferir
+        pagina.add_init_script("""
+            localStorage.setItem('alertas-chamados', '1');
+            window.__notificacoes = [];
+            window.Notification = function (titulo, opcoes) { window.__notificacoes.push([titulo, opcoes.body]); };
+            window.Notification.permission = 'granted';
+        """)
+        self.ir(pagina, '/perfil/')
+        expect(pagina.locator('[data-contador-chamados]')).to_be_hidden()
+        pagina.wait_for_function("localStorage.getItem('chamados-maior-visto') !== null")
+        chamado = Chamado.objects.create(sala=sala, tipo='internet', descricao='Sem internet.', professor='Paula Teste')
+        pagina.clock.run_for(21000)
+        expect(pagina.locator('[data-contador-chamados]')).to_have_text('1')
+        pagina.wait_for_function('window.__notificacoes.length > 0')
+        self.assertEqual(pagina.evaluate('window.__notificacoes'), [['Chamado novo', f'nº {chamado.pk} · Sala 4 · Internet']])
+        # Trocar de página não avisa de novo o mesmo chamado
+        self.ir(pagina, '/')
+        pagina.clock.run_for(21000)
+        expect(pagina.locator('[data-contador-chamados]')).to_have_text('1')
+        self.assertEqual(pagina.evaluate('window.__notificacoes'), [])
+        self.assertEqual(self.erros, [])
