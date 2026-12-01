@@ -169,6 +169,29 @@ class EtapasTests(SimpleTestCase):
                                     'webapps/agendamentos.fsfx.com.br/reload/'])
         self.assertIn(b'letsencrypt-auto-renew', abrir.pedidos[0].data)
 
+    def _etapa_web(self, apps, dominio):
+        abrir = AbridorFalso(apps, {}, {}, {}, {}, {})
+        with tempfile.TemporaryDirectory() as www, mock.patch.object(inst, 'PASTA_WSGI', www), mock.patch('builtins.print'):
+            nova = inst.etapa_web(inst.Api('u', 't', abrir=abrir), dominio, '3.13', Path('/home/u/agendamentos'), Path('/v'))
+            wsgi = Path(inst.nome_wsgi(dominio)).read_text(encoding='utf-8')
+        patch = next(p for p in abrir.pedidos if p.get_method() == 'PATCH')
+        return nova, patch.data.decode(), wsgi
+
+    def test_app_nova_com_dominio_proprio_comeca_sem_forcar_https(self):
+        nova, patch, wsgi = self._etapa_web([], 'agendamentos.fsfx.com.br')
+        self.assertTrue(nova)
+        self.assertIn('force_https=false', patch)
+        self.assertIn('core.settings.prod', wsgi)
+
+    def test_app_existente_com_dominio_proprio_mantem_o_https(self):
+        nova, patch, _ = self._etapa_web([{'domain_name': 'agendamentos.fsfx.com.br'}], 'agendamentos.fsfx.com.br')
+        self.assertFalse(nova)
+        self.assertNotIn('force_https', patch)
+
+    def test_endereco_pythonanywhere_sempre_forca_https(self):
+        _, patch, _ = self._etapa_web([{'domain_name': 'u.pythonanywhere.com'}], 'u.pythonanywhere.com')
+        self.assertIn('force_https=true', patch)
+
     def test_perguntas_aceitam_o_padrao_e_insistem_no_obrigatorio(self):
         respostas = iter(['', '', 'valor', 'x', 'n'])
         with mock.patch.object(inst, 'entrada', lambda _: next(respostas)), mock.patch('builtins.print'):

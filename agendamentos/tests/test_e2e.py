@@ -490,3 +490,23 @@ class PontaAPontaTests(StaticLiveServerTestCase):
         expect(pagina.locator('#titulo-lista')).not_to_have_text(re.compile('Resultados'))
         expect(limpar).to_have_count(0)
         self.assertEqual(self.erros, [])
+
+    # ----- Chamados das salas de aula -----
+
+    def test_no_celular_sem_login_abre_um_chamado_pelo_qr_da_sala(self):
+        from ..models import Chamado, SalaDeAula
+        sala = SalaDeAula.objects.create(nome='Sala 7')
+        pagina = self.abrir(tela=CELULAR)
+        self.ir(pagina, f'/s/{sala.codigo}/')
+        expect(pagina.get_by_role('heading', name='Sala 7')).to_be_visible()
+        # O campo isca contra robôs fica fora da tela
+        self.assertFalse(pagina.locator('input[name=site]').is_visible() and pagina.locator('input[name=site]').bounding_box()['x'] >= 0)
+        pagina.get_by_label('Professor').fill('Paula Teste')
+        pagina.get_by_text('Projetor/TV', exact=True).click()
+        pagina.get_by_label('O que aconteceu').fill('A imagem não aparece.')
+        pagina.get_by_text('O problema impede a aula').click()
+        pagina.get_by_role('button', name='Enviar chamado').click()
+        chamado = Chamado.objects.get()
+        expect(pagina.get_by_text(f'Chamado nº {chamado.pk} aberto para a Sala 7')).to_be_visible()
+        self.assertEqual((chamado.tipo, chamado.impede_aula, chamado.aberto_por), ('projetor', True, None))
+        self.assertEqual(self.erros, [])

@@ -10,7 +10,7 @@
 [![Versão](https://img.shields.io/github/v/tag/otavi0gomes/agendamentos-fesfx?include_prereleases&sort=semver&label=versão&color=orange)](CHANGELOG.md)
 ![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
 ![Django](https://img.shields.io/badge/Django-6.0-092E20?logo=django&logoColor=white)
-![Banco](https://img.shields.io/badge/banco-SQLite%20%7C%20MySQL-4479A1?logo=sqlite&logoColor=white)
+![Banco](https://img.shields.io/badge/banco-SQLite-003B57?logo=sqlite&logoColor=white)
 ![Idioma](https://img.shields.io/badge/idioma-português-009C3B)
 
 [📸 Telas](#-telas) · [✨ Funcionalidades](#-funcionalidades) · [🚀 Instalação](#-instalação) · [🧪 Testes](#-testes) · [🌐 Publicar](#-publicar-na-web) · [📚 Documentação](#-documentação)
@@ -100,7 +100,7 @@ Permissões e acesso: [docs/AUTENTICACAO.md](docs/AUTENTICACAO.md). Regras do si
 
 > 📘 **Guia completo**, passo a passo, com a explicação de cada etapa e uma tabela de problemas comuns: **[docs/INSTALACAO.md](docs/INSTALACAO.md)**.
 
-Requisitos: **Python 3.12+** e, opcionalmente, **MySQL 8** (sem ele, use SQLite: nada para instalar).
+Requisito: **Python 3.12+**. O banco é **SQLite**: um único arquivo (`db.sqlite3`) na pasta do projeto, sem servidor de banco para instalar.
 
 ```powershell
 git clone https://github.com/otavi0gomes/agendamentos-fesfx.git
@@ -111,10 +111,9 @@ pip install -r requirements.txt
 copy .env.example .env
 ```
 
-No `.env`, para usar SQLite, troque o bloco do banco por:
+No `.env`, troque a `DJANGO_SECRET_KEY` por um texto longo. O banco já vem configurado:
 
 ```ini
-DJANGO_SECRET_KEY=qualquer-texto-longo-so-para-desenvolvimento
 DB_ENGINE=django.db.backends.sqlite3
 DB_NAME=db.sqlite3
 ```
@@ -209,7 +208,7 @@ python scripts/entregar.py 0.X.Y-alfa "resumo"
 
 ## 💾 Backup do banco
 
-O administrador baixa um backup pelo menu do usuário (**Baixar backup**). Pelo terminal, funciona com SQLite e MySQL:
+O administrador baixa um backup pelo menu do usuário (**Baixar backup**). Pelo terminal, mesmo com o sistema em uso:
 
 ```powershell
 python manage.py backup_banco

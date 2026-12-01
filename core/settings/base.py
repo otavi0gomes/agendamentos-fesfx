@@ -276,6 +276,13 @@ AMBIENTE_PADRAO = os.environ.get('AMBIENTE_PADRAO', 'LAB_INFO')
 # Nome do grupo cujos membros podem criar agendamentos
 GRUPO_PROFESSORES = 'Professores'
 
+# Grupo da equipe que atende os chamados das salas de aula (ver docs/REGRAS.md)
+GRUPO_TECNOLOGIA = 'Tecnologia Educacional'
+# Chamados pelo QR das salas (sem login): máximo por rede. A escola toda sai pelo mesmo
+# endereço de internet, por isso os limites são altos.
+CHAMADOS_MAX_POR_HORA = int(os.environ.get('CHAMADOS_MAX_POR_HORA', '20'))
+CHAMADOS_MAX_POR_DIA = int(os.environ.get('CHAMADOS_MAX_POR_DIA', '60'))
+
 # Versão do sistema (ver CHANGELOG.md). Vai no endereço do CSS/JS para o
 # navegador baixar os arquivos novos a cada versão em vez de usar o cache.
-VERSAO = '0.86.4-alfa'
+VERSAO = '0.87.0-alfa'

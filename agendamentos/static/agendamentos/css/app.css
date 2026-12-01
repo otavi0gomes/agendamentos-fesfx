@@ -2281,3 +2281,32 @@ kbd {
    background: var(--cor-sucesso-suave); color: var(--cor-sucesso); border: 1px solid var(--cor-sucesso); }
 .porta-aviso { margin: 0; padding: .8rem; border-radius: var(--raio); background: var(--cor-primaria-suave); }
 .porta-agenda { justify-self: center; }
+
+/* Chamados das salas de aula (formulário do QR, lista, histórico e placas) */
+form.inline { display: inline; }
+.cartao-titulo .acoes { display: flex; gap: .5rem; flex-wrap: wrap; }
+.formulario-chamado { display: grid; gap: 1rem; }
+.formulario-chamado fieldset { border: 0; padding: 0; margin: 0; }
+.formulario-chamado legend { font-weight: 600; margin-bottom: .4rem; }
+.opcoes-chamado { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.opcao-chamado {
+   display: flex; align-items: center; gap: .5rem; min-height: 44px; padding: .5rem .75rem;
+   border: 1px solid var(--borda); border-radius: var(--raio); cursor: pointer;
+}
+.opcao-chamado:has(input:checked) { border-color: var(--cor-primaria); background: var(--cor-info-suave); }
+.opcao-chamado input { margin: 0; }
+/* Campo isca contra robôs: fora da tela para pessoas */
+.campo-isca { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.chamado-ja-aberto { margin-bottom: 1rem; }
+.filtros-chamados { grid-template-columns: repeat(3, 1fr) auto; }
+@media (max-width: 640px) { .filtros-chamados { grid-template-columns: 1fr; } }
+.etiqueta-chamado-aberto { background: var(--cor-aviso-suave); color: var(--cor-aviso); }
+.etiqueta-chamado-atendimento { background: var(--cor-info-suave); color: var(--cor-primaria); }
+.etiqueta-chamado-resolvido { background: var(--cor-sucesso-suave); color: var(--cor-sucesso); }
+.etiqueta-chamado-fechado { background: var(--superficie-2); color: var(--texto-suave); }
+.texto-chamado { white-space: normal; overflow-wrap: anywhere; }
+.historico-chamado { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: .75rem; }
+.historico-chamado li { border-left: 3px solid var(--borda); padding-left: .75rem; }
+@media print {
+   .placa-sala + .placa-sala { break-before: page; }
+}

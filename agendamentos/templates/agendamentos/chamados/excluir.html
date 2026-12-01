@@ -1,0 +1,26 @@
+{% extends 'agendamentos/base_app.html' %}
+
+{% block titulo %}Excluir chamado nº {{ chamado.pk }}{% endblock %}
+{% block classe_pagina %}pagina-estreita{% endblock %}
+
+{% block conteudo %}
+<div class="cabecalho-pagina">
+   <h1>Excluir chamado nº {{ chamado.pk }}</h1>
+   <a class="botao" href="{% url 'detalhe_chamado' chamado.pk %}">← Voltar</a>
+</div>
+
+<form method="post" class="cartao">
+   {% csrf_token %}
+   <p>Excluir o chamado da <strong>{{ chamado.sala.nome }}</strong> ({{ chamado.get_tipo_display }}, aberto por {{ chamado.professor }}{% if not chamado.aberto_por_id %}, sem login{% endif %})? Use só para chamados de brincadeira ou spam: a exclusão não pode ser desfeita e fica no registro de segurança.</p>
+   {% if chamado.rede %}
+   <label class="caixa-selecao mt">
+      <input type="checkbox" name="bloquear" value="1">
+      Bloquear também a rede de onde ele veio (ela não abre mais chamados até ser desbloqueada em Configurações → Salas de aula). Cuidado: a rede da escola é a mesma para todos.
+   </label>
+   {% endif %}
+   <div class="acoes mt">
+      <button type="submit" class="botao botao-perigo">Excluir chamado</button>
+      <a class="botao" href="{% url 'detalhe_chamado' chamado.pk %}">Cancelar</a>
+   </div>
+</form>
+{% endblock %}

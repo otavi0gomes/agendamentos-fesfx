@@ -1,0 +1,95 @@
+"""Formulários dos chamados das salas de aula e do cadastro das salas"""
+
+from django import forms
+
+from .models import Chamado, SalaDeAula
+
+
+class ChamadoForm(forms.ModelForm):
+    """Formulário aberto pelo QR da sala (com ou sem login). A sala vem do QR."""
+
+    # Campo invisível para pessoas (fica fora da tela pelo CSS): só robôs preenchem
+    site = forms.CharField(required=False, label='Deixe em branco',
+                           widget=forms.TextInput(attrs={'autocomplete': 'off', 'tabindex': '-1'}))
+
+    class Meta:
+        model = Chamado
+        fields = ('professor', 'tipo', 'descricao', 'impede_aula')
+        labels = {
+            'professor': 'Professor',
+            'tipo': 'Tipo de problema',
+            'descricao': 'O que aconteceu',
+            'impede_aula': 'O problema impede a aula',
+        }
+        widgets = {
+            'professor': forms.TextInput(attrs={'placeholder': 'Seu nome', 'autocomplete': 'name'}),
+            'tipo': forms.RadioSelect,
+            'descricao': forms.Textarea(attrs={'rows': 4, 'placeholder': 'Ex.: o projetor não liga, a luz pisca e apaga.'}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['tipo'].choices = Chamado.TIPOS  # sem a opção vazia "---------"
+        self.fields['descricao'].max_length = Chamado.TAMANHO_DESCRICAO
+        self.fields['descricao'].widget.attrs['maxlength'] = Chamado.TAMANHO_DESCRICAO
+
+    def clean_professor(self):
+        nome = ' '.join(self.cleaned_data['professor'].split())
+        if not nome:
+            raise forms.ValidationError('Informe o nome do professor.')
+        return nome
+
+    def clean_descricao(self):
+        texto = self.cleaned_data['descricao'].strip()
+        if not texto:
+            raise forms.ValidationError('Conte o que aconteceu.')
+        return texto
+
+    @property
+    def robo(self):
+        """O campo invisível veio preenchido"""
+        return bool(self.data.get('site', '').strip())
+
+
+def _limpar_nome(nome):
+    return ' '.join((nome or '').split())
+
+
+class NovasSalasForm(forms.Form):
+    """Uma ou várias salas de uma vez: um nome por linha"""
+
+    nomes = forms.CharField(
+        label='Nomes das salas', widget=forms.Textarea(attrs={'rows': 6, 'placeholder': 'Sala 1\nSala 2\nSala 3'}),
+        help_text='Um nome por linha. Nomes que já existem são ignorados.',
+    )
+
+    def clean_nomes(self):
+        nomes, vistos = [], set()
+        for linha in self.cleaned_data['nomes'].splitlines():
+            nome = _limpar_nome(linha)
+            if not nome or nome.lower() in vistos:
+                continue
+            if len(nome) > 60:
+                raise forms.ValidationError(f'Nome muito longo (até 60 letras): "{nome[:30]}…".')
+            vistos.add(nome.lower())
+            nomes.append(nome)
+        if not nomes:
+            raise forms.ValidationError('Escreva pelo menos um nome.')
+        if len(nomes) > 200:
+            raise forms.ValidationError('No máximo 200 salas de uma vez.')
+        return nomes
+
+
+class SalaForm(forms.ModelForm):
+    """Renomear uma sala (o QR continua o mesmo)"""
+
+    class Meta:
+        model = SalaDeAula
+        fields = ('nome',)
+        labels = {'nome': 'Nome'}
+
+    def clean_nome(self):
+        nome = _limpar_nome(self.cleaned_data['nome'])
+        if SalaDeAula.objects.filter(nome__iexact=nome).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError('Já existe uma sala com esse nome.')
+        return nome

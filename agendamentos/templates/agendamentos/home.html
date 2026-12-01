@@ -33,7 +33,15 @@
 </section>
 {% endif %}
 
-{% if not pode_agendar %}
+{% if not pode_agendar and pode_atender_chamados %}
+<div class="mensagens">
+   <div class="mensagem mensagem-info">
+      <span class="mensagem-texto">
+         Você faz parte da equipe de <strong>Tecnologia Educacional</strong>: os problemas relatados pelo QR das salas ficam em <a href="{% url 'lista_chamados' %}">Chamados</a>.
+      </span>
+   </div>
+</div>
+{% elif not pode_agendar %}
 <div class="mensagens">
    <div class="mensagem mensagem-info">
       <span class="mensagem-texto">

@@ -328,6 +328,29 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 2. A conta usa todas as reservas do período (o filtro De/Até; sem filtro, o mês atual). Ficam de fora os dias sem aula e os dias em que o ambiente esteve bloqueado.
 3. **Mapa de uso:** uma tabela com os horários nas linhas e os dias da semana nas colunas, com a parte reservada de cada um (somando os ambientes, ou só o ambiente do filtro). A cor fica mais forte quanto mais cheio. Embaixo, a lista dos horários que **não tiveram nenhuma reserva** no período.
 
+### Chamados das salas de aula
+
+1. As **salas de aula** (Sala 1, Sala 2...) são um cadastro à parte, em **Configurações → Salas de aula**, só para os chamados: não aparecem nas reservas, na Agenda nem nos Relatórios. O administrador cria (uma ou várias de uma vez, um nome por linha), renomeia, desativa e reativa.
+2. Cada sala tem um **QR próprio** (botão **QR da sala**). **Imprimir todas as placas** gera uma folha com o QR de todas as salas ativas. O endereço do QR (`/s/CODIGO/`) já leva a sala: quem escaneia não escolhe a sala.
+3. O formulário abre **sem login** e pede:
+   - **professor**: o nome, obrigatório (com login, já vem o nome da conta, e dá para mudar);
+   - **tipo**: Computador, Projetor/TV, Internet, Som, Ar-condicionado, Mobília ou Outro;
+   - **o que aconteceu**: obrigatório, até 1.000 letras;
+   - se o problema **impede a aula**.
+4. Se a sala já tem chamado aberto, o formulário avisa o tipo (ex.: "1 chamado aberto: Projetor/TV"), sem mostrar quem abriu nem o texto.
+5. Ao enviar, a tela mostra "Chamado nº 123 aberto para a Sala 5", e a equipe de **Tecnologia Educacional** recebe um e-mail (com o grupo vazio, os administradores).
+6. **Contra abuso:**
+   - até **20 chamados por hora** e **60 por dia** da mesma rede (a escola toda sai pelo mesmo endereço de internet, por isso o limite é alto);
+   - um campo escondido barra robôs;
+   - o administrador pode excluir um chamado e bloquear a rede de onde ele veio.
+   O endereço da rede é guardado embaralhado, nunca o número em si. Exclusões e bloqueios vão para o registro de segurança.
+7. Sala desativada: o QR mostra "Esta sala não recebe chamados no momento". Um QR que não existe mais (por exemplo, de uma placa substituída) mostra "QR não reconhecido".
+8. Renomear a sala não muda o QR: as placas coladas continuam valendo. **Gerar novo QR** faz a placa antiga parar de funcionar (para quando for preciso trocar a placa).
+9. **Situações:** **Aberto** → **Em atendimento** (alguém da equipe assumiu) → **Resolvido** (com o que foi feito, obrigatório) ou **Fechado sem resolver** (com o motivo, obrigatório; ex.: "repetido do nº 120"). Um chamado resolvido ou fechado pode ser reaberto. Cada mudança fica no histórico do chamado, com quem fez e quando.
+10. Quem abriu com login vê os próprios chamados em **Chamados** e recebe um e-mail quando o chamado é resolvido ou fechado. Sem login, o nome digitado aparece com "(sem login)", porque ninguém conferiu.
+11. **Quem vê o quê:** a equipe de Tecnologia Educacional e o administrador veem e atendem todos os chamados; a coordenação vê todos, sem atender; o professor vê só os que abriu com login. Só o administrador exclui.
+12. Um chamado não muda nenhuma reserva nem fecha nenhum ambiente.
+
 ## 9. Registro de tudo
 
 0. Cada reserva tem um **número interno** (o do banco de dados), mostrado como **#245**. Clicar no número mostra o resumo e todo o histórico dela. O número continua no histórico depois que a reserva é excluída, e o "Desfazer" devolve a reserva com o mesmo número. O dono vê o histórico das próprias reservas; a coordenação e o administrador, de todas, inclusive das excluídas.

@@ -2,7 +2,7 @@ from django.contrib.auth import views as auth_views
 from django.urls import path, reverse_lazy
 
 from . import views
-from .views import avisos, configuracoes, dias, novidades, painel, publico, repetir, saude, turmas, usuarios, ver_como
+from .views import avisos, chamados, configuracoes, dias, novidades, painel, publico, repetir, saude, turmas, usuarios, ver_como
 from .views import agenda as agenda_views
 from .views import historico as historico_views
 from .views.auth import RecuperarSenhaView
@@ -80,6 +80,18 @@ urlpatterns = [
     path('configuracoes/ambientes/<int:pk>/qr/', configuracoes.qr_ambiente, name='qr_ambiente'),
     path('a/<slug:codigo>/', configuracoes.porta_ambiente, name='porta_ambiente'),
     path('backup/', usuarios.baixar_backup, name='baixar_backup'),
+    # Chamados das salas de aula (QR em cada sala)
+    path('s/<slug:codigo>/', chamados.abrir_chamado, name='abrir_chamado'),
+    path('chamados/', chamados.lista_chamados, name='lista_chamados'),
+    path('chamados/<int:pk>/', chamados.detalhe_chamado, name='detalhe_chamado'),
+    path('chamados/<int:pk>/excluir/', chamados.excluir_chamado, name='excluir_chamado'),
+    path('configuracoes/salas/', chamados.lista_salas, name='lista_salas'),
+    path('configuracoes/salas/placas/', chamados.placas_salas, name='placas_salas'),
+    path('configuracoes/salas/<int:pk>/', chamados.lista_salas, name='editar_sala'),
+    path('configuracoes/salas/<int:pk>/situacao/', chamados.alternar_sala, name='alternar_sala'),
+    path('configuracoes/salas/<int:pk>/qr/', chamados.qr_sala, name='qr_sala'),
+    path('configuracoes/salas/<int:pk>/novo-qr/', chamados.novo_qr_sala, name='novo_qr_sala'),
+    path('configuracoes/salas/redes/<int:pk>/desbloquear/', chamados.desbloquear_rede, name='desbloquear_rede'),
 
     path('registrar/', views.registrar, name='registrar'),
     path('registrar/confirmar/', views.confirmar_cadastro, name='confirmar_cadastro'),

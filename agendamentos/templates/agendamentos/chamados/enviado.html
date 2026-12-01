@@ -1,0 +1,17 @@
+{% extends 'agendamentos/base_acesso.html' %}
+
+{% block titulo %}Chamado enviado · {{ sala.nome }}{% endblock %}
+{% block cabecalho %}Chamado enviado{% endblock %}
+{% block subtitulo %}{{ sala.nome }}{% endblock %}
+
+{% block conteudo %}
+<p class="mensagem mensagem-success" role="status">
+   {% if chamado %}Chamado nº {{ chamado.pk }} aberto para a {{ sala.nome }}.{% else %}Chamado aberto para a {{ sala.nome }}.{% endif %}
+   A equipe de Tecnologia Educacional foi avisada.
+</p>
+<a class="botao botao-largo" href="{% url 'abrir_chamado' sala.codigo %}">Relatar outro problema</a>
+{% endblock %}
+
+{% block links %}
+{% if user.is_authenticated %}<a href="{% url 'lista_chamados' %}">Meus chamados</a>{% endif %}
+{% endblock %}

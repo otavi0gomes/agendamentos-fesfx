@@ -1,0 +1,306 @@
+"""Chamados das salas de aula (ver docs/REGRAS.md, "Chamados das salas de aula").
+
+- /s/CODIGO/: formulário aberto pelo QR de cada sala, com ou sem login;
+- /chamados/: a lista (a equipe e o administrador atendem; a coordenação só vê; o professor vê os seus);
+- Configurações → Salas de aula: o cadastro das salas, o QR de cada uma e a folha com todas as placas.
+"""
+
+from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
+from django.core.paginator import Paginator
+from django.db import transaction
+from django.db.models import Count, Q
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
+from django.utils.safestring import mark_safe
+from django.views.decorators.http import require_POST
+
+from ..forms_chamados import ChamadoForm, NovasSalasForm, SalaForm
+from ..models import Chamado, EventoSeguranca, HistoricoChamado, RedeBloqueada, SalaDeAula, ordem_natural
+from ..permissoes import pode_atender_chamados, pode_ver_chamados
+from ..services import chamados as servico
+from ..services import seguranca
+from ..usuarios import nome_exibicao
+from ..utils import exibir_erros_formulario, plural
+from .usuarios import superusuario_obrigatorio
+
+TAMANHO_TEXTO = 2000
+
+
+# ----- Formulário pelo QR da sala (sem login) -----
+
+def _tipos_em_aberto(sala):
+    """Os tipos dos chamados abertos da sala, para o aviso do formulário (sem quem abriu nem o texto)"""
+    tipos = dict(Chamado.TIPOS)
+    contagem = (sala.chamados.filter(situacao__in=Chamado.EM_ABERTO)
+                .values('tipo').annotate(total=Count('pk')).order_by('tipo'))
+    return [(tipos.get(item['tipo'], item['tipo']), item['total']) for item in contagem]
+
+
+def abrir_chamado(request, codigo):
+    sala = SalaDeAula.objects.filter(codigo=codigo).first()
+    if sala is None:
+        return render(request, 'agendamentos/chamados/qr_indisponivel.html', {'motivo': 'desconhecido'}, status=404)
+    if not sala.ativa:
+        return render(request, 'agendamentos/chamados/qr_indisponivel.html', {'motivo': 'desativada', 'sala': sala})
+
+    logado = request.user.is_authenticated
+    inicial = {'professor': request.user.get_full_name() or request.user.first_name} if logado else {}
+    form = ChamadoForm(request.POST or None, initial=inicial)
+    recusa = None
+    if request.method == 'POST':
+        if form.robo:
+            # Robô: responde como se tivesse dado certo, sem gravar nada
+            return render(request, 'agendamentos/chamados/enviado.html', {'sala': sala, 'chamado': None})
+        rede = servico.rede_embaralhada(request)
+        recusa = servico.motivo_para_recusar(rede)
+        if recusa is None and form.is_valid():
+            with transaction.atomic():
+                chamado = form.save(commit=False)
+                chamado.sala = sala
+                chamado.rede = rede
+                chamado.aberto_por = request.user if logado else None
+                chamado.save()
+                HistoricoChamado.objects.create(chamado=chamado, autor=chamado.aberto_por,
+                                                situacao=Chamado.ABERTO, texto='Chamado aberto pelo QR da sala.')
+                servico.avisar_novo(chamado)
+            return render(request, 'agendamentos/chamados/enviado.html', {'sala': sala, 'chamado': chamado})
+    return render(request, 'agendamentos/chamados/abrir.html', {
+        'sala': sala, 'form': form, 'recusa': recusa, 'em_aberto': _tipos_em_aberto(sala),
+    })
+
+
+# ----- Lista e atendimento -----
+
+FILTROS_SITUACAO = {
+    'abertos': ('Em aberto', Chamado.EM_ABERTO),
+    'resolvidos': ('Resolvidos', (Chamado.RESOLVIDO,)),
+    'fechados': ('Fechados sem resolver', (Chamado.FECHADO,)),
+    'todos': ('Todos', None),
+}
+
+
+def _pode_ver(usuario, chamado):
+    return pode_ver_chamados(usuario) or bool(chamado.aberto_por_id and chamado.aberto_por_id == usuario.id)
+
+
+@login_required
+def lista_chamados(request):
+    ver_todos = pode_ver_chamados(request.user)
+    chamados = Chamado.objects.select_related('sala', 'responsavel', 'aberto_por')
+    if not ver_todos:
+        chamados = chamados.filter(aberto_por=request.user)
+    filtro = request.GET.get('situacao', 'abertos')
+    if filtro not in FILTROS_SITUACAO:
+        filtro = 'abertos'
+    situacoes = FILTROS_SITUACAO[filtro][1]
+    if situacoes:
+        chamados = chamados.filter(situacao__in=situacoes)
+    sala_filtro = request.GET.get('sala', '')
+    if sala_filtro.isdigit():
+        chamados = chamados.filter(sala_id=int(sala_filtro))
+    tipo_filtro = request.GET.get('tipo', '')
+    if tipo_filtro in dict(Chamado.TIPOS):
+        chamados = chamados.filter(tipo=tipo_filtro)
+    # Em aberto: o que impede a aula primeiro, depois o mais antigo. Nos outros, o mais novo primeiro.
+    if filtro == 'abertos':
+        chamados = chamados.order_by('-impede_aula', 'aberto_em')
+    else:
+        chamados = chamados.order_by('-aberto_em')
+    pagina = Paginator(chamados, 50).get_page(request.GET.get('page'))
+    salas = sorted(SalaDeAula.objects.all(), key=lambda s: ordem_natural(s.nome)) if ver_todos else []
+    return render(request, 'agendamentos/chamados/lista.html', {
+        'pagina': pagina, 'ver_todos': ver_todos, 'filtro': filtro,
+        'filtros': [(chave, rotulo) for chave, (rotulo, _) in FILTROS_SITUACAO.items()],
+        'salas': salas, 'sala_filtro': sala_filtro, 'tipos': Chamado.TIPOS, 'tipo_filtro': tipo_filtro,
+    })
+
+
+def _mudar(chamado, autor, situacao, texto):
+    HistoricoChamado.objects.create(chamado=chamado, autor=autor, situacao=situacao or '', texto=texto)
+
+
+@login_required
+def detalhe_chamado(request, pk):
+    chamado = get_object_or_404(Chamado.objects.select_related('sala', 'responsavel', 'aberto_por'), pk=pk)
+    if not _pode_ver(request.user, chamado):
+        raise PermissionDenied('Você não pode ver este chamado.')
+    atende = pode_atender_chamados(request.user)
+    if request.method == 'POST':
+        if not atende:
+            raise PermissionDenied('Só a equipe de Tecnologia Educacional atende os chamados.')
+        erro = _atender(request, chamado, request.POST.get('acao', ''), request.POST.get('texto', '').strip())
+        if erro:
+            messages.error(request, erro)
+        return redirect('detalhe_chamado', pk=chamado.pk)
+    return render(request, 'agendamentos/chamados/detalhe.html', {
+        'chamado': chamado, 'atende': atende,
+        'historico': chamado.historico.select_related('autor'),
+    })
+
+
+def _atender(request, chamado, acao, texto):
+    """Aplica a ação da equipe; devolve o texto do erro ou None"""
+    eu = request.user
+    texto = texto[:TAMANHO_TEXTO]
+    with transaction.atomic():
+        if acao == 'assumir':
+            if not chamado.em_aberto or chamado.responsavel_id == eu.id:
+                return 'Este chamado não pode ser assumido agora.'
+            chamado.situacao, chamado.responsavel = Chamado.EM_ATENDIMENTO, eu
+            chamado.save(update_fields=['situacao', 'responsavel'])
+            _mudar(chamado, eu, Chamado.EM_ATENDIMENTO, f'Assumido por {nome_exibicao(eu)}.')
+            messages.success(request, f'Você assumiu o chamado nº {chamado.pk}.')
+        elif acao in ('resolver', 'fechar'):
+            if not chamado.em_aberto:
+                return 'Este chamado já foi concluído.'
+            if not texto:
+                return 'Conte o que foi feito.' if acao == 'resolver' else 'Informe o motivo.'
+            chamado.situacao = Chamado.RESOLVIDO if acao == 'resolver' else Chamado.FECHADO
+            chamado.solucao, chamado.concluido_em = texto, timezone.now()
+            if chamado.responsavel_id is None:
+                chamado.responsavel = eu
+            chamado.save(update_fields=['situacao', 'solucao', 'concluido_em', 'responsavel'])
+            _mudar(chamado, eu, chamado.situacao, texto)
+            servico.avisar_conclusao(chamado)
+            messages.success(request, f'Chamado nº {chamado.pk} {"resolvido" if acao == "resolver" else "fechado"}.')
+        elif acao == 'reabrir':
+            if chamado.em_aberto:
+                return 'Este chamado já está em aberto.'
+            chamado.situacao, chamado.concluido_em = Chamado.ABERTO, None
+            chamado.save(update_fields=['situacao', 'concluido_em'])
+            _mudar(chamado, eu, Chamado.ABERTO, texto or 'Chamado reaberto.')
+            messages.success(request, f'Chamado nº {chamado.pk} reaberto.')
+        elif acao == 'recado':
+            if not texto:
+                return 'Escreva o recado.'
+            _mudar(chamado, eu, '', texto)
+            messages.success(request, 'Recado anotado.')
+        else:
+            return 'Ação desconhecida.'
+    return None
+
+
+@superusuario_obrigatorio
+def excluir_chamado(request, pk):
+    """Só o administrador: para chamados de brincadeira ou spam. Pode bloquear a rede junto."""
+    chamado = get_object_or_404(Chamado.objects.select_related('sala'), pk=pk)
+    if request.method == 'POST':
+        bloquear = request.POST.get('bloquear') == '1' and bool(chamado.rede)
+        numero, sala = chamado.pk, chamado.sala.nome
+        detalhe = f'Chamado nº {numero} ({sala}) excluído'
+        with transaction.atomic():
+            if bloquear:
+                RedeBloqueada.objects.get_or_create(rede=chamado.rede, defaults={
+                    'motivo': f'Chamado nº {numero} ({sala})', 'bloqueada_por': request.user,
+                })
+                detalhe += '; rede bloqueada'
+            chamado.delete()
+        seguranca.registrar(request, EventoSeguranca.CHAMADO, alvo=sala, detalhe=detalhe)
+        messages.success(request, detalhe + '.')
+        return redirect('lista_chamados')
+    return render(request, 'agendamentos/chamados/excluir.html', {'chamado': chamado})
+
+
+# ----- Configurações → Salas de aula (administrador) -----
+
+def _svg_qr(endereco):
+    import segno
+    qr = segno.make(endereco, error='m')
+    svg = qr.svg_inline(scale=10, border=2, svgclass='qr-porta', lineclass=None, omitsize=True, dark='#102646')
+    # O SVG é gerado aqui pelo segno, sem nenhum dado digitado: pode ir sem escape
+    return mark_safe(svg)  # nosec
+
+
+def _endereco_da_sala(request, sala):
+    caminho = reverse('abrir_chamado', args=[sala.codigo])
+    return f'{settings.SITE_URL}{caminho}' if settings.SITE_URL else request.build_absolute_uri(caminho)
+
+
+@superusuario_obrigatorio
+def lista_salas(request, pk=None):
+    editando = get_object_or_404(SalaDeAula, pk=pk) if pk else None
+    form = SalaForm(request.POST or None, instance=editando) if editando else NovasSalasForm(request.POST or None)
+    if request.method == 'POST':
+        if form.is_valid():
+            if editando:
+                form.save()
+                messages.success(request, f'Sala renomeada para {editando.nome}. O QR continua o mesmo.')
+            else:
+                existentes = {nome.lower() for nome in SalaDeAula.objects.values_list('nome', flat=True)}
+                nomes = form.cleaned_data['nomes']
+                novas = [nome for nome in nomes if nome.lower() not in existentes]
+                for nome in novas:
+                    SalaDeAula.objects.create(nome=nome)
+                texto = f'{plural(len(novas), "sala criada", "salas criadas")}.'
+                if len(nomes) > len(novas):
+                    texto += f' {plural(len(nomes) - len(novas), "nome já existia", "nomes já existiam")}.'
+                messages.success(request, texto)
+            return redirect('lista_salas')
+        exibir_erros_formulario(request, form)
+    salas = SalaDeAula.objects.annotate(
+        abertos=Count('chamados', filter=Q(chamados__situacao__in=Chamado.EM_ABERTO)),
+    )
+    salas = sorted(salas, key=lambda s: (not s.ativa, ordem_natural(s.nome)))
+    return render(request, 'agendamentos/chamados/salas.html', {
+        'form': form, 'editando': editando, 'salas': salas,
+        'redes': RedeBloqueada.objects.select_related('bloqueada_por'),
+    })
+
+
+@superusuario_obrigatorio
+@require_POST
+def alternar_sala(request, pk):
+    sala = get_object_or_404(SalaDeAula, pk=pk)
+    sala.ativa = not sala.ativa
+    sala.save(update_fields=['ativa'])
+    if sala.ativa:
+        messages.success(request, f'{sala.nome} voltou a receber chamados.')
+    else:
+        messages.warning(request, f'{sala.nome} desativada: o QR dela avisa que a sala não recebe chamados. '
+                                  'Os chamados que já existem continuam.')
+    return redirect('lista_salas')
+
+
+@superusuario_obrigatorio
+@require_POST
+def novo_qr_sala(request, pk):
+    sala = get_object_or_404(SalaDeAula, pk=pk)
+    sala.novo_codigo()
+    messages.warning(request, f'Novo QR para {sala.nome}: a placa antiga parou de funcionar. Imprima e cole a nova.')
+    return redirect('qr_sala', pk=sala.pk)
+
+
+@superusuario_obrigatorio
+def qr_sala(request, pk):
+    sala = get_object_or_404(SalaDeAula, pk=pk)
+    endereco = _endereco_da_sala(request, sala)
+    return render(request, 'agendamentos/chamados/placas.html', {
+        'placas': [(sala, endereco, _svg_qr(endereco))], 'uma': sala, 'endereco': endereco,
+    })
+
+
+@superusuario_obrigatorio
+def placas_salas(request):
+    salas = sorted(SalaDeAula.objects.filter(ativa=True), key=lambda s: ordem_natural(s.nome))
+    placas = []
+    for sala in salas:
+        endereco = _endereco_da_sala(request, sala)
+        placas.append((sala, endereco, _svg_qr(endereco)))
+    return render(request, 'agendamentos/chamados/placas.html', {
+        'placas': placas, 'uma': None, 'endereco': placas[0][1] if placas else '',
+    })
+
+
+@superusuario_obrigatorio
+@require_POST
+def desbloquear_rede(request, pk):
+    rede = get_object_or_404(RedeBloqueada, pk=pk)
+    motivo = rede.motivo
+    rede.delete()
+    seguranca.registrar(request, EventoSeguranca.CHAMADO, detalhe=f'Rede desbloqueada ({motivo})')
+    messages.success(request, 'Rede desbloqueada: ela volta a poder abrir chamados.')
+    return redirect('lista_salas')

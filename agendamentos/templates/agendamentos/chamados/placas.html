@@ -1,0 +1,37 @@
+{% extends 'agendamentos/base_app.html' %}
+
+{% block titulo %}{% if uma %}QR da sala · {{ uma.nome }}{% else %}Placas das salas{% endif %}{% endblock %}
+
+{% block conteudo %}
+<div class="cabecalho-pagina nao-imprimir">
+   <div>
+      <h1>{% if uma %}QR da sala{% else %}Placas das salas{% endif %}</h1>
+      <p>{% if uma %}Imprima e cole na {{ uma.nome }}. Quem escanear relata um problema já nesta sala.{% else %}Uma placa por página, para todas as salas ativas.{% endif %}</p>
+   </div>
+   <div class="acoes">
+      <a class="botao" href="{% url 'lista_salas' %}">Voltar</a>
+      {% if uma %}
+      <form method="post" action="{% url 'novo_qr_sala' uma.pk %}" class="inline">
+         {% csrf_token %}
+         <button type="submit" class="botao" title="A placa antiga para de funcionar">Gerar novo QR</button>
+      </form>
+      {% endif %}
+      {% if placas %}<button type="button" class="botao botao-primario" data-imprimir>Imprimir</button>{% endif %}
+   </div>
+</div>
+
+{% for sala, endereco, svg in placas %}
+<section class="cartao placa-porta placa-sala" aria-label="Placa da {{ sala.nome }}">
+   <p class="placa-marca">Tecnologia Educacional · FESFX</p>
+   <h2 class="placa-nome">{{ sala.nome }}</h2>
+   <div class="placa-qr">{{ svg }}</div>
+   <p class="placa-instrucao">Algum problema nesta sala (computador, projetor, internet, som)? Aponte a câmera do celular e conte para a equipe. Não precisa entrar no sistema.</p>
+   <p class="placa-endereco">{{ endereco }}</p>
+</section>
+{% empty %}
+<p class="texto-suave">Nenhuma sala ativa.</p>
+{% endfor %}
+{% if 'localhost' in endereco or '127.0.0.1' in endereco %}
+<p class="mensagem mensagem-warning mt nao-imprimir">Este endereço é do computador local e não abre no celular. Imprima as placas a partir do site publicado (ou preencha o SITE_URL no .env).</p>
+{% endif %}
+{% endblock %}

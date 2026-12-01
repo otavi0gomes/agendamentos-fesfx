@@ -42,3 +42,15 @@ def pode_excluir(usuario, agendamento):
     if not pode_alterar(usuario, agendamento):
         return False
     return not agendamento.ja_passou or pode_ver_todos(usuario)
+
+
+def pode_atender_chamados(usuario):
+    """Equipe de Tecnologia Educacional e administrador: assumem, resolvem e fecham chamados"""
+    if not usuario or not usuario.is_authenticated:
+        return False
+    return usuario.is_superuser or usuario.groups.filter(name=settings.GRUPO_TECNOLOGIA).exists()
+
+
+def pode_ver_chamados(usuario):
+    """Quem vê todos os chamados das salas: a equipe, o administrador e a coordenação (só ver)"""
+    return pode_atender_chamados(usuario) or bool(usuario and usuario.is_authenticated and usuario.is_staff)

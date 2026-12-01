@@ -1,0 +1,302 @@
+"""Chamados das salas de aula: QR por sala, formulário sem login, atendimento e salas (docs/REGRAS.md)"""
+
+from datetime import timedelta
+
+from django.conf import settings
+from django.contrib.auth.models import Group
+from django.core import mail
+from django.test import override_settings
+from django.urls import reverse
+from django.utils import timezone
+
+from ..models import Agendamento, Chamado, EventoSeguranca, HistoricoChamado, RedeBloqueada, SalaDeAula, ordem_natural
+from .base import BaseTestCase
+
+
+class ChamadosBase(BaseTestCase):
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        cls.grupo_tec = Group.objects.get(name=settings.GRUPO_TECNOLOGIA)
+        cls.tecnico = cls.criar_usuario('tec', first_name='Tiago', last_name='Técnico')
+        cls.tecnico.groups.add(cls.grupo_tec)
+        cls.sala5 = SalaDeAula.objects.create(nome='Sala 5')
+        cls.sala6 = SalaDeAula.objects.create(nome='Sala 6')
+
+    def endereco(self, sala=None):
+        return reverse('abrir_chamado', args=[(sala or self.sala5).codigo])
+
+    def enviar(self, sala=None, **campos):
+        dados = {'professor': 'Paula Teste', 'tipo': 'projetor', 'descricao': 'O projetor não liga.'}
+        dados.update(campos)
+        return self.client.post(self.endereco(sala), dados)
+
+    def chamado(self, **campos):
+        dados = {'sala': self.sala5, 'tipo': 'projetor', 'descricao': 'Não liga', 'professor': 'Paula Teste'}
+        dados.update(campos)
+        return Chamado.objects.create(**dados)
+
+
+class AbrirPeloQrTest(ChamadosBase):
+    def test_qr_abre_o_formulario_ja_na_sala_sem_login(self):
+        resposta = self.client.get(self.endereco())
+        self.assertEqual(resposta.status_code, 200)
+        self.assertContains(resposta, 'Sala 5')
+        self.assertContains(resposta, 'name="professor"')
+        self.assertNotContains(resposta, 'name="sala"')
+
+    def test_sem_login_cria_o_chamado_e_avisa_a_equipe(self):
+        resposta = self.enviar(impede_aula='on')
+        chamado = Chamado.objects.get()
+        self.assertContains(resposta, f'Chamado nº {chamado.pk} aberto para a Sala 5')
+        self.assertEqual(chamado.sala, self.sala5)
+        self.assertIsNone(chamado.aberto_por)
+        self.assertTrue(chamado.impede_aula)
+        self.assertEqual(chamado.situacao, Chamado.ABERTO)
+        self.assertEqual(len(chamado.rede), 64)  # embaralhado, nunca o endereço em si
+        self.assertNotIn('127.0.0.1', chamado.rede)
+        self.assertEqual(HistoricoChamado.objects.filter(chamado=chamado).count(), 1)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, [self.tecnico.email])
+        self.assertIn('URGENTE', mail.outbox[0].subject)
+        self.assertIn('Paula Teste (sem login)', mail.outbox[0].body)
+
+    def test_sem_ninguem_na_equipe_avisa_os_administradores(self):
+        self.tecnico.groups.clear()
+        self.enviar()
+        self.assertEqual(mail.outbox[0].to, [self.admin.email])
+
+    def test_professor_obrigatorio_e_descricao_obrigatoria(self):
+        resposta = self.enviar(professor='  ', descricao='')
+        self.assertEqual(resposta.status_code, 200)
+        self.assertFalse(Chamado.objects.exists())
+        self.assertContains(resposta, 'com-erro')
+
+    def test_com_login_o_nome_vem_preenchido_e_o_chamado_fica_ligado_a_conta(self):
+        self.entrar(self.professor)
+        self.assertContains(self.client.get(self.endereco()), 'value="Ana"')
+        self.enviar(professor='Ana')
+        self.assertEqual(Chamado.objects.get().aberto_por, self.professor)
+
+    def test_campo_isca_nao_grava_nada(self):
+        resposta = self.enviar(site='http://spam.example')
+        self.assertEqual(resposta.status_code, 200)
+        self.assertFalse(Chamado.objects.exists())
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_avisa_chamado_aberto_da_sala_sem_mostrar_quem_abriu(self):
+        self.chamado(professor='Fulana Secreta', descricao='Texto reservado')
+        html = self.client.get(self.endereco()).content.decode()
+        self.assertIn('1 chamado aberto de Projetor/TV', html)
+        self.assertNotIn('Fulana Secreta', html)
+        self.assertNotIn('Texto reservado', html)
+        # Na outra sala, nenhum aviso
+        self.assertNotIn('chamado aberto', self.client.get(self.endereco(self.sala6)).content.decode())
+
+    def test_sala_desativada_nao_recebe_chamado(self):
+        self.sala5.ativa = False
+        self.sala5.save()
+        resposta = self.client.get(self.endereco())
+        self.assertContains(resposta, 'não recebe chamados no momento')
+        self.assertNotContains(resposta, 'name="professor"')
+        self.enviar()
+        self.assertFalse(Chamado.objects.exists())
+
+    def test_codigo_que_nao_existe(self):
+        resposta = self.client.get(reverse('abrir_chamado', args=['naoexiste']))
+        self.assertEqual(resposta.status_code, 404)
+        self.assertContains(resposta, 'QR não reconhecido', status_code=404)
+
+    def test_novo_qr_invalida_a_placa_antiga(self):
+        antigo = self.endereco()
+        self.entrar(self.admin)
+        self.client.post(reverse('novo_qr_sala', args=[self.sala5.pk]))
+        self.sala5.refresh_from_db()
+        self.assertNotEqual(self.endereco(), antigo)
+        self.client.logout()
+        self.assertEqual(self.client.get(antigo).status_code, 404)
+        self.assertEqual(self.client.get(self.endereco()).status_code, 200)
+
+    def test_renomear_mantem_o_qr(self):
+        codigo = self.sala5.codigo
+        self.entrar(self.admin)
+        self.client.post(reverse('editar_sala', args=[self.sala5.pk]), {'nome': 'Sala 5A'})
+        self.sala5.refresh_from_db()
+        self.assertEqual((self.sala5.nome, self.sala5.codigo), ('Sala 5A', codigo))
+
+    @override_settings(CHAMADOS_MAX_POR_HORA=2)
+    def test_limite_por_hora_da_mesma_rede(self):
+        self.enviar()
+        self.enviar()
+        resposta = self.enviar()
+        self.assertContains(resposta, 'Muitos chamados abertos desta rede na última hora')
+        self.assertEqual(Chamado.objects.count(), 2)
+
+    @override_settings(CHAMADOS_MAX_POR_HORA=100, CHAMADOS_MAX_POR_DIA=2)
+    def test_limite_por_dia_conta_as_ultimas_24_horas(self):
+        self.enviar()
+        antigo = self.enviar() and Chamado.objects.latest('pk')
+        Chamado.objects.filter(pk=antigo.pk).update(aberto_em=timezone.now() - timedelta(days=2))
+        self.enviar()  # o de 2 dias atrás não conta
+        self.assertContains(self.enviar(), 'Muitos chamados abertos desta rede hoje')
+        self.assertEqual(Chamado.objects.count(), 3)
+
+    def test_rede_bloqueada_nao_abre_chamado(self):
+        self.enviar()
+        RedeBloqueada.objects.create(rede=Chamado.objects.get().rede)
+        self.assertContains(self.enviar(), 'Esta rede não pode abrir chamados')
+        self.assertEqual(Chamado.objects.count(), 1)
+
+    def test_chamado_nao_mexe_em_reservas(self):
+        self.criar_agendamento()
+        antes = list(Agendamento.objects.values_list('pk', 'ambiente_id', 'uso'))
+        self.enviar()
+        self.assertEqual(list(Agendamento.objects.values_list('pk', 'ambiente_id', 'uso')), antes)
+
+    def test_pagina_sem_script_nem_estilo_inline(self):
+        html = self.client.get(self.endereco()).content.decode()
+        self.assertNotIn(' style="', html)
+        self.assertNotRegex(html, r'\son[a-z]+="')
+
+
+class AtenderTest(ChamadosBase):
+    def acao(self, chamado, acao, texto=''):
+        return self.client.post(reverse('detalhe_chamado', args=[chamado.pk]), {'acao': acao, 'texto': texto})
+
+    def test_equipe_assume_e_resolve_com_historico_e_aviso_a_quem_abriu(self):
+        chamado = self.chamado(aberto_por=self.professor)
+        self.entrar(self.tecnico)
+        self.acao(chamado, 'assumir')
+        chamado.refresh_from_db()
+        self.assertEqual((chamado.situacao, chamado.responsavel), (Chamado.EM_ATENDIMENTO, self.tecnico))
+        self.acao(chamado, 'resolver', 'Troquei o cabo HDMI.')
+        chamado.refresh_from_db()
+        self.assertEqual(chamado.situacao, Chamado.RESOLVIDO)
+        self.assertEqual(chamado.solucao, 'Troquei o cabo HDMI.')
+        self.assertIsNotNone(chamado.concluido_em)
+        self.assertEqual(list(chamado.historico.values_list('situacao', flat=True)),
+                         [Chamado.EM_ATENDIMENTO, Chamado.RESOLVIDO])
+        self.assertTrue(all(h.autor == self.tecnico for h in chamado.historico.all()))
+        self.assertEqual(mail.outbox[-1].to, [self.professor.email])
+        self.assertIn('resolvido', mail.outbox[-1].subject)
+
+    def test_resolver_e_fechar_pedem_texto(self):
+        chamado = self.chamado()
+        self.entrar(self.tecnico)
+        self.acao(chamado, 'resolver', '   ')
+        self.acao(chamado, 'fechar', '')
+        chamado.refresh_from_db()
+        self.assertEqual(chamado.situacao, Chamado.ABERTO)
+
+    def test_fechar_sem_resolver_e_reabrir(self):
+        chamado = self.chamado()
+        self.entrar(self.tecnico)
+        self.acao(chamado, 'fechar', 'Repetido do nº 1.')
+        chamado.refresh_from_db()
+        self.assertEqual(chamado.situacao, Chamado.FECHADO)
+        self.assertEqual(chamado.responsavel, self.tecnico)
+        self.acao(chamado, 'reabrir')
+        chamado.refresh_from_db()
+        self.assertEqual((chamado.situacao, chamado.concluido_em), (Chamado.ABERTO, None))
+
+    def test_recado_fica_no_historico_sem_mudar_a_situacao(self):
+        chamado = self.chamado()
+        self.entrar(self.tecnico)
+        self.acao(chamado, 'recado', 'Peça encomendada.')
+        chamado.refresh_from_db()
+        self.assertEqual(chamado.situacao, Chamado.ABERTO)
+        self.assertEqual(chamado.historico.get().texto, 'Peça encomendada.')
+
+    def test_coordenacao_ve_todos_mas_nao_atende(self):
+        chamado = self.chamado()
+        self.entrar(self.coordenador)
+        self.assertContains(self.client.get(reverse('lista_chamados')), 'Sala 5')
+        resposta = self.client.get(reverse('detalhe_chamado', args=[chamado.pk]))
+        self.assertContains(resposta, 'Não liga')
+        self.assertNotContains(resposta, 'Assumir o chamado')
+        self.assertEqual(self.acao(chamado, 'assumir').status_code, 403)
+
+    def test_professor_ve_so_os_proprios(self):
+        meu = self.chamado(aberto_por=self.professor, descricao='Meu problema')
+        outro = self.chamado(aberto_por=self.outro_professor, descricao='Problema do colega')
+        sem_login = self.chamado(descricao='Problema sem login')
+        self.entrar(self.professor)
+        html = self.client.get(reverse('lista_chamados')).content.decode()
+        self.assertIn('Meu problema', html)
+        self.assertNotIn('Problema do colega', html)
+        self.assertNotIn('Problema sem login', html)
+        self.assertEqual(self.client.get(reverse('detalhe_chamado', args=[meu.pk])).status_code, 200)
+        self.assertEqual(self.client.get(reverse('detalhe_chamado', args=[outro.pk])).status_code, 403)
+        self.assertEqual(self.client.get(reverse('detalhe_chamado', args=[sem_login.pk])).status_code, 403)
+        self.assertEqual(self.acao(meu, 'assumir').status_code, 403)
+
+    def test_menu_chamados_para_a_equipe_e_meus_chamados_so_para_quem_abriu(self):
+        self.entrar(self.tecnico)
+        self.assertContains(self.client.get(reverse('home')), 'Tecnologia Educacional')
+        self.entrar(self.professor)
+        self.assertNotContains(self.client.get(reverse('home')), 'Meus chamados')
+        self.chamado(aberto_por=self.professor)
+        self.assertContains(self.client.get(reverse('home')), 'Meus chamados')
+
+    def test_equipe_nao_entra_nas_configuracoes(self):
+        self.entrar(self.tecnico)
+        for nome in ('configuracoes', 'lista_salas', 'lista_usuarios'):
+            self.assertEqual(self.client.get(reverse(nome)).status_code, 403, nome)
+
+    def test_lista_em_aberto_poe_quem_impede_a_aula_primeiro(self):
+        self.chamado(descricao='Comum antigo')
+        self.chamado(descricao='Urgente novo', impede_aula=True)
+        self.chamado(descricao='Já resolvido', situacao=Chamado.RESOLVIDO)
+        self.entrar(self.tecnico)
+        html = self.client.get(reverse('lista_chamados')).content.decode()
+        self.assertLess(html.index('Urgente novo'), html.index('Comum antigo'))
+        self.assertNotIn('Já resolvido', html)
+        self.assertIn('Já resolvido', self.client.get(reverse('lista_chamados'), {'situacao': 'resolvidos'}).content.decode())
+
+    def test_so_o_administrador_exclui_e_pode_bloquear_a_rede(self):
+        self.enviar()
+        chamado = Chamado.objects.get()
+        self.entrar(self.tecnico)
+        self.assertEqual(self.client.post(reverse('excluir_chamado', args=[chamado.pk])).status_code, 403)
+        self.entrar(self.admin)
+        self.client.post(reverse('excluir_chamado', args=[chamado.pk]), {'bloquear': '1'})
+        self.assertFalse(Chamado.objects.exists())
+        self.assertTrue(RedeBloqueada.objects.filter(rede=chamado.rede).exists())
+        self.assertTrue(EventoSeguranca.objects.filter(tipo=EventoSeguranca.CHAMADO, detalhe__contains='rede bloqueada').exists())
+        self.client.post(reverse('desbloquear_rede', args=[RedeBloqueada.objects.get().pk]))
+        self.assertFalse(RedeBloqueada.objects.exists())
+
+
+class SalasTest(ChamadosBase):
+    def test_cria_varias_salas_de_uma_vez_sem_repetir(self):
+        self.entrar(self.admin)
+        resposta = self.client.post(reverse('lista_salas'), {'nomes': 'Sala 1\nSala 2\n\nsala 5\nSala 2'}, follow=True)
+        self.assertEqual(set(SalaDeAula.objects.values_list('nome', flat=True)), {'Sala 1', 'Sala 2', 'Sala 5', 'Sala 6'})
+        self.assertContains(resposta, '2 salas criadas')
+        codigos = list(SalaDeAula.objects.values_list('codigo', flat=True))
+        self.assertEqual(len(set(codigos)), len(codigos))
+
+    def test_salas_nao_aparecem_nas_reservas(self):
+        self.entrar(self.admin)
+        for nome in ('disponibilidade', 'reservas', 'relatorios'):
+            self.assertNotContains(self.client.get(reverse(nome)), 'Sala 5', msg_prefix=nome)
+
+    def test_placa_de_uma_sala_e_folha_so_com_as_ativas(self):
+        self.sala6.ativa = False
+        self.sala6.save()
+        self.entrar(self.admin)
+        resposta = self.client.get(reverse('qr_sala', args=[self.sala5.pk]))
+        self.assertContains(resposta, '<svg')
+        self.assertContains(resposta, self.endereco())
+        folha = self.client.get(reverse('placas_salas')).content.decode()
+        self.assertIn('Sala 5', folha)
+        self.assertNotIn('Sala 6', folha)
+
+    def test_so_o_administrador_cuida_das_salas(self):
+        self.entrar(self.coordenador)
+        self.assertEqual(self.client.get(reverse('lista_salas')).status_code, 403)
+        self.assertEqual(self.client.post(reverse('alternar_sala', args=[self.sala5.pk])).status_code, 403)
+
+    def test_ordem_natural_dos_nomes(self):
+        nomes = ['Sala 10', 'Sala 2', 'Sala 1']
+        self.assertEqual(sorted(nomes, key=ordem_natural), ['Sala 1', 'Sala 2', 'Sala 10'])

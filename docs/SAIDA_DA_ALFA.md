@@ -26,6 +26,8 @@ Nada de funções novas nem mudanças de tela. Só entram:
 - **textos** que confundem;
 - o que impede alguém de usar o sistema (acessibilidade, celular).
 
+**Exceção (01/12/2026, decidida pelo administrador):** os **chamados das salas de aula** (QR em cada sala, para a equipe de Tecnologia Educacional) entram durante o congelamento, na 0.87.0-alfa. São telas novas, que não mudam as de reserva.
+
 Pedidos novos vão para uma lista ("Depois da beta", no fim deste arquivo), sem implementar. Cada correção continua com teste e entrada no `CHANGELOG.md`, como sempre.
 
 ### 3. Teste com professores (na 1ª semana do congelamento)
@@ -69,7 +71,7 @@ Nenhuma pergunta aberta (as três foram decididas em 01/12/2026).
 Ideias já levantadas que esperam a beta:
 
 - "Preparar hoje": lista do dia com as observações das reservas e um visto de "pronto".
-- Relatar problema pelo QR da porta ("o projetor não liga").
+- Relatar problema pelo QR da porta dos **ambientes** ("o projetor não liga"). Nas salas de aula, feito na 0.87.0-alfa.
 - Mapa de calor da ocupação (dias e horários mais cheios).
 - Tablet na porta com a aula de agora e a próxima.
 - Mesmas cores de "Não usou" e "Encerrado" na Grade do Dia.

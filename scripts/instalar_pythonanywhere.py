@@ -33,6 +33,8 @@ PASTA_PADRAO = Path(__file__).resolve().parent.parent
 VENV_PADRAO = Path.home() / '.virtualenvs' / 'agendamentos'
 VERSOES_PYTHON = ('3.13', '3.14', '3.12')
 HOSTS_API = {'1': 'www.pythonanywhere.com', '2': 'eu.pythonanywhere.com'}
+# Onde o PythonAnywhere guarda o arquivo WSGI de cada aplicação web
+PASTA_WSGI = '/var/www'
 # 21:00 UTC = 18:00 em Brasília: fim da tarde, depois das aulas
 HORA_TAREFA_UTC = 21
 
@@ -97,6 +99,13 @@ def versao_python(procurar=shutil.which):
         if caminho:
             return versao, caminho
     return None, None
+
+
+def executavel(venv, nome):
+    """Programa dentro do ambiente Python (bin/ no Linux; Scripts/ no Windows, para a simulação)."""
+    if os.name == 'nt':
+        return venv / 'Scripts' / f'{nome}.exe'
+    return venv / 'bin' / nome
 
 
 def gerar_chave():
@@ -169,7 +178,7 @@ def montar_env(pasta, dominio, email, admins, backups):
 
 def nome_wsgi(dominio):
     """Arquivo WSGI que o PythonAnywhere cria para cada aplicação web."""
-    return f'/var/www/{dominio.lower().replace(".", "_")}_wsgi.py'
+    return f'{PASTA_WSGI}/{dominio.lower().replace(".", "_")}_wsgi.py'
 
 
 def conteudo_wsgi(pasta):
@@ -281,7 +290,7 @@ def rodar(comando, pasta=None):
 
 def etapa_virtualenv(venv):
     titulo('1. Ambiente Python')
-    python_venv = venv / 'bin' / 'python'
+    python_venv = executavel(venv, 'python')
     if python_venv.exists():
         saida = subprocess.run([str(python_venv), '--version'], capture_output=True, text=True).stdout.strip()  # nosec B603
         print(f'Já existe: {venv} ({saida}).')
@@ -298,16 +307,16 @@ def etapa_virtualenv(venv):
 
 def etapa_dependencias(pasta, venv):
     titulo('2. Dependências (leva alguns minutos)')
-    pip = venv / 'bin' / 'pip'
-    rodar([pip, 'install', '--quiet', '--upgrade', 'pip'])
-    if rodar([pip, 'install', '-r', pasta / 'requirements.txt']):
+    pip = [executavel(venv, 'python'), '-m', 'pip']
+    rodar([*pip, 'install', '--quiet', '--upgrade', 'pip'])
+    if rodar([*pip, 'install', '-r', pasta / 'requirements.txt']):
         return
     # O mysqlclient só serve para MySQL e às vezes não compila; o sistema usa SQLite aqui
     print('A instalação falhou. Tentando de novo sem o mysqlclient (só é usado com MySQL).')
     linhas = (pasta / 'requirements.txt').read_text(encoding='utf-8').splitlines()
     with tempfile.NamedTemporaryFile('w', suffix='.txt', delete=False, encoding='utf-8') as arquivo:
         arquivo.write('\n'.join(linha for linha in linhas if 'mysqlclient' not in linha.lower()))
-    if not rodar([pip, 'install', '-r', arquivo.name]):
+    if not rodar([*pip, 'install', '-r', arquivo.name]):
         raise SystemExit('As dependências não foram instaladas. Veja o erro acima.')
 
 
@@ -369,7 +378,7 @@ def etapa_env(pasta, usuario, host):
 
 def etapa_banco(pasta, venv):
     titulo('4. Banco de dados e arquivos estáticos')
-    python = venv / 'bin' / 'python'
+    python = executavel(venv, 'python')
     for comando in (['migrate'], ['createcachetable'], ['collectstatic', '--noinput']):
         if not rodar([python, 'manage.py', *comando], pasta):
             raise SystemExit(f'O comando "{" ".join(comando)}" falhou. Veja o erro acima, corrija e rode o assistente de novo.')
@@ -385,7 +394,7 @@ def etapa_email(pasta, venv):
     destino = perguntar('Enviar um e-mail de teste para (deixe "-" para pular)', '-')
     if destino == '-':
         return
-    rodar([venv / 'bin' / 'python', 'manage.py', 'testar_email', destino], pasta)
+    rodar([executavel(venv, 'python'), 'manage.py', 'testar_email', destino], pasta)
     if not sim('O e-mail chegou (confira o spam)?'):
         print('Confira os dados de e-mail no .env (passo 2 de docs/PUBLICAR_PYTHONANYWHERE.md) e rode o assistente de novo.')
 
@@ -401,9 +410,11 @@ def pedir_token():
 
 
 def etapa_web(api, dominio, versao, pasta, venv):
+    """Cria ou atualiza a aplicação web. Devolve True se ela foi criada agora."""
     titulo('6. Aplicação web')
     apps = {app['domain_name'].lower(): app for app in api.webapps()}
-    if dominio in apps:
+    nova = dominio not in apps
+    if not nova:
         print(f'A aplicação {dominio} já existe: a configuração dela será atualizada.')
     else:
         for outro in apps:
@@ -418,14 +429,20 @@ def etapa_web(api, dominio, versao, pasta, venv):
         api.criar_webapp(dominio, versao)
         print(f'Aplicação {dominio} criada (Python {versao}).')
 
-    api.configurar_webapp(dominio, source_directory=pasta, working_directory=pasta, virtualenv_path=venv,
-                          # Com domínio próprio, forçar HTTPS antes do certificado deixaria o site inacessível
-                          force_https=not dominio_proprio(dominio))
+    campos = {'source_directory': pasta, 'working_directory': pasta, 'virtualenv_path': venv}
+    if not dominio_proprio(dominio):
+        campos['force_https'] = True
+    elif nova:
+        # Com domínio próprio, forçar HTTPS antes do certificado deixaria o site inacessível.
+        # Numa aplicação que já existe, o "Force HTTPS" fica como está (pode já ter certificado).
+        campos['force_https'] = False
+    api.configurar_webapp(dominio, **campos)
     if not any(e.get('url') == '/static/' for e in api.estaticos(dominio)):
         api.criar_estatico(dominio, '/static/', str(pasta / 'staticfiles'))
     Path(nome_wsgi(dominio)).write_text(conteudo_wsgi(pasta), encoding='utf-8')
     api.recarregar(dominio)
     print(f'Configurada: código, ambiente, arquivos estáticos e {nome_wsgi(dominio)}.')
+    return nova
 
 
 def etapa_tarefa(api, pasta, venv):
@@ -459,7 +476,7 @@ def etapa_https(api, dominio, resolver=socket.gethostbyname_ex):
 
 def conferir_deploy(pasta, venv):
     titulo('Conferência final')
-    rodar([venv / 'bin' / 'python', 'manage.py', 'check', '--deploy'], pasta)
+    rodar([executavel(venv, 'python'), 'manage.py', 'check', '--deploy'], pasta)
     print('Avisos W005, W008 e W021 são esperados (veja docs/PUBLICAR_PYTHONANYWHERE.md).')
 
 
@@ -473,7 +490,7 @@ def main(argv=None):
 
     if not (pasta / 'manage.py').exists():
         raise SystemExit(f'Não achei o manage.py em {pasta}. Traga o código primeiro (passo 1 do guia).')
-    if not Path('/var/www').is_dir():
+    if not Path(PASTA_WSGI).is_dir():
         raise SystemExit('Este assistente roda no console Bash do PythonAnywhere.')
 
     usuario = os.environ.get('USER') or getpass.getuser()
@@ -495,11 +512,15 @@ def main(argv=None):
         etapa_banco(pasta, venv)
         etapa_email(pasta, venv)
         api = Api(usuario, pedir_token(), host)
-        etapa_web(api, dominio, versao, pasta, venv)
+        nova = etapa_web(api, dominio, versao, pasta, venv)
         etapa_tarefa(api, pasta, venv)
         no_ar = True
         if dominio_proprio(dominio):
-            no_ar = etapa_https(api, dominio)
+            if nova:
+                no_ar = etapa_https(api, dominio)
+            else:
+                # Pedir o certificado a cada execução esbarraria no limite semanal do Let's Encrypt
+                print('\nHTTPS: mantido como está. Se ainda não foi ativado, rode o assistente com --so-https.')
         conferir_deploy(pasta, venv)
     except ErroApi as erro:
         raise SystemExit(f'\nA API do PythonAnywhere recusou um pedido: {erro}\n'

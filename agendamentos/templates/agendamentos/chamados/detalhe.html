@@ -1,0 +1,86 @@
+{% extends 'agendamentos/base_app.html' %}
+
+{% block titulo %}Chamado nº {{ chamado.pk }}{% endblock %}
+{% block classe_pagina %}pagina-estreita{% endblock %}
+
+{% block conteudo %}
+<div class="cabecalho-pagina">
+   <div>
+      <h1>Chamado nº {{ chamado.pk }}</h1>
+      <p>{{ chamado.sala.nome }} · {{ chamado.get_tipo_display }} {% include 'agendamentos/chamados/situacao.html' %}</p>
+   </div>
+   <div class="acoes"><a class="botao" href="{% url 'lista_chamados' %}">← Chamados</a></div>
+</div>
+
+<section class="cartao" aria-labelledby="titulo-chamado">
+   <h2 id="titulo-chamado" class="sr-only">Dados do chamado</h2>
+   <dl class="lista-dados">
+      <dt>Sala</dt><dd>{{ chamado.sala.nome }}</dd>
+      <dt>Tipo</dt><dd>{{ chamado.get_tipo_display }}{% if chamado.impede_aula %} <span class="etiqueta etiqueta-aviso">impede a aula</span>{% endif %}</dd>
+      <dt>Professor</dt><dd>{{ chamado.professor }}{% if not chamado.aberto_por_id %} <span class="texto-suave">(sem login)</span>{% endif %}</dd>
+      <dt>Aberto em</dt><dd>{{ chamado.aberto_em|date:"d/m/Y \à\s H:i" }}</dd>
+      <dt>O que aconteceu</dt><dd class="texto-chamado">{{ chamado.descricao|linebreaksbr }}</dd>
+      {% if chamado.responsavel %}<dt>Responsável</dt><dd>{{ chamado.responsavel.get_full_name|default:chamado.responsavel.email }}</dd>{% endif %}
+      {% if chamado.solucao %}<dt>{% if chamado.situacao == 'resolvido' %}O que foi feito{% else %}Motivo{% endif %}</dt><dd class="texto-chamado">{{ chamado.solucao|linebreaksbr }}</dd>{% endif %}
+      {% if chamado.concluido_em %}<dt>Concluído em</dt><dd>{{ chamado.concluido_em|date:"d/m/Y \à\s H:i" }}</dd>{% endif %}
+   </dl>
+</section>
+
+{% if atende %}
+<section class="cartao mt" aria-labelledby="titulo-atender">
+   <h2 id="titulo-atender">Atender</h2>
+   {% if chamado.em_aberto %}
+   {% if chamado.responsavel_id != user.id %}
+   <form method="post" class="mt">
+      {% csrf_token %}
+      <input type="hidden" name="acao" value="assumir">
+      <button type="submit" class="botao botao-primario">{% if chamado.responsavel %}Assumir no lugar de {{ chamado.responsavel.get_full_name|default:chamado.responsavel.email }}{% else %}Assumir o chamado{% endif %}</button>
+   </form>
+   {% endif %}
+   <form method="post" class="formulario mt">
+      {% csrf_token %}
+      <div class="campo">
+         <label for="texto-conclusao">O que foi feito (ou o motivo de fechar)</label>
+         <textarea id="texto-conclusao" name="texto" rows="3" maxlength="2000" required></textarea>
+      </div>
+      <div class="acoes">
+         <button type="submit" name="acao" value="resolver" class="botao botao-primario">Resolvido</button>
+         <button type="submit" name="acao" value="fechar" class="botao">Fechar sem resolver</button>
+      </div>
+   </form>
+   {% else %}
+   <form method="post" class="formulario mt">
+      {% csrf_token %}
+      <div class="campo">
+         <label for="texto-reabrir">Por que reabrir (opcional)</label>
+         <input type="text" id="texto-reabrir" name="texto" maxlength="2000">
+      </div>
+      <div class="acoes"><button type="submit" name="acao" value="reabrir" class="botao">Reabrir o chamado</button></div>
+   </form>
+   {% endif %}
+   <form method="post" class="formulario mt">
+      {% csrf_token %}
+      <div class="campo">
+         <label for="texto-recado">Recado no histórico</label>
+         <input type="text" id="texto-recado" name="texto" maxlength="2000" placeholder="Ex.: peça encomendada, chega na sexta">
+      </div>
+      <div class="acoes"><button type="submit" name="acao" value="recado" class="botao">Anotar</button></div>
+   </form>
+   {% if user.is_superuser %}<p class="mt"><a class="botao botao-perigo-texto" href="{% url 'excluir_chamado' chamado.pk %}">Excluir (brincadeira ou spam)</a></p>{% endif %}
+</section>
+{% endif %}
+
+<section class="cartao mt" aria-labelledby="titulo-historico-chamado">
+   <h2 id="titulo-historico-chamado">Histórico</h2>
+   <ol class="historico-chamado">
+      {% for item in historico %}
+      <li>
+         <span class="texto-suave">{{ item.quando|date:"d/m/Y H:i" }}</span>
+         {% if item.situacao %}<strong>{{ item.get_situacao_display }}</strong>{% else %}<strong>Recado</strong>{% endif %}
+         · {% if item.autor %}{{ item.autor.get_full_name|default:item.autor.email }}{% else %}{{ chamado.professor }} (sem login){% endif %}
+         {% if item.texto %}<div>{{ item.texto|linebreaksbr }}</div>{% endif %}
+      </li>
+      {% endfor %}
+   </ol>
+</section>
+{% endblock %}

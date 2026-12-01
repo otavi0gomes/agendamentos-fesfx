@@ -43,14 +43,15 @@ O sistema é uma aplicação web em **Django** (um framework de Python). Entende
                     │
                     ├── agendamentos/        o sistema em si (telas, regras, testes)
                     │
-                    ├── Banco de dados       SQLite (um arquivo) ou MySQL (um servidor)
+                    ├── Banco de dados       SQLite: um único arquivo, db.sqlite3
                     │
                     └── E-mail               código de acesso, avisos e lembretes
 ```
 
-Três ideias importantes:
+Quatro ideias importantes:
 
-- **O código é igual em todo lugar; o que muda é o `.env`.** O mesmo código roda no seu computador, no da escola e no servidor. O que muda de um para outro (senha do banco, chave secreta, como enviar e-mail) fica no arquivo `.env`, que **nunca** vai para o Git.
+- **O código é igual em todo lugar; o que muda é o `.env`.** O mesmo código roda no seu computador, no da escola e no servidor. O que muda de um para outro (onde fica o banco, chave secreta, como enviar e-mail) fica no arquivo `.env`, que **nunca** vai para o Git.
+- **O banco é SQLite.** Ele mora num único arquivo (`db.sqlite3`) na pasta do projeto e já vem com o Python: não há servidor de banco para instalar, usuário para criar nem senha para guardar. Para o uso de uma escola ele é suficiente, e o backup é uma cópia desse arquivo.
 - **Há três conjuntos de configurações**, em `core/settings/`:
 
   | Módulo | Quando é usado | O que ele faz de diferente |
@@ -65,13 +66,12 @@ Três ideias importantes:
 
 ## 2. Escolha o seu caminho
 
-| Situação | Banco | Siga |
-|---|---|---|
-| Desenvolver ou experimentar no seu computador | **SQLite** (nada para instalar) | Este guia, seções 3 a 11 |
-| Computador da escola, com MySQL já instalado | **MySQL** | Este guia, com a variante MySQL da seção 7 |
-| Publicar na internet (PythonAnywhere) | SQLite | Seções 1 a 7 para entender e depois [`PUBLICAR_PYTHONANYWHERE.md`](PUBLICAR_PYTHONANYWHERE.md) |
+| Situação | Siga |
+|---|---|
+| Desenvolver, experimentar ou rodar num computador da escola | Este guia, seções 3 a 11 |
+| Publicar na internet (PythonAnywhere) | Seções 1 a 7 para entender e depois [`PUBLICAR_PYTHONANYWHERE.md`](PUBLICAR_PYTHONANYWHERE.md) |
 
-**Na dúvida, use SQLite.** É um banco que mora num único arquivo (`db.sqlite3`), vem junto com o Python e é o mesmo usado na publicação.
+Nos dois casos o banco é o mesmo: SQLite.
 
 ---
 
@@ -82,7 +82,6 @@ Três ideias importantes:
 | **Python** | 3.12 ou mais novo (recomendado 3.13) | Sim | Rodar o sistema. O Django 6 não funciona em versões anteriores |
 | **Git** | qualquer recente | Sim, para baixar e atualizar o código | Controle de versões |
 | **Node.js** | 18 ou mais novo | Não | Rodar os testes de JavaScript (sem ele, esses testes são pulados) |
-| **MySQL** | 8 | Só no caminho MySQL | Banco de dados da escola |
 | **Edge ou Chrome** | qualquer | Não | Testes de ponta a ponta (um navegador de verdade clica nas telas) |
 
 ### Instalando no Windows
@@ -109,7 +108,7 @@ O primeiro deve mostrar `Python 3.12` ou mais novo. Se mostrar uma versão antig
 
 ## 4. Baixar o código
 
-O código está num repositório **privado** do GitHub. Você precisa de uma conta com acesso a ele.
+O código está num repositório **público** do GitHub: qualquer pessoa pode baixar, sem precisar de conta.
 
 ```powershell
 git clone https://github.com/otavi0gomes/agendamentos-fesfx.git
@@ -119,7 +118,7 @@ git clone https://github.com/otavi0gomes/agendamentos-fesfx.git
 cd agendamentos-fesfx
 ```
 
-Na primeira vez, o Git abre uma janela para entrar no GitHub. Se você recebeu o projeto como `.zip`, basta descompactar e entrar na pasta.
+Para **enviar** mudanças (`git push`), aí sim é preciso entrar com uma conta que tenha permissão: na primeira vez, o Git abre uma janela do GitHub. Se você recebeu o projeto como `.zip`, basta descompactar e entrar na pasta.
 
 **O que não vem junto, de propósito:** o `.env` (senhas), o banco de dados, os backups e os e-mails de teste. Eles são de cada instalação e estão listados no `.gitignore`.
 
@@ -161,7 +160,7 @@ O `requirements.txt` lista as bibliotecas com a versão exata, para que todas as
 |---|---|
 | `Django` | O framework: telas, banco, login, administração |
 | `argon2-cffi` | Guarda as senhas de forma resistente a quem roubar o banco |
-| `mysqlclient` | Conversa com o MySQL (não é usado com SQLite, mas é instalado mesmo assim) |
+| `mysqlclient` | Suporte a MySQL. Não é usado na instalação com SQLite, mas vem na lista |
 | `python-dotenv` | Lê o arquivo `.env` |
 | `reportlab` | Gera os PDFs das reservas |
 | `whitenoise` | Entrega CSS, JavaScript e imagens em produção |
@@ -176,7 +175,7 @@ pip install -r requirements-dev.txt
 
 Ele traz o **Playwright** (testes de ponta a ponta, que usam o Edge ou o Chrome já instalados) e o **ruff** (aponta imports sem uso e nomes errados). Não instale isso no servidor publicado.
 
-> **Linux e macOS:** o `mysqlclient` precisa das bibliotecas do MySQL para compilar (`sudo apt install libmysqlclient-dev pkg-config` no Ubuntu; `brew install mysql-client pkg-config` no macOS). Se for usar só SQLite e ele der erro, instale o resto sem ele: `grep -v mysqlclient requirements.txt > /tmp/req.txt && pip install -r /tmp/req.txt`.
+> **Linux e macOS:** o `mysqlclient` tenta compilar e pode dar erro por falta das bibliotecas do MySQL. Como ele não é usado, instale o resto sem ele: `grep -v mysqlclient requirements.txt > /tmp/req.txt && pip install -r /tmp/req.txt`.
 
 ---
 
@@ -190,45 +189,17 @@ Crie o seu a partir do modelo:
 copy .env.example .env
 ```
 
-Depois abra o `.env` num editor (Bloco de Notas, VS Code) e ajuste conforme o caminho escolhido.
-
-### Variante SQLite (desenvolvimento, recomendado)
-
-Troque o bloco `# Banco de dados (MySQL)` inteiro por estas linhas e ajuste a chave:
+Depois abra o `.env` num editor (Bloco de Notas, VS Code). Para começar, só a chave secreta precisa mudar (veja abaixo). O banco já vem configurado assim:
 
 ```ini
-DJANGO_SECRET_KEY=qualquer-texto-longo-so-para-desenvolvimento-1234567890
 DB_ENGINE=django.db.backends.sqlite3
 DB_NAME=db.sqlite3
 ```
 
-`DB_NAME=db.sqlite3` é um caminho relativo à pasta do projeto: o arquivo do banco será criado ao lado do `manage.py` na seção 8.
+- `DB_ENGINE` diz ao Django qual banco usar: o SQLite.
+- `DB_NAME` é o arquivo do banco. `db.sqlite3` é um caminho relativo à pasta do projeto: o arquivo será criado ao lado do `manage.py` na seção 8. Num servidor, prefira o caminho completo (por exemplo `/home/SEUUSUARIO/agendamentos/db.sqlite3`), para não depender da pasta de onde o comando é rodado.
 
-### Variante MySQL (computador da escola)
-
-Primeiro crie o banco e um usuário só para o sistema. No cliente do MySQL (MySQL Workbench ou `mysql -u root -p`):
-
-```sql
-CREATE DATABASE agenda_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER 'agenda'@'localhost' IDENTIFIED BY 'TROQUE-ESTA-SENHA';
-GRANT ALL PRIVILEGES ON agenda_db.* TO 'agenda'@'localhost';
-```
-
-Por que assim:
-- **`utf8mb4`** guarda qualquer caractere (acentos, emojis). Mesmo que o banco tenha sido criado de outro jeito, o sistema já pede `utf8mb4` ao conectar.
-- **Um usuário próprio** em vez do `root`: se a senha vazar, o estrago fica restrito a este banco.
-
-No `.env`:
-
-```ini
-DJANGO_SECRET_KEY=COLE-AQUI-UMA-CHAVE-LONGA
-DB_ENGINE=django.db.backends.mysql
-DB_NAME=agenda_db
-DB_USER=agenda
-DB_PASSWORD=TROQUE-ESTA-SENHA
-DB_HOST=localhost
-DB_PORT=3306
-```
+O arquivo `db.sqlite3` **é** o banco: todas as reservas e contas estão nele. Não o apague, e não o envie para o Git (o `.gitignore` já impede).
 
 ### A chave secreta (`DJANGO_SECRET_KEY`)
 
@@ -400,10 +371,10 @@ Ele aponta configurações inseguras. Três avisos são esperados no PythonAnywh
 | `python` não é reconhecido, ou abre a Microsoft Store | Python fora do PATH | Reinstale marcando "Add python.exe to PATH", ou use `py` no lugar de `python`. Desligue os "aliases de execução de aplicativo" do Python em Configurações do Windows |
 | "A execução de scripts foi desabilitada" ao ativar o venv | Política de execução do PowerShell | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, ou use `venv\Scripts\python` sem ativar |
 | `ModuleNotFoundError: No module named 'django'` | O ambiente virtual não está ativo | Ative (seção 5) ou chame `venv\Scripts\python` |
-| Erro ao instalar o `mysqlclient` | Faltam as bibliotecas do MySQL (Linux/macOS) | Instale-as (seção 6) ou, usando só SQLite, instale sem ele |
-| `Access denied for user` | Usuário ou senha do MySQL errados no `.env` | Confira `DB_USER` e `DB_PASSWORD` |
-| `Unknown database 'agenda_db'` | O banco não foi criado | Rode o `CREATE DATABASE` da seção 7 |
-| `Can't connect to MySQL server` | O serviço do MySQL está parado | Inicie o serviço "MySQL80" em Serviços do Windows |
+| Erro ao instalar o `mysqlclient` | Faltam as bibliotecas do MySQL (Linux/macOS) | Ele não é usado: instale o resto sem ele (seção 6) |
+| `Error loading MySQLdb module` ou `Can't connect to MySQL server` | O `.env` ainda aponta para o MySQL (cópia de um modelo antigo) | Ponha `DB_ENGINE=django.db.backends.sqlite3` e `DB_NAME=db.sqlite3` no `.env` (seção 7) |
+| `unable to open database file` | A pasta de `DB_NAME` não existe ou não pode ser gravada | Confira o caminho em `DB_NAME`; a pasta precisa existir |
+| `database is locked` | Outro programa está com o arquivo do banco aberto (por exemplo, o DB Browser for SQLite com alterações não salvas) | Feche o outro programa ou salve as alterações dele e tente de novo |
 | `Defina DJANGO_SECRET_KEY no .env para rodar em produção` | Configurações de produção sem chave | Gere a chave (seção 7) e coloque no `.env` |
 | `no such table` | Faltou rodar as migrações | `python manage.py migrate` |
 | O código de acesso não chega | Em desenvolvimento ele não é enviado | Veja o terminal do `runserver` e a pasta `emails_dev/`. Se definiu `EMAIL_PROVEDOR`, rode `testar_email` |
@@ -419,7 +390,7 @@ Se o problema não estiver aqui, a mensagem de erro completa (no terminal do `ru
 
 ## 15. Referência rápida
 
-Instalação completa no Windows com SQLite, do zero:
+Instalação completa no Windows, do zero:
 
 ```powershell
 git clone https://github.com/otavi0gomes/agendamentos-fesfx.git
@@ -428,7 +399,7 @@ python -m venv venv
 venv\Scripts\Activate.ps1
 pip install -r requirements.txt -r requirements-dev.txt
 copy .env.example .env
-# edite o .env: DJANGO_SECRET_KEY, DB_ENGINE=django.db.backends.sqlite3, DB_NAME=db.sqlite3
+# edite o .env: troque a DJANGO_SECRET_KEY (o banco SQLite já vem configurado)
 python manage.py migrate
 python manage.py createsuperuser
 python manage.py popular_demo
@@ -445,7 +416,7 @@ python manage.py runserver
 | `python manage.py criar_usuario_teste --email E-MAIL` | Cria um professor de teste |
 | `python manage.py importar_professores ARQUIVO.txt` | Cadastra professores a partir de uma lista |
 | `python manage.py testar_email E-MAIL` | Confere o envio de e-mail |
-| `python manage.py backup_banco` | Faz um backup do banco (SQLite ou MySQL) |
+| `python manage.py backup_banco` | Faz uma cópia do banco, mesmo com o sistema em uso |
 | `python manage.py tarefas_diarias` | Backup, lembretes da véspera e limpeza |
 | `python manage.py test agendamentos --settings=core.settings.test` | Roda todos os testes |
 | `python -m ruff check .` | Verifica a qualidade do código |

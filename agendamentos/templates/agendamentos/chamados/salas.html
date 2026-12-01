@@ -1,0 +1,101 @@
+{% extends 'agendamentos/base_app.html' %}
+
+{% block titulo %}Salas de aula{% endblock %}
+{% block classe_pagina %}pagina-estreita{% endblock %}
+
+{% block conteudo %}
+<div class="cabecalho-pagina">
+   <div>
+      <h1>Configurações</h1>
+      {% include 'agendamentos/partials/abas_configuracoes.html' with aba='salas' %}
+      <p class="mt">As salas de aula recebem os chamados pelo QR colado em cada uma. Elas não aparecem nas reservas: para reservar, use Ambientes.</p>
+   </div>
+</div>
+
+{% comment %}Novas salas (ou a renomeação de uma) num card por cima da página, como em Ambientes.{% endcomment %}
+<div class="modal{% if editando or form.errors or request.GET.novo %} aberto{% endif %}" id="modal-sala" role="dialog" aria-modal="true" aria-labelledby="titulo-sala">
+   <div class="modal-caixa">
+      <form method="post" action="{% if editando %}{% url 'editar_sala' editando.pk %}{% else %}{% url 'lista_salas' %}{% endif %}" novalidate>
+         {% csrf_token %}
+         <div class="modal-topo">
+            <h2 id="titulo-sala">{% if editando %}Renomear {{ editando.nome }}{% else %}Novas salas{% endif %}</h2>
+            {% if editando %}<a class="fechar" href="{% url 'lista_salas' %}" aria-label="Fechar">&times;</a>{% else %}<button type="button" class="fechar" data-fechar-modal aria-label="Fechar">&times;</button>{% endif %}
+         </div>
+         <div class="modal-corpo">
+            <div class="formulario">
+               {% if editando %}
+               {% include 'agendamentos/partials/campo.html' with campo=form.nome %}
+               <p class="campo-ajuda">O QR continua o mesmo: as placas já coladas continuam valendo.</p>
+               {% else %}
+               {% include 'agendamentos/partials/campo.html' with campo=form.nomes %}
+               {% endif %}
+            </div>
+         </div>
+         <div class="modal-rodape">
+            {% if editando %}<a class="botao" href="{% url 'lista_salas' %}">Cancelar</a>{% else %}<button type="button" class="botao" data-fechar-modal>Cancelar</button>{% endif %}
+            <button type="submit" class="botao botao-primario">{% if editando %}Salvar{% else %}Criar salas{% endif %}</button>
+         </div>
+      </form>
+   </div>
+</div>
+
+<section class="cartao" aria-labelledby="titulo-salas">
+   <div class="cartao-titulo">
+      <h2 id="titulo-salas">Salas cadastradas</h2>
+      <div class="acoes">
+         {% if salas %}<a class="botao" href="{% url 'placas_salas' %}">Imprimir todas as placas</a>{% endif %}
+         {% if editando %}
+         <a class="botao botao-primario" href="{% url 'lista_salas' %}?novo=1">+ Novas salas</a>
+         {% else %}
+         <button type="button" class="botao botao-primario" data-abrir-modal="modal-sala">+ Novas salas</button>
+         {% endif %}
+      </div>
+   </div>
+   {% if salas %}
+   <div class="tabela-rolagem">
+      <table class="tabela">
+         <thead>
+            <tr><th scope="col">Nome</th><th scope="col">Situação</th><th scope="col">Chamados em aberto</th><th scope="col"><span class="sr-only">Ações</span></th></tr>
+         </thead>
+         <tbody>
+            {% for sala in salas %}
+            <tr>
+               <td><strong>{{ sala.nome }}</strong></td>
+               <td><span class="situacao situacao-{% if sala.ativa %}ativo{% else %}desativado{% endif %}">{% if sala.ativa %}Ativa{% else %}Desativada{% endif %}</span></td>
+               <td>{% if sala.abertos %}<a href="{% url 'lista_chamados' %}?sala={{ sala.pk }}">{{ sala.abertos }}</a>{% else %}0{% endif %}</td>
+               <td class="celula-acoes">
+                  <a class="botao botao-pequeno" href="{% url 'editar_sala' sala.pk %}">Renomear</a>
+                  {% if sala.ativa %}<a class="botao botao-pequeno" href="{% url 'qr_sala' sala.pk %}" title="Placa com o QR para colar na sala">QR da sala</a>{% endif %}
+                  <form method="post" action="{% url 'alternar_sala' sala.pk %}">
+                     {% csrf_token %}
+                     <button type="submit" class="botao botao-pequeno">{% if sala.ativa %}Desativar{% else %}Reativar{% endif %}</button>
+                  </form>
+               </td>
+            </tr>
+            {% endfor %}
+         </tbody>
+      </table>
+   </div>
+   {% else %}
+   <p class="texto-suave">Nenhuma sala cadastrada. Use <strong>+ Novas salas</strong> para criar várias de uma vez, um nome por linha.</p>
+   {% endif %}
+</section>
+
+{% if redes %}
+<section class="cartao mt" aria-labelledby="titulo-redes">
+   <h2 id="titulo-redes">Redes bloqueadas</h2>
+   <p class="texto-suave">Redes que não podem mais abrir chamados (bloqueadas ao excluir um chamado de spam).</p>
+   <ul class="lista-simples">
+      {% for rede in redes %}
+      <li>
+         {{ rede.motivo|default:"Sem motivo" }} · {{ rede.bloqueada_em|date:"d/m/Y H:i" }}{% if rede.bloqueada_por %} · {{ rede.bloqueada_por.get_full_name|default:rede.bloqueada_por.email }}{% endif %}
+         <form method="post" action="{% url 'desbloquear_rede' rede.pk %}" class="inline">
+            {% csrf_token %}
+            <button type="submit" class="botao botao-pequeno">Desbloquear</button>
+         </form>
+      </li>
+      {% endfor %}
+   </ul>
+</section>
+{% endif %}
+{% endblock %}

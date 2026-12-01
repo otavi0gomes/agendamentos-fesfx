@@ -2,7 +2,7 @@ from django.conf import settings
 
 from .config import regras
 from .novidades import mais_recente
-from .permissoes import pode_agendar, pode_ver_todos
+from .permissoes import pode_agendar, pode_atender_chamados, pode_ver_chamados, pode_ver_todos
 
 
 def permissoes(request):
@@ -16,6 +16,12 @@ def permissoes(request):
         'grupos_vistos': (lambda: ', '.join(usuario.groups.values_list('name', flat=True)) or 'sem grupo') if real else '',
         'pode_agendar': logado and pode_agendar(usuario),
         'pode_ver_todos': logado and pode_ver_todos(usuario),
+        # Chamados das salas de aula: quem vê todos e quem atende
+        # (consultas lidas só se o template usar)
+        'pode_ver_chamados': (lambda: pode_ver_chamados(usuario)) if logado else False,
+        'pode_atender_chamados': (lambda: pode_atender_chamados(usuario)) if logado else False,
+        # Professor que já abriu chamado com login: o menu mostra "Meus chamados"
+        'tem_chamados': (lambda: usuario.chamados_abertos.exists()) if logado else False,
         'versao': settings.VERSAO,
         # Página Novidades: o menu mostra um ponto até a pessoa ver a mais nova (base.js)
         'novidade_recente': mais_recente(),

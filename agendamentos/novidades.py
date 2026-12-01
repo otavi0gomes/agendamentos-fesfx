@@ -7,6 +7,17 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-12-01-chamados',
+        'titulo': 'Chamados das salas de aula pelo QR',
+        'data': '01/12/2026',
+        'itens': [
+            ('todos', 'Algum problema na sala (computador, projetor, internet, som)? Escaneie o QR colado na sala e conte para a equipe de Tecnologia Educacional. A sala já vem preenchida e não precisa entrar no sistema.'),
+            ('todos', 'Se você estiver com o sistema aberto, o chamado fica na sua conta: acompanhe em "Meus chamados", no menu com o seu nome, e receba um e-mail quando ele for resolvido.'),
+            ('coordenacao', 'A coordenação vê todos os chamados das salas no menu Chamados.'),
+            ('administrador', 'Configurações → Salas de aula: cadastre as salas (várias de uma vez), imprima as placas com o QR e coloque a equipe no grupo "Tecnologia Educacional" em Usuários e grupos.'),
+        ],
+    },
+    {
         'id': '2026-12-01-check-in',
         'titulo': 'Check-in no lugar de "Usei"',
         'data': '01/12/2026',
@@ -353,6 +364,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.87.0-alfa', '01/12/2026', 'Chamados das salas de aula: QR em cada sala, para a equipe de Tecnologia Educacional.'),
     ('0.86.4-alfa', '01/12/2026', 'Configurações → Ambientes: botão "+ Novo ambiente" abre o formulário num card.'),
     ('0.86.3-alfa', '01/12/2026', 'Textos: "Fazer check-in" e "Não utilizado" no lugar de "Usei" e "Não usei".'),
     ('0.86.2-alfa', '01/12/2026', 'Configurações: sem o parágrafo de explicação acima das regras.'),

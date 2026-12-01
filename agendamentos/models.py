@@ -537,6 +537,7 @@ class EventoSeguranca(models.Model):
     VER_COMO = 'ver_como'
     BACKUP = 'backup'
     CONTA = 'conta'
+    CHAMADO = 'chamado'
     TIPOS = [
         (ENTRADA, 'Entrou no sistema'),
         (FALHA, 'Senha errada'),
@@ -546,6 +547,7 @@ class EventoSeguranca(models.Model):
         (VER_COMO, 'Ver como'),
         (BACKUP, 'Baixou o backup'),
         (CONTA, 'Conta alterada'),
+        (CHAMADO, 'Chamado excluído ou rede bloqueada'),
     ]
     DIAS_GUARDADOS = 180
 
@@ -564,3 +566,126 @@ class EventoSeguranca(models.Model):
 
     def __str__(self):
         return f'{self.quando:%d/%m/%Y %H:%M} {self.get_tipo_display()} {self.alvo}'
+
+
+def _codigo_da_sala():
+    """Código curto e difícil de adivinhar para o endereço do QR da sala (/s/CODIGO/)"""
+    import secrets
+    letras = 'abcdefghjkmnpqrstuvwxyz23456789'
+    return ''.join(secrets.choice(letras) for _ in range(8))
+
+
+class SalaDeAula(models.Model):
+    """Sala de aula (Sala 1, Sala 2...) para os chamados. Não é reservável: não é um Ambiente."""
+
+    nome = models.CharField(max_length=60, unique=True)
+    codigo = models.SlugField(max_length=20, unique=True, default=_codigo_da_sala,
+                              help_text='Vai no endereço do QR; muda só ao gerar um novo QR')
+    ativa = models.BooleanField(default=True, help_text='Sala desativada não recebe chamados')
+    criada_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['nome']
+        verbose_name = 'sala de aula'
+        verbose_name_plural = 'salas de aula'
+
+    def __str__(self):
+        return self.nome
+
+    def novo_codigo(self):
+        """Troca o código: a placa antiga para de funcionar"""
+        codigo = _codigo_da_sala()
+        while SalaDeAula.objects.filter(codigo=codigo).exists():
+            codigo = _codigo_da_sala()
+        self.codigo = codigo
+        self.save(update_fields=['codigo'])
+
+
+def ordem_natural(texto):
+    """Chave para ordenar 'Sala 2' antes de 'Sala 10'"""
+    import re
+    return [int(parte) if parte.isdigit() else parte.lower() for parte in re.split(r'(\d+)', texto)]
+
+
+class Chamado(models.Model):
+    """Problema relatado numa sala de aula pelo QR (com ou sem login)"""
+
+    ABERTO = 'aberto'
+    EM_ATENDIMENTO = 'atendimento'
+    RESOLVIDO = 'resolvido'
+    FECHADO = 'fechado'
+    SITUACOES = [
+        (ABERTO, 'Aberto'),
+        (EM_ATENDIMENTO, 'Em atendimento'),
+        (RESOLVIDO, 'Resolvido'),
+        (FECHADO, 'Fechado sem resolver'),
+    ]
+    EM_ABERTO = (ABERTO, EM_ATENDIMENTO)
+
+    TIPOS = [
+        ('computador', 'Computador'),
+        ('projetor', 'Projetor/TV'),
+        ('internet', 'Internet'),
+        ('som', 'Som'),
+        ('ar', 'Ar-condicionado'),
+        ('mobilia', 'Mobília'),
+        ('outro', 'Outro'),
+    ]
+    TAMANHO_DESCRICAO = 1000
+
+    sala = models.ForeignKey(SalaDeAula, on_delete=models.PROTECT, related_name='chamados')
+    tipo = models.CharField(max_length=20, choices=TIPOS)
+    descricao = models.TextField('o que aconteceu', max_length=TAMANHO_DESCRICAO)
+    impede_aula = models.BooleanField('impede a aula', default=False)
+    professor = models.CharField('professor', max_length=100, help_text='Nome informado no formulário')
+    aberto_por = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='chamados_abertos',
+                                   help_text='Vazio quando foi aberto sem login')
+    rede = models.CharField(max_length=64, blank=True, db_index=True,
+                            help_text='Endereço de internet embaralhado (para o limite e o bloqueio)')
+    situacao = models.CharField(max_length=20, choices=SITUACOES, default=ABERTO, db_index=True)
+    responsavel = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='chamados_atendidos')
+    aberto_em = models.DateTimeField(auto_now_add=True, db_index=True)
+    concluido_em = models.DateTimeField(null=True, blank=True)
+    solucao = models.TextField('o que foi feito', blank=True)
+
+    class Meta:
+        ordering = ['-aberto_em']
+        verbose_name = 'chamado'
+        verbose_name_plural = 'chamados'
+
+    def __str__(self):
+        return f'Chamado nº {self.pk} · {self.sala}'
+
+    @property
+    def em_aberto(self):
+        return self.situacao in self.EM_ABERTO
+
+
+class HistoricoChamado(models.Model):
+    """Cada mudança de um chamado: quem fez, quando e o recado"""
+
+    chamado = models.ForeignKey(Chamado, on_delete=models.CASCADE, related_name='historico')
+    quando = models.DateTimeField(auto_now_add=True)
+    autor = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    situacao = models.CharField(max_length=20, choices=Chamado.SITUACOES, blank=True,
+                                help_text='A situação depois da mudança (vazio: só um recado)')
+    texto = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ['quando', 'pk']
+        verbose_name = 'histórico do chamado'
+        verbose_name_plural = 'históricos dos chamados'
+
+
+class RedeBloqueada(models.Model):
+    """Rede (endereço de internet embaralhado) que não pode mais abrir chamados"""
+
+    rede = models.CharField(max_length=64, unique=True)
+    motivo = models.CharField(max_length=200, blank=True)
+    bloqueada_por = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    bloqueada_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-bloqueada_em']
+        verbose_name = 'rede bloqueada'
+        verbose_name_plural = 'redes bloqueadas'

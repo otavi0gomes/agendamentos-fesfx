@@ -17,6 +17,19 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.87.0-alfa] - 2026-12-01
+
+### Adicionado
+- **Chamados das salas de aula** (exceção ao congelamento, decidida pelo administrador; regras em `docs/REGRAS.md`, "Chamados das salas de aula"):
+  - **Configurações → Salas de aula** (aba nova): cadastro das salas, separado dos ambientes (não aparecem nas reservas). Cria várias de uma vez, um nome por linha; renomear não muda o QR; desativar e reativar.
+  - **QR por sala** (`/s/CODIGO/`, código de 8 letras): placa de cada sala, **Imprimir todas as placas** (uma por página, só as ativas) e **Gerar novo QR** (a placa antiga para de funcionar).
+  - **Formulário sem login**: professor (com login, já preenchido), tipo, o que aconteceu e se impede a aula; avisa o tipo dos chamados já abertos na sala, sem mostrar quem abriu.
+  - **Contra abuso**: 20 por hora e 60 por dia da mesma rede (`CHAMADOS_MAX_POR_HORA` / `CHAMADOS_MAX_POR_DIA`), campo isca contra robôs, rede guardada embaralhada (HMAC com a `SECRET_KEY`), exclusão e bloqueio da rede pelo administrador (no registro de segurança, tipo novo "Chamado excluído ou rede bloqueada").
+  - **Chamados** (menu principal da equipe, do administrador e da coordenação): filtros por situação, sala e tipo; em aberto, o que impede a aula vem primeiro. Detalhe com assumir, resolvido (com o que foi feito), fechar sem resolver (com motivo), reabrir, recado e o histórico.
+  - **Grupo "Tecnologia Educacional"** (criado pela migração): atende os chamados. A coordenação só vê; o professor vê os que abriu com login ("Meus chamados" no menu do usuário) e recebe e-mail quando o chamado é concluído. A equipe recebe um e-mail por chamado novo (com o grupo vazio, os administradores).
+- **Migração 0040** (`chamados_salas`): tabelas novas `SalaDeAula`, `Chamado`, `HistoricoChamado` e `RedeBloqueada`, o grupo e o novo tipo do registro de segurança. Não muda nenhuma tabela existente; o caminho de volta apaga as tabelas e o grupo.
+- Testes: `test_chamados.py` (31) e um de ponta a ponta no celular (abrir um chamado pelo QR sem login).
+
 ## [0.86.4-alfa] - 2026-12-01
 
 ### Alterado

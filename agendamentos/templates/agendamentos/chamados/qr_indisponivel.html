@@ -1,0 +1,12 @@
+{% extends 'agendamentos/base_acesso.html' %}
+
+{% block titulo %}{% if motivo == 'desativada' %}{{ sala.nome }}{% else %}QR não reconhecido{% endif %}{% endblock %}
+{% block cabecalho %}{% if motivo == 'desativada' %}{{ sala.nome }}{% else %}QR não reconhecido{% endif %}{% endblock %}
+
+{% block conteudo %}
+{% if motivo == 'desativada' %}
+<p class="mensagem mensagem-info">Esta sala não recebe chamados no momento. Procure a equipe de Tecnologia Educacional.</p>
+{% else %}
+<p class="mensagem mensagem-info">Este QR não existe mais: a placa pode ter sido trocada por uma nova. Procure a placa atual da sala ou a equipe de Tecnologia Educacional.</p>
+{% endif %}
+{% endblock %}
