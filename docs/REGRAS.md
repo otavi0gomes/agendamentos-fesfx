@@ -282,7 +282,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 
 ### QR code na porta
 
-1. Em **Configurações → Ambientes**, cada ambiente tem o botão **QR da porta**: uma página para imprimir com o nome do ambiente e um QR code.
+1. Em **Configurações → Ambientes** (a lista dos ambientes; o botão **+ Novo ambiente**, no topo, e o **Editar** de cada linha abrem o formulário num card por cima da página), cada ambiente tem o botão **QR da porta**: uma página para imprimir com o nome do ambiente e um QR code.
 2. Quem escaneia (endereço curto `/a/CODIGO/`) abre os **horários daquele ambiente**:
    - sem login, a página **Horários dos ambientes** (sem login), já no ambiente da porta: dá para ver o que está livre sem entrar, e "Reservar" pede o login;
    - com login, a **Agenda do dia** daquele ambiente, onde já dá para reservar;

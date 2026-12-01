@@ -17,6 +17,11 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.86.4-alfa] - 2026-12-01
+
+### Alterado
+- **Configurações → Ambientes:** o formulário fixo no topo saiu. O botão **+ Novo ambiente** (no cabeçalho da lista) e o **Editar** de cada linha abrem o formulário num card por cima da página. O card também abre por `?novo=1` e quando o envio volta com erro. Na edição, fechar ou cancelar volta para a lista.
+
 ## [0.86.3-alfa] - 2026-12-01
 
 ### Alterado
