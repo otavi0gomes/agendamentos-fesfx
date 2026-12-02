@@ -5,9 +5,8 @@
 {% block conteudo %}
 <div class="cabecalho-pagina">
    <div>
-      <h1>Relatórios</h1>
+      {% if ver_todos %}{% include 'agendamentos/partials/titulo_relatorios.html' with texto='Histórico: reservas que já aconteceram, de todos os professores.' %}{% else %}{% include 'agendamentos/partials/titulo_relatorios.html' with texto='Histórico: as suas reservas que já aconteceram.' %}{% endif %}
       {% include 'agendamentos/partials/abas_relatorios.html' with aba='historico' %}
-      <p class="mt">Histórico: reservas que já aconteceram{% if ver_todos %}, de todos os professores{% endif %}.</p>
    </div>
    <div class="acoes">{% include 'agendamentos/partials/alternar_todos.html' %}</div>
 </div>

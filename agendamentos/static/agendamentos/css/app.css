@@ -2343,3 +2343,12 @@ form.inline { display: inline; }
 
 /* Agenda em grade: horário que passou sem reserva ("Ocioso") */
 .celula-ociosa span { color: var(--texto-suave); font-size: .8rem; font-style: italic; }
+
+/* Título com "?" ao lado (Relatórios): a explicação abre embaixo, para não sair da tela no topo */
+.titulo-com-dica { display: flex; align-items: center; gap: .5rem; }
+.titulo-com-dica .dica-botao { font-family: inherit; }
+.dica-abaixo .dica-texto { bottom: auto; top: calc(100% + .45rem); }
+
+/* Botão "Painel" no canto direito do menu (no celular, dentro do menu ☰, como os outros) */
+.menu a.menu-destaque { margin-left: auto; }
+@media (max-width: 1100px) { .menu a.menu-destaque { margin-left: 0; align-self: flex-start; } }

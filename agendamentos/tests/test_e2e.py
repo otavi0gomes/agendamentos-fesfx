@@ -521,7 +521,7 @@ class PontaAPontaTests(StaticLiveServerTestCase):
         tecnico.groups.add(Group.objects.get(name=settings.GRUPO_TECNOLOGIA))
         pagina = self.abrir(tecnico)
         self.ir(pagina, '/painel-de-controle/')
-        expect(pagina.get_by_role('link', name='Painel de controle')).to_be_visible()
+        expect(pagina.locator('#menu-principal a.menu-destaque')).to_contain_text('Painel')
         expect(pagina.get_by_text('Nenhum chamado em aberto')).to_be_visible()
         expect(pagina.locator('[data-contador-chamados]')).to_be_hidden()
         # Notificação do computador de mentira, para conferir o que seria mostrado

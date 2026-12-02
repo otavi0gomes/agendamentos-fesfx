@@ -277,9 +277,9 @@ class PainelDeControleTest(ChamadosBase):
             self.entrar(usuario)
             html = self.client.get(reverse('home')).content.decode()
             self.assertIn('class="menu-destaque"', html)
-            self.assertIn('Painel de controle <span class="menu-contador" data-contador-chamados aria-label="1 chamado em aberto">1</span>', html)
+            self.assertIn('title="Painel de controle: chamados das salas">Painel <span class="menu-contador" data-contador-chamados aria-label="1 chamado em aberto">1</span>', html)
         self.entrar(self.professor)
-        self.assertNotContains(self.client.get(reverse('home')), 'Painel de controle')
+        self.assertNotContains(self.client.get(reverse('home')), 'class="menu-destaque')
 
     def test_professor_nao_abre_o_painel(self):
         self.entrar(self.professor)

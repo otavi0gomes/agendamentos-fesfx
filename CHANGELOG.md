@@ -17,6 +17,12 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.89.3-alfa] - 2026-12-02
+
+### Alterado
+- **Botão "Painel"**: o botão azul do Painel de controle foi para o canto direito do menu do topo e ficou só "Painel" (a dica ao passar o mouse diz "Painel de controle: chamados das salas"). No celular continua dentro do menu ☰.
+- **Relatórios: a descrição virou um "?" ao lado do título.** A linha abaixo das abas ("Uso dos ambientes por todos os professores", "Histórico: reservas que já aconteceram...") saiu; o texto aparece ao passar o mouse ou tocar no "?" (`partials/titulo_relatorios.html`, mesma dica do formulário de reserva, abrindo para baixo).
+
 ## [0.89.2-alfa] - 2026-12-02
 
 ### Removido

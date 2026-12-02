@@ -7,6 +7,14 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-12-02-botao-painel',
+        'titulo': 'Botão "Painel" no canto do menu',
+        'data': '02/12/2026',
+        'itens': [
+            ('coordenacao', 'O botão azul dos chamados agora se chama só "Painel" e fica no canto direito do menu do topo.'),
+        ],
+    },
+    {
         'id': '2026-12-02-perfil-sem-leitura',
         'titulo': 'Meu perfil mais curto',
         'data': '02/12/2026',
@@ -401,6 +409,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.89.3-alfa', '02/12/2026', 'Botão "Painel" no canto do menu; Relatórios: a descrição virou um "?" ao lado do título.'),
     ('0.89.2-alfa', '02/12/2026', 'Meu perfil: sem o cartão "Leitura" (fica no botão de acessibilidade).'),
     ('0.89.1-alfa', '01/12/2026', 'Histórico dentro de Relatórios; Agenda em grade: "Ocioso" no horário que passou sem reserva.'),
     ('0.89.0-alfa', '01/12/2026', 'Prazos dos chamados (SLA) no horário escolar, Aguardando, atrasos e relatório.'),

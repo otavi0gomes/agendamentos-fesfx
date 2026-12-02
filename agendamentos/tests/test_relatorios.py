@@ -120,3 +120,13 @@ class HistoricoDentroDeRelatoriosTest(BaseTestCase):
         self.entrar(self.coordenador)
         html = self.client.get(reverse('relatorios'), {'todos': '1'}).content.decode()
         self.assertIn(f'href="{reverse("historico")}?todos=1"', html)
+
+    def test_descricao_virou_interrogacao_ao_lado_do_titulo(self):
+        from django.urls import reverse
+        self.entrar(self.coordenador)
+        for nome, texto in (('relatorios', 'Uso dos ambientes por todos os professores.'),
+                            ('historico', 'Histórico: reservas que já aconteceram, de todos os professores.')):
+            html = self.client.get(reverse(nome), {'todos': '1'}).content.decode()
+            self.assertIn('class="titulo-com-dica"', html, nome)
+            self.assertIn(f'role="tooltip" id="dica-relatorios">{texto}</span>', html, nome)
+            self.assertNotIn(f'<p class="mt">{texto[:20]}', html, nome)

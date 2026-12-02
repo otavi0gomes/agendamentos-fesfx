@@ -6,9 +6,8 @@
 {% block conteudo %}
 <div class="cabecalho-pagina">
    <div>
-      <h1>Relatórios</h1>
+      {% if ver_todos %}{% include 'agendamentos/partials/titulo_relatorios.html' with texto='Uso dos ambientes por todos os professores.' %}{% else %}{% include 'agendamentos/partials/titulo_relatorios.html' with texto='Uso dos ambientes nas suas reservas.' %}{% endif %}
       {% include 'agendamentos/partials/abas_relatorios.html' with aba='geral' %}
-      <p class="mt">Uso dos ambientes{% if ver_todos %} por todos os professores{% endif %}.</p>
    </div>
    <div class="acoes">
       {% include 'agendamentos/partials/alternar_todos.html' %}
