@@ -14,6 +14,10 @@ class BotaoAcessibilidadeTests(BaseTestCase):
         menu = html.split('data-menu-usuario', 1)[1].split('</header>', 1)[0]
         self.assertNotIn('class="acessibilidade"', menu)
 
-    def test_meu_perfil_continua_com_a_aparencia(self):
+    def test_meu_perfil_sem_o_cartao_leitura(self):
+        # A Aparência fica só no botão de acessibilidade, que também aparece em Meu perfil
         self.entrar(self.professor)
-        self.assertContains(self.client.get(reverse('perfil')), 'id="interruptor-tema-perfil"')
+        resposta = self.client.get(reverse('perfil'))
+        self.assertNotContains(resposta, 'id="titulo-acessibilidade"')
+        self.assertNotContains(resposta, 'interruptor-tema-perfil')
+        self.assertContains(resposta, 'id="interruptor-tema-flutuante"')

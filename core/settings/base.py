@@ -285,4 +285,4 @@ CHAMADOS_MAX_POR_DIA = int(os.environ.get('CHAMADOS_MAX_POR_DIA', '60'))
 
 # Versão do sistema (ver CHANGELOG.md). Vai no endereço do CSS/JS para o
 # navegador baixar os arquivos novos a cada versão em vez de usar o cache.
-VERSAO = '0.89.1-alfa'
+VERSAO = '0.89.2-alfa'

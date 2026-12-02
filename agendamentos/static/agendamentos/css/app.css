@@ -1645,7 +1645,7 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
 :root[data-contraste="alto"] :focus-visible { outline: 3px solid var(--texto) !important; outline-offset: 2px; }
 :root[data-contraste="alto"] .texto-suave, :root[data-contraste="alto"] .campo-ajuda { color: var(--texto-suave); }
 
-/* Botões de acessibilidade no menu do usuário e em Meu perfil */
+/* Botões de acessibilidade (no painel do botão redondo de acessibilidade) */
 .acessibilidade { display: grid; gap: .5rem; padding: .5rem .75rem; border-top: 1px solid var(--borda); }
 /* Botão de acessibilidade fixo no canto inferior direito; abre a Aparência por cima da página */
 .acessibilidade-flutuante { position: fixed; right: 1rem; bottom: 1rem; z-index: 95; display: flex; flex-direction: column; align-items: flex-end; gap: .5rem; }
@@ -1688,8 +1688,6 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
 }
 .interruptor[aria-checked="true"] { background: var(--cor-primaria); border-color: var(--cor-primaria); }
 .interruptor[aria-checked="true"]::after { background: var(--superficie); transform: translate(1.05rem, -50%); }
-.acessibilidade-perfil .acessibilidade { border-top: 0; padding: .5rem 0 0; max-width: 22rem; }
-.acessibilidade-perfil .acessibilidade-titulo { display: none; }
 
 /* Letra grande ou maior no celular: o que ficava lado a lado passa a caber */
 .filtros > * { min-width: 0; }

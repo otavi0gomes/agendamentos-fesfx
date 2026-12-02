@@ -7,6 +7,14 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-12-02-perfil-sem-leitura',
+        'titulo': 'Meu perfil mais curto',
+        'data': '02/12/2026',
+        'itens': [
+            ('todos', 'Em Meu perfil saiu a parte "Leitura". Modo escuro, alto contraste e tamanho da letra continuam no botão redondo de acessibilidade, no canto inferior direito de todas as páginas.'),
+        ],
+    },
+    {
         'id': '2026-12-01-ocioso',
         'titulo': 'Histórico dentro de Relatórios e "Ocioso" na Agenda',
         'data': '01/12/2026',
@@ -393,6 +401,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.89.2-alfa', '02/12/2026', 'Meu perfil: sem o cartão "Leitura" (fica no botão de acessibilidade).'),
     ('0.89.1-alfa', '01/12/2026', 'Histórico dentro de Relatórios; Agenda em grade: "Ocioso" no horário que passou sem reserva.'),
     ('0.89.0-alfa', '01/12/2026', 'Prazos dos chamados (SLA) no horário escolar, Aguardando, atrasos e relatório.'),
     ('0.88.0-alfa', '01/12/2026', 'Painel de controle: os chamados das salas com atualização em tempo real, num botão azul do menu.'),

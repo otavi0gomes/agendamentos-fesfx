@@ -17,6 +17,11 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.89.2-alfa] - 2026-12-02
+
+### Removido
+- **Meu perfil: saiu o cartão "Leitura"** (alto contraste, tamanho da letra e modo escuro). Repetia o botão de acessibilidade, que aparece em todas as páginas, e o texto ainda mandava procurar "no menu com o seu nome", de onde as opções já tinham saído. As regras de CSS só dele (`.acessibilidade-perfil`) saíram junto.
+
 ## [0.89.1-alfa] - 2026-12-01
 
 ### Alterado

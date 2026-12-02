@@ -269,7 +269,7 @@ class MensagensNoRodapeTests(BaseTestCase):
 
 
 class AcessibilidadeTests(BaseTestCase):
-    """Alto contraste e tamanho da letra: no menu do usuário e em Meu perfil, aplicados antes de desenhar"""
+    """Alto contraste e tamanho da letra: no botão de acessibilidade, aplicados antes de desenhar"""
 
     def test_controles_no_menu_e_no_perfil(self):
         self.entrar(self.professor)
@@ -277,8 +277,8 @@ class AcessibilidadeTests(BaseTestCase):
         self.assertContains(resposta, 'data-alternar-contraste', count=1)
         self.assertContains(resposta, 'data-letra-opcao="maior"', count=1)
         perfil = self.client.get(reverse('perfil'))
-        self.assertContains(perfil, 'data-alternar-contraste', count=2)  # menu + Meu perfil
-        self.assertContains(perfil, 'id="rotulo-contraste-perfil"')
+        self.assertContains(perfil, 'data-alternar-contraste', count=1)  # só o botão de acessibilidade
+        self.assertNotContains(perfil, 'id="rotulo-contraste-perfil"')
 
     def test_preferencia_aplicada_antes_de_desenhar_inclusive_sem_login(self):
         # O script do <head> lê a escolha guardada, também nas páginas sem menu (login, painel, pública)

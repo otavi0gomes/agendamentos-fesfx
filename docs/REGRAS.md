@@ -322,7 +322,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 
 1. Em todas as páginas (depois de entrar), um **botão redondo de acessibilidade** fica fixo no **canto inferior direito**. No celular, ele fica acima da barra de baixo.
 2. O botão abre a **Aparência**: modo escuro, alto contraste, modo compacto e tamanho da letra. Fecha com outro clique, com Esc ou clicando fora. A escolha fica guardada neste navegador.
-3. A Aparência saiu do menu do usuário. Também continua em **Meu perfil**. O botão não aparece na folha impressa.
+3. A Aparência saiu do menu do usuário e de **Meu perfil** (onde era o cartão "Leitura"): fica só no botão de acessibilidade. O botão não aparece na folha impressa.
 
 ### Ocupação (Relatórios)
 
