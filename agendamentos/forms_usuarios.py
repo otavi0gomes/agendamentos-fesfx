@@ -107,7 +107,8 @@ class UsuarioForm(forms.ModelForm):
             marcadas = self.turmas_marcadas
         ano = timezone.localdate().year
         grupos = []
-        for turma in self.fields['turmas'].queryset:
+        from .ordem_turmas import ordenar_turmas
+        for turma in ordenar_turmas(self.fields['turmas'].queryset):
             nome = turma.segmento.nome if turma.ano == ano else f'{turma.segmento.nome} {turma.ano}'
             if not grupos or grupos[-1]['nome'] != nome:
                 grupos.append({'nome': nome, 'cor': turma.segmento.cor, 'turmas': []})

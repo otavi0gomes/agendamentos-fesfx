@@ -27,7 +27,7 @@ class ChamadosBase(BaseTestCase):
         return reverse('abrir_chamado', args=[(sala or self.sala5).codigo])
 
     def enviar(self, sala=None, **campos):
-        dados = {'professor': 'Paula Teste', 'tipo': 'projetor', 'descricao': 'O projetor não liga.'}
+        dados = {'professor': 'Paula Teste', 'tipo': 'projetor', 'descricao': 'O projetor não liga.', 'impede_aula': 'nao'}
         dados.update(campos)
         return self.client.post(self.endereco(sala), dados)
 

@@ -181,6 +181,17 @@ class CampoEmMemoria(forms.ModelChoiceField):
    queryset = property(forms.ModelChoiceField._get_queryset, _set_queryset)
 
 
+class TurmaEmMemoria(CampoEmMemoria):
+   """Turmas em ordem natural (1º A, 2º A, ..., 10, 11), e não como texto"""
+   ano_decrescente = False
+
+   def objetos(self):
+      if self._objetos is None:
+         from .ordem_turmas import ordenar_turmas
+         self._objetos = ordenar_turmas(self.queryset, self.ano_decrescente)
+      return self._objetos
+
+
 class HorarioChoiceField(CampoEmMemoria):
    def label_from_instance(self, horario):
       return str(horario)
@@ -227,7 +238,7 @@ class AgendamentoForm(forms.ModelForm):
       }
       labels = {'ambiente': 'Ambiente', 'turma': 'Turma', 'aula': 'Aula', 'observacao': 'Observação (opcional)'}
       help_texts = {'observacao': 'O que você vai precisar. A coordenação vê para deixar tudo pronto.'}
-      field_classes = {'ambiente': CampoEmMemoria, 'turma': CampoEmMemoria}
+      field_classes = {'ambiente': CampoEmMemoria, 'turma': TurmaEmMemoria}
 
    def __init__(self, *args, usuario=None, **kwargs):
       super().__init__(*args, **kwargs)
@@ -546,7 +557,10 @@ class SegmentoExtensoField(forms.ModelChoiceField):
       return segmento.por_extenso
 
 
-class TurmaFiltroField(forms.ModelChoiceField):
+class TurmaFiltroField(TurmaEmMemoria):
+   """Filtro dos relatórios: o ano letivo mais novo primeiro, em ordem natural"""
+   ano_decrescente = True
+
    def label_from_instance(self, turma):
       return turma.nome if turma.ano == timezone.localdate().year else f'{turma.nome} ({turma.ano})'
 

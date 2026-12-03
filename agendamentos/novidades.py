@@ -7,6 +7,19 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-12-03-revisao-ux',
+        'titulo': 'Telas mais claras',
+        'data': '03/12/2026',
+        'itens': [
+            ('todos', 'No celular, o Início mostra logo no topo a sua próxima aula: quando, onde e a turma.'),
+            ('todos', 'O "Confirme o uso" mostra as 3 aulas mais recentes e tem o botão "Fazer check-in em todas".'),
+            ('todos', 'Na nova reserva, os horários de hoje que já passaram não aparecem mais.'),
+            ('todos', 'As turmas aparecem em ordem: 1º A, 2º A... e depois 10, 11, 12.'),
+            ('todos', 'Chamado pelo QR: cada tipo de problema tem um desenho, e a pergunta "O problema impede a aula?" tem resposta Sim ou Não.'),
+            ('coordenacao', 'Relatórios voltou para o menu do topo.'),
+        ],
+    },
+    {
         'id': '2026-12-03-mais-rapido',
         'titulo': 'Páginas mais leves',
         'data': '03/12/2026',
@@ -458,6 +471,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.89.7-alfa', '03/12/2026', 'Revisão de UX: próxima aula no topo do celular, pendências sem repetição, turmas em ordem, chamado mais claro.'),
     ('0.89.6-alfa', '03/12/2026', 'Fonte guardada no próprio sistema (sem Google Fonts) e arquivos guardados no navegador por um ano.'),
     ('0.89.5-alfa', '03/12/2026', 'Menu: o nome leva ao perfil e Relatórios fica abaixo dele; celular sem o ☰ e sem os três pontos; "Mostrar passados" só com o ícone.'),
     ('0.89.4-alfa', '02/12/2026', 'Professor escolhe as próprias turmas no primeiro acesso (uma vez só); telas mais confortáveis no celular; avisos de chamados com o sistema fechado.'),

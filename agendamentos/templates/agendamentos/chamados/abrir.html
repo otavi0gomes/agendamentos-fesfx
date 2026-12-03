@@ -18,12 +18,18 @@
    <fieldset class="campo{% if form.tipo.errors %} com-erro{% endif %}">
       <legend>{{ form.tipo.label }}</legend>
       <div class="opcoes-chamado">
-         {% for opcao in form.tipo %}<label class="opcao-chamado">{{ opcao.tag }} <span>{{ opcao.choice_label }}</span></label>{% endfor %}
+         {% for opcao in form.tipo %}<label class="opcao-chamado">{{ opcao.tag }} {% include 'agendamentos/partials/icone_chamado.html' with tipo=opcao.data.value %}<span>{{ opcao.choice_label }}</span></label>{% endfor %}
       </div>
       {% for erro in form.tipo.errors %}<span class="campo-erro">{{ erro }}</span>{% endfor %}
    </fieldset>
    {% include 'agendamentos/partials/campo.html' with campo=form.descricao %}
-   <label class="caixa-selecao">{{ form.impede_aula }} {{ form.impede_aula.label }}</label>
+   <fieldset class="campo{% if form.impede_aula.errors %} com-erro{% endif %}">
+      <legend>{{ form.impede_aula.label }}</legend>
+      <div class="opcoes-chamado opcoes-impede">
+         {% for opcao in form.impede_aula %}<label class="opcao-chamado{% if opcao.data.value == 'sim' %} opcao-urgente{% endif %}">{{ opcao.tag }} <span>{{ opcao.choice_label }}</span></label>{% endfor %}
+      </div>
+      {% for erro in form.impede_aula.errors %}<span class="campo-erro">{{ erro }}</span>{% endfor %}
+   </fieldset>
    <div class="campo-isca" aria-hidden="true">
       <label for="{{ form.site.id_for_label }}">{{ form.site.label }}</label>{{ form.site }}
    </div>

@@ -260,7 +260,7 @@ def resumo_do_dia(grade):
         return None
     turnos = {}
     total = ocupados = 0
-    proximo = None
+    proximo = livre_agora = None
     for linha in grade['linhas']:
         turno = turnos.setdefault(linha['horario'].turno, [0, 0])
         linha['resumo_turno'] = turno
@@ -272,7 +272,12 @@ def resumo_do_dia(grade):
             if celula['ocupado']:
                 ocupados += 1
                 turno[0] += 1
-            elif not linha['encerrado'] and not celula['guardado_ate'] and proximo is None:
-                proximo = {'horario': linha['horario'], 'ambiente': celula['ambiente']}
-    return {'ocupados': ocupados, 'total': total, 'proximo': proximo,
+            elif not linha['encerrado'] and not celula['guardado_ate']:
+                # "Próximo livre" é um horário que ainda não começou; o que já começou e está livre
+                # aparece como "Livre agora até HH:MM" (antes ficava "Próximo livre: 13:50 (já começou)")
+                if linha['em_andamento']:
+                    livre_agora = livre_agora or {'horario': linha['horario'], 'ambiente': celula['ambiente']}
+                elif proximo is None:
+                    proximo = {'horario': linha['horario'], 'ambiente': celula['ambiente']}
+    return {'ocupados': ocupados, 'total': total, 'proximo': proximo, 'livre_agora': livre_agora,
             'porcento': round(ocupados * 100 / total) if total else 0}

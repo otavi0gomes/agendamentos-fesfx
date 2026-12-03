@@ -42,7 +42,8 @@ def grupos_de_turmas(marcadas):
     """As turmas em grupos por segmento (e ano, se não for o atual), para partials/caixas_turmas.html"""
     ano = timezone.localdate().year
     grupos = []
-    for turma in turmas_disponiveis():
+    from .ordem_turmas import ordenar_turmas
+    for turma in ordenar_turmas(turmas_disponiveis()):
         nome = turma.segmento.nome if turma.ano == ano else f'{turma.segmento.nome} {turma.ano}'
         if not grupos or grupos[-1]['nome'] != nome:
             grupos.append({'nome': nome, 'cor': turma.segmento.cor, 'turmas': []})

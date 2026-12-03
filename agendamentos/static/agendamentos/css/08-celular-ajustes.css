@@ -123,3 +123,65 @@
    .acoes-reservas .menu-mais { display: none; }
    .topo .botao-menu, .topo .menu { display: none; }
 }
+
+/* Só no celular (o contrário de .so-computador) */
+@media (min-width: 641px) { .so-celular { display: none !important; } }
+
+/* Início: "Sua próxima aula" no topo (celular) — quando e onde, em letra grande; toque abre a reserva */
+.sua-proxima {
+   display: grid; gap: .15rem; margin-bottom: 1rem; padding: .9rem 1rem;
+   color: var(--texto); text-decoration: none; border-left: 4px solid var(--cor-primaria);
+}
+.sua-proxima:hover { border-color: var(--cor-primaria); }
+.sua-proxima-rotulo { font-size: .75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--cor-primaria); }
+.sua-proxima-quando { font-size: 1.35rem; font-weight: 600; }
+.sua-proxima-onde { color: var(--texto-suave); }
+
+/* Confirme o uso: quantas ao todo no título e o "Fazer check-in em todas" embaixo da lista */
+.contador-titulo {
+   display: inline-grid; place-items: center; min-width: 1.5rem; height: 1.5rem; padding: 0 .4rem; margin-left: .25rem;
+   border-radius: 999px; font-size: .8rem; vertical-align: middle; color: var(--cor-primaria); background: var(--cor-primaria-suave);
+}
+.confirmar-uso-todas { display: flex; justify-content: flex-end; margin-top: .75rem; }
+@media (max-width: 640px) { .confirmar-uso-todas .botao { width: 100%; justify-content: center; } }
+.sua-proxima .contagem-aula { justify-self: start; }
+
+/* Cartão de reserva: Editar, Calendário, Repetir e a lixeira cabem numa linha no cartão mais estreito */
+.agendamento-acoes { gap: .3rem; }
+.agendamento-acoes .botao { padding: .3rem .5rem; }
+
+/* Reservas e Início no computador: o dia à esquerda e os cartões à direita (antes, um dia com um
+   cartão só deixava a linha inteira vazia embaixo do título) */
+@media (min-width: 900px) {
+   .dia-reservas:has(> .lista-agendamentos) { display: grid; grid-template-columns: 10.5rem minmax(0, 1fr); column-gap: 1.25rem; align-items: start; }
+   .dia-reservas:has(> .lista-agendamentos) > .dia-titulo {
+      flex-direction: column; align-items: flex-start; gap: .15rem; margin: 0; padding: .6rem .75rem 0 0;
+      border-bottom: 0; border-right: 2px solid var(--borda); min-height: 100%;
+   }
+   .dia-reservas:has(> .lista-agendamentos) + .dia-reservas { margin-top: 1.5rem; }
+   .dia-reservas:has(> .lista-agendamentos) .dia-separador { display: none; }
+}
+
+/* Botão de acessibilidade: no celular, sai da frente ao rolar para baixo (base.js) */
+@media (max-width: 640px) {
+   .acessibilidade-flutuante { transition: transform .2s ease, opacity .2s ease; }
+   .acessibilidade-flutuante.recolhido { transform: translateY(160%); opacity: 0; pointer-events: none; }
+}
+@media (max-width: 640px) and (prefers-reduced-motion: reduce) { .acessibilidade-flutuante { transition: none; } }
+
+/* Chamado pelo QR: ícone em cada tipo e "A aula parou?" com o "Sim" em vermelho quando escolhido */
+.opcao-chamado .icone-chamado { flex: none; color: var(--cor-primaria); }
+.opcao-chamado.opcao-urgente:has(input:checked) { border-color: var(--cor-perigo); background: var(--cor-perigo-suave); }
+.opcao-chamado.opcao-urgente:has(input:checked) span { color: var(--cor-perigo); font-weight: 600; }
+
+/* Agenda → Semana no celular: os dias que já passaram ficam numa linha só (o nome do dia), para hoje
+   aparecer perto do topo (antes a semana abria na segunda e hoje ficava lá embaixo). Tocar abre o dia. */
+@media (max-width: 640px) {
+   .calendario-semana:not(.semana-lista) td.passou .mini-dia { display: none; }
+   .calendario-semana:not(.semana-lista) td.passou { min-height: 0; align-self: start; }
+}
+/* Sem a bolinha do rádio: o cartão inteiro marcado (borda e fundo) já mostra a escolha, e sobra lugar
+   para o ícone e o texto ("Ar-condicionado" cabia mal). O rádio continua para o teclado e o leitor de tela. */
+.opcao-chamado { position: relative; }
+.opcao-chamado input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.opcao-chamado:has(input:focus-visible) { outline: 2px solid var(--foco); outline-offset: 2px; }

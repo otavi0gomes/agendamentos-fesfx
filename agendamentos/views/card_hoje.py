@@ -84,9 +84,12 @@ def _card_de_hoje(request):
                         'proximo_pk': min(livres, key=lambda h: h.inicio).pk if livres else None,
                         'cheios': sum(1 for t in situacao['turnos'] if t['situacao'] == 'cheio')})
         for turno in situacao['turnos']:
-            if turno['livres'] and (proximo is None or turno['livres'][0].inicio < proximo['horario'].inicio):
-                horario = turno['livres'][0]
-                proximo = {'ambiente': ambiente, 'horario': horario, 'em_andamento': horario.pk in turno['em_andamento']}
+            for horario in turno['livres']:
+                andamento = horario.pk in turno['em_andamento']
+                # Prefere o que ainda não começou; o que já começou só vale se não houver outro ("Livre agora")
+                if proximo is None or (proximo['em_andamento'] and not andamento) or (
+                        andamento == proximo['em_andamento'] and horario.inicio < proximo['horario'].inicio):
+                    proximo = {'ambiente': ambiente, 'horario': horario, 'em_andamento': andamento}
     # Turno atual: o primeiro que ainda não acabou em algum ambiente. Os outros ficam escondidos até
     # a pessoa pedir "Ver todos os turnos" (o card fica com um terço da altura)
     turno_atual = next((codigo for codigo, _ in Horario.TURNO_CHOICES

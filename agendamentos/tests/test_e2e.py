@@ -521,7 +521,7 @@ class PontaAPontaTests(StaticLiveServerTestCase):
         pagina.get_by_label('Professor').fill('Paula Teste')
         pagina.get_by_text('Projetor/TV', exact=True).click()
         pagina.get_by_label('O que aconteceu').fill('A imagem não aparece.')
-        pagina.get_by_text('O problema impede a aula').click()
+        pagina.get_by_text('Sim, a aula parou').click()
         pagina.get_by_role('button', name='Enviar chamado').click()
         chamado = Chamado.objects.get()
         expect(pagina.get_by_text(f'Chamado nº {chamado.pk} aberto para a Sala 7')).to_be_visible()

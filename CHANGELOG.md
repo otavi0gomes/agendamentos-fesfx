@@ -17,7 +17,25 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
-## [0.89.6-alfa] - 2026-12-03
+## [0.89.7-alfa] - 2026-12-03
+
+Revisão de UX (análise das telas do professor e da coordenação, no computador e no celular).
+
+### Alterado
+- **Início no celular: "Sua próxima aula"** no topo (quando, onde, turma e aula; tocar abre a reserva), a primeira pergunta de quem abre o app. A que já está acontecendo continua no aviso "Agora".
+- **Pendências sem repetição:** o título da aba não leva mais o número; o sininho conta cada assunto uma vez ("7 aulas para confirmar o uso"); o card **Confirme o uso** mostra as 3 mais recentes, quantas são ao todo (no título e em **Ver todas (N)**) e o botão **Fazer check-in em todas** (as que já terminaram).
+- **Relatórios no topo para a coordenação e o administrador** (usam todo dia); para o professor, continua abaixo do nome, no menu do usuário.
+- **Turmas em ordem natural** (1º A, 2º A, ..., 10, 11, e não 10, 11, 1º A, 20) na nova reserva, no filtro de Relatórios, no primeiro acesso e em Usuários (`ordem_turmas.py`, com a mesma regra das salas).
+- **"Próximo livre"** não aponta mais um horário que já começou: é o primeiro que ainda não começou; sem nenhum, aparece "Livre agora até 14:40" (Início e Agenda).
+- **Nova reserva:** os horários de hoje que já passaram não aparecem (ocupavam duas linhas riscadas no celular); "já passou" tem um estilo só.
+- **Cartões de reserva:** o número interno (#514) só aparece para a coordenação; o botão do calendário ganhou o texto "Calendário"; a lixeira foi para o fim da linha. No computador, o dia fica à esquerda e os cartões à direita.
+- **Textos:** "Uso de verdade" virou **"Aulas que aconteceram"**, a taxa de uso diz "de cada 10 respondidas, 7 tiveram check-in", e "Guardado para a fila" virou **"Reservado para a fila de espera"**. "Ocioso" continua (pedido anterior).
+- **Agenda → Semana no celular:** os dias que já passaram viram uma linha só, e hoje aparece perto do topo.
+- **Botão de acessibilidade** sai da frente enquanto se rola para baixo no celular (cobria botões) e volta ao rolar para cima.
+- **Topo da Agenda mais enxuto:** "Grade / Clássica" saiu; a visão clássica fica no menu ⋯, com **"← Voltar à grade"** à vista quando aberta.
+- **Chamado pelo QR:** ícone em cada tipo de problema; **"O problema impede a aula?"** virou escolha obrigatória entre "Sim, a aula parou" (em vermelho) e "Não, dá para continuar"; sem a bolinha do rádio, o cartão marcado mostra a escolha.
+- Relatórios: "Exportar PDF" e "Exportar planilha" com o mesmo peso.
+
 
 ### Alterado (desempenho)
 - **Fonte Poppins no próprio sistema** (`static/agendamentos/fontes/`, pesos 400, 500 e 600, só as letras latinas, cerca de 8 KB cada; licença SIL OFL 1.1 em `fontes/OFL.txt`). Antes vinha do Google Fonts: duas conexões a mais na primeira visita e o endereço de cada pessoa enviado ao Google. A fonte normal começa a baixar junto com os estilos (`preload`). A política de segurança (CSP) passou a aceitar estilos e fontes só do próprio sistema.

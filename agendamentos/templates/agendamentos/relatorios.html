@@ -12,7 +12,7 @@
    <div class="acoes">
       {% include 'agendamentos/partials/alternar_todos.html' %}
       <a class="botao" href="{% url 'exportar_csv' %}{% if query_pdf %}?{{ query_pdf }}{% endif %}" title="Planilha para o Google Sheets ou o Excel"><span class="texto-largo">Exportar planilha</span><span class="texto-curto">Planilha</span></a>
-      <a class="botao botao-primario" href="{% url 'exportar_pdf' %}{% if query_pdf %}?{{ query_pdf }}{% endif %}"><span class="texto-largo">Exportar PDF</span><span class="texto-curto">PDF</span></a>
+      <a class="botao" href="{% url 'exportar_pdf' %}{% if query_pdf %}?{{ query_pdf }}{% endif %}"><span class="texto-largo">Exportar PDF</span><span class="texto-curto">PDF</span></a>
    </div>
 </div>
 
@@ -45,11 +45,11 @@
 {# Usei / Não usei (das aulas que já começaram) #}
 <section class="cartao mt" aria-labelledby="titulo-uso">
    <div class="cartao-titulo">
-      <h2 id="titulo-uso">Uso de verdade</h2>
-      <span class="texto-suave">o que os professores responderam em "Fazer check-in / Não utilizado"</span>
+      <h2 id="titulo-uso">Aulas que aconteceram</h2>
+      <span class="texto-suave">o que os professores responderam depois da aula: "Fazer check-in" ou "Não utilizado"</span>
    </div>
    <div class="grade grade-4">
-      <div class="indicador"><span class="indicador-rotulo">Taxa de uso</span><span class="indicador-valor">{% if uso.taxa is not None %}{{ uso.taxa }}%{% else %}—{% endif %}</span><span class="indicador-detalhe">com check-in ÷ respondidas</span></div>
+      <div class="indicador"><span class="indicador-rotulo">Taxa de uso</span><span class="indicador-valor">{% if uso.taxa is not None %}{{ uso.taxa }}%{% else %}—{% endif %}</span><span class="indicador-detalhe">{% if uso.taxa is not None %}de cada 10 respondidas, {{ uso.taxa_em_10 }} tiveram check-in{% else %}ninguém respondeu ainda{% endif %}</span></div>
       <div class="indicador"><span class="indicador-rotulo">Com check-in</span><span class="indicador-valor">{{ uso.usadas }}</span><span class="indicador-detalhe">fizeram o check-in</span></div>
       <div class="indicador"><span class="indicador-rotulo">Não utilizadas</span><span class="indicador-valor">{{ uso.nao_usadas }}</span><span class="indicador-detalhe">marcaram "Não utilizado"</span></div>
       <div class="indicador"><span class="indicador-rotulo">Sem resposta</span><span class="indicador-valor">{{ uso.sem_resposta }}</span><span class="indicador-detalhe"><a href="{% url 'historico' %}?uso=pendente">ver no Histórico</a></span></div>

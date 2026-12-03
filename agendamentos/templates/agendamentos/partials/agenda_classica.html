@@ -39,7 +39,7 @@
                <div class="classica-status">Encerrado</div>
                <dl><dt>Prof.</dt><dd></dd><dt>Turma</dt><dd></dd><dt>Aula</dt><dd></dd></dl>
             {% elif celula.guardado_ate %}
-               <div class="classica-status" title="Liberou e está guardado para quem estava na lista de espera">Guardado para a fila até {{ celula.guardado_ate|time:"H:i" }}</div>
+               <div class="classica-status" title="Liberou e está guardado para quem estava na lista de espera">Reservado para a fila de espera até {{ celula.guardado_ate|time:"H:i" }}</div>
                <dl><dt>Prof.</dt><dd></dd><dt>Turma</dt><dd></dd><dt>Aula</dt><dd></dd></dl>
             {% else %}
                {% if pode_agendar %}

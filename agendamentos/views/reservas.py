@@ -232,6 +232,16 @@ def _aulas_agora(usuario):
     return aulas
 
 
+def _minha_proxima(usuario):
+    """A próxima aula reservada pela pessoa que ainda não começou (para o cartão "Sua próxima aula")"""
+    if not pode_agendar(usuario):
+        return None
+    agora = timezone.localtime()
+    return (Agendamento.objects.com_relacionados().filter(usuario=usuario)
+            .filter(Q(data__gt=agora.date()) | Q(data=agora.date(), horario__inicio__gt=agora.time()))
+            .order_by('data', 'horario__inicio').first())
+
+
 @login_required
 def home_agendamento(request):
     """Página "Início" (endereço /): o dia de hoje, o que espera a pessoa, os números e as próximas reservas"""
@@ -243,6 +253,7 @@ def home_agendamento(request):
     proximas = _pagina_da_lista(request, futuros, por_pagina=PROXIMAS_NO_INICIO, numero=1)
     proxima = futuros.first()
     numeros = _numeros(request, base, ver_todos)
+    aulas_agora = _aulas_agora(request.user)
     contexto = {
         **_contexto_comum(request, form, abrir_modal, ver_todos),
         'saudacao': saudacao(),
@@ -263,10 +274,10 @@ def home_agendamento(request):
         # Usei / Não usei: as aulas recentes da pessoa ainda sem resposta
         **_confirmar_uso(request.user),
         # Aviso no topo: as aulas acontecendo agora (todas, para quem cuida dos espaços)
-        'aulas_agora': _aulas_agora(request.user),
+        'aulas_agora': aulas_agora,
+        # Celular: a próxima aula da própria pessoa, logo no topo (a que já está acontecendo fica no "Agora")
+        'minha_proxima': _minha_proxima(request.user),
     }
-    # Título da aba: "(2) Início" quando há algo esperando a pessoa (horário guardado, uso)
-    contexto['pendencias'] = len(contexto['ofertas']) + len(contexto['confirmar_uso'])
     return render(request, 'agendamentos/home.html', contexto)
 
 

@@ -42,16 +42,19 @@
    </form>
    <div class="barra-agenda-direita">
       {% include 'agendamentos/partials/seletor_periodo.html' %}
-      <div class="seletor seletor-visao-agenda" data-visao="{{ visao }}" role="group" aria-label="Visualização da agenda">
-         <a class="seletor-opcao{% if visao == 'grade' %} ativo{% endif %}" href="{% querystring visao='grade' ambiente=None %}"{% if visao == 'grade' %} aria-current="true"{% endif %} title="Todos os ambientes lado a lado">Grade</a>
-         <a class="seletor-opcao{% if visao == 'classica' %} ativo{% endif %}" href="{% querystring visao='classica' %}"{% if visao == 'classica' %} aria-current="true"{% endif %} title="Como a planilha: um ambiente, os turnos em colunas">Clássica</a>
+      {% if visao == 'classica' %}
+      {# Na visão clássica, o caminho de volta fica à vista (a ida fica no menu de três pontos) #}
+      <div class="seletor seletor-visao-agenda" data-visao="classica" role="group" aria-label="Visualização da agenda">
+         <a class="seletor-opcao" href="{% querystring visao='grade' ambiente=None %}" title="Todos os ambientes lado a lado">← Voltar à grade</a>
       </div>
-      {# Modo TV e Imprimir, menos usados, no menu de três pontos #}
+      {% endif %}
+      {# Modo TV, Imprimir e a visão clássica (como a planilha antiga), menos usados, no menu de três pontos #}
       <details class="menu-mais atalhos-agenda" data-menu-mais>
          <summary class="botao botao-icone" aria-label="Mais opções da agenda" title="Modo TV e Imprimir"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></summary>
          <div class="menu-mais-lista">
             <a class="link-painel" href="{% url 'painel' %}" title="O dia de hoje em tela cheia, para a TV da sala dos professores">Modo TV</a>
             <button type="button" class="link-imprimir" data-imprimir title="A grade do dia numa folha A4, para fixar na sala dos professores">Imprimir</button>
+            {% if visao != 'classica' %}<a href="{% querystring visao='classica' %}" title="Como a planilha: um ambiente, os turnos em colunas">Visão clássica (planilha)</a>{% endif %}
          </div>
       </details>
    </div>
@@ -85,7 +88,7 @@
    <div class="lotacao-dia">
       <strong>{{ resumo_dia.ocupados }}/{{ resumo_dia.total }} ocupados</strong>
       <span class="mini-barra{% if resumo_dia.porcento >= 80 %} mini-barra-cheia{% endif %}" title="{{ resumo_dia.porcento }}% dos horários ocupados"><i data-largura="{{ resumo_dia.porcento }}"></i></span>
-      {% if resumo_dia.proximo %}<span class="texto-suave">Próximo livre: {{ resumo_dia.proximo.horario.inicio|time:"H:i" }} · {{ resumo_dia.proximo.ambiente.nome }}</span>{% else %}<span class="texto-suave">Nenhum horário livre no resto do dia</span>{% endif %}
+      {% if resumo_dia.proximo %}<span class="texto-suave">Próximo livre: {{ resumo_dia.proximo.horario.inicio|time:"H:i" }} · {{ resumo_dia.proximo.ambiente.nome }}</span>{% elif resumo_dia.livre_agora %}<span class="texto-suave">Livre agora até {{ resumo_dia.livre_agora.horario.fim|time:"H:i" }} · {{ resumo_dia.livre_agora.ambiente.nome }}</span>{% else %}<span class="texto-suave">Nenhum horário livre no resto do dia</span>{% endif %}
    </div>
    {% endif %}
    {% if pode_agendar and not fechado or recolher_passados and visao != 'classica' %}
@@ -155,7 +158,7 @@
                         <div class="celula-livre celula-ociosa" title="O horário passou sem reserva"><span>Ocioso</span></div>
                      {% elif celula.guardado_ate %}
                         {# Lista de espera: guardado para outra pessoa por um tempo #}
-                        <div class="celula-livre celula-guardada" title="Liberou e está guardado para quem estava na lista de espera"><span>Guardado para a fila<small class="celula-andamento">até {{ celula.guardado_ate|time:"H:i" }}</small></span></div>
+                        <div class="celula-livre celula-guardada" title="Liberou e está guardado para quem estava na lista de espera"><span>Reservado para a fila de espera<small class="celula-andamento">até {{ celula.guardado_ate|time:"H:i" }}</small></span></div>
                      {% elif pode_agendar %}
                         <div class="celula-livre">
                            <a href="{% url 'home' %}?novo=1&data={{ data|date:'Y-m-d' }}&ambiente={{ celula.ambiente.pk }}&horario={{ linha.horario.pk }}"

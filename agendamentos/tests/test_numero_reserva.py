@@ -9,10 +9,14 @@ class NumeroReservaTests(BaseTestCase):
     def setUp(self):
         self.reserva = self.criar_agendamento(aula='Robótica')
 
-    def test_numero_aparece_no_card_e_e_clicavel(self):
-        self.client.force_login(self.professor)
-        resposta = self.client.get(reverse('home'))
+    def test_numero_aparece_no_card_so_para_a_coordenacao(self):
         url = reverse('historico_da_reserva', args=[self.reserva.pk])
+        # Para o professor, o número interno no card é ruído
+        self.client.force_login(self.professor)
+        self.assertNotContains(self.client.get(reverse('home')), f'>#{self.reserva.pk}</a>')
+        # A coordenação usa o número (e o histórico da reserva) para atender os professores
+        self.client.force_login(self.coordenador)
+        resposta = self.client.get(reverse('reservas'), {'todos': '1'})
         self.assertContains(resposta, f'href="{url}" data-historico-reserva')
         self.assertContains(resposta, f'>#{self.reserva.pk}</a>')
         self.assertEqual(self.reserva.numero, self.reserva.pk)

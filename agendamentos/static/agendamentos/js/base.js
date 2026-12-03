@@ -30,6 +30,18 @@
       document.addEventListener('keydown', function (evento) {
          if (evento.key === 'Escape' && !painelAcess.hidden) { abrirAcess(false); botaoAcess.focus(); }
       });
+      // Celular: o botão sai da frente enquanto a pessoa rola para baixo (cobria botões dos cartões)
+      // e volta ao rolar para cima, ao chegar no fim da página ou com o foco do teclado nele
+      var ultimaRolagem = window.scrollY;
+      window.addEventListener('scroll', function () {
+         var y = window.scrollY;
+         var noFim = window.innerHeight + y >= document.documentElement.scrollHeight - 4;
+         if (Math.abs(y - ultimaRolagem) < 8 && !noFim) return;
+         var recolher = y > ultimaRolagem && y > 80 && !noFim && painelAcess.hidden
+            && !acessibilidade.contains(document.activeElement);
+         acessibilidade.classList.toggle('recolhido', recolher);
+         ultimaRolagem = y;
+      }, { passive: true });
    }
 
    // ----- Tema claro/escuro (a escolha fica salva neste navegador) -----

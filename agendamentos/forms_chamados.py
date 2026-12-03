@@ -5,12 +5,30 @@ from django import forms
 from .models import Chamado, SalaDeAula
 
 
+class ImpedeAulaField(forms.TypedChoiceField):
+    """"A aula parou?" como escolha clara (Sim / Não), e não uma caixinha fácil de esquecer: é ela que
+    define a urgência. Aceita também o "on" de uma caixa de seleção (formulários antigos ainda abertos)."""
+
+    def __init__(self, **kwargs):
+        super().__init__(choices=[('sim', 'Sim, a aula parou'), ('nao', 'Não, dá para continuar')],
+                         coerce=lambda valor: valor == 'sim', empty_value=False, widget=forms.RadioSelect,
+                         error_messages={'required': 'Diga se o problema impede a aula.'}, **kwargs)
+
+    def to_python(self, value):
+        return {'on': 'sim', 'True': 'sim', 'true': 'sim', 'False': 'nao', 'false': 'nao'}.get(value, value)
+
+    def prepare_value(self, value):
+        return {True: 'sim', False: 'nao'}.get(value, value)
+
+
 class ChamadoForm(forms.ModelForm):
     """Formulário aberto pelo QR da sala (com ou sem login). A sala vem do QR."""
 
     # Campo invisível para pessoas (fica fora da tela pelo CSS): só robôs preenchem
     site = forms.CharField(required=False, label='Deixe em branco',
                            widget=forms.TextInput(attrs={'autocomplete': 'off', 'tabindex': '-1'}))
+
+    impede_aula = ImpedeAulaField(label='O problema impede a aula?')
 
     class Meta:
         model = Chamado

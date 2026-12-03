@@ -66,5 +66,9 @@ class PaginaAgendaTests(BaseTestCase):
 
     def test_marcas_do_celular(self):
         html = self.abrir(self.professor)
-        self.assertIn('class="seletor seletor-visao-agenda" data-visao="grade"', html)
+        # Grade e Clássica não ficam mais à vista: a clássica está no menu de três pontos
+        self.assertNotIn('seletor-visao-agenda', html)
+        self.assertIn('>Visão clássica (planilha)</a>', html.split('class="menu-mais atalhos-agenda"')[1].split('</details>')[0])
+        classica = self.abrir(self.professor, visao='classica', ambiente=self.lab.pk)
+        self.assertIn('← Voltar à grade', classica)
         self.assertIn('so-computador-agenda', html)

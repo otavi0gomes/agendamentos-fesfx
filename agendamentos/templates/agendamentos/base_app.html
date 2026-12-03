@@ -18,6 +18,8 @@
          <a href="{% url 'home' %}" class="{% if nome == 'home' %}ativo{% endif %}"{% if nome == 'home' %} aria-current="page"{% endif %}>Início</a>
          <a href="{% url 'reservas' %}" class="{% if nome == 'reservas' or nome == 'editar_agendamento' %}ativo{% endif %}"{% if nome == 'reservas' %} aria-current="page"{% endif %}>Reservas</a>
          <a href="{% url 'disponibilidade' %}" class="{% if nome == 'disponibilidade' %}ativo{% endif %}">Agenda</a>
+         {# Coordenação e administrador usam Relatórios todo dia: fica no topo. Para o professor, fica no menu do nome. #}
+         {% if pode_ver_todos %}<a href="{% url 'relatorios' %}" class="{% if nome == 'relatorios' or nome == 'historico' %}ativo{% endif %}"{% if nome == 'relatorios' or nome == 'historico' %} aria-current="page"{% endif %}>Relatórios</a>{% endif %}
          {% if pode_ver_chamados %}{% with total=chamados_em_aberto %}<a href="{% url 'painel_controle' %}" class="menu-destaque{% if nome == 'painel_controle' or nome == 'detalhe_chamado' %} ativo{% endif %}"{% if nome == 'painel_controle' %} aria-current="page"{% endif %} title="Painel de controle: chamados das salas">Painel <span class="menu-contador" data-contador-chamados aria-label="{{ total }} chamado{{ total|pluralize }} em aberto"{% if not total %} hidden{% endif %}>{{ total }}</span></a>{% endwith %}{% endif %}
       </nav>
 
@@ -57,8 +59,8 @@
                      <span>{% if user.is_superuser %}Administrador{% elif user.is_staff %}Coordenação{% elif pode_agendar %}Professor{% elif pode_atender_chamados %}Tecnologia Educacional{% else %}Aguardando liberação{% endif %} · {% if user.is_superuser %}{{ user.username }}{% else %}{{ user.email }}{% endif %}</span>
                   </div>
                </a>
-               {# Relatórios (com o Histórico) fica aqui, logo abaixo do nome, e não no menu principal #}
-               <a href="{% url 'relatorios' %}" class="item-com-icone{% if nome == 'relatorios' or nome == 'historico' %} ativo{% endif %}"{% if nome == 'relatorios' or nome == 'historico' %} aria-current="page"{% endif %}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>Relatórios</a>
+               {# Professor: Relatórios (com o Histórico) fica aqui, logo abaixo do nome (a coordenação e o administrador têm no topo) #}
+               {% if not pode_ver_todos %}<a href="{% url 'relatorios' %}" class="item-com-icone{% if nome == 'relatorios' or nome == 'historico' %} ativo{% endif %}"{% if nome == 'relatorios' or nome == 'historico' %} aria-current="page"{% endif %}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>Relatórios</a>{% endif %}
                {% if not pode_ver_chamados and tem_chamados %}
                <a href="{% url 'lista_chamados' %}" class="item-com-icone{% if nome == 'lista_chamados' or nome == 'detalhe_chamado' %} ativo{% endif %}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>Meus chamados</a>
                {% endif %}

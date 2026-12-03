@@ -217,7 +217,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
    - **Coordenação e administrador** (quem cuida dos laboratórios e espaços): **todas as aulas acontecendo agora**, uma linha por ambiente, com horário, ambiente, turma, aula, professor e quanto falta para terminar.
    - **Professor:** só as próprias aulas ("Sua aula agora").
    - O aviso leva a **Ver na Agenda** (o dia de hoje). Sem aula acontecendo, o Início fica como sempre, sem o aviso.
-1. É a primeira página depois de entrar: o que importa **hoje**. Ordem: a saudação, os horários guardados da lista de espera, o card **Hoje**, "Confirme o uso", os números e as **próximas 5 reservas**, com o link **Ver todas as reservas**. Não há card "Como reservar": quem entra pela primeira vez vê o passeio de boas-vindas (tutorial), que explica o mesmo.
+1. É a primeira página depois de entrar: o que importa **hoje**. Ordem: a saudação, **no celular** o cartão **"Sua próxima aula"** (a próxima reserva da pessoa que ainda não começou: quando, onde, turma e aula; tocar abre a reserva), os horários guardados da lista de espera, o card **Hoje**, "Confirme o uso", os números e as **próximas 5 reservas**, com o link **Ver todas as reservas**. Não há card "Como reservar": quem entra pela primeira vez vê o passeio de boas-vindas (tutorial), que explica o mesmo.
 2. Os números (próximos 7 dias, este mês ou futuras, próxima aula) só aparecem quando a pessoa tem alguma reserva; sem nenhuma, seriam só zeros. Clicar num número abre a página Reservas já filtrada.
 3. As próximas reservas vêm na mesma forma da página Reservas (cards ou lista), e dá para alterar, repetir ou cancelar ali mesmo. Sem nenhuma, a mensagem segue a regra da lista vazia (abaixo).
 4. A busca, os filtros e as ações em lote ficam só na página Reservas.
@@ -244,7 +244,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
    - o rodapé fica menor;
    - na página Reservas, a busca some quando a lista está vazia e não há filtro (com reservas só no passado, ela ocupava a tela à toa; as antigas ficam no Histórico).
 
-3. Menu do topo: **Início**, **Reservas**, Agenda e Relatórios (o Calendário está dentro da Agenda; o **Histórico**, dentro de Relatórios). Barra de baixo do celular: Início, Reservas, o "+" da nova reserva, Agenda e Relatórios.
+3. Menu do topo: **Início**, **Reservas** e Agenda; para a coordenação e o administrador, também **Relatórios** (o Calendário está dentro da Agenda; o **Histórico**, dentro de Relatórios). Para o professor, Relatórios fica no menu com o nome dele, logo abaixo do nome (que leva a **Meu perfil**). Barra de baixo do celular, para todos: Início, Reservas, o "+" da nova reserva, Agenda e Relatórios; no celular não há o botão ☰.
 
 ### Página Histórico (filtro)
 
@@ -281,9 +281,10 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 0. **Nas telas, os botões se chamam "Fazer check-in" e "Não utilizado"** (decidido em 01/12/2026). Respondida, a aula mostra "Check-in feito" ou "Não utilizado"; na Agenda clássica, o bloco vermelho diz "Não utilizado". Aqui e no código continua "Usei / Não usei" (USOU / NAO_USOU).
 
 1. Depois que a aula começa, o dono da reserva pode marcar **Usei** ou **Não usei**. A coordenação e o administrador podem marcar por qualquer professor.
-2. Na página Início aparece o card **Confirme o uso** com as aulas dos últimos 14 dias ainda sem resposta (até 5); o Histórico mostra a coluna **Uso** e o filtro "Sem resposta".
+2. Na página Início aparece o card **Confirme o uso** com as aulas dos últimos 14 dias ainda sem resposta: as **3 mais recentes**, quantas são ao todo (ao lado do título e em **Ver todas (N)**) e, com mais de uma, o botão **Fazer check-in em todas** (as que já terminaram). O Histórico mostra a coluna **Uso** e o filtro "Sem resposta".
+   - O título da aba **não** leva o número de pendências, e o **sininho** conta cada assunto uma vez (as aulas para confirmar são um item só: "7 aulas para confirmar o uso").
 3. Dá para trocar a resposta depois. Marcar não muda nada na reserva: serve para saber o uso de verdade.
-4. Em Relatórios aparecem as reservas usadas, as não usadas e as sem resposta, e a taxa de uso (usadas ÷ respondidas).
+4. Em Relatórios (bloco **Aulas que aconteceram**) aparecem as reservas usadas, as não usadas e as sem resposta, e a taxa de uso (usadas ÷ respondidas), também dita em linguagem simples: "de cada 10 respondidas, 7 tiveram check-in".
 5. **Obrigatório ao entrar:** quem entra no sistema e tem aulas suas **já terminadas** nos últimos 14 dias sem resposta vê o card **Confirme o uso** por cima da página, no meio da tela. O card não fecha (sem X, Esc ou clique fora) até todas serem respondidas; cada resposta some da lista na hora. Há o botão "Marcar todas como Usei". Enquanto o card está aberto, dá para ver as páginas, mas nada mais é salvo (reservar, excluir etc. esperam as respostas).
 6. Vale uma vez por login: uma aula que termina enquanto a pessoa está no sistema não bloqueia nada (aparece no card e fica para o próximo login). O modo "Ver como" do administrador não é bloqueado.
 7. Dá para desligar em **Configurações → Regras** ("Pedir a confirmação de uso ao entrar"). Enquanto a tela nunca foi salva, vale o `.env` (`CONFIRMAR_USO_NO_LOGIN`).
@@ -345,7 +346,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
    - **professor**: o nome, obrigatório (com login, já vem o nome da conta, e dá para mudar);
    - **tipo**: Computador, Projetor/TV, Internet, Som, Ar-condicionado, Mobília ou Outro;
    - **o que aconteceu**: obrigatório, até 1.000 letras;
-   - se o problema **impede a aula**.
+   - **"O problema impede a aula?"**: escolha obrigatória entre **"Sim, a aula parou"** e **"Não, dá para continuar"** (antes era uma caixinha fácil de esquecer; é ela que define a urgência e o prazo).
 4. Se a sala já tem chamado aberto, o formulário avisa o tipo (ex.: "1 chamado aberto: Projetor/TV"), sem mostrar quem abriu nem o texto.
 5. Ao enviar, a tela mostra "Chamado nº 123 aberto para a Sala 5", e a equipe de **Tecnologia Educacional** recebe um e-mail (com o grupo vazio, os administradores).
 6. **Contra abuso:**

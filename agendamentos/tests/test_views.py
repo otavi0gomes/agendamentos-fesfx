@@ -59,15 +59,19 @@ class MenuUsuarioTest(BaseTestCase):
         html = self.client.get(reverse('perfil')).content.decode()
         self.assertRegex(html, r'class="menu-usuario-cabecalho ativo"[^>]*aria-current="page"')
 
-    def test_relatorios_fica_abaixo_do_nome_no_menu_do_usuario(self):
-        for usuario in (self.professor, self.coordenador, self.admin):
+    def test_relatorios_no_topo_para_coordenacao_e_abaixo_do_nome_para_professor(self):
+        # Professor: Relatórios é o primeiro item depois do nome, no menu do usuário
+        principal, do_usuario = self.partes(self.professor)
+        self.assertNotIn(reverse('relatorios'), principal)
+        depois_do_nome = do_usuario.split('</a>', 1)[1]
+        self.assertEqual(re.search(r'<a href="([^"]+)"', depois_do_nome).group(1), reverse('relatorios'))
+        # Coordenação e administrador usam todo dia: fica no menu do topo (e não repete no do nome)
+        for usuario in (self.coordenador, self.admin):
             principal, do_usuario = self.partes(usuario)
-            self.assertNotIn(reverse('relatorios'), principal)
-            # Primeiro item depois do nome (que leva ao perfil)
-            depois_do_nome = do_usuario.split('</a>', 1)[1]
-            primeiro = re.search(r'<a href="([^"]+)"', depois_do_nome).group(1)
-            self.assertEqual(primeiro, reverse('relatorios'), usuario)
-        # Em Relatórios e no Histórico, o item fica marcado
+            self.assertIn(reverse('relatorios'), principal, usuario)
+            self.assertNotIn(reverse('relatorios'), do_usuario, usuario)
+        # Em Relatórios e no Histórico, o item do professor fica marcado
+        self.entrar(self.professor)
         for nome in ('relatorios', 'historico'):
             html = self.client.get(reverse(nome)).content.decode()
             menu = html.split('id="menu-usuario-lista"')[1]

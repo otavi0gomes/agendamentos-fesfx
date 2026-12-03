@@ -332,13 +332,14 @@ class MelhoriasDeInterfaceTests(BaseTestCase):
         self.assertContains(resposta, 'class="calendario calendario-semana"')
         self.assertContains(resposta, 'Legenda do Calendário')
 
-    def test_contador_de_pendencias_no_titulo(self):
+    def test_titulo_sem_contador_de_pendencias(self):
         from datetime import timedelta
-        self.criar_agendamento(data=self.hoje - timedelta(days=1))  # aula passada sem "Usei/Não usei"
+        self.criar_agendamento(data=self.hoje - timedelta(days=1))  # aula passada sem check-in
         self.entrar(self.professor)
-        self.assertContains(self.client.get(reverse('home')), '<title>(1) Início · FESFX</title>', html=False)
-        self.entrar(self.outro_professor)
-        self.assertContains(self.client.get(reverse('home')), '<title>Início · FESFX</title>', html=False)
+        # A pendência fica no card "Confirme o uso" e no sininho, não também no título da aba
+        resposta = self.client.get(reverse('home'))
+        self.assertContains(resposta, '<title>Início · FESFX</title>', html=False)
+        self.assertContains(resposta, 'Confirme o uso')
 
     def test_tela_vazia_oferece_o_proximo_passo(self):
         self.entrar(self.admin)
@@ -399,15 +400,22 @@ class MaisMelhoriasDeInterfaceTests(BaseTestCase):
 
 
 class ContagemDoSininhoTests(BaseTestCase):
-    def test_sininho_e_titulo_contam_igual(self):
+    def test_sininho_conta_cada_assunto_uma_vez(self):
         from datetime import timedelta
-        for dias in (1, 2, 3):  # três aulas passadas sem "Usei/Não usei"
+        for dias in (1, 2, 3, 4):  # quatro aulas passadas sem check-in
             self.criar_agendamento(data=self.hoje - timedelta(days=dias))
         self.entrar(self.professor)
-        self.assertContains(self.client.get(reverse('home')), '<title>(3) Início · FESFX</title>', html=False)
+        inicio = self.client.get(reverse('home'))
+        # O título da aba não leva número; o card mostra 3 aulas, quantas são ao todo e o "em todas"
+        self.assertContains(inicio, '<title>Início · FESFX</title>', html=False)
+        self.assertEqual(len(inicio.context['confirmar_uso']), 3)
+        self.assertEqual(inicio.context['confirmar_uso_total'], 4)
+        self.assertContains(inicio, 'Ver todas (4)')
+        self.assertContains(inicio, 'Fazer check-in em todas')
+        # O sininho conta o assunto uma vez ("4 aulas para confirmar o uso"), e não cada aula
         dados = self.client.get(reverse('api_pendencias')).json()
-        self.assertEqual(dados['total'], 3)
-        self.assertEqual(len(dados['itens']), 1)  # numa linha só: "3 aulas para confirmar o uso"
+        self.assertEqual(dados['total'], 1)
+        self.assertEqual(dados['itens'][0]['texto'], '4 aulas para confirmar o uso')
 
 
 class ExcluirNoCardDeEdicaoTests(BaseTestCase):

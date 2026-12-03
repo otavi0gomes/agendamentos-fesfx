@@ -137,13 +137,18 @@
          var marcados = selects().map(function (s) { return s.value; }).filter(Boolean);
          chips.innerHTML = '';
          grupos.forEach(function (grupo) {
+            // Os horários que já passaram não aparecem (só ocupavam espaço riscados); o já escolhido continua
+            var visiveis = grupo.horarios.filter(function (item) {
+               return !encerrado(item) || marcados.indexOf(String(item.id)) !== -1;
+            });
+            if (!visiveis.length) return;
             var linha = document.createElement('div');
             linha.className = 'chips-turno';
             var nome = document.createElement('span');
             nome.className = 'chips-turno-nome';
             nome.textContent = grupo.turno;
             linha.appendChild(nome);
-            grupo.horarios.forEach(function (item) {
+            visiveis.forEach(function (item) {
                var id = String(item.id);
                var botao = document.createElement('button');
                botao.type = 'button';
@@ -155,7 +160,8 @@
                // aria-disabled (e não disabled): continua recebendo o toque e o foco para dizer o motivo
                if (motivo) {
                   botao.setAttribute('aria-disabled', 'true');
-                  botao.classList.add(ocupado ? 'chip-ocupado' : 'chip-passou');
+                  // Um estilo só para "já passou" (mesmo que estivesse reservado)
+                  botao.classList.add(passou ? 'chip-passou' : 'chip-ocupado');
                }
                botao.title = item.rotulo + (motivo ? ' (' + motivo + ')' : '');
                botao.setAttribute('aria-label', botao.title);

@@ -178,6 +178,8 @@ def relatorios(request):
     )
     respondidas = uso['usadas'] + uso['nao_usadas']
     uso['taxa'] = round(100 * uso['usadas'] / respondidas) if respondidas else None
+    # Em linguagem simples: "de cada 10 respondidas, 7 tiveram check-in"
+    uso['taxa_em_10'] = round(10 * uso['usadas'] / respondidas) if respondidas else None
 
     return render(request, 'agendamentos/relatorios.html', {
         'form': form,

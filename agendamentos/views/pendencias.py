@@ -31,15 +31,20 @@ def _ja_comecou(agora=None):
     return Q(data__lt=agora.date()) | Q(data=agora.date(), horario__inicio__lte=agora.time())
 
 
+NO_CARD_CONFIRMAR_USO = 3
+
+
 def _confirmar_uso(usuario):
-    """Card "Confirme o uso": até 5 aulas dos últimos 14 dias sem "Usei" ou "Não usei\""""
+    """Card "Confirme o uso": as 3 aulas mais recentes (dos últimos 14 dias) sem check-in nem "Não utilizado",
+    e quantas são ao todo (para o "Ver todas" e o "Fazer check-in em todas")"""
     if not pode_agendar(usuario):
-        return {'confirmar_uso': [], 'mais_confirmar_uso': False}
+        return {'confirmar_uso': [], 'confirmar_uso_total': 0, 'mais_confirmar_uso': False}
     pendentes = (Agendamento.objects.com_relacionados()
                  .filter(usuario=usuario, uso='', data__gte=timezone.localdate() - timedelta(days=DIAS_PARA_CONFIRMAR_USO))
                  .filter(_ja_comecou()).order_by('-data', '-horario__inicio'))
-    lista = list(pendentes[:6])  # a sexta só diz se há mais (sem contar todas)
-    return {'confirmar_uso': lista[:5], 'mais_confirmar_uso': len(lista) > 5}
+    lista = list(pendentes[:NO_CARD_CONFIRMAR_USO])
+    total = len(lista) if len(lista) < NO_CARD_CONFIRMAR_USO else pendentes.count()
+    return {'confirmar_uso': lista, 'confirmar_uso_total': total, 'mais_confirmar_uso': total > len(lista)}
 
 
 def pode_marcar_uso(usuario, agendamento):
@@ -114,11 +119,9 @@ def api_pendencias(request):
         itens.append({'tipo': 'oferta', 'url': f'{inicio}#titulo-ofertas',
                       'texto': f'Horário guardado para você: {oferta.ambiente.nome}, {oferta.data:%d/%m} '
                                f'{oferta.horario.inicio:%H:%M} (até {ate:%H:%M})'})
-    uso = _confirmar_uso(request.user)
-    quantas = len(uso['confirmar_uso'])
+    quantas = _confirmar_uso(request.user)['confirmar_uso_total']
     if quantas:
-        mais = '+' if uso['mais_confirmar_uso'] else ''
         itens.append({'tipo': 'uso', 'url': f'{inicio}#titulo-confirmar-uso',
-                      'texto': f'{quantas}{mais} aula{"s" if quantas > 1 else ""} para confirmar o uso'})
-    # O número é o mesmo do título da aba: cada aula para confirmar conta uma (a lista junta numa linha só)
-    return JsonResponse({'total': len(itens) - (1 if quantas else 0) + quantas, 'itens': itens})
+                      'texto': f'{quantas} aula{"s" if quantas > 1 else ""} para confirmar o uso'})
+    # Cada assunto conta um: as aulas para confirmar são uma linha só (o card do Início mostra quantas)
+    return JsonResponse({'total': len(itens), 'itens': itens})

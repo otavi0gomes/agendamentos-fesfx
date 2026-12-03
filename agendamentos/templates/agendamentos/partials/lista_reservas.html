@@ -3,7 +3,7 @@
 {% for dia in dias %}
 <section class="dia-reservas" data-dia="{{ dia.grouper|date:'Y-m-d' }}">
    <h3 class="dia-titulo">
-      {% if dia.grouper == hoje %}<span class="dia-destaque">Hoje</span> · {% elif dia.grouper == amanha %}<span class="dia-destaque">Amanhã</span> · {% endif %}{{ dia.grouper|date:"l, d/m"|capfirst }}
+      {% if dia.grouper == hoje %}<span class="dia-destaque">Hoje</span><span class="dia-separador"> · </span>{% elif dia.grouper == amanha %}<span class="dia-destaque">Amanhã</span><span class="dia-separador"> · </span>{% endif %}{{ dia.grouper|date:"l, d/m"|capfirst }}
       <span class="texto-suave dia-total">{{ dia.list.0.total_no_dia }} reserva{{ dia.list.0.total_no_dia|pluralize }}</span>
    </h3>
    {% if visao == 'lista' %}

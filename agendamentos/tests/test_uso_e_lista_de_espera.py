@@ -58,7 +58,9 @@ class UsoTests(BaseTestCase):
         self.assertEqual([a.pk for a in pendentes.context['agendamentos']], [self.passada.pk])
         self.assertContains(pendentes, 'Fazer check-in')
         relatorio = self.client.get(reverse('relatorios'))
-        self.assertEqual(relatorio.context['uso'], {'usadas': 1, 'nao_usadas': 0, 'sem_resposta': 1, 'taxa': 100})
+        self.assertEqual(relatorio.context['uso'], {'usadas': 1, 'nao_usadas': 0, 'sem_resposta': 1, 'taxa': 100, 'taxa_em_10': 10})
+        self.assertContains(relatorio, 'Aulas que aconteceram')
+        self.assertContains(relatorio, 'de cada 10 respondidas, 10 tiveram check-in')
 
 
 class ListaDeEsperaTests(BaseTestCase):
@@ -99,7 +101,7 @@ class ListaDeEsperaTests(BaseTestCase):
         self.excluir()
         self.entrar(self.outro_professor)
         agenda = self.client.get(reverse('disponibilidade'), {'data': self.daqui_5.isoformat(), 'visao': 'grade'})
-        self.assertContains(agenda, 'Guardado para a fila')
+        self.assertContains(agenda, 'Reservado para a fila de espera')
         api = self.client.get(reverse('api_horarios_ocupados'), {'data': self.daqui_5.isoformat(), 'ambiente': self.lab.pk})
         self.assertIn(self.manha_2.pk, api.json()['ocupados'])
         self.entrar(self.professor)

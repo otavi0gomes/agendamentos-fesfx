@@ -13,9 +13,9 @@
       {% with p=card.proximo_livre %}
       {% if p and pode_agendar %}
       <a class="botao botao-pequeno card-hoje-proximo so-computador" href="{% url 'home' %}?novo=1&amp;data={{ card.data|date:'Y-m-d' }}&amp;horario={{ p.horario.pk }}&amp;ambiente={{ p.ambiente.pk }}"
-         title="Reservar {{ p.horario }} · {{ p.ambiente.nome }}">Próximo livre: <strong>{{ p.horario.inicio|time:"H:i" }}</strong> · {{ p.ambiente.nome }}{% if p.em_andamento %} <small>(já começou)</small>{% endif %}</a>
+         title="Reservar {{ p.horario }} · {{ p.ambiente.nome }}">{% if p.em_andamento %}Livre agora até <strong>{{ p.horario.fim|time:"H:i" }}</strong>{% else %}Próximo livre: <strong>{{ p.horario.inicio|time:"H:i" }}</strong>{% endif %} · {{ p.ambiente.nome }}</a>
       {% elif p %}
-      <span class="card-hoje-proximo-texto so-computador">Próximo livre: <strong>{{ p.horario.inicio|time:"H:i" }}</strong> no {{ p.ambiente.nome }}</span>
+      <span class="card-hoje-proximo-texto so-computador">{% if p.em_andamento %}Livre agora até <strong>{{ p.horario.fim|time:"H:i" }}</strong>{% else %}Próximo livre: <strong>{{ p.horario.inicio|time:"H:i" }}</strong>{% endif %} no {{ p.ambiente.nome }}</span>
       {% elif not card.fechado %}
       <span class="texto-suave">Sem horários livres hoje</span>
       {% endif %}
