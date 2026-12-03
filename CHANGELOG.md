@@ -17,6 +17,15 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.89.8-alfa] - 2026-12-03
+
+### Alterado
+- **Painel de controle:** o rodapé mostra só "Atualizado às HH:MM:SS" (saiu "atualiza sozinho a cada 20 segundos"). O painel continua se atualizando sozinho.
+- **Turmas e segmentos: botões mais bem encaixados.** As abas (Turmas · Segmentos) ficam à esquerda e os botões ("Copiar para 2027", "Cadastrar várias", "+ Nova turma"; "+ Novo segmento") à direita, na mesma linha. Os filtros cabem numa linha, com o "Filtrar" ao lado. Em cada turma, "Editar" vem antes de "Desativar" e os botões ficam colados à direita. No celular: "+ Nova turma" na linha inteira e os outros dois lado a lado; busca na linha inteira, "Mostrar" ao lado do "Filtrar"; cada turma num cartão curto (nome, segmento e situação numa linha; "Futuras: 1 · No total: 9" na outra).
+- **Configurações:** as 7 abas cabem inteiras no computador ("Alterações" e "Backup", com o nome completo na dica); em Regras, o "Salvar configurações" fica preso embaixo da tela.
+- **Usuários e grupos:** as abas e o botão ("+ Novo usuário", "+ Novo grupo") na mesma linha; o nome ganha espaço e não quebra; o último acesso fica curto ("02/12 08:19", a data completa na dica; a ordenação continua certa). No celular, cada pessoa num cartão curto.
+- **Salas de aula:** o nome da sala abre "Renomear"; ficam só "QR da sala" e "Desativar" em cada linha.
+
 ## [0.89.7-alfa] - 2026-12-03
 
 Revisão de UX (análise das telas do professor e da coordenação, no computador e no celular).

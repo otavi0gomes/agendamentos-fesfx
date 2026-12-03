@@ -479,14 +479,20 @@ class PontaAPontaTests(StaticLiveServerTestCase):
 
     def test_abas_das_configuracoes_em_tela_estreita_mostram_a_vizinha(self):
         admin = User.objects.create_superuser('adm4@example.com', 'adm4@example.com', None, first_name='Adm')
+        # Com 760 px, as 7 abas (nomes curtos: "Alterações", "Backup") cabem inteiras, sem rolar
         pagina = self.abrir(admin, tela={'width': 760, 'height': 800})
         self.ir(pagina, '/configuracoes/backup/')
         barra = pagina.locator('.seletor-abas')
-        # A aba atual fica no meio: "Segurança", ao lado, aparece pelo menos em parte
+        caixa_barra = barra.bounding_box()
+        seguranca = barra.get_by_role('link', name='Segurança').bounding_box()
+        self.assertLessEqual(seguranca['x'] + seguranca['width'], caixa_barra['x'] + caixa_barra['width'] + 1)
+        expect(barra).not_to_have_class(re.compile('tem-mais'))
+        # No celular, a barra rola de lado: a aba atual fica à vista, a vizinha aparece em parte e a borda esmaece
+        pagina.set_viewport_size(CELULAR)
+        self.ir(pagina, '/configuracoes/backup/')
         caixa_barra = barra.bounding_box()
         seguranca = barra.get_by_role('link', name='Segurança').bounding_box()
         self.assertLess(seguranca['x'], caixa_barra['x'] + caixa_barra['width'] - 20)
-        # E a borda do lado que ainda tem abas esmaece
         expect(barra).to_have_class(re.compile('tem-mais'))
         self.assertEqual(self.erros, [])
 

@@ -162,4 +162,4 @@ class DiasSemAulaEmConfiguracoesTests(BaseTestCase):
         self.assertEqual(self.client.get(reverse('manutencao')).status_code, 403)
         self.client.force_login(self.admin)
         resposta = self.client.get(reverse('manutencao'))
-        self.assertContains(resposta, 'aria-current="page">Backup e administração')
+        self.assertContains(resposta, 'aria-current="page" title="Backup e administração">Backup</a>')

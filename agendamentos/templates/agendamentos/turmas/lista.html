@@ -7,9 +7,12 @@
    <div>
       <h1>Turmas e segmentos</h1>
       <p>As turmas que aparecem na nova reserva. Cada turma pertence a um segmento, que vai junto para a reserva.</p>
-      {% include 'agendamentos/turmas/_abas.html' with aba='turmas' %}
    </div>
-   <div class="acoes">
+</div>
+{# As abas à esquerda e os botões à direita, na mesma linha (no celular: "+ Nova turma" em cima, os outros dois lado a lado) #}
+<div class="barra-abas-acoes">
+   {% include 'agendamentos/turmas/_abas.html' with aba='turmas' %}
+   <div class="acoes-abas">
       <form method="post" action="{% url 'copiar_turmas' %}">
          {% csrf_token %}
          <input type="hidden" name="ano" value="{{ ano }}">
@@ -55,7 +58,7 @@
 <section class="cartao mt" data-parte-filtro="resultados">
    {% if pagina.object_list %}
    <div class="tabela-rolagem">
-      <table class="tabela">
+      <table class="tabela tabela-turmas">
          <thead>
             <tr>
                <th scope="col">Turma</th>
@@ -72,18 +75,18 @@
             <tr class="linha-grupo"><th colspan="6" scope="colgroup">{{ t.segmento.nome }} · {{ t.ano }}</th></tr>
             {% endifchanged %}
             <tr id="turma-{{ t.pk }}"{% if t.pk == destaque %} class="linha-destaque"{% endif %}>
-               <td><a href="{% url 'editar_turma' t.pk %}">{{ t.nome }}</a></td>
-               <td><span class="etiqueta etiqueta-cor-{{ t.segmento.cor }}">{{ t.segmento.nome }}</span></td>
-               <td><span class="situacao situacao-{{ t.ativo|yesno:'ativo,desativado' }}">{{ t.ativo|yesno:'Ativa,Inativa' }}</span></td>
-               <td>{{ t.reservas_futuras }}</td>
-               <td>{{ t.total_reservas }}</td>
+               <td class="tt-nome"><a href="{% url 'editar_turma' t.pk %}">{{ t.nome }}</a></td>
+               <td class="tt-seg"><span class="etiqueta etiqueta-cor-{{ t.segmento.cor }}">{{ t.segmento.nome }}</span></td>
+               <td class="tt-sit"><span class="situacao situacao-{{ t.ativo|yesno:'ativo,desativado' }}">{{ t.ativo|yesno:'Ativa,Inativa' }}</span></td>
+               <td class="tt-fut">{{ t.reservas_futuras }}</td>
+               <td class="tt-tot">{{ t.total_reservas }}</td>
                <td class="celula-acoes">
+                  <a class="botao botao-pequeno" href="{% url 'editar_turma' t.pk %}">Editar</a>
                   <form method="post" action="{% url 'alternar_turma' t.pk %}">
                      {% csrf_token %}
                      <input type="hidden" name="voltar" value="{{ request.get_full_path }}">
                      <button type="submit" class="botao botao-pequeno">{{ t.ativo|yesno:'Desativar,Ativar' }}</button>
                   </form>
-                  <a class="botao botao-pequeno" href="{% url 'editar_turma' t.pk %}">Editar</a>
                </td>
             </tr>
             {% endfor %}

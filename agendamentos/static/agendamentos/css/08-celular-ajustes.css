@@ -185,3 +185,88 @@
 .opcao-chamado { position: relative; }
 .opcao-chamado input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
 .opcao-chamado:has(input:focus-visible) { outline: 2px solid var(--foco); outline-offset: 2px; }
+
+/* Turmas e segmentos: as abas à esquerda e os botões à direita, na mesma linha */
+.barra-abas-acoes { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin: 0 0 1rem; }
+.barra-abas-acoes > .seletor { margin-top: 0; }
+.acoes-abas { display: flex; flex-wrap: wrap; gap: .5rem; }
+.acoes-abas form { display: contents; }
+/* Filtros numa linha só: busca, ano, segmento, mostrar e o botão, alinhados embaixo */
+.filtros-turmas { grid-template-columns: minmax(12rem, 2fr) repeat(3, minmax(8rem, 1fr)) auto; align-items: end; }
+/* Na linha da turma, os botões ficam colados à direita (a coluna encolhe até o tamanho deles) */
+.tabela td.celula-acoes { width: 1%; }
+@media (max-width: 640px) {
+   .barra-abas-acoes { flex-direction: column; align-items: stretch; }
+   .barra-abas-acoes > .seletor { align-self: flex-start; }
+   /* Celular: o botão principal na linha inteira, em cima; os outros dois lado a lado */
+   .acoes-abas { display: grid; grid-template-columns: 1fr 1fr; }
+   .acoes-abas .botao { width: 100%; justify-content: center; }
+   .acoes-abas .botao-primario { grid-column: 1 / -1; order: -1; }
+   /* Busca na linha inteira; ano e segmento lado a lado; "Mostrar" e o botão Filtrar lado a lado */
+   .filtros-turmas { grid-template-columns: 1fr 1fr; }
+   .filtros-turmas > .campo:first-child { grid-column: 1 / -1; }
+   .filtros-turmas > .acoes { grid-column: auto; align-self: end; }
+   .tabela td.celula-acoes { width: auto; }
+}
+
+/* Turmas no celular: cada turma num cartão curto — nome, segmento e situação numa linha; as reservas
+   ("Futuras: 1 · No total: 9") na outra; Editar e Desativar embaixo (antes eram cinco linhas com rótulo) */
+@media (max-width: 640px) {
+   .tabela-turmas.tabela-empilhada tbody tr:not(.linha-grupo) {
+      display: grid; grid-template-columns: auto auto 1fr; align-items: center; column-gap: .6rem; row-gap: .25rem;
+      grid-template-areas: "nome seg sit" "fut tot tot" "acoes acoes acoes";
+   }
+   .tabela-turmas.tabela-empilhada td.tt-nome, .tabela-turmas.tabela-empilhada td.tt-seg,
+   .tabela-turmas.tabela-empilhada td.tt-sit, .tabela-turmas.tabela-empilhada td.tt-fut,
+   .tabela-turmas.tabela-empilhada td.tt-tot { padding-left: .25rem; }
+   .tabela-turmas.tabela-empilhada td.tt-nome::before, .tabela-turmas.tabela-empilhada td.tt-seg::before,
+   .tabela-turmas.tabela-empilhada td.tt-sit::before { content: none; }
+   .tabela-turmas .tt-nome { grid-area: nome; font-size: 1.05rem; font-weight: 600; }
+   .tabela-turmas .tt-seg { grid-area: seg; }
+   .tabela-turmas .tt-sit { grid-area: sit; }
+   .tabela-turmas .tt-fut { grid-area: fut; font-size: .88rem; color: var(--texto-suave); }
+   .tabela-turmas .tt-tot { grid-area: tot; font-size: .88rem; color: var(--texto-suave); }
+   .tabela-turmas.tabela-empilhada td.tt-fut::before, .tabela-turmas.tabela-empilhada td.tt-tot::before {
+      float: none; width: auto; margin: 0; padding: 0; font-size: inherit; font-weight: 400;
+      text-transform: none; letter-spacing: 0; color: inherit;
+   }
+   .tabela-turmas.tabela-empilhada td.tt-fut::before { content: "Futuras: "; }
+   .tabela-turmas.tabela-empilhada td.tt-tot::before { content: "· No total: "; }
+   .tabela-turmas td.celula-acoes { grid-area: acoes; }
+}
+
+/* Configurações → Regras: "Salvar configurações" preso embaixo da tela (a página é longa) */
+.barra-salvar-config {
+   position: sticky; bottom: 0; z-index: 20; justify-content: flex-end; margin-top: 1rem;
+   padding: .75rem 1rem; background: var(--superficie); border-top: 1px solid var(--borda);
+   box-shadow: 0 -6px 16px rgba(16, 38, 70, .06); border-radius: 0 0 var(--raio) var(--raio);
+}
+@media (max-width: 640px) {
+   /* Acima da barra de baixo do celular */
+   body:has(.barra-inferior) .barra-salvar-config { bottom: calc(4.2rem + env(safe-area-inset-bottom)); }
+   .barra-salvar-config .botao { width: 100%; justify-content: center; }
+}
+
+/* Usuários: o nome ganha espaço (não quebra em duas linhas) e o último acesso fica numa linha só */
+.tabela-usuarios td.tu-nome { min-width: 15rem; }
+.tabela-usuarios td.tu-acesso { white-space: nowrap; }
+/* Usuários no celular: cartão curto — nome; papel, situação e reservas; e-mail e último acesso; botões */
+@media (max-width: 640px) {
+   .tabela-usuarios.tabela-empilhada tbody tr {
+      display: grid; grid-template-columns: auto auto 1fr; align-items: center; column-gap: .6rem; row-gap: .25rem;
+      grid-template-areas: "nome nome nome" "papel sit fut" "email email acesso" "acoes acoes acoes";
+   }
+   .tabela-usuarios.tabela-empilhada td[data-rotulo] { padding-left: .25rem; }
+   .tabela-usuarios.tabela-empilhada td[data-rotulo]::before { content: none; }
+   .tabela-usuarios td.tu-nome { grid-area: nome; min-width: 0; font-weight: 600; }
+   .tabela-usuarios td.tu-papel { grid-area: papel; }
+   .tabela-usuarios td.tu-sit { grid-area: sit; }
+   .tabela-usuarios td.tu-fut { grid-area: fut; font-size: .85rem; color: var(--texto-suave); }
+   .tabela-usuarios.tabela-empilhada td.tu-fut::before { content: "Futuras: "; float: none; width: auto; margin: 0; padding: 0; font: inherit; text-transform: none; letter-spacing: 0; color: inherit; }
+   .tabela-usuarios td.tu-email { grid-area: email; font-size: .85rem; min-width: 0; }
+   .tabela-usuarios td.tu-acesso { grid-area: acesso; font-size: .85rem; color: var(--texto-suave); text-align: right; }
+   .tabela-usuarios td.celula-acoes { grid-area: acoes; }
+}
+.link-forte { font-weight: 600; }
+/* Abas um pouco mais justas: as 7 das Configurações cabem inteiras na página estreita do computador */
+.seletor-abas .seletor-opcao { padding-left: .62rem; padding-right: .62rem; }

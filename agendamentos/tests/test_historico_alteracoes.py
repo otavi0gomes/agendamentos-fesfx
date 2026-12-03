@@ -97,7 +97,7 @@ class AlteracoesEmConfiguracoesTests(BaseTestCase):
         self.client.force_login(self.admin)
         self.assertNotIn(reverse('historico_alteracoes'), self.menu())
         resposta = self.client.get(reverse('historico_alteracoes'))
-        self.assertContains(resposta, 'aria-current="page">Alterações de reservas')
+        self.assertContains(resposta, 'aria-current="page" title="Alterações de reservas">Alterações</a>')
         self.assertContains(self.client.get(reverse('configuracoes')), f'href="{reverse("historico_alteracoes")}"')
 
     def test_coordenacao_continua_com_o_item_no_menu(self):

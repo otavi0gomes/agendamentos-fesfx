@@ -7,9 +7,13 @@
    <div>
       <h1>Turmas e segmentos</h1>
       <p>Segmentos são as etapas de ensino. O nome aparece numa etiqueta ao lado da turma, na reserva e nos relatórios.</p>
-      {% include 'agendamentos/turmas/_abas.html' with aba='segmentos' %}
    </div>
-   <a class="botao botao-primario" href="{% url 'novo_segmento' %}">+ Novo segmento</a>
+</div>
+<div class="barra-abas-acoes">
+   {% include 'agendamentos/turmas/_abas.html' with aba='segmentos' %}
+   <div class="acoes-abas">
+      <a class="botao botao-primario" href="{% url 'novo_segmento' %}">+ Novo segmento</a>
+   </div>
 </div>
 
 <section class="cartao">

@@ -7,9 +7,12 @@
    <div>
       <h1>Usuários e grupos</h1>
       <p>Crie contas, defina o papel de cada pessoa e libere quem está aguardando.</p>
-      {% include 'agendamentos/usuarios/_abas.html' with aba='usuarios' %}
    </div>
-   <div class="acoes">
+</div>
+{# As abas à esquerda e o botão à direita, na mesma linha (como em Turmas e segmentos) #}
+<div class="barra-abas-acoes">
+   {% include 'agendamentos/usuarios/_abas.html' with aba='usuarios' %}
+   <div class="acoes-abas">
       <a class="botao botao-primario" href="{% url 'novo_usuario' %}">+ Novo usuário</a>
    </div>
 </div>
@@ -49,7 +52,7 @@
 <section class="cartao mt" data-parte-filtro="resultados">
    {% if linhas %}
    <div class="tabela-rolagem tabela-longa">
-      <table class="tabela" data-ordenavel>
+      <table class="tabela tabela-usuarios" data-ordenavel>
          <thead>
             <tr>
                <th scope="col">Nome</th>
@@ -65,19 +68,20 @@
             {% for linha in linhas %}
             {% with u=linha.usuario %}
             <tr>
-               <td>
+               <td class="tu-nome">
                   <a href="{% url 'editar_usuario' u.pk %}">{% firstof u.get_full_name u.email %}</a>
                   {% if u.pk == user.pk %}<span class="etiqueta etiqueta-neutra">você</span>{% endif %}
                </td>
-               <td>{% if dominio_provisorio in u.email %}<span class="etiqueta etiqueta-aviso" title="Importado só com o nome: coloque o e-mail para a pessoa poder entrar">Falta o e-mail</span>{% else %}{{ u.email|default:"—" }}{% endif %}</td>
-               <td>
+               <td class="tu-email">{% if dominio_provisorio in u.email %}<span class="etiqueta etiqueta-aviso" title="Importado só com o nome: coloque o e-mail para a pessoa poder entrar">Falta o e-mail</span>{% else %}{{ u.email|default:"—" }}{% endif %}</td>
+               <td class="tu-papel">
                   <span class="etiqueta etiqueta-papel-{{ linha.papel }}">{{ linha.rotulo_papel }}</span>
                   {% for g in linha.outros_grupos %}<span class="etiqueta etiqueta-neutra">{{ g }}</span>{% endfor %}
                   {% if not u.is_superuser %}{% with n=u.perfil.turmas.all|length %}{% if n %}<span class="etiqueta etiqueta-neutra" title="{% for t in u.perfil.turmas.all %}{{ t.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}">{{ n }} turma{{ n|pluralize }}</span>{% endif %}{% endwith %}{% endif %}
                </td>
-               <td><span class="situacao situacao-{{ linha.situacao }}">{{ linha.rotulo_situacao }}</span></td>
-               <td>{{ u.reservas_futuras }}</td>
-               <td>{{ u.last_login|date:"d/m/Y H:i"|default:"nunca" }}</td>
+               <td class="tu-sit"><span class="situacao situacao-{{ linha.situacao }}">{{ linha.rotulo_situacao }}</span></td>
+               <td class="tu-fut">{{ u.reservas_futuras }}</td>
+               {# Data curta numa linha só ("02/12 08:19"); a completa vai na dica, e a ordenação usa data-ordem #}
+               <td class="tu-acesso" data-ordem="{% if u.last_login %}{{ u.last_login|date:'YmdHi' }}{% else %}0{% endif %}"{% if u.last_login %} title="{{ u.last_login|date:'d/m/Y H:i' }}"{% endif %}>{% if u.last_login %}{% if u.last_login|date:'Y' == ano_atual %}{{ u.last_login|date:"d/m H:i" }}{% else %}{{ u.last_login|date:"d/m/Y" }}{% endif %}{% else %}nunca{% endif %}</td>
                <td class="celula-acoes">
                   {% if linha.papel == 'pendente' %}
                   <form method="post" action="{% url 'liberar_usuario' u.pk %}">

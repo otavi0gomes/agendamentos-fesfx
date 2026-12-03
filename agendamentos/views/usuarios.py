@@ -109,6 +109,8 @@ def lista_usuarios(request):
             ('coordenacao', 'Coordenação'), ('administradores', 'Administradores'), ('desativados', 'Desativados'),
         ] + ([('sem_email', f'Falta o e-mail ({sem_email})')] if sem_email else []),
         'dominio_provisorio': '@' + DOMINIO_PROVISORIO,
+        # Último acesso deste ano sem o ano ("02/12 08:19"); de outro ano, só a data com o ano
+        'ano_atual': str(timezone.localdate().year),
     })
 
 

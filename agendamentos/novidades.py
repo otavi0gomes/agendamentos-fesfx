@@ -7,6 +7,16 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-12-03-telas-administracao',
+        'titulo': 'Telas de administração mais arrumadas',
+        'data': '03/12/2026',
+        'itens': [
+            ('administrador', 'Turmas e segmentos e Usuários e grupos: as abas e os botões ficam na mesma linha, e no celular cada turma ou pessoa vira um cartão curto.'),
+            ('administrador', 'Configurações: todas as abas aparecem inteiras, e o botão "Salvar configurações" fica preso embaixo da tela.'),
+            ('administrador', 'Salas de aula: tocar no nome da sala abre "Renomear".'),
+        ],
+    },
+    {
         'id': '2026-12-03-revisao-ux',
         'titulo': 'Telas mais claras',
         'data': '03/12/2026',
@@ -471,6 +481,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.89.8-alfa', '03/12/2026', 'Telas de administração arrumadas (Turmas, Usuários, Configurações e Salas) e o rodapé do Painel sem o aviso dos 20 segundos.'),
     ('0.89.7-alfa', '03/12/2026', 'Revisão de UX: próxima aula no topo do celular, pendências sem repetição, turmas em ordem, chamado mais claro.'),
     ('0.89.6-alfa', '03/12/2026', 'Fonte guardada no próprio sistema (sem Google Fonts) e arquivos guardados no navegador por um ano.'),
     ('0.89.5-alfa', '03/12/2026', 'Menu: o nome leva ao perfil e Relatórios fica abaixo dele; celular sem o ☰ e sem os três pontos; "Mostrar passados" só com o ícone.'),

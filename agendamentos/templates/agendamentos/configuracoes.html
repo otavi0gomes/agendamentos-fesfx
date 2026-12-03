@@ -83,7 +83,8 @@
       <h2>Cadastro</h2>
       {% include 'agendamentos/partials/campo.html' with campo=form.cadastro_dominios %}
    </div>
-   <div class="acoes mt">
+   {# Preso embaixo da tela: quem muda uma regra no topo salva sem rolar a página inteira #}
+   <div class="acoes barra-salvar-config">
       <button type="submit" class="botao botao-primario">Salvar configurações</button>
    </div>
 </form>

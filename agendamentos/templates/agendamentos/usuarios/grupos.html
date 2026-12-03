@@ -7,9 +7,13 @@
    <div>
       <h1>Usuários e grupos</h1>
       <p>Grupos reúnem contas, por exemplo por segmento ou setor, e podem dar permissões extras no painel de administração.</p>
-      {% include 'agendamentos/usuarios/_abas.html' with aba='grupos' %}
    </div>
-   <a class="botao botao-primario" href="{% url 'novo_grupo' %}">+ Novo grupo</a>
+</div>
+<div class="barra-abas-acoes">
+   {% include 'agendamentos/usuarios/_abas.html' with aba='grupos' %}
+   <div class="acoes-abas">
+      <a class="botao botao-primario" href="{% url 'novo_grupo' %}">+ Novo grupo</a>
+   </div>
 </div>
 
 <section class="cartao">

@@ -671,6 +671,11 @@
 
    // ----- Tabelas grandes: clicar no título da coluna ordena as linhas desta página -----
    function valorDaCelula(celula) {
+      // data-ordem: o valor para ordenar, quando o texto mostrado é abreviado (ex.: "02/12 08:19")
+      if (celula && celula.dataset.ordem !== undefined) {
+         var ordem = Number(celula.dataset.ordem);
+         return isNaN(ordem) ? celula.dataset.ordem : ordem;
+      }
       var texto = (celula ? celula.textContent : '').trim();
       var data = texto.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(?:às\s+)?(\d{2}):(\d{2}))?/);
       if (data) return Number(data[3] + data[2] + data[1] + (data[4] || '00') + (data[5] || '00'));

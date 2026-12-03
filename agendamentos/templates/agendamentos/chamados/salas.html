@@ -60,11 +60,11 @@
          <tbody>
             {% for sala in salas %}
             <tr>
-               <td><strong>{{ sala.nome }}</strong></td>
+               {# O nome abre "Renomear" (antes era um botão a mais em cada linha) #}
+               <td><a class="link-forte" href="{% url 'editar_sala' sala.pk %}" title="Renomear {{ sala.nome }}">{{ sala.nome }}</a></td>
                <td><span class="situacao situacao-{% if sala.ativa %}ativo{% else %}desativado{% endif %}">{% if sala.ativa %}Ativa{% else %}Desativada{% endif %}</span></td>
                <td>{% if sala.abertos %}<a href="{% url 'lista_chamados' %}?sala={{ sala.pk }}">{{ sala.abertos }}</a>{% else %}0{% endif %}</td>
                <td class="celula-acoes">
-                  <a class="botao botao-pequeno" href="{% url 'editar_sala' sala.pk %}">Renomear</a>
                   {% if sala.ativa %}<a class="botao botao-pequeno" href="{% url 'qr_sala' sala.pk %}" title="Placa com o QR para colar na sala">QR da sala</a>{% endif %}
                   <form method="post" action="{% url 'alternar_sala' sala.pk %}">
                      {% csrf_token %}

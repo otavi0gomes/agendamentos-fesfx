@@ -92,3 +92,63 @@ class CelularTest(BaseTestCase):
         js = (Path(settings.BASE_DIR) / 'agendamentos' / 'static' / 'agendamentos' / 'js' / 'agendamento_form.js').read_text(encoding='utf-8')
         self.assertIn("return !encerrado(item) || marcados.indexOf(String(item.id)) !== -1;", js)
         self.assertIn("botao.classList.add(passou ? 'chip-passou' : 'chip-ocupado');", js)
+
+
+class PainelSemTextoDeAtualizacaoTest(BaseTestCase):
+    def test_painel_nao_fala_dos_20_segundos(self):
+        self.entrar(self.admin)
+        resposta = self.client.get(reverse('painel_controle'))
+        self.assertContains(resposta, 'Atualizado às')
+        self.assertNotContains(resposta, 'atualiza sozinho a cada 20 segundos')
+
+
+class TurmasDisposicaoTest(BaseTestCase):
+    def test_abas_e_botoes_na_mesma_linha_e_editar_antes_de_desativar(self):
+        self.turma('Grupo 1')
+        self.entrar(self.admin)
+        html = self.client.get(reverse('lista_turmas')).content.decode()
+        barra = html.split('class="barra-abas-acoes"')[1].split('<section')[0]
+        self.assertIn('aria-label="Turmas e segmentos"', barra)  # as abas
+        self.assertIn('+ Nova turma', barra)
+        self.assertIn('Cadastrar várias', barra)
+        acoes = html.split('class="celula-acoes"')[1].split('</td>')[0]
+        self.assertLess(acoes.index('Editar'), acoes.index('Desativar'))
+        self.assertIn('class="tabela tabela-turmas"', html)
+        segmentos = self.client.get(reverse('lista_segmentos')).content.decode()
+        self.assertIn('+ Novo segmento', segmentos.split('class="barra-abas-acoes"')[1].split('<section')[0])
+        css = css_completo()
+        self.assertIn('.filtros-turmas { grid-template-columns: minmax(12rem, 2fr) repeat(3, minmax(8rem, 1fr)) auto; align-items: end; }', css)
+        self.assertIn('grid-template-areas: "nome seg sit" "fut tot tot" "acoes acoes acoes";', css)
+
+
+class AdministracaoDisposicaoTest(BaseTestCase):
+    def test_abas_das_configuracoes_com_nomes_curtos_e_salvar_preso(self):
+        self.entrar(self.admin)
+        html = self.client.get(reverse('configuracoes')).content.decode()
+        abas = html.split('aria-label="Configurações"')[1].split('</nav>')[0]
+        self.assertIn('title="Alterações de reservas">Alterações</a>', abas)
+        self.assertIn('title="Backup e administração">Backup</a>', abas)
+        self.assertIn('class="acoes barra-salvar-config"', html)
+        self.assertIn('.barra-salvar-config {\n   position: sticky; bottom: 0;', css_completo())
+
+    def test_usuarios_com_abas_e_botao_na_linha_e_data_curta(self):
+        from datetime import timedelta
+        User = type(self.professor)
+        User.objects.filter(pk=self.professor.pk).update(last_login=timezone.now() - timedelta(days=1))
+        self.entrar(self.admin)
+        html = self.client.get(reverse('lista_usuarios')).content.decode()
+        self.assertIn('+ Novo usuário', html.split('class="barra-abas-acoes"')[1].split('<section')[0])
+        self.assertIn('class="tabela tabela-usuarios" data-ordenavel', html)
+        ontem = timezone.localtime(timezone.now() - timedelta(days=1))
+        if ontem.year == timezone.localdate().year:
+            self.assertIn(f'>{ontem:%d/%m %H:%M}</td>', html)
+        self.assertRegex(html, r'data-ordem="\d{12}" title="\d{2}/\d{2}/\d{4} \d{2}:\d{2}"')
+        self.assertIn('+ Novo grupo', self.client.get(reverse('lista_grupos')).content.decode()
+                      .split('class="barra-abas-acoes"')[1].split('<section')[0])
+
+    def test_salas_o_nome_abre_renomear(self):
+        sala = SalaDeAula.objects.create(nome='Sala 3')
+        self.entrar(self.admin)
+        html = self.client.get(reverse('lista_salas')).content.decode()
+        self.assertIn(f'href="{reverse("editar_sala", args=[sala.pk])}" title="Renomear Sala 3">Sala 3</a>', html)
+        self.assertNotIn('>Renomear</a>', html)
