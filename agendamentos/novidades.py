@@ -7,6 +7,18 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-12-03-nome-no-menu',
+        'titulo': 'Meu perfil e Relatórios no menu com o seu nome',
+        'data': '03/12/2026',
+        'itens': [
+            ('todos', 'No menu com o seu nome (canto de cima), o item "Meu perfil" saiu: clique no seu nome, no topo da lista, para abrir o perfil.'),
+            ('todos', 'Relatórios saiu do menu do topo e fica nesse mesmo menu, logo abaixo do seu nome. No celular, continua também na barra de baixo.'),
+            ('todos', 'Na Agenda do celular, o botão de mostrar os horários que já passaram virou só o ícone do relógio, no canto de cima do dia.'),
+            ('todos', 'No celular, o menu de três pontos do Início e de Reservas saiu; exportar, repetir a semana e o calendário continuam no computador.'),
+            ('todos', 'No celular, o botão ☰ do topo saiu: use a barra de baixo (Início, Reservas, Agenda e Relatórios).'),
+        ],
+    },
+    {
         'id': '2026-12-03-avisos-fechado',
         'titulo': 'Avisos dos chamados com o sistema fechado',
         'data': '03/12/2026',
@@ -438,6 +450,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.89.5-alfa', '03/12/2026', 'Menu: o nome leva ao perfil e Relatórios fica abaixo dele; celular sem o ☰ e sem os três pontos; "Mostrar passados" só com o ícone.'),
     ('0.89.4-alfa', '02/12/2026', 'Professor escolhe as próprias turmas no primeiro acesso (uma vez só); telas mais confortáveis no celular; avisos de chamados com o sistema fechado.'),
     ('0.89.3-alfa', '02/12/2026', 'Botão "Painel" no canto do menu; Relatórios: a descrição virou um "?" ao lado do título.'),
     ('0.89.2-alfa', '02/12/2026', 'Meu perfil: sem o cartão "Leitura" (fica no botão de acessibilidade).'),

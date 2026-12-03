@@ -68,6 +68,18 @@
    /* Vários horários de uma vez é coisa do computador; no celular, um toque reserva um horário */
    .barra-grade [data-modo-selecao], .barra-grade [data-dica-selecao] { display: none; }
    .barra-grade:not(:has(.botao-passados)) { display: none; }
+   /* "Mostrar passados" só com o ícone do relógio, no canto de cima, ao lado da lotação do dia.
+      O texto continua para o leitor de tela (escondido só na tela); ligado, o botão fica azul. */
+   .topo-grade:has(.botao-passados) { flex-wrap: nowrap; align-items: flex-start; }
+   .topo-grade:has(.botao-passados) > .lotacao-dia { flex: 1; min-width: 0; }
+   .topo-grade > .barra-grade:has(.botao-passados) { margin-left: auto; flex: none; }
+   .botao-passados { width: 2.5rem; height: 2.5rem; padding: 0; justify-content: center; }
+   .botao-passados svg { width: 18px; height: 18px; }
+   .botao-passados [data-texto-passados] {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+   }
+   .botao-passados[aria-pressed="true"] { color: var(--cor-primaria); background: var(--cor-primaria-suave); border-color: var(--cor-primaria); }
    .disponibilidade-um thead { display: none; }
    .disponibilidade .hora-inicio { display: block; font-weight: 600; }
    .disponibilidade .hora-fim { display: block; font-size: .75rem; color: var(--texto-suave); }

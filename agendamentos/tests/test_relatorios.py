@@ -111,7 +111,10 @@ class HistoricoDentroDeRelatoriosTest(BaseTestCase):
             html = self.client.get(reverse(nome)).content.decode()
             menu = html.split('id="menu-principal"')[1].split('</nav>')[0]
             self.assertNotIn('>Histórico<', menu, nome)
-            self.assertIn(f'href="{reverse("relatorios")}" class="ativo"', menu, nome)
+            # Relatórios fica no menu do usuário (abaixo do nome), marcado nas duas abas
+            self.assertNotIn(reverse('relatorios'), menu, nome)
+            do_usuario = html.split('id="menu-usuario-lista"')[1]
+            self.assertIn(f'href="{reverse("relatorios")}" class="item-com-icone ativo"', do_usuario, nome)
             self.assertIn('aria-label="Relatórios"', html, nome)
             self.assertIn(f'aria-current="page">{aba}</a>', html, nome)
 

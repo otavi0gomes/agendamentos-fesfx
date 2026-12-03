@@ -107,6 +107,19 @@ class TopoTests(BaseTestCase):
         self.assertIn('Exportar PDF', menu)
         self.assertIn('Repetir a última reserva', menu)
 
+    def test_no_celular_o_menu_de_tres_pontos_some(self):
+        import re
+        from .base import css_completo
+        # A última regra do menu nas telas de celular é a que vale (os arquivos carregam em ordem)
+        celular = '\n'.join(re.findall(r'@media \(max-width: 640px\) \{(.*?)\n\}', css_completo(), re.S))
+        regras = re.findall(r'\.acoes-reservas \.menu-mais \{ display: (\w+); \}', celular)
+        self.assertEqual(regras[-1:], ['none'])
+        # O ☰ do topo também some no celular (a barra de baixo faz o papel dele)
+        self.assertIn('.topo .botao-menu, .topo .menu { display: none; }', celular)
+        # No computador, continua lá
+        self.client.force_login(self.professor)
+        self.assertContains(self.client.get(reverse('reservas')), 'data-menu-mais')
+
 
 class LoteTests(BaseTestCase):
     def setUp(self):

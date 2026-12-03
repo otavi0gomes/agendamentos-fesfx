@@ -17,7 +17,15 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
-## [0.89.4-alfa] - 2026-12-03
+## [0.89.5-alfa] - 2026-12-03
+
+### Alterado
+- **Menu do usuário: o nome leva ao perfil.** O item "Meu perfil" saiu da lista; o cabeçalho com a inicial, o nome e o papel virou o link para **Meu perfil**. Ao passar o mouse (ou com o foco do teclado), ganha fundo e o nome fica azul e sublinhado; em Meu perfil, fica marcado em azul (`aria-current="page"`). Para leitor de tela, o link se chama "Meu perfil: <nome>".
+- **Relatórios no menu do usuário:** saiu do menu principal do topo e virou o primeiro item abaixo do nome, com ícone de gráfico, marcado em Relatórios e no Histórico. No celular, continua também na barra de baixo.
+- **Agenda no celular: "Mostrar passados" só com o ícone do relógio**, no canto de cima do cartão, ao lado de "7/12 ocupados" (não ocupa mais uma linha). Ligado, o botão fica azul. O texto continua para o leitor de tela e na dica do botão. No computador, nada muda.
+- **Início e Reservas no celular: sem o menu de três pontos** ("Mais ações": exportar PDF e planilha, repetir a última reserva ou a semana, calendário .ics). No computador, continua no mesmo lugar.
+- **Celular sem o botão ☰ no topo:** a barra de baixo já leva a Início, Reservas, Agenda e Relatórios, e o atalho "Painel" fica no topo. No tablet (641 a 1100 px), onde não há barra de baixo, o ☰ continua.
+
 
 ### Adicionado
 - **Turmas no primeiro acesso** (`turmas_obrigatorias.py`; regra em `docs/REGRAS.md`, "Contas e acesso", item 14): o professor (grupo Professores, sem ser coordenação nem administrador) que ainda não tem nenhuma turma ligada à conta vai, ao entrar, para a tela **"Em quais turmas você dá aula?"** (`/primeiro-acesso/turmas/`) e só segue depois de marcar pelo menos uma. As turmas aparecem por segmento, com "todas". A marca fica na sessão no login (como o "Confirme o uso"); enquanto não escolhe, só dá para sair, as outras páginas voltam para a escolha e os envios por script recebem 409. Não aparece no "Ver como", para quem já tem turmas, nem se não houver turma ativa. Liga e desliga com `TURMAS_NO_PRIMEIRO_ACESSO` no `.env` (ligado por padrão; desligado nos testes).

@@ -1,3 +1,4 @@
+import re
 from datetime import timedelta
 
 from django.urls import reverse
@@ -42,6 +43,35 @@ class MenuUsuarioTest(BaseTestCase):
         self.assertContains(aba, reverse('admin:index'))
         # ... e não ficam mais no fim da aba Regras
         self.assertNotContains(self.client.get(reverse('configuracoes')), f'href="{reverse("baixar_backup")}"')
+
+    def test_nome_no_menu_leva_ao_perfil_sem_item_meu_perfil(self):
+        _, do_usuario = self.partes(self.professor)
+        # O cabeçalho com a inicial e o nome é o link para Meu perfil
+        cabecalho = re.search(r'<a href="([^"]+)" class="menu-usuario-cabecalho[^"]*"[^>]*>(.*?)</a>', do_usuario, re.S)
+        self.assertIsNotNone(cabecalho)
+        self.assertEqual(cabecalho.group(1), reverse('perfil'))
+        self.assertIn('Ana', cabecalho.group(2))
+        self.assertIn('Meu perfil: ', cabecalho.group(2))  # nome do link para leitor de tela
+        # Não há mais o item "Meu perfil" separado
+        self.assertEqual(do_usuario.count(f'href="{reverse("perfil")}"'), 1)
+        self.assertNotIn('>Meu perfil</a>', do_usuario)
+        # Em Meu perfil, o nome fica marcado
+        html = self.client.get(reverse('perfil')).content.decode()
+        self.assertRegex(html, r'class="menu-usuario-cabecalho ativo"[^>]*aria-current="page"')
+
+    def test_relatorios_fica_abaixo_do_nome_no_menu_do_usuario(self):
+        for usuario in (self.professor, self.coordenador, self.admin):
+            principal, do_usuario = self.partes(usuario)
+            self.assertNotIn(reverse('relatorios'), principal)
+            # Primeiro item depois do nome (que leva ao perfil)
+            depois_do_nome = do_usuario.split('</a>', 1)[1]
+            primeiro = re.search(r'<a href="([^"]+)"', depois_do_nome).group(1)
+            self.assertEqual(primeiro, reverse('relatorios'), usuario)
+        # Em Relatórios e no Histórico, o item fica marcado
+        for nome in ('relatorios', 'historico'):
+            html = self.client.get(reverse(nome)).content.decode()
+            menu = html.split('id="menu-usuario-lista"')[1]
+            self.assertRegex(menu, r'class="item-com-icone ativo" aria-current="page"><svg[^>]*>.*?</svg>Relatórios</a>')
 
     def test_engrenagem_no_menu_e_modo_escuro_no_botao_de_acessibilidade(self):
         self.entrar(self.admin)

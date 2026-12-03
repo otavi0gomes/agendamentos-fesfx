@@ -491,6 +491,17 @@ kbd {
    width: 2.25rem; height: 2.25rem; border-radius: 50%; display: grid; place-items: center;
    background: var(--cor-primaria-suave); color: var(--cor-primaria); font-weight: 700; font-size: 1rem;
 }
+/* O nome (com a inicial) é o link para Meu perfil: ao passar o mouse, fundo e nome sublinhado */
+.menu-usuario-lista > a.menu-usuario-cabecalho {
+   display: grid; padding: .5rem .65rem .6rem; margin-bottom: .3rem;
+   border-radius: var(--raio-pequeno) var(--raio-pequeno) 0 0; color: var(--texto);
+}
+.menu-usuario-lista > a.menu-usuario-cabecalho:hover,
+.menu-usuario-lista > a.menu-usuario-cabecalho:focus-visible { background: var(--superficie-2); }
+.menu-usuario-lista > a.menu-usuario-cabecalho:hover strong,
+.menu-usuario-lista > a.menu-usuario-cabecalho:focus-visible strong { color: var(--cor-primaria); text-decoration: underline; text-underline-offset: 2px; }
+.menu-usuario-lista > a.menu-usuario-cabecalho.ativo { background: var(--cor-primaria-suave); }
+.menu-usuario-lista > a.menu-usuario-cabecalho.ativo strong { color: var(--cor-primaria); }
 .menu-usuario-lista .item-com-icone { display: flex; align-items: center; gap: .6rem; }
 .menu-usuario-lista .item-com-icone svg { flex: none; color: var(--texto-suave); }
 .menu-usuario-lista .item-com-icone:hover svg, .menu-usuario-lista .item-com-icone.ativo svg { color: currentColor; }

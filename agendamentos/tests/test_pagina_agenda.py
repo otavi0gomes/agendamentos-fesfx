@@ -38,6 +38,21 @@ class PaginaAgendaTests(BaseTestCase):
         self.assertIn('linha-turno turno-encerrado', html)  # a manhã inteira já passou
         self.assertIn('data-mostrar-passados', html)
 
+    def test_no_celular_mostrar_passados_fica_so_com_o_icone(self):
+        import re
+        from .base import css_completo
+        html = self.abrir(self.professor, self.as_14h())
+        botao = re.search(r'<button[^>]*data-mostrar-passados[^>]*>(.*?)</button>', html, re.S).group(1)
+        # O ícone e o texto (que o leitor de tela continua lendo) estão no botão
+        self.assertIn('<svg', botao)
+        self.assertRegex(botao, r'<span data-texto-passados>Mostrar passados \(\d+\)</span>')
+        # No celular, o texto some só da tela, e o botão vai para o canto, ao lado da lotação do dia
+        celular = re.findall(r'@media \(max-width: 640px\) \{(.*?)\n\}', css_completo(), re.S)
+        regras = '\n'.join(celular)
+        self.assertRegex(regras, r'\.botao-passados \[data-texto-passados\] \{[^}]*clip: rect\(0, 0, 0, 0\)')
+        self.assertIn('.topo-grade > .barra-grade:has(.botao-passados) { margin-left: auto;', regras)
+        self.assertIn('.botao-passados[aria-pressed="true"]', regras)
+
     def test_cedo_ou_em_outro_dia_nada_e_recolhido(self):
         self.assertNotIn('data-mostrar-passados', self.abrir(self.professor))  # 06:30: nada passou
         ontem = (timezone.localdate() - timedelta(days=1)).isoformat()
