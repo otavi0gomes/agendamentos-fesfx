@@ -29,7 +29,7 @@ class AcessoTelaUsuariosTest(BaseTestCase):
         self.entrar(self.professor)
         resposta = self.client.get(reverse('lista_usuarios'))
         self.assertContains(resposta, 'Só o administrador pode gerenciar usuários', status_code=403)
-        self.assertContains(resposta, 'app.css', status_code=403)
+        self.assertContains(resposta, 'css/01-base.css', status_code=403)
 
 
 class GestaoUsuariosTest(BaseTestCase):

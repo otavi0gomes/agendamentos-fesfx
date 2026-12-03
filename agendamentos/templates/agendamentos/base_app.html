@@ -23,6 +23,7 @@
       </nav>
 
       <div class="usuario">
+         {% if pode_ver_chamados %}{% with total=chamados_em_aberto %}<a href="{% url 'painel_controle' %}" class="painel-atalho" title="Painel de controle: chamados das salas" aria-label="Painel de controle, {{ total }} chamado{{ total|pluralize }} em aberto">Painel <span class="menu-contador" data-contador-chamados{% if not total %} hidden{% endif %}>{{ total }}</span></a>{% endwith %}{% endif %}
          <span class="relogio" id="relogio" aria-label="Hora atual"></span>
          {% if pode_agendar %}
          {# Sininho: o que espera a pessoa (troca, horário guardado, uso). Os itens vêm depois que a página abre. #}

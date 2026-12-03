@@ -163,6 +163,9 @@ def fazer_logout(request):
 @login_required
 def perfil_usuario(request):
     acao = request.POST.get('acao')
+    # Professor (sem ser coordenação nem administrador) vê as próprias turmas em "Minhas turmas" (só leitura)
+    eh_professor = (not request.user.is_staff and not request.user.is_superuser
+                    and request.user.groups.filter(name=settings.GRUPO_PROFESSORES).exists())
     form = PerfilForm(request.POST if acao == 'dados' else None, instance=request.user)
     form_senha = PasswordChangeForm(request.user, request.POST if acao == 'senha' else None)
 
@@ -201,8 +204,13 @@ def perfil_usuario(request):
     perfil = PerfilUsuario.de(request.user)
     link_calendario = (request.build_absolute_uri(reverse('calendario_assinatura', args=[perfil.token_calendario]))
                        if perfil.token_calendario else '')
+    minhas_turmas = None
+    if eh_professor:
+        minhas_turmas = list(perfil.turmas.filter(ativo=True).select_related('segmento')
+                             .order_by('ano', 'segmento__ordem', 'segmento__nome', 'nome'))
     return render(request, 'agendamentos/perfil.html', {
         'form': form, 'form_senha': form_senha, 'perfil': perfil, 'link_calendario': link_calendario,
+        'eh_professor': eh_professor, 'minhas_turmas': minhas_turmas,
     })
 
 

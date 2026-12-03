@@ -52,11 +52,14 @@ LOGGING = {
     'disable_existing_loggers': False,
     'handlers': {
         'console': {'class': 'logging.StreamHandler'},
-        # ... e, com ADMINS no .env, também chegam por e-mail (sem as senhas e os dados da sessão)
-        'email_admins': {'class': 'django.utils.log.AdminEmailHandler', 'level': 'ERROR'},
+        # ... e também chegam por e-mail (sem as senhas e os dados da sessão): para ADMINS do .env ou,
+        # sem ele, para os administradores do sistema; o mesmo erro, no máximo a cada 30 minutos
+        'email_admins': {'class': 'agendamentos.avisos_de_erro.AvisoDeErroHandler', 'level': 'ERROR'},
     },
     'loggers': {
         'django': {'handlers': ['console'], 'level': os.environ.get('LOG_NIVEL', 'WARNING')},
         'django.request': {'handlers': ['console', 'email_admins'], 'level': 'ERROR', 'propagate': False},
+        # Falhas fora das páginas: envio de avisos em segundo plano, tarefa diária, chamados
+        'agendamentos': {'handlers': ['console', 'email_admins'], 'level': 'ERROR', 'propagate': False},
     },
 }

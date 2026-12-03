@@ -2,6 +2,8 @@ from django.contrib.auth import views as auth_views
 from django.urls import path, reverse_lazy
 
 from . import views
+from .views import push as push_views
+from .views import turmas_professor
 from .views import avisos, chamados, configuracoes, dias, novidades, painel, publico, repetir, saude, turmas, usuarios, ver_como
 from .views import agenda as agenda_views
 from .views import historico as historico_views
@@ -84,6 +86,10 @@ urlpatterns = [
     path('s/<slug:codigo>/', chamados.abrir_chamado, name='abrir_chamado'),
     path('painel-de-controle/', chamados.painel_controle, name='painel_controle'),
     path('api/chamados-novos/', chamados.api_chamados_novos, name='api_chamados_novos'),
+    # Notificação push dos chamados (chega com o sistema fechado)
+    path('sw.js', push_views.service_worker, name='service_worker'),
+    path('api/push/inscrever/', push_views.inscrever, name='push_inscrever'),
+    path('api/push/cancelar/', push_views.cancelar, name='push_cancelar'),
     path('chamados/', chamados.lista_chamados, name='lista_chamados'),
     path('chamados/<int:pk>/', chamados.detalhe_chamado, name='detalhe_chamado'),
     path('chamados/<int:pk>/excluir/', chamados.excluir_chamado, name='excluir_chamado'),
@@ -105,6 +111,7 @@ urlpatterns = [
     path('login/codigo/cancelar/', views.cancelar_verificacao, name='cancelar_verificacao'),
     path('logout/', views.fazer_logout, name='logout'),
     path('perfil/', views.perfil_usuario, name='perfil'),
+    path('primeiro-acesso/turmas/', turmas_professor.escolher_turmas, name='escolher_turmas'),
 
     # Recuperação de senha por e-mail (views prontas do Django com templates próprios)
     path('senha/recuperar/', RecuperarSenhaView.as_view(

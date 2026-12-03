@@ -59,6 +59,7 @@ def avisar_novo(chamado):
     urgente = 'URGENTE · ' if chamado.impede_aula else ''
     enviar_depois(f'{urgente}Chamado nº {chamado.pk} · {chamado.sala.nome} · {chamado.get_tipo_display()}',
                   corpo, destinos)
+    avisar_novo_por_push(chamado)
 
 
 def avisar_conclusao(chamado):
@@ -75,3 +76,68 @@ def avisar_conclusao(chamado):
     if endereco:
         corpo += f'\nVer o chamado: {endereco}\n'
     enviar_depois(f'Chamado nº {chamado.pk} {titulo}', corpo, [dono.email])
+
+
+def quem_acompanha():
+    """Quem pode receber o push dos chamados: equipe de Tecnologia Educacional, coordenação e administrador
+    (o push só chega a quem ligou "Ativar som e notificação" num aparelho)"""
+    from django.db.models import Q
+    return User.objects.filter(Q(is_superuser=True) | Q(is_staff=True) | Q(groups__name=settings.GRUPO_TECNOLOGIA),
+                               is_active=True).distinct()
+
+
+def avisar_novo_por_push(chamado):
+    from . import push
+    urgente = ' · impede a aula' if chamado.impede_aula else ''
+    push.enviar(quem_acompanha(), 'Chamado novo', f'nº {chamado.pk} · {chamado.sala.nome} · '
+                f'{chamado.get_tipo_display()}{urgente}', reverse('detalhe_chamado', args=[chamado.pk]),
+                f'chamado-{chamado.pk}')
+
+
+def _prazo_vencido(chamado, agora):
+    if chamado.assumido_em is None and chamado.prazo_assumir and chamado.prazo_assumir < agora:
+        return chamado.prazo_assumir, 'assumir'
+    return chamado.prazo_resolver, 'resolver'
+
+
+def avisar_atrasos(agora=None):
+    """Chamados que passaram a estar atrasados: um e-mail para a equipe (com a lista) e push para quem
+    acompanha. Cada prazo vencido é avisado uma vez só (atraso_avisado_para), mesmo com vários processos.
+    Roda pelo comando verificar_chamados (tarefa de hora em hora) e, a cada 2 minutos no máximo,
+    quando alguém da equipe está com o sistema aberto. Devolve quantos chamados foram avisados."""
+    from django.db.models import Q
+
+    from ..models import Chamado
+    from . import push
+    from .sla import filtro_atrasados
+    agora = agora or timezone.now()
+    avisados = []
+    for chamado in Chamado.objects.filter(filtro_atrasados(agora)).select_related('sala'):
+        vencido, acao = _prazo_vencido(chamado, agora)
+        if vencido is None:
+            continue
+        # Marca antes de avisar; se outro processo marcou primeiro, este não avisa de novo
+        marcou = (Chamado.objects.filter(pk=chamado.pk)
+                  .filter(Q(atraso_avisado_para__isnull=True) | ~Q(atraso_avisado_para=vencido))
+                  .update(atraso_avisado_para=vencido))
+        if marcou:
+            avisados.append((chamado, acao))
+    if not avisados:
+        return 0
+    linhas = []
+    for chamado, acao in avisados:
+        endereco = link(reverse('detalhe_chamado', args=[chamado.pk]))
+        linhas.append(f'- {chamado.resumo_curto} (prazo para {acao} vencido)' + (f'\n  {endereco}' if endereco else ''))
+    urgente = any(chamado.impede_aula for chamado, _ in avisados)
+    assunto = (f'{"URGENTE · " if urgente else ""}'
+               + (f'Chamado nº {avisados[0][0].pk} atrasado' if len(avisados) == 1 else f'{len(avisados)} chamados atrasados'))
+    enviar_depois(assunto, 'Estes chamados das salas passaram do prazo:\n\n' + '\n'.join(linhas) + '\n',
+                  [p.email for p in equipe()])
+    if len(avisados) == 1:
+        chamado = avisados[0][0]
+        push.enviar(quem_acompanha(), 'Chamado atrasado', chamado.resumo_curto,
+                    reverse('detalhe_chamado', args=[chamado.pk]), f'atraso-{chamado.pk}')
+    else:
+        push.enviar(quem_acompanha(), f'{len(avisados)} chamados atrasados',
+                    '\n'.join(c.resumo_curto for c, _ in avisados[:3]), reverse('painel_controle'), 'atrasos')
+    return len(avisados)

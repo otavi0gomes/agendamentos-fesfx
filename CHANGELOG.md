@@ -17,6 +17,42 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.89.4-alfa] - 2026-12-03
+
+### Adicionado
+- **Turmas no primeiro acesso** (`turmas_obrigatorias.py`; regra em `docs/REGRAS.md`, "Contas e acesso", item 14): o professor (grupo Professores, sem ser coordenação nem administrador) que ainda não tem nenhuma turma ligada à conta vai, ao entrar, para a tela **"Em quais turmas você dá aula?"** (`/primeiro-acesso/turmas/`) e só segue depois de marcar pelo menos uma. As turmas aparecem por segmento, com "todas". A marca fica na sessão no login (como o "Confirme o uso"); enquanto não escolhe, só dá para sair, as outras páginas voltam para a escolha e os envios por script recebem 409. Não aparece no "Ver como", para quem já tem turmas, nem se não houver turma ativa. Liga e desliga com `TURMAS_NO_PRIMEIRO_ACESSO` no `.env` (ligado por padrão; desligado nos testes).
+- **A escolha é uma vez só**: depois do primeiro acesso, o professor só **vê** as turmas em **Meu perfil → Minhas turmas** ("Para mudar, peça ao administrador"); a tela do primeiro acesso recusa quem já tem turmas, e quem muda é o administrador, em Usuários → Editar → Turmas.
+- **Visual de celular na escolha das turmas**: cada turma é um botão grande de tocar (44 px), marcado em azul, vários por linha; a barra de baixo fica presa na tela, com quantas turmas estão marcadas ("Nenhuma turma marcada" em vermelho) e o botão de salvar (`turmas_professor.js`). No celular, a página ocupa a tela toda.
+- Testes: `test_turmas_primeiro_acesso.py` (16). Depois de salvar, a tela não volta para a página de entrar.
+
+### Alterado (celular)
+- **Atalho "Painel" no topo** para a equipe, a coordenação e o administrador quando o menu vira ☰ (antes o botão ficava escondido no menu), com o mesmo número de chamados em aberto, atualizado sozinho (`chamados_alerta.js` atualiza todos os `[data-contador-chamados]`).
+- **Relatórios e Painel de controle: filtros recolhidos** no celular ("Filtrar período, ambiente e turma", "Filtrar por situação, sala e tipo"), a não ser que algum filtro esteja ligado; os números aparecem logo. No computador continuam abertos. Em Relatórios, "Exportar planilha" e "Exportar PDF" viram "Planilha" e "PDF" no celular.
+- **Reservas e Histórico**: busca com o botão na mesma linha e filtros rápidos numa linha só, que desliza para o lado.
+- **Histórico em cartão compacto**: número, data e turno; horário; ambiente e turma; aula; professor; botões de uso na largura toda (antes, nove linhas "rótulo: valor" e o "Não utilizado" cortado).
+- **Painel de controle**: a lista atualizada a cada 20 s continua em cartões no celular (`window.empilharTabelas`).
+- **Início (coordenação e administrador)**: no celular, o aviso vira uma linha só: o selo "Agora", o título curto ("2 aulas agora") e o botão "Agenda" com o ícone de calendário (antes "Ver na Agenda", também no computador), sem a lista das aulas. O "Sua aula agora" do professor continua com a aula.
+- Títulos de cartão com explicação: a explicação vai para a linha de baixo.
+- **Início no celular sem os cartões "Próximos 7 dias", "Futuras" e "Próxima aula"** (classe `so-computador`). Para a coordenação e o administrador a faixa do resumo some inteira; o professor fica só com o "Este mês".
+
+### Corrigido
+- A dica do "?" de Relatórios, mesmo fechada, empurrava a página 4 px para o lado no celular. Fechada, agora não ocupa espaço; aberta, cabe na tela.
+- Testes de ponta a ponta no celular: Histórico em cartão sem rolagem lateral, filtros recolhidos e atalho do Painel.
+
+### Adicionado (operação)
+- **Aviso de chamado atrasado por e-mail** para a equipe (ou os administradores), um e-mail com a lista, **uma vez por prazo vencido** (campo `atraso_avisado_para`; vencendo de novo depois de pausa ou reabertura, avisa de novo). Roda pelo comando `verificar_chamados` (tarefa **de hora em hora** no PythonAnywhere) e, com alguém da equipe com o sistema aberto, a cada 2 minutos pela consulta dos chamados.
+- **Notificação push** (`pywebpush`; chega com o sistema fechado): o botão "Ativar som e notificação" também inscreve o aparelho (`InscricaoPush`, service worker em `/sw.js`, `api/push/inscrever/` e `cancelar/`). Chamado novo e chamado atrasado viram notificação do celular ou do computador para a equipe, a coordenação e o administrador inscritos; só número, sala e tipo, nunca o texto do professor. Aparelho que sumiu (404/410) é apagado. Ligado com `WEBPUSH_CHAVE_PUBLICA` e `WEBPUSH_CHAVE_PRIVADA` no `.env` (`python manage.py gerar_chaves_push`); sem elas, nada muda. Com o push ativo, a notificação dentro da página não aparece (para não chegar em dobro); o bipe continua.
+- **Aviso de erro por e-mail sem configurar nada** (`avisos_de_erro.py`): sem `ADMINS` no `.env`, vai para os administradores do sistema; o mesmo erro (tipo e lugar no código) no máximo a cada 30 minutos; também as falhas fora das páginas (logger `agendamentos`: envio de avisos, tarefa diária, chamados).
+- **Teste do backup** (`python manage.py testar_backup [arquivo] [--email]`): abre uma cópia, roda a verificação de integridade do SQLite, confere tabelas e migrações e compara os registros das tabelas principais com o banco em uso (MySQL: confere se o .sql está completo). A tarefa diária roda aos domingos e avisa os administradores se houver problema.
+- **Atualizar o servidor em um comando** (`scripts/atualizar_servidor.py`, no console do PythonAnywhere): backup e teste do backup, código novo (.zip ou `--git TAG`), dependências (sem o mysqlclient), `migrate`, `createcachetable`, `collectstatic`, recarrega o site (toca o WSGI) e confere `/saude/`; para no primeiro erro e mostra como voltar. `--simular` só mostra os passos.
+- **Cópia de teste (homologação)**: com `AMBIENTE_AVISO=HOMOLOGAÇÃO` no `.env`, faixa listrada no topo de todas as páginas e o título da aba começa com [HOMOLOGAÇÃO]. Passo a passo em `docs/PUBLICAR_PYTHONANYWHERE.md`.
+- **Migração 0042** (`push_e_aviso_de_atraso`): tabela `InscricaoPush` e o campo `Chamado.atraso_avisado_para`. Só acrescenta.
+
+### Alterado (código)
+- **`app.css` separado em 8 arquivos** (`css/01-base.css` a `08-celular-ajustes.css`), cortados nos títulos de seção e carregados na mesma ordem (`partials/estilos.html`): juntando os arquivos volta exatamente o original. Conferido com o estilo calculado de cada elemento em 22 telas, no computador e no celular (14.706 medições): só mudaram larguras ligadas ao relógio do topo, que muda com a hora. Os testes leem os estilos por `css_completo()`; `EstilosTest` confere que a página carrega todos os arquivos, na ordem.
+- **Testes de navegador sem falhas aleatórias**: o banco dos testes fica num arquivo temporário (`TEST.NAME`), não só na memória; o servidor dos testes atende pedidos ao mesmo tempo, cada um com a sua conexão. Mesmo tempo de execução.
+- Testes: `test_operacao.py` (aviso de erro, teste do backup, atraso por e-mail, push, homologação e o script de atualização).
+
 ## [0.89.3-alfa] - 2026-12-02
 
 ### Alterado

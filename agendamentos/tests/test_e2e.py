@@ -109,6 +109,20 @@ class PontaAPontaTests(StaticLiveServerTestCase):
     def ir(self, pagina, caminho):
         pagina.goto(self.live_server_url + caminho)
 
+    def esperar_notificacao(self, pagina, segundos=15):
+        """Espera a notificação de mentira, conferindo pelo relógio de verdade.
+
+        Com o relógio da página parado (pagina.clock), o wait_for_function pode não conferir de novo
+        se a resposta do servidor chegar depois da primeira conferência.
+        """
+        import time as relogio
+        fim = relogio.monotonic() + segundos
+        while relogio.monotonic() < fim:
+            if pagina.evaluate('window.__notificacoes.length'):
+                return
+            relogio.sleep(0.1)
+        self.fail('A notificação não chegou')
+
     def escolher_turma(self, janela, nome):
         """A turma é um campo de busca: digita e escolhe a primeira com Enter"""
         busca = janela.get_by_role('combobox', name='Turma')
@@ -523,7 +537,7 @@ class PontaAPontaTests(StaticLiveServerTestCase):
         self.ir(pagina, '/painel-de-controle/')
         expect(pagina.locator('#menu-principal a.menu-destaque')).to_contain_text('Painel')
         expect(pagina.get_by_text('Nenhum chamado em aberto')).to_be_visible()
-        expect(pagina.locator('[data-contador-chamados]')).to_be_hidden()
+        expect(pagina.locator('#menu-principal [data-contador-chamados]')).to_be_hidden()
         # Notificação do computador de mentira, para conferir o que seria mostrado
         pagina.evaluate("""() => {
             window.__notificacoes = [];
@@ -540,7 +554,7 @@ class PontaAPontaTests(StaticLiveServerTestCase):
         expect(linha).to_be_visible()
         expect(linha).to_have_class(re.compile('linha-nova'))
         expect(pagina.get_by_text('Chegou 1 chamado novo.')).to_be_visible()
-        expect(pagina.locator('[data-contador-chamados]')).to_have_text('1')
+        expect(pagina.locator('#menu-principal [data-contador-chamados]')).to_have_text('1')
         self.assertEqual(pagina.evaluate('window.__notificacoes'), [['Chamado novo', f'nº {chamado.pk} · Sala 3 · Som']])
         # A escolha fica guardada neste navegador
         pagina.reload()
@@ -564,22 +578,22 @@ class PontaAPontaTests(StaticLiveServerTestCase):
             window.Notification.permission = 'granted';
         """)
         self.ir(pagina, '/perfil/')
-        expect(pagina.locator('[data-contador-chamados]')).to_be_hidden()
+        expect(pagina.locator('#menu-principal [data-contador-chamados]')).to_be_hidden()
         pagina.wait_for_function("localStorage.getItem('chamados-maior-visto') !== null")
         chamado = Chamado.objects.create(sala=sala, tipo='internet', descricao='Sem internet.', professor='Paula Teste')
         pagina.clock.run_for(21000)
-        expect(pagina.locator('[data-contador-chamados]')).to_have_text('1')
-        pagina.wait_for_function('window.__notificacoes.length > 0')
+        expect(pagina.locator('#menu-principal [data-contador-chamados]')).to_have_text('1')
+        self.esperar_notificacao(pagina)
         self.assertEqual(pagina.evaluate('window.__notificacoes'), [['Chamado novo', f'nº {chamado.pk} · Sala 4 · Internet']])
         # Trocar de página não avisa de novo o mesmo chamado
         self.ir(pagina, '/')
         pagina.clock.run_for(21000)
-        expect(pagina.locator('[data-contador-chamados]')).to_have_text('1')
+        expect(pagina.locator('#menu-principal [data-contador-chamados]')).to_have_text('1')
         self.assertEqual(pagina.evaluate('window.__notificacoes'), [])
         # Quando o prazo de assumir vence, chega o aviso de atraso (uma vez)
         Chamado.objects.filter(pk=chamado.pk).update(prazo_assumir=timezone.now() - timedelta(minutes=1))
         pagina.clock.run_for(21000)
-        pagina.wait_for_function('window.__notificacoes.length > 0')
+        self.esperar_notificacao(pagina)
         self.assertEqual(pagina.evaluate('window.__notificacoes'), [['Chamado atrasado', f'nº {chamado.pk} · Sala 4 · Internet']])
         pagina.clock.run_for(21000)
         self.assertEqual(len(pagina.evaluate('window.__notificacoes')), 1)
@@ -599,3 +613,35 @@ class PontaAPontaTests(StaticLiveServerTestCase):
         self.ir(pagina, '/relatorios/')
         expect(contador).to_be_visible()
         expect(contador).to_have_text('1')
+
+    # ----- Celular -----
+
+    def test_celular_historico_em_cartao_e_filtros_recolhidos(self):
+        Agendamento.objects.create(usuario=self.professor, professor='Ana', data=self.hoje - timedelta(days=1), ambiente=self.lab,
+                                   horario=self.manha_1, turma=self.turma, aula='Ciências')
+        pagina = self.abrir(self.professor, tela=CELULAR)
+        self.ir(pagina, '/historico/')
+        linha = pagina.locator('table.tabela-historico tbody tr').first
+        expect(linha).to_have_css('display', 'grid')
+        # Os botões de uso cabem na tela
+        caixa = pagina.locator('.hc-uso .botao').last.bounding_box()
+        self.assertLessEqual(caixa['x'] + caixa['width'], CELULAR['width'])
+        # Sem rolagem para o lado
+        self.assertLessEqual(pagina.evaluate('document.documentElement.scrollWidth'), CELULAR['width'])
+        # Relatórios: os filtros começam recolhidos no celular
+        self.ir(pagina, '/relatorios/')
+        filtros = pagina.locator('details.filtros-celular')
+        expect(filtros).not_to_have_attribute('open', '')
+        pagina.get_by_text('Filtrar período, ambiente e turma').click()
+        expect(filtros.get_by_label('Ambiente')).to_be_visible()
+        self.assertEqual(self.erros, [])
+
+    def test_celular_atalho_do_painel_no_topo(self):
+        tecnico = User.objects.create_user('tec3@example.com', 'tec3@example.com', first_name='Tiago')
+        tecnico.groups.add(Group.objects.get(name=settings.GRUPO_TECNOLOGIA))
+        pagina = self.abrir(tecnico, tela=CELULAR)
+        self.ir(pagina, '/perfil/')
+        atalho = pagina.locator('.usuario a.painel-atalho')
+        expect(atalho).to_be_visible()
+        atalho.click()
+        expect(pagina).to_have_url(re.compile('/painel-de-controle/'))

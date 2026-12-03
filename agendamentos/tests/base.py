@@ -12,6 +12,13 @@ from ..models import Agendamento, Ambiente, Horario, Segmento, Turma
 SENHA = 'senha-de-teste-123'
 
 
+def css_completo():
+    """Todos os estilos, juntos na ordem em que a página carrega (css/01-base.css, 02-..., ...)"""
+    from pathlib import Path
+    pasta = Path(settings.BASE_DIR) / 'agendamentos' / 'static' / 'agendamentos' / 'css'
+    return '\n'.join(arquivo.read_text(encoding='utf-8') for arquivo in sorted(pasta.glob('*.css')))
+
+
 class BaseTestCase(TestCase):
     """Dados comuns: ambientes e horários vêm da migração 0008, o grupo da 0011"""
 

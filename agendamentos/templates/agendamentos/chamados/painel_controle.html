@@ -19,6 +19,8 @@
 
 <section class="cartao" aria-labelledby="titulo-chamados-painel">
    <h2 id="titulo-chamados-painel">Chamados</h2>
+   <details class="filtros-celular" data-recolher-no-celular{% if sala_filtro or tipo_filtro or filtro != 'abertos' %} data-filtro-ativo{% endif %} open>
+   <summary>Filtrar por situação, sala e tipo</summary>
    <form method="get" class="filtros filtros-chamados" data-filtro-automatico aria-label="Filtrar chamados">
       <div class="campo">
          <label for="situacao">Mostrar</label>
@@ -42,6 +44,7 @@
       </div>
       <div class="acoes"><button type="submit" class="botao botao-primario">Filtrar</button></div>
    </form>
+   </details>
    <div class="painel-ao-vivo" data-painel-ao-vivo data-url="{% url 'painel_controle' %}" aria-live="polite">
       {% include 'agendamentos/chamados/painel_parcial.html' %}
    </div>

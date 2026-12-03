@@ -93,7 +93,7 @@
    </div>
    {% if agendamentos %}
    <div class="tabela-rolagem tabela-longa">
-      <table class="tabela" data-ordenavel>
+      <table class="tabela tabela-historico" data-ordenavel>
          <thead>
             <tr>
                <th scope="col">Nº</th>
@@ -110,15 +110,15 @@
          <tbody>
             {% for agendamento in agendamentos %}
             <tr>
-               <td>{% include 'agendamentos/partials/numero_reserva.html' with numero=agendamento.pk %}</td>
-               <td>{{ agendamento.data|date:"d/m/Y" }}</td>
-               <td>{{ agendamento.horario }}</td>
-               <td><span class="etiqueta etiqueta-{{ agendamento.horario.turno }}">{{ agendamento.get_turno_display }}</span></td>
-               <td>{{ agendamento.ambiente.nome }}</td>
-               {% if ver_todos %}<td>{{ agendamento.professor }}</td>{% endif %}
-               <td>{{ agendamento.turma }}</td>
-               <td>{{ agendamento.aula }}</td>
-               <td>
+               <td class="hc-numero">{% include 'agendamentos/partials/numero_reserva.html' with numero=agendamento.pk %}</td>
+               <td class="hc-data">{{ agendamento.data|date:"d/m/Y" }}</td>
+               <td class="hc-horario">{{ agendamento.horario }}</td>
+               <td class="hc-turno"><span class="etiqueta etiqueta-{{ agendamento.horario.turno }}">{{ agendamento.get_turno_display }}</span></td>
+               <td class="hc-ambiente">{{ agendamento.ambiente.nome }}</td>
+               {% if ver_todos %}<td class="hc-professor">{{ agendamento.professor }}</td>{% endif %}
+               <td class="hc-turma">{{ agendamento.turma }}</td>
+               <td class="hc-aula">{{ agendamento.aula }}</td>
+               <td class="hc-uso">
                   {% if ver_todos or agendamento.usuario_id == user.id %}{% include 'agendamentos/partials/botoes_uso.html' with a=agendamento %}
                   {% elif agendamento.uso %}<span class="etiqueta etiqueta-uso-{{ agendamento.uso }}">{{ agendamento.get_uso_display }}</span>
                   {% else %}<span class="texto-suave">—</span>{% endif %}

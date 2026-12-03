@@ -5,7 +5,7 @@ from django.urls import reverse
 
 from ..models import Agendamento
 from ..views.calendario import sigla
-from .base import BaseTestCase
+from .base import BaseTestCase, css_completo
 
 
 class SemanaMiniGradeTests(BaseTestCase):
@@ -101,21 +101,17 @@ class DisposicaoDoDiaTests(BaseTestCase):
         self.assertNotContains(resposta, 'class="barra-agenda"')
 
     def test_legenda_no_rodape_e_selecao_escondida_no_celular(self):
-        from pathlib import Path
 
-        from django.conf import settings
         resposta = self.dia(self.professor)
         html = resposta.content.decode()
         self.assertLess(html.index('class="legenda-agenda"'), html.index('</section>'))  # dentro do quadro
-        css = (Path(settings.BASE_DIR) / 'agendamentos/static/agendamentos/css/app.css').read_text(encoding='utf-8')
+        css = css_completo()
         celular = css.split('.seletor-visao-agenda[data-visao="grade"] { display: none; }', 1)[1][:3000]
         self.assertIn('.barra-grade [data-modo-selecao]', celular)
 
     def test_celular_poe_o_periodo_ao_lado_do_titulo(self):
-        from pathlib import Path
 
-        from django.conf import settings
-        css = (Path(settings.BASE_DIR) / 'agendamentos/static/agendamentos/css/app.css').read_text(encoding='utf-8')
+        css = css_completo()
         self.assertIn('.cabecalho-pagina:has(.seletor-periodo) .seletor-periodo { grid-column: 2; grid-row: 1;', css)
         self.assertIn('.cabecalho-pagina:has(.seletor-periodo) h1 { grid-column: 1; grid-row: 1; }', css)
         self.assertIn('.cabecalho-pagina:has(.barra-agenda) > div:first-child > p { display: none; }', css)  # subtítulo do Dia
@@ -135,10 +131,8 @@ class DisposicaoDoDiaTests(BaseTestCase):
 
 class ConfirmarUsoNoMeioTests(BaseTestCase):
     def test_card_obrigatorio_centralizado(self):
-        from pathlib import Path
 
-        from django.conf import settings
-        css = (Path(settings.BASE_DIR) / 'agendamentos/static/agendamentos/css/app.css').read_text(encoding='utf-8')
+        css = css_completo()
         self.assertIn('.modal-obrigatorio { z-index: 200; align-items: center; }', css)
 
 

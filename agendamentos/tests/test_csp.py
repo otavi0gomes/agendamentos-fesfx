@@ -50,3 +50,18 @@ class PoliticaDeConteudoTest(BaseTestCase):
         nonce = re.search(r"'nonce-([^']+)'", resposta.headers['Content-Security-Policy']).group(1)
         self.assertContains(resposta, f'<script nonce="{nonce}">', status_code=500)
         self.assertContains(resposta, 'Algo deu errado', status_code=500)
+
+
+class EstilosTest(BaseTestCase):
+    """Os estilos estão em arquivos numerados (css/01-base.css, 02-...): a página carrega todos, na ordem"""
+
+    def test_pagina_carrega_todos_os_arquivos_na_ordem(self):
+        from pathlib import Path
+
+        from django.conf import settings
+        pasta = Path(settings.BASE_DIR) / 'agendamentos' / 'static' / 'agendamentos' / 'css'
+        arquivos = sorted(arquivo.name for arquivo in pasta.glob('*.css'))
+        self.assertGreater(len(arquivos), 1)
+        html = self.client.get(reverse('login')).content.decode()
+        carregados = re.findall(r'agendamentos/css/([\w-]+\.css)', html)
+        self.assertEqual(carregados, arquivos)

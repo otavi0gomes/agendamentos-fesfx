@@ -7,7 +7,7 @@ from django.utils import timezone
 
 from .base import BaseTestCase
 
-AVISO = 'class="cartao aula-agora"'
+AVISO = 'class="cartao aula-agora'  # com ou sem aula-agora-todas
 
 
 class AulaAgoraNoInicioTests(BaseTestCase):
@@ -32,9 +32,16 @@ class AulaAgoraNoInicioTests(BaseTestCase):
         self.criar_agendamento(data=self.hoje, horario=self.manha_1, ambiente=self.sala, aula='Física',
                                usuario=self.outro_professor, professor='Bruno')
         resposta = self.inicio(time(7, 20), self.coordenador)
-        self.assertContains(resposta, '2 aulas acontecendo agora')
+        self.assertContains(resposta, '2 aulas <span class="texto-largo">acontecendo </span>agora')  # no celular: "2 aulas agora"
         self.assertContains(resposta, 'Robótica')
         self.assertContains(resposta, 'Física · Bruno')
+        # No celular, este aviso mostra só o título e o botão "Agenda" (a lista some pelo CSS)
+        self.assertRegex(resposta.content.decode(), r'class="botao botao-pequeno aula-agora-agenda" href="/disponibilidade/" title="Ver na Agenda"><svg[^>]*>.*?</svg>Agenda</a>')
+        self.assertContains(resposta, 'class="cartao aula-agora aula-agora-todas"')
+
+    def test_aviso_do_professor_continua_com_a_aula_no_celular(self):
+        self.criar_agendamento(data=self.hoje, horario=self.manha_1, aula='Robótica')
+        self.assertNotContains(self.inicio(time(7, 20)), 'aula-agora-todas')
 
     def test_professor_nao_ve_a_aula_do_colega(self):
         self.criar_agendamento(data=self.hoje, horario=self.manha_1, usuario=self.outro_professor)

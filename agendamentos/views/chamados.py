@@ -122,6 +122,7 @@ def api_chamados_novos(request):
     from django.http import JsonResponse
     if not pode_ver_chamados(request.user):
         raise PermissionDenied('Só quem acompanha os chamados.')
+    _verificar_atrasos_de_vez_em_quando()
     desde = request.GET.get('desde', '')
     em_aberto = Chamado.objects.filter(situacao__in=Chamado.EM_ABERTO)
     novos = []
@@ -136,6 +137,18 @@ def api_chamados_novos(request):
         'novos': novos,
         'atrasados': atrasados,
     })
+
+
+def _verificar_atrasos_de_vez_em_quando():
+    """Com alguém da equipe com o sistema aberto, o aviso de atraso (e-mail e push) não espera a tarefa
+    de hora em hora: roda no máximo a cada 2 minutos para o site todo."""
+    from django.core.cache import cache
+    try:
+        if cache.add('verificar-atrasos', 1, 120):
+            servico.avisar_atrasos()
+    except Exception:  # noqa: BLE001 - o aviso de atraso não pode derrubar a consulta
+        import logging
+        logging.getLogger(__name__).exception('Falha ao verificar os chamados atrasados')
 
 
 def _resumo():

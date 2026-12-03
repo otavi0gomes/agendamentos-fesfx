@@ -176,6 +176,13 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 11. **Tarefa diária pelo computador da escola:** na conta gratuita do PythonAnywhere não há tarefa agendada. Um computador da escola chama, uma vez por dia, um endereço do site protegido por uma chave (`TAREFAS_CHAVE` no `.env`), e o site roda a tarefa diária (backup, cópia por e-mail, lembretes, resumo de domingo e limpeza). Roda **no máximo uma vez por dia**; se falhar, pode tentar de novo no mesmo dia. Sem a chave configurada, o endereço não existe.
 12. **Sistema funcionando:** o endereço `/saude/` responde, sem login, se o site e o banco estão no ar (código 200 quando está tudo certo, 503 quando o banco não responde) e há quantas horas foi o último backup. Não mostra nenhum dado de reserva nem de conta. Serve para um serviço de monitoramento avisar quando o site cair.
 13. **Senhas:** guardadas com Argon2. As senhas antigas continuam valendo e são convertidas no próximo login de cada pessoa, sem ninguém precisar trocar.
+14. **Turmas no primeiro acesso:** o professor (grupo Professores, sem ser coordenação nem administrador) que ainda não tem nenhuma turma ligada à conta, ao entrar, vai para a tela **"Em quais turmas você dá aula?"** e só segue depois de marcar **pelo menos uma** turma.
+   - Aparecem as turmas ativas do ano atual em diante, separadas por segmento, com "todas" em cada segmento.
+   - As turmas marcadas são as mesmas de **Usuários → Editar → Turmas**: na nova reserva, a pessoa vê só essas turmas.
+   - Enquanto não escolhe, só dá para sair do sistema; qualquer outra página volta para a escolha.
+   - Quem já tem turmas ligadas (pelo administrador) não vê a tela. Se não houver nenhuma turma ativa cadastrada, a tela não aparece.
+   - A escolha é **uma vez só**. Depois, o professor só **vê** as turmas em **Meu perfil → Minhas turmas**; para mudar, pede ao **administrador** (Usuários → Editar → Turmas).
+   - No **Ver como**, a tela não aparece.
 
 ## 8. Horários sem login
 
@@ -374,6 +381,8 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
    - o resumo do topo ganha os cards **Aguardando** e **Atrasados**;
    - em aberto, a lista vem pelo **prazo que vence primeiro** (os pausados no fim).
 8. **Aviso de atraso:** com "Ativar som e notificação" ligado, quando um chamado passa a estar atrasado chega o bipe e a notificação "Chamado atrasado", em qualquer página e uma vez por chamado.
+   - A equipe de Tecnologia Educacional (ou, com o grupo vazio, os administradores) também recebe um **e-mail** quando um chamado passa do prazo (vários juntos num e-mail só), **uma vez por prazo vencido**: se o prazo mudar (pausa, reabertura) e vencer de novo, avisa de novo. A verificação roda de hora em hora (tarefa agendada) e, com alguém da equipe com o sistema aberto, a cada 2 minutos.
+   - **Push (com o sistema fechado):** com as chaves no `.env`, "Ativar som e notificação" também inscreve o aparelho; chamado novo e chamado atrasado chegam como notificação do celular ou do computador mesmo com o navegador fechado. Recebem a equipe, a coordenação e o administrador que ativaram no aparelho. A notificação traz só o número, a sala e o tipo, nunca o texto do professor.
 9. **Relatórios → Chamados das salas** (equipe, coordenação e administrador), no período do filtro (sem filtro, o mês atual):
    - abertos, resolvidos e fechados sem resolver;
    - quantos foram **assumidos no prazo** e **resolvidos no prazo** (em número e porcentagem; os fechados sem resolver não entram na conta de resolver);

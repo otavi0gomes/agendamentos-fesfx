@@ -214,7 +214,21 @@ Se aparecer uma página de erro, veja o **Error log** na aba Web.
 
 ## Depois de publicado
 
-### Atualizar o sistema com uma versão nova
+### Atualizar o sistema com uma versão nova (um comando)
+
+Envie o `.zip` da versão pela aba **Files** (para a pasta de cima, `~`) e, no console Bash:
+
+```bash
+cd ~/agendamentos && workon agendamentos
+```
+
+```bash
+python scripts/atualizar_servidor.py ~/agendamentos-vX.Y.Z.zip
+```
+
+O script faz, na ordem, e para no primeiro erro: backup do banco e teste do backup (`testar_backup`), descompacta o código novo por cima (o `.env`, o banco e os backups ficam), instala as dependências, `migrate`, `createcachetable`, `collectstatic`, recarrega o site e confere se `/saude/` respondeu. Se algo der errado, ele mostra como voltar ao estado anterior. Para ver os passos sem mudar nada, acrescente `--simular`; pelo GitHub, use `--git vX.Y.Z` no lugar do `.zip`.
+
+### Atualizar à mão (se o script não puder ser usado)
 
 1. Leve o código novo: pelo GitHub (`git push` no computador da escola e `git pull` no Bash do PythonAnywhere) ou por um novo `.zip`. Com `.zip`, descompacte **por cima** da pasta (`unzip -o`): o `.env` e o `db.sqlite3` não estão no pacote e continuam lá.
 2. No Bash:
@@ -268,10 +282,10 @@ cd ~/agendamentos && workon agendamentos && python -c "import sqlite3; o=sqlite3
 
 O arquivo `backup-antes-2.20.sqlite3` precisa aparecer na listagem, com tamanho maior que zero.
 
-**2. Código novo.** Na aba **Files**, envie `agendamentos-v0.89.3-alfa.zip` para a pasta `publicar`. Depois, no Bash:
+**2. Código novo.** Na aba **Files**, envie `agendamentos-v0.89.4-alfa.zip` para a pasta `publicar`. Depois, no Bash:
 
 ```bash
-cd ~ && unzip -o -q publicar/agendamentos-v0.89.3-alfa.zip
+cd ~ && unzip -o -q publicar/agendamentos-v0.89.4-alfa.zip
 ```
 
 O `-o` sobrescreve os arquivos do sistema; o `.env` e o `db.sqlite3` não estão no pacote e continuam como estão.
@@ -306,7 +320,31 @@ Devem aparecer **56 turmas ativas** e o mesmo número de reservas que havia ante
 cd ~/agendamentos && cp backup-antes-2.20.sqlite3 db.sqlite3 && cd ~ && unzip -o -q publicar/PACOTE-ANTERIOR.zip
 ```
 
-(Troque `PACOTE-ANTERIOR.zip` pelo nome do pacote que estava publicado antes, por exemplo `agendamentos-v0.89.3-alfa.zip`.)
+(Troque `PACOTE-ANTERIOR.zip` pelo nome do pacote que estava publicado antes, por exemplo `agendamentos-v0.89.4-alfa.zip`.)
+
+### Tarefa de hora em hora: chamados atrasados
+
+Na aba **Tasks**, crie uma tarefa **Hourly** com:
+
+```bash
+cd ~/agendamentos && ~/.virtualenvs/agendamentos/bin/python manage.py verificar_chamados
+```
+
+Ela manda um e-mail para a equipe de Tecnologia Educacional (e o push, se ligado) quando um chamado passa do prazo, uma vez por prazo. Com alguém da equipe com o sistema aberto, a verificação também roda a cada 2 minutos, sem esperar a hora.
+
+### Notificação push dos chamados (opcional)
+
+Para o aviso de chamado novo e de atraso chegar no celular ou no computador **mesmo com o sistema fechado**:
+
+1. No console Bash: `python manage.py gerar_chaves_push`.
+2. Cole as duas linhas no `.env` (`WEBPUSH_CHAVE_PUBLICA` e `WEBPUSH_CHAVE_PRIVADA`; a privada é segredo) e clique em **Reload**.
+3. Cada pessoa da equipe abre o **Painel de controle** no aparelho dela e clica em **Ativar som e notificação** (o navegador pede licença uma vez). O botão passa a dizer "Ligados, também com o sistema fechado".
+
+Sem as chaves, continua funcionando como antes: som e notificação com uma página do sistema aberta. Trocar as chaves depois faz todos precisarem ativar de novo.
+
+### Cópia de teste (homologação)
+
+Para testar uma versão antes de publicar, monte um segundo site (outra aplicação web no PythonAnywhere, se o plano permitir, ou outro computador) com uma **cópia do banco** e, no `.env` dele, `AMBIENTE_AVISO=HOMOLOGAÇÃO`: todas as páginas ganham uma faixa listrada no topo e o título da aba começa com [HOMOLOGAÇÃO]. Não ligue as tarefas agendadas nem o e-mail de verdade na cópia (use `EMAIL_PROVEDOR` vazio), para os professores não receberem avisos dela.
 
 ### Tarefa diária: backup, lembretes e limpeza
 
@@ -354,6 +392,14 @@ cd ~/agendamentos && cp db.sqlite3 db-antes-de-restaurar.sqlite3 && cp agendamen
 
 - **Force HTTPS:** na aba **Web**, em "Security", ligue **Force HTTPS**. Assim quem digitar `http://` vai sempre para `https://`.
 - **Endereço do admin:** acrescente ao `.env` uma linha como `ADMIN_URL=painel-interno` (escolha o seu nome) e clique em **Reload**. As telas internas passam para `https://SEUUSUARIO.pythonanywhere.com/painel-interno/`; o botão "Abrir administração" em Configurações já leva para o endereço novo.
+
+### Aviso de erro por e-mail
+
+Quando o site dá erro, chega um e-mail com o que aconteceu (sem senhas nem dados da sessão): para os endereços de `ADMINS` no `.env` ou, sem ele, para os administradores do sistema. O mesmo erro é avisado no máximo a cada 30 minutos. Também chegam as falhas fora das páginas (envio de avisos, tarefa diária).
+
+### Teste do backup
+
+`python manage.py testar_backup` confere se o backup mais recente abre, está íntegro e tem as tabelas e os registros do banco em uso. A tarefa diária roda o teste aos domingos e avisa os administradores por e-mail se algo estiver errado.
 
 ### Saber se o site caiu
 

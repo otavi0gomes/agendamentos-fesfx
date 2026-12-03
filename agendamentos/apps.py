@@ -15,6 +15,8 @@ class AgendamentosConfig(AppConfig):
         from django.contrib.auth.signals import user_logged_in
         from .confirmar_uso import marcar_no_login
         user_logged_in.connect(marcar_no_login, dispatch_uid='agendamentos.confirmar_uso')
+        from .turmas_obrigatorias import marcar_no_login as marcar_turmas
+        user_logged_in.connect(marcar_turmas, dispatch_uid='agendamentos.turmas_obrigatorias')
 
         from .sinais import atualizar_nome_nas_reservas, avisar_interessados
         post_delete.connect(avisar_interessados, sender='agendamentos.Agendamento', dispatch_uid='agendamentos.avisar_interessados')

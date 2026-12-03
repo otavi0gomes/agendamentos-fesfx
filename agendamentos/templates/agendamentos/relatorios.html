@@ -11,12 +11,14 @@
    </div>
    <div class="acoes">
       {% include 'agendamentos/partials/alternar_todos.html' %}
-      <a class="botao" href="{% url 'exportar_csv' %}{% if query_pdf %}?{{ query_pdf }}{% endif %}" title="Planilha para o Google Sheets ou o Excel">Exportar planilha</a>
-      <a class="botao botao-primario" href="{% url 'exportar_pdf' %}{% if query_pdf %}?{{ query_pdf }}{% endif %}">Exportar PDF</a>
+      <a class="botao" href="{% url 'exportar_csv' %}{% if query_pdf %}?{{ query_pdf }}{% endif %}" title="Planilha para o Google Sheets ou o Excel"><span class="texto-largo">Exportar planilha</span><span class="texto-curto">Planilha</span></a>
+      <a class="botao botao-primario" href="{% url 'exportar_pdf' %}{% if query_pdf %}?{{ query_pdf }}{% endif %}"><span class="texto-largo">Exportar PDF</span><span class="texto-curto">PDF</span></a>
    </div>
 </div>
 
 <section class="cartao">
+   <details class="filtros-celular" data-recolher-no-celular{% if request.GET.data_inicio or request.GET.data_fim or request.GET.ambiente or request.GET.segmento or request.GET.turma %} data-filtro-ativo{% endif %} open>
+   <summary>Filtrar período, ambiente e turma</summary>
    <form method="get" class="filtros filtros-5 filtros-relatorio" aria-label="Filtrar relatório">
       {% if pode_ver_todos %}<input type="hidden" name="todos" value="{{ ver_todos|yesno:'1,0' }}">{% endif %}
       {% include 'agendamentos/partials/campo.html' with campo=form.data_inicio %}
@@ -29,6 +31,7 @@
          <a class="botao" href="{% url 'relatorios' %}{% if pode_ver_todos %}?todos={{ ver_todos|yesno:'1,0' }}{% endif %}">Limpar</a>
       </div>
    </form>
+   </details>
    {% for erro in form.non_field_errors %}<p class="campo-erro mt">{{ erro }}</p>{% endfor %}
 </section>
 

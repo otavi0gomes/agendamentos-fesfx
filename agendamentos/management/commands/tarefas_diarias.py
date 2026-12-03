@@ -1,6 +1,7 @@
 """Tarefa agendada (no PythonAnywhere: aba Tasks, uma vez por dia, de preferência no fim da tarde).
 
 1. Backup do banco (backup_banco) e, se ligado em Configurações, a cópia por e-mail aos administradores.
+   No domingo, confere se o backup volta inteiro (testar_backup) e avisa os administradores se não.
 2. Lembrete por e-mail com as reservas do próximo dia de aula (se ligado em Configurações).
 3. No domingo, o resumo das reservas da semana para cada professor (se ligado em Configurações).
 4. Apaga os pedidos de "Avise-me se liberar" de dias que já passaram e o registro de segurança antigo.
@@ -18,6 +19,7 @@ from ...models import Agendamento, EventoSeguranca, InteresseHorario
 from ...services import seguranca
 from ...services.avisos import avisar_lembrete, avisar_resumo_semanal
 from .backup_banco import enviar_backup_por_email, fazer_backup
+from .testar_backup import avisar_administradores, testar
 
 
 def enviar_lembretes(data):
@@ -57,6 +59,14 @@ class Command(BaseCommand):
                 self.stdout.write(f'Backup: {arquivo}')
                 if regras().backup_por_email:
                     self.stdout.write(f'Backup por e-mail: {enviar_backup_por_email(arquivo)} administrador(es).')
+                # No domingo, confere se o backup recém-feito volta inteiro (e avisa os administradores se não)
+                if hoje.weekday() == 6:
+                    problemas, _ = testar(arquivo)
+                    if problemas:
+                        avisar_administradores(arquivo, problemas)
+                        falhas.append('teste do backup (' + '; '.join(problemas) + ')')
+                    else:
+                        self.stdout.write('Teste do backup: em ordem.')
             except Exception as erro:  # noqa: BLE001 - segue para as outras tarefas
                 falhas.append(f'backup ({erro})')
 

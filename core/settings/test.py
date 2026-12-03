@@ -1,3 +1,6 @@
+import tempfile
+from pathlib import Path
+
 from .base import *  # noqa: F401,F403
 
 DEBUG = False
@@ -10,6 +13,10 @@ DATABASES = {
         'NAME': ':memory:',
         # Mesmas opções do SQLite de produção (PythonAnywhere gratuito)
         'OPTIONS': {'transaction_mode': 'IMMEDIATE', 'timeout': 20},
+        # O banco dos testes fica num arquivo temporário (apagado no fim), não só na memória: assim o
+        # servidor dos testes de ponta a ponta atende pedidos ao mesmo tempo (o sininho, a busca e o
+        # aviso dos chamados), cada um com a sua conexão, como no site de verdade.
+        'TEST': {'NAME': str(Path(tempfile.gettempdir()) / 'agendamentos_testes.sqlite3')},
     }
 }
 
@@ -25,3 +32,5 @@ CONFIG_SEGUNDOS_EM_MEMORIA = 0
 TEST_RUNNER = 'core.executor_testes.ExecutorComDataFixa'
 # A confirmação de uso obrigatória fica desligada nos testes (os dela ligam com override_settings)
 CONFIRMAR_USO_NO_LOGIN = False
+# A escolha de turmas no primeiro acesso também (os testes dela ligam com override_settings)
+TURMAS_NO_PRIMEIRO_ACESSO = False

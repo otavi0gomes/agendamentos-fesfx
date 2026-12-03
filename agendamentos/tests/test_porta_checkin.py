@@ -8,7 +8,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from ..models import Agendamento, Configuracao
-from .base import BaseTestCase
+from .base import BaseTestCase, css_completo
 
 
 class CheckNaPortaTests(BaseTestCase):
@@ -86,7 +86,7 @@ class CheckNaPortaTests(BaseTestCase):
 class NomesPresosNaAgendaTests(BaseTestCase):
     def test_cabecalho_da_grade_fica_preso_abaixo_do_topo(self):
         pasta = Path(settings.BASE_DIR) / 'agendamentos' / 'static' / 'agendamentos'
-        css = (pasta / 'css' / 'app.css').read_text(encoding='utf-8')
+        css = css_completo()
         self.assertIn('.tabela-rolagem:has(> .disponibilidade) { overflow-x: clip; }', css)
         self.assertIn('.disponibilidade thead th { position: sticky; top: var(--altura-topo, 3.6rem);', css)
         js = (pasta / 'js' / 'base.js').read_text(encoding='utf-8')

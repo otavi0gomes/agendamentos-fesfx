@@ -15,11 +15,11 @@
 
 {% if aulas_agora %}
 {# Aviso: aula acontecendo agora (todas, para a coordenação e o administrador; as próprias, para o professor). Sem aula, nada aparece. #}
-<section class="cartao aula-agora" aria-labelledby="titulo-aula-agora">
+<section class="cartao aula-agora{% if pode_ver_todos %} aula-agora-todas{% endif %}" aria-labelledby="titulo-aula-agora">
    <div class="aula-agora-topo">
       <span class="aula-agora-selo">Agora</span>
-      <h2 id="titulo-aula-agora" class="aula-agora-titulo">{% if pode_ver_todos %}{% if aulas_agora|length == 1 %}Aula acontecendo agora{% else %}{{ aulas_agora|length }} aulas acontecendo agora{% endif %}{% else %}Sua aula agora{% endif %}</h2>
-      <a class="botao botao-pequeno aula-agora-agenda" href="{% url 'disponibilidade' %}">Ver na Agenda</a>
+      <h2 id="titulo-aula-agora" class="aula-agora-titulo">{% if pode_ver_todos %}{% if aulas_agora|length == 1 %}Aula <span class="texto-largo">acontecendo </span>agora{% else %}{{ aulas_agora|length }} aulas <span class="texto-largo">acontecendo </span>agora{% endif %}{% else %}Sua aula agora{% endif %}</h2>
+      <a class="botao botao-pequeno aula-agora-agenda" href="{% url 'disponibilidade' %}" title="Ver na Agenda"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17M9 9.5V20M15 9.5V20"/></svg>Agenda</a>
    </div>
    <ul class="aula-agora-lista">
       {% for a in aulas_agora %}
@@ -100,14 +100,14 @@
 
 {# Números: clicar abre a página Reservas já filtrada (ou a próxima aula). Sem nenhuma reserva, não aparecem (seriam só zeros). #}
 {% if mostrar_numeros %}
-<section class="grade grade-4 mt" aria-label="Resumo">
-   <a class="cartao indicador indicador-link" href="{{ endereco_semana }}" title="Ver as reservas dos próximos 7 dias">
+<section class="grade grade-4 mt{% if ver_todos %} so-computador{% endif %}" aria-label="Resumo">
+   <a class="cartao indicador indicador-link so-computador" href="{{ endereco_semana }}" title="Ver as reservas dos próximos 7 dias">
       <span class="indicador-rotulo">Próximos 7 dias</span>
       <span class="indicador-valor">{{ total_semana }}</span>
       <span class="indicador-detalhe">incluindo hoje</span>
    </a>
    {% if ver_todos %}
-   <a class="cartao indicador indicador-link" href="{{ endereco_todas }}" title="Ver todas as próximas reservas">
+   <a class="cartao indicador indicador-link so-computador" href="{{ endereco_todas }}" title="Ver todas as próximas reservas">
       <span class="indicador-rotulo">Futuras</span>
       <span class="indicador-valor">{{ total_futuros }}</span>
       <span class="indicador-detalhe">no total</span>
@@ -120,7 +120,7 @@
    </a>
    {% endif %}
    {% if proxima %}
-   <a class="cartao indicador indicador-link" href="{% if proxima_editavel %}{% url 'editar_agendamento' proxima.pk %}{% else %}{% url 'disponibilidade' %}?data={{ proxima.data|date:'Y-m-d' }}{% endif %}"
+   <a class="cartao indicador indicador-link so-computador" href="{% if proxima_editavel %}{% url 'editar_agendamento' proxima.pk %}{% else %}{% url 'disponibilidade' %}?data={{ proxima.data|date:'Y-m-d' }}{% endif %}"
       {% if proxima_editavel %}data-editar-na-pagina{% endif %} title="{% if proxima_editavel %}Abrir esta reserva{% else %}Ver na Agenda{% endif %}">
       <span class="indicador-rotulo">Próxima aula</span>
       <span class="indicador-valor indicador-valor-menor">{% if proxima.eh_hoje %}Hoje{% elif proxima.eh_amanha %}Amanhã{% else %}{{ proxima.data|date:"d/m" }}{% endif %} · {{ proxima.horario.inicio|time:"H:i" }}</span>
@@ -128,7 +128,7 @@
       {% if proxima.eh_hoje %}<span class="contagem-aula" data-contagem data-inicio="{{ proxima.inicio|date:'c' }}" data-fim="{{ proxima.fim|date:'c' }}" aria-live="polite"></span>{% endif %}
    </a>
    {% else %}
-   <div class="cartao indicador">
+   <div class="cartao indicador so-computador">
       <span class="indicador-rotulo">Próxima aula</span>
       <span class="indicador-valor indicador-valor-menor">—</span>
       <span class="indicador-detalhe">nenhuma reserva futura</span>

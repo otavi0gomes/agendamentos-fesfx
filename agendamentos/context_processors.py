@@ -25,6 +25,9 @@ def permissoes(request):
         'chamados_em_aberto': (lambda: _chamados_em_aberto()) if logado else 0,
         'tem_chamados': (lambda: usuario.chamados_abertos.exists()) if logado else False,
         'versao': settings.VERSAO,
+        'ambiente_aviso': settings.AMBIENTE_AVISO,
+        # Chave pública do push (vazia: push desligado); só o aviso dos chamados usa
+        'webpush_chave': settings.WEBPUSH_CHAVE_PUBLICA if settings.WEBPUSH_CHAVE_PRIVADA else '',
         # Página Novidades: o menu mostra um ponto até a pessoa ver a mais nova (base.js)
         'novidade_recente': mais_recente(),
         # Card obrigatório "Confirme o uso" (logo depois do login; ver confirmar_uso.py)

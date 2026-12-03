@@ -1,0 +1,117 @@
+/* 08-celular-ajustes.css: Celular: atalho do Painel, filtros recolhidos, Histórico em cartão, Início.
+   Os arquivos de estilo são carregados na ordem do número (partials/estilos.html). */
+
+/* ---------- Celular: ajustes gerais ---------- */
+/* Atalho "Painel" no topo: só quando o menu vira ☰ */
+.painel-atalho { display: none; }
+@media (max-width: 1100px) {
+   .painel-atalho {
+      display: inline-flex; align-items: center; gap: .35rem; min-height: 36px; padding: .3rem .65rem;
+      border-radius: var(--raio-pequeno); background: var(--cor-primaria); color: #fff; font-weight: 600; font-size: .85rem; text-decoration: none;
+   }
+   .painel-atalho:hover { color: #fff; filter: brightness(1.08); }
+}
+/* Filtros recolhíveis: no computador ficam sempre abertos, sem o título */
+.filtros-celular > summary { display: none; }
+@media (max-width: 640px) {
+   .filtros-celular > summary {
+      display: flex; align-items: center; justify-content: space-between; min-height: 44px; cursor: pointer;
+      font-weight: 600; color: var(--cor-primaria); list-style: none;
+   }
+   .filtros-celular > summary::-webkit-details-marker { display: none; }
+   .filtros-celular > summary::after { content: '▾'; transition: transform .15s; }
+   .filtros-celular[open] > summary::after { transform: rotate(180deg); }
+   .filtros-celular[open] > summary { margin-bottom: .5rem; }
+   .filtros-celular:not([open]) + .painel-ao-vivo .painel-resumo { margin-top: .5rem; }
+
+   /* Busca com o botão na mesma linha */
+   .busca-linha { flex-wrap: nowrap; }
+   .busca-linha input[type=search] { flex-basis: auto; }
+   .busca-linha .botao { flex: none; padding-left: .8rem; padding-right: .8rem; }
+   /* Filtros rápidos numa linha só, deslizando para o lado */
+   .filtros-rapidos { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: .1rem 0 .25rem; }
+   .filtros-rapidos::-webkit-scrollbar { display: none; }
+   .filtros-rapidos > * { flex: 0 0 auto; }
+
+   /* Botões do cabeçalho das páginas menores, numa linha quando couber */
+   .cabecalho-pagina .acoes { gap: .4rem; }
+   .cabecalho-pagina .acoes .botao { padding: .45rem .7rem; font-size: .85rem; }
+
+   /* Histórico: cada reserva num cartão compacto (número, data, turno; ambiente e turma; aula; professor; uso) */
+   .tabela-historico.tabela-empilhada tr {
+      display: grid; grid-template-columns: auto 1fr auto; column-gap: .5rem; row-gap: .2rem; align-items: center; padding: .75rem .25rem;
+   }
+   .tabela-historico.tabela-empilhada td[data-rotulo] { padding-left: .25rem; }
+   .tabela-historico.tabela-empilhada td[data-rotulo]::before { display: none; }
+   .tabela-historico .hc-numero { grid-column: 1; grid-row: 1; }
+   .tabela-historico .hc-data { grid-column: 2; grid-row: 1; font-weight: 600; }
+   .tabela-historico .hc-turno { grid-column: 3; grid-row: 1; justify-self: end; }
+   .tabela-historico .hc-horario { grid-column: 2 / -1; grid-row: 2; color: var(--texto-suave); font-size: .88rem; }
+   .tabela-historico .hc-ambiente { grid-column: 1 / 3; }
+   .tabela-historico .hc-turma { grid-column: 3; justify-self: end; font-weight: 600; }
+   .tabela-historico .hc-turma::before { content: 'Turma '; font-weight: 400; color: var(--texto-suave); }
+   .tabela-historico .hc-aula, .tabela-historico .hc-professor, .tabela-historico .hc-uso { grid-column: 1 / -1; }
+   .tabela-historico .hc-professor { color: var(--texto-suave); font-size: .88rem; }
+   .tabela-historico .hc-uso { display: flex; flex-wrap: wrap; gap: .4rem; padding-top: .35rem; }
+   .tabela-historico .hc-uso form, .tabela-historico .hc-uso .botao { flex: 1 1 auto; }
+   .tabela-historico .hc-uso .botao { min-height: 40px; }
+}
+@media (max-width: 640px) {
+   .tabela-historico .hc-uso .botoes-uso { display: flex; flex: 1; gap: .4rem; }
+   .tabela-historico .hc-uso .botoes-uso .botao { flex: 1; }
+}
+/* Dica do "?": fechada, não ocupa espaço (não cria rolagem para o lado no celular); aberta, cabe na tela */
+.dica:not(:hover):not(:focus-within) .dica-texto { display: none; }
+.dica-texto { max-width: min(15rem, calc(100vw - 2rem)); }
+@media (max-width: 640px) {
+   /* Histórico: ordem fixa das linhas do cartão */
+   .tabela-historico .hc-ambiente { grid-row: 3; }
+   .tabela-historico .hc-turma { grid-row: 3; }
+   .tabela-historico .hc-aula { grid-row: 4; }
+   .tabela-historico .hc-professor { grid-row: 5; }
+   .tabela-historico .hc-uso { grid-row: 6; }
+   .tabela-historico.tabela-empilhada td.hc-turma::before {
+      display: inline; content: 'Turma '; float: none; width: auto; margin: 0; padding: 0;
+      font-size: inherit; text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--texto-suave);
+   }
+}
+@media (max-width: 640px) {
+   /* Título do cartão com explicação: a explicação vai para a linha de baixo, em vez de espremer o título */
+   .cartao-titulo { flex-wrap: wrap; row-gap: .25rem; }
+   .cartao-titulo > .texto-suave { flex-basis: 100%; font-size: .85rem; }
+   /* Relatórios: Meus | Todos e as exportações numa linha só, que desliza se não couber */
+   .cabecalho-pagina .acoes:has(> .seletor) { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+   .cabecalho-pagina .acoes:has(> .seletor)::-webkit-scrollbar { display: none; }
+   .cabecalho-pagina .acoes:has(> .seletor) > * { flex: 0 0 auto; }
+}
+
+/* Rótulo curto no celular (o .texto-largo some lá) */
+.texto-curto { display: none; }
+@media (max-width: 640px) { .texto-curto { display: inline; } }
+
+@media (max-width: 640px) {
+   /* Início, coordenação e administrador: "N aulas acontecendo agora" só com o título e o "Ver na Agenda" */
+   .aula-agora-todas .aula-agora-lista { display: none; }
+   .aula-agora-todas .aula-agora-topo { margin-bottom: 0; }
+}
+
+@media (max-width: 640px) {
+   /* Início: selo, título curto ("2 aulas agora") e "Ver na Agenda" numa linha só */
+   .aula-agora-todas .aula-agora-topo { flex-wrap: nowrap; }
+   .aula-agora-todas .aula-agora-titulo { flex: 1; min-width: 0; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+   .aula-agora-todas .aula-agora-agenda { flex: none; white-space: nowrap; }
+}
+
+/* Só no computador: some no celular (Início: cartões "Futuras" e "Próxima aula") */
+@media (max-width: 640px) { .so-computador { display: none !important; } }
+
+/* Início: botão "Agenda" com o ícone de calendário no aviso das aulas de agora */
+.aula-agora-agenda { display: inline-flex; align-items: center; gap: .35rem; }
+.aula-agora-agenda svg { flex: none; }
+
+/* Cópia de teste (AMBIENTE_AVISO no .env): faixa listrada no topo de todas as páginas */
+.faixa-ambiente {
+   padding: .35rem 1rem; text-align: center; font-size: .85rem; font-weight: 700; color: #3d2600;
+   background: repeating-linear-gradient(-45deg, #ffcf5c, #ffcf5c 12px, #ffe29a 12px, #ffe29a 24px);
+}
+@media print { .faixa-ambiente { display: none; } }

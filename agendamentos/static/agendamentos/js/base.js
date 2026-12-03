@@ -325,7 +325,7 @@
          modal.dispatchEvent(new CustomEvent('modal-fechado'));
       }
       if (semAnimacao()) { terminar(); return; }
-      // A janela some com uma animação curta (app.css) antes de fechar de vez
+      // A janela some com uma animação curta (css/03-componentes.css) antes de fechar de vez
       modal.classList.add('fechando');
       modal._fechando = setTimeout(terminar, 160);
    }
@@ -362,7 +362,9 @@
 
    // No celular as tabelas viram cartões (uma linha embaixo da outra). Cada célula ganha o nome
    // da coluna, que o CSS mostra à esquerda. Grades da Agenda e da ocupação continuam tabelas.
-   document.querySelectorAll('table.tabela:not(.disponibilidade):not(.tabela-ocupacao)').forEach(function (tabela) {
+   // window.empilharTabelas(parte): o Painel de controle chama de novo depois de trocar a lista.
+   function empilharTabelas(raiz) {
+   (raiz || document).querySelectorAll('table.tabela:not(.disponibilidade):not(.tabela-ocupacao)').forEach(function (tabela) {
       tabela.classList.add('tabela-empilhada');
       var nomes = Array.prototype.map.call(tabela.querySelectorAll('thead th'), function (th) {
          return th.textContent.trim();
@@ -376,6 +378,16 @@
          });
       });
    });
+   }
+   window.empilharTabelas = empilharTabelas;
+   empilharTabelas(document);
+
+   // No celular, os filtros longos (Relatórios, Painel) começam recolhidos, a não ser que haja filtro ligado
+   if (window.matchMedia && window.matchMedia('(max-width: 640px)').matches) {
+      document.querySelectorAll('details[data-recolher-no-celular]:not([data-filtro-ativo])').forEach(function (d) {
+         d.open = false;
+      });
+   }
 
    // Card obrigatório "Confirme o uso": cada resposta vai sem recarregar a página e a aula some da
    // lista; respondida a última, o card some. Se o envio falhar, o formulário segue do jeito normal.

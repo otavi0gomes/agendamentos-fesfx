@@ -1,0 +1,318 @@
+/* 04-paginas.css: Páginas: Reservas, Agenda clássica e Modo TV.
+   Os arquivos de estilo são carregados na ordem do número (partials/estilos.html). */
+
+/* ---------- Página Reservas: menu "Mais", busca, filtros rápidos, dias, lista compacta e lote ---------- */
+
+.menu-mais { position: relative; }
+.menu-mais > summary { list-style: none; cursor: pointer; }
+.menu-mais > summary::-webkit-details-marker { display: none; }
+.menu-mais-lista {
+   position: absolute; right: 0; top: calc(100% + .35rem); z-index: 20; min-width: 15rem;
+   display: flex; flex-direction: column; padding: .35rem; background: var(--superficie);
+   border: 1px solid var(--borda); border-radius: var(--raio-pequeno); box-shadow: var(--sombra);
+}
+.menu-mais[open] .menu-mais-lista { animation: surgir .16s ease-out; }
+.menu-mais-lista a { padding: .5rem .65rem; border-radius: 6px; color: var(--texto); text-decoration: none; font-size: .9rem; white-space: nowrap; }
+.menu-mais-lista a:hover, .menu-mais-lista a:focus-visible { background: var(--superficie-2); }
+
+.indicador-link { text-decoration: none; color: inherit; transition: box-shadow .15s ease, transform .15s ease, border-color .15s ease; }
+.indicador-link:hover, .indicador-link:focus-visible { border-color: var(--cor-primaria); transform: translateY(-1px); }
+
+.busca-reservas { display: grid; gap: .65rem; }
+/* Invólucro do "Limpar" (trocado na busca automática): não ocupa lugar, o botão fica na linha como antes */
+.limpar-filtros { display: contents; }
+/* Celular: com a lista vazia e sem filtro, a busca só ocupava a tela */
+@media (max-width: 640px) { .busca-reservas.busca-sem-lista { display: none; } }
+.busca-linha { display: flex; gap: .5rem; }
+.busca-linha input[type=search] { flex: 1; min-width: 0; }
+.filtros-rapidos { display: flex; flex-wrap: wrap; gap: .4rem; }
+.chip {
+   display: inline-flex; align-items: center; gap: .3rem; padding: .3rem .75rem; border-radius: 999px;
+   border: 1px solid var(--borda); background: var(--superficie); color: var(--texto); text-decoration: none; font-size: .84rem;
+   transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+.chip:hover { border-color: var(--cor-primaria); color: var(--cor-primaria); }
+.chip.ativo { background: var(--cor-primaria); border-color: var(--cor-primaria); color: #fff; }
+.mais-filtros > summary { font-size: .88rem; color: var(--texto-suave); }
+.mais-filtros[open] > summary { margin-bottom: .5rem; }
+
+.lista-topo { flex-wrap: wrap; }
+.lista-topo-acoes { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+/* Espaço entre os dias (o primeiro fica colado ao título da lista) */
+.dia-reservas { margin-top: 2.25rem; }
+.dia-reservas:first-child { margin-top: 0; }
+.dia-titulo {
+   display: flex; align-items: baseline; gap: .5rem; flex-wrap: wrap;
+   margin: 0 0 .85rem; padding-bottom: .5rem; border-bottom: 1px solid var(--borda); font-size: .98rem;
+}
+.dia-destaque { color: var(--cor-primaria); }
+.dia-total { font-size: .8rem; font-weight: 400; }
+.carregar-mais { display: flex; justify-content: center; margin-top: 1.25rem; }
+
+.agendamento-serie { flex-wrap: wrap; }
+.agendamento-serie-datas { width: 100%; padding-left: 1.6rem; font-size: .8rem; color: var(--texto-suave); }
+.agendamento-serie-datas summary { cursor: pointer; color: var(--cor-primaria); width: max-content; }
+
+/* Lista compacta: uma linha por reserva, com a cor do turno à esquerda */
+/* Colunas com largura fixa: os dias ficam alinhados uns com os outros */
+.tabela-reservas { table-layout: fixed; min-width: 760px; }
+.tabela-reservas td { padding: .7rem .75rem; vertical-align: middle; overflow-wrap: anywhere; }
+.tabela-reservas .coluna-marcar { width: 2.6rem; }
+.tabela-reservas .coluna-hora { width: 7.5rem; }
+.tabela-reservas .coluna-ambiente { width: 15.5rem; }
+.tabela-reservas .coluna-turma { width: 6.5rem; }
+.tabela-reservas .coluna-professor { width: 10.5rem; }
+.tabela-reservas .celula-acoes { width: 8.5rem; }
+.tabela-reservas tr { border-left: 3px solid transparent; }
+.tabela-reservas .linha-MATUTINO { border-left-color: #e0a100; }
+.tabela-reservas .linha-VESPERTINO { border-left-color: #1f9d74; }
+.tabela-reservas .linha-NOTURNO { border-left-color: #6d55c7; }
+.tabela-reservas tr:hover td { background: var(--superficie-2); }
+.coluna-hora { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+
+/* Caixa de marcar (lote) e a barra que aparece embaixo */
+.selecionar-lote { display: inline-flex; align-items: center; cursor: pointer; }
+.selecionar-lote input { width: 1.05rem; height: 1.05rem; accent-color: var(--cor-primaria); cursor: pointer; }
+.barra-lote {
+   position: sticky; bottom: 1rem; z-index: 30; margin: 1rem auto 0; width: max-content; max-width: 100%;
+   display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; padding: .6rem .9rem;
+   background: var(--superficie); border: 1px solid var(--cor-primaria); border-radius: var(--raio); box-shadow: var(--sombra);
+   animation: surgir .2s ease-out;
+}
+.barra-lote[hidden] { display: none; }
+.barra-lote-separador { width: 1px; align-self: stretch; background: var(--borda); }
+.barra-lote-grupo { display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap; font-size: .85rem; color: var(--texto-suave); }
+.barra-lote-select { width: auto; padding: .3rem .5rem; font-size: .85rem; max-width: 14rem; }
+
+@media (max-width: 640px) {
+   .busca-linha { flex-wrap: wrap; }
+   .busca-linha input[type=search] { flex-basis: 100%; }
+   .barra-lote { width: 100%; }
+}
+
+/* ---------- Agenda: visão clássica (como a planilha antiga) ---------- */
+
+.agenda-classica { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1rem; }
+.classica-turno {
+   margin: 0; padding: .55rem; border-radius: var(--raio-pequeno); text-align: center;
+   background: var(--texto); color: var(--superficie); font-size: .9rem; letter-spacing: .06em; text-transform: uppercase;
+}
+.classica-bloco {
+   display: grid; grid-template-columns: 5.5rem 1fr; margin-top: .6rem; overflow: hidden;
+   border: 1px solid var(--borda); border-radius: var(--raio-pequeno); background: var(--superficie);
+}
+.classica-hora {
+   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1rem; padding: .5rem;
+   background: var(--superficie-2); border-right: 1px solid var(--borda);
+   font-weight: 600; font-size: .9rem; font-variant-numeric: tabular-nums; text-align: center;
+}
+.classica-hora small { font-size: .68rem; font-weight: 400; }
+.classica-status {
+   display: block; padding: .35rem .5rem; text-align: center; font-weight: 700; font-size: .88rem;
+   border-bottom: 1px solid var(--borda); color: var(--texto); text-decoration: none;
+}
+.classica-ocupado .classica-status { background: var(--cor-primaria-suave); color: var(--cor-primaria); }
+a.classica-status:hover { filter: brightness(.96); text-decoration: underline; }
+.classica-livre { color: var(--cor-sucesso); }
+a.classica-livre { transition: background .15s ease; }
+a.classica-livre:hover { background: var(--cor-sucesso-suave); text-decoration: none; }
+a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #fff; }
+.classica-dados dl { display: grid; grid-template-columns: 4.2rem 1fr; margin: 0; font-size: .85rem; }
+.classica-dados dt, .classica-dados dd { margin: 0; padding: .28rem .5rem; min-height: 1.9rem; border-bottom: 1px solid var(--borda); }
+.classica-dados dt { font-weight: 600; text-align: right; color: var(--texto-suave); border-right: 1px solid var(--borda); }
+.classica-dados dd { text-align: center; }
+.classica-dados dl > :nth-last-child(-n+2) { border-bottom: 0; }
+.classica-encerrado, .classica-fechado { opacity: .6; }
+.classica-fechado .classica-status { color: var(--cor-perigo); }
+.classica-minha { border-color: var(--cor-primaria); }
+.classica-minha .classica-dados dd { font-weight: 700; color: var(--texto); }
+/* Aula que terminou e foi usada: "Encerrado", apagada como os horários que já passaram (dados à vista) */
+.classica-usou { opacity: .6; }
+.classica-usou .classica-status { background: var(--superficie-2); color: var(--texto-suave); }
+.classica-usou.classica-minha { border-color: var(--borda); }
+/* Reserva marcada como "Não usei": bloco em vermelho, título "Não usou" */
+.classica-nao-usou { border-color: var(--cor-perigo); background: var(--cor-perigo-suave); }
+.classica-nao-usou .classica-status { background: var(--cor-perigo); color: #fff; }
+.classica-nao-usou .classica-hora { background: var(--cor-perigo-suave); color: var(--cor-perigo); border-right-color: var(--cor-perigo); }
+.classica-nao-usou .classica-dados dt { color: var(--cor-perigo); }
+/* Como numa planilha: Turma e Aula de um horário livre se preenchem ali mesmo (agenda_classica.js) */
+.classica-campo { cursor: cell; }
+.classica-campo:hover { background: var(--superficie-2); }
+/* Passar o mouse num horário livre: as sugestões de Prof. e Turma aparecem apagadas (vale a sugestão se ficar em branco) */
+.classica-livre-bloco:hover .classica-dados dd[data-sugestao]:empty::after,
+.classica-livre-bloco:focus-within .classica-dados dd[data-sugestao]:empty::after {
+   content: attr(data-sugestao); color: var(--texto-suave); font-style: italic; opacity: .75;
+}
+.classica-campo:focus-visible { outline: 2px solid var(--cor-primaria); outline-offset: -2px; }
+.classica-editando { border-color: var(--cor-primaria); box-shadow: 0 0 0 2px var(--cor-primaria-suave); }
+/* Editando: a célula não muda de tamanho. O campo ocupa só o texto da célula (o dd mantém o espaço de sempre),
+   sem borda, fundo, altura ou seta próprios; o contorno azul fica no dd. */
+.classica-editando .classica-prof { color: var(--texto-suave); font-style: italic; }
+.classica-dados input.classica-entrada {
+   display: block; width: 100%; height: auto; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none;
+   font: inherit; line-height: inherit; text-align: center; background: transparent; color: var(--texto);
+}
+.classica-dados input.classica-entrada::-webkit-calendar-picker-indicator { display: none !important; }
+.classica-dados input.classica-entrada:focus { outline: 0; box-shadow: none; }
+.classica-editando .classica-dados dd:focus-within { outline: 2px solid var(--cor-primaria); outline-offset: -2px; background: var(--superficie); }
+.classica-salvando { opacity: .6; pointer-events: none; }
+/* Sugestões de Prof. e Turma: logo abaixo da célula, por cima das outras (agenda_classica.js) */
+.classica-sugestoes {
+   position: absolute; z-index: 60; margin: 0; padding: .25rem 0; list-style: none; max-height: 14rem; overflow-y: auto;
+   background: var(--superficie); border: 1px solid var(--cor-primaria); border-radius: 0 0 var(--raio-pequeno) var(--raio-pequeno);
+   box-shadow: 0 8px 20px rgba(16, 38, 70, .14); font-size: .85rem;
+}
+.classica-sugestoes[hidden] { display: none; }
+/* Reservas: sugestões da busca, logo embaixo da caixa (reservas.js) */
+.sugestoes-busca { position: absolute; z-index: 60; margin: 0; padding: .3rem; list-style: none; max-height: 18rem; overflow-y: auto;
+   background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio-pequeno); box-shadow: var(--sombra); }
+.sugestoes-busca[hidden] { display: none; }
+.sugestoes-busca li { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem .6rem; border-radius: 6px; cursor: pointer; font-size: .9rem; }
+.sugestoes-busca li small { color: var(--texto-suave); }
+.sugestoes-busca li:hover, .sugestoes-busca li.ativo { background: var(--cor-primaria-suave); color: var(--cor-primaria); }
+.classica-sugestoes li { padding: .35rem .6rem; cursor: pointer; }
+.classica-sugestoes li:hover, .classica-sugestoes li.ativo { background: var(--cor-primaria-suave); color: var(--cor-primaria); }
+.classica-erro { margin: 0; padding: .3rem .5rem; font-size: .78rem; color: var(--cor-perigo); background: var(--cor-perigo-suave); }
+.classica-erro[hidden] { display: none; }
+.classica-gravada { animation: classica-gravou 1.2s ease; }
+@keyframes classica-gravou { from { background: var(--cor-sucesso-suave); } to { background: transparent; } }
+/* Abas de Configurações: uma linha só, a aba atual sublinhada; se não couber, a barra rola de lado */
+.seletor-abas {
+   display: flex; flex-wrap: nowrap; gap: .15rem; width: 100%; max-width: 100%;
+   padding: 0; border: 0; border-bottom: 1px solid var(--borda); border-radius: 0; background: transparent;
+   overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+}
+.seletor-abas::-webkit-scrollbar { display: none; }
+/* Ainda há abas fora da tela: a borda desse lado esmaece (base.js marca as classes) */
+.seletor-abas.tem-mais-direita { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent); }
+.seletor-abas.tem-mais-esquerda { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 3rem), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 3rem), transparent); }
+.seletor-abas.tem-mais-direita.tem-mais-esquerda { -webkit-mask-image: linear-gradient(to right, transparent, #000 3rem, #000 calc(100% - 3rem), transparent); mask-image: linear-gradient(to right, transparent, #000 3rem, #000 calc(100% - 3rem), transparent); }
+/* O bloco do título com as abas ocupa a linha toda e pode encolher (a barra rola em vez de alargar a página) */
+.cabecalho-pagina > div:has(> .seletor-abas) { flex: 1 1 100%; min-width: 0; }
+.seletor-abas .seletor-opcao {
+   flex: none; white-space: nowrap; padding: .6rem .8rem; margin-bottom: -1px;
+   border-radius: var(--raio-pequeno) var(--raio-pequeno) 0 0; border-bottom: 2px solid transparent;
+}
+.seletor-abas .seletor-opcao:hover { background: var(--superficie-2); }
+.seletor-abas .seletor-opcao.ativo {
+   background: transparent; box-shadow: none; font-weight: 600;
+   color: var(--cor-primaria); border-bottom-color: var(--cor-primaria);
+}
+.seletor-abas .seletor-opcao:focus-visible { outline: 2px solid var(--foco); outline-offset: -2px; }
+/* Meu perfil: endereço do calendário com o botão Copiar */
+.copiar-link { display: flex; gap: .5rem; }
+.copiar-link input { flex: 1; min-width: 0; font-size: .82rem; }
+
+/* ---------- Painel para a TV (letras grandes, sem menu) ---------- */
+
+/* ---------- Modo TV (painel) ----------
+   Segue o tema do sistema (claro ou escuro, com o botão no topo do painel), letras grandes para ler
+   de longe, o momento no topo (horário de agora, livres, reservas do dia) e a grade do dia. */
+.pagina-painel {
+   --tv-fundo: #f2f5fa; --tv-fundo-2: #ffffff; --tv-cartao: #ffffff; --tv-borda: #d9e1ec;
+   --tv-texto: #0f1b2d; --tv-suave: #5a6a82; --tv-azul: #1d5fd1; --tv-azul-suave: rgba(29, 95, 209, .09);
+   --tv-verde: #0d8a5c; --tv-verde-suave: rgba(13, 138, 92, .08); --tv-vermelho: #c0392b; --tv-amarelo: #b7791f;
+   --tv-topo: rgba(242, 245, 250, .86); --tv-trilho: rgba(15, 27, 45, .10); --tv-botao: rgba(15, 27, 45, .04);
+   --tv-brilho: rgba(29, 95, 209, .22); --tv-luz: #dfe8f8;
+   background: radial-gradient(1200px 600px at 85% -10%, var(--tv-luz) 0%, transparent 60%), var(--tv-fundo);
+   color: var(--tv-texto); min-height: 100vh;
+}
+/* Modo escuro (opcional): cansa menos numa TV ligada o dia todo */
+:root[data-tema="escuro"] .pagina-painel {
+   --tv-fundo: #0b1220; --tv-fundo-2: #111a2e; --tv-cartao: #16213a; --tv-borda: #233150;
+   --tv-texto: #eef3fb; --tv-suave: #93a3bf; --tv-azul: #5b9dff; --tv-azul-suave: rgba(91, 157, 255, .16);
+   --tv-verde: #3ddc97; --tv-verde-suave: rgba(61, 220, 151, .10); --tv-vermelho: #ff7a7a; --tv-amarelo: #f5c451;
+   --tv-topo: rgba(11, 18, 32, .82); --tv-trilho: rgba(255, 255, 255, .12); --tv-botao: rgba(255, 255, 255, .06);
+   --tv-brilho: rgba(91, 157, 255, .35); --tv-luz: #1b2a4d;
+}
+.painel { padding: 1.5rem 2.25rem 1rem; max-width: none; }
+.painel-topo {
+   display: flex; align-items: center; gap: 2rem; margin: -1.5rem -2.25rem 1.25rem; padding: 1.1rem 2.25rem;
+   position: sticky; top: 0; z-index: 5; background: var(--tv-topo); backdrop-filter: blur(10px);
+   border-bottom: 1px solid var(--tv-borda);
+}
+.painel-marca { display: flex; align-items: center; gap: 1.25rem; }
+.painel-logo { height: 2.4rem; }
+:root[data-tema="escuro"] .painel-logo { filter: brightness(0) invert(1); opacity: .9; }
+.painel-dia { display: flex; flex-direction: column; line-height: 1.15; padding-left: 1.25rem; border-left: 1px solid var(--tv-borda); }
+.painel-dia strong { font-size: 1.7rem; font-weight: 700; letter-spacing: -.01em; }
+.painel-dia span { color: var(--tv-suave); font-size: 1.05rem; }
+/* O momento: horário de agora com a barra do quanto já passou */
+.painel-momento { display: grid; gap: .15rem; min-width: 12rem; padding: .55rem 1rem; border-radius: 14px;
+   background: var(--tv-azul-suave); border: 1px solid var(--tv-brilho); }
+.painel-momento-rotulo { font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--tv-azul); }
+.painel-momento strong { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.painel-progresso { width: 100%; height: 6px; border: 0; border-radius: 99px; overflow: hidden; background: var(--tv-trilho); appearance: none; }
+.painel-progresso::-webkit-progress-bar { background: var(--tv-trilho); border-radius: 99px; }
+.painel-progresso::-webkit-progress-value { background: var(--tv-azul); border-radius: 99px; transition: width .6s ease; }
+.painel-progresso::-moz-progress-bar { background: var(--tv-azul); border-radius: 99px; }
+.painel-numeros { display: flex; gap: 1.75rem; }
+.painel-numeros > div { display: grid; line-height: 1.1; }
+.painel-numeros strong { font-size: 2rem; font-variant-numeric: tabular-nums; }
+.painel-numeros small { font-size: 1.1rem; color: var(--tv-suave); font-weight: 600; }
+.painel-numeros span { font-size: .9rem; color: var(--tv-suave); }
+.painel-relogio { margin-left: auto; font-size: 3.6rem; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--tv-texto); }
+.painel-acoes { display: flex; gap: .5rem; align-self: center; transition: opacity .3s; }
+.painel-botao { font: inherit; font-size: .85rem; padding: .45rem .8rem; border-radius: 10px; cursor: pointer; text-decoration: none;
+   color: var(--tv-texto); background: var(--tv-botao); border: 1px solid var(--tv-borda); }
+.painel-botao:hover, .painel-botao:focus-visible { background: var(--tv-trilho); }
+.painel-botao svg { width: 1.05rem; height: 1.05rem; vertical-align: -.2rem; }
+/* Mouse parado: os botões somem (painel.js) */
+.painel-quieto .painel-acoes { opacity: 0; pointer-events: none; }
+.painel-quieto { cursor: none; }
+.painel-fechado { display: grid; gap: .5rem; place-items: center; margin-top: 18vh; text-align: center; }
+.painel-fechado strong { font-size: 3rem; color: var(--tv-vermelho); }
+.painel-fechado span { font-size: 1.5rem; color: var(--tv-suave); }
+/* A grade */
+.painel-grade { width: 100%; border-collapse: separate; border-spacing: .5rem .4rem; table-layout: fixed; font-size: 1.15rem; }
+/* Nomes dos ambientes presos logo abaixo do topo enquanto a grade rola (painel.js mede a altura do topo).
+   A sombra da cor do fundo cobre o espaço entre os cartões, para as linhas não aparecerem por trás. */
+.painel-grade thead th { padding: .7rem .9rem; text-align: left; font-size: 1.15rem; font-weight: 700; color: var(--tv-texto);
+   background: var(--tv-fundo-2); border: 1px solid var(--tv-borda); border-radius: 12px;
+   position: sticky; top: calc(var(--tv-topo-altura, 6.5rem) + .4rem); z-index: 4;
+   box-shadow: 0 -.9rem 0 .3rem var(--tv-fundo), 0 4px 12px rgba(0, 0, 0, .08); }
+.painel-grade thead .painel-col-hora { width: 8rem; background: var(--tv-fundo); border-color: transparent; box-shadow: 0 -.9rem 0 .3rem var(--tv-fundo); color: var(--tv-suave); font-size: .85rem;
+   text-transform: uppercase; letter-spacing: .1em; }
+.painel-grade tbody th { width: 8rem; text-align: left; font-variant-numeric: tabular-nums; font-size: 1.35rem; font-weight: 700; vertical-align: middle; }
+.painel-grade tbody th span { display: block; font-size: .85rem; font-weight: 500; color: var(--tv-suave); }
+.painel-turno th { padding: .9rem 0 .15rem; text-align: left; }
+.painel-turno th span { font-size: .8rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--tv-suave);
+   display: flex; align-items: center; gap: .75rem; }
+.painel-turno th span::after { content: ""; flex: 1; height: 1px; background: var(--tv-borda); }
+.painel-grade td > div { padding: .65rem .9rem; border-radius: 12px; min-height: 3.4rem; display: flex; flex-direction: column; justify-content: center;
+   border: 1px solid transparent; }
+.painel-grade .painel-ocupado { background: var(--tv-cartao); border-color: var(--tv-borda); border-left: 4px solid var(--tv-azul); }
+.painel-ocupado strong { font-size: 1.3rem; font-weight: 700; }
+.painel-ocupado span { font-size: .95rem; color: var(--tv-suave); }
+.painel-grade .painel-guardado { border-left-color: var(--tv-amarelo); }
+.painel-grade .painel-livre { background: var(--tv-verde-suave); color: var(--tv-verde); font-weight: 600; flex-direction: row !important; align-items: center;
+   gap: .55rem; border-color: color-mix(in srgb, var(--tv-verde) 22%, transparent); }
+.painel-livre::before { content: ""; width: .6rem; height: .6rem; border-radius: 50%; background: var(--tv-verde); box-shadow: 0 0 8px color-mix(in srgb, var(--tv-verde) 60%, transparent); }
+.painel-grade .painel-indisponivel { background: rgba(255, 122, 122, .10); color: var(--tv-vermelho); border-color: rgba(255, 122, 122, .25); text-align: center; }
+.painel-vazio { color: var(--tv-borda); text-align: center; min-height: 0 !important; }
+/* Já passou: apagado e mais baixo; a tela fica para o que ainda vai acontecer */
+.painel-passou { opacity: .35; }
+.painel-passou th { font-size: 1rem; }
+.painel-passou td > div { min-height: 2.2rem; padding-top: .3rem; padding-bottom: .3rem; }
+/* Agora: selo e brilho azul */
+.painel-agora th { color: var(--tv-azul); }
+.painel-agora td > div { box-shadow: 0 0 0 2px var(--tv-azul), 0 0 24px var(--tv-brilho); }
+.painel-selo-agora { display: inline-block; margin-bottom: .2rem; padding: .1rem .5rem; border-radius: 99px; font-style: normal;
+   font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--tv-fundo); background: var(--tv-azul); }
+.painel-rodape { margin-top: 1.25rem; text-align: center; color: var(--tv-suave); font-size: .85rem; opacity: .8; }
+/* Histórico: período, ambiente, turno, segmento e professor numa grade que se ajusta */
+.filtros.filtros-historico { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+/* Histórico: "Filtrando por" com um × em cada filtro ligado */
+.filtros-ativos { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; font-size: .85rem; }
+.filtros-ativos:empty, [data-parte-filtro="ativos"]:empty { display: none; }
+
+/* Número interno da reserva (#245): discreto, clicável, abre o histórico */
+.numero-reserva {
+   display: inline-block; padding: .05rem .4rem; border-radius: 6px; background: var(--superficie-2);
+   color: var(--texto-suave); font-size: .72rem; font-weight: 600; font-variant-numeric: tabular-nums;
+   text-decoration: none; white-space: nowrap; transition: background .15s ease, color .15s ease;
+}
+.numero-reserva:hover, .numero-reserva:focus-visible { background: var(--cor-primaria-suave); color: var(--cor-primaria); }
+.agendamento-quando .numero-reserva { margin-left: auto; }
+.coluna-aula .numero-reserva { margin-right: .35rem; }

@@ -7,6 +7,35 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-12-03-avisos-fechado',
+        'titulo': 'Avisos dos chamados com o sistema fechado',
+        'data': '03/12/2026',
+        'itens': [
+            ('coordenacao', 'Chamado das salas atrasado agora também chega por e-mail para a equipe de Tecnologia Educacional.'),
+            ('coordenacao', 'Com o push ligado pelo administrador, "Ativar som e notificação" no Painel faz o aviso de chamado novo e de atraso chegar no celular ou no computador mesmo com o sistema fechado.'),
+            ('administrador', 'Erros do site chegam por e-mail aos administradores, e a tarefa diária confere aos domingos se o backup volta inteiro.'),
+        ],
+    },
+    {
+        'id': '2026-12-02-celular',
+        'titulo': 'Sistema mais confortável no celular',
+        'data': '02/12/2026',
+        'itens': [
+            ('todos', 'No celular, o Histórico mostra cada aula num cartão curto, com os botões de check-in inteiros na tela.'),
+            ('todos', 'Busca e filtros rápidos ocupam menos espaço; em Relatórios, os filtros começam recolhidos e os números aparecem logo.'),
+            ('coordenacao', 'No celular, o botão "Painel" fica no topo da tela, e o aviso de aulas acontecendo agora mostra só o resumo e o botão "Agenda".'),
+        ],
+    },
+    {
+        'id': '2026-12-02-minhas-turmas',
+        'titulo': 'Escolha as suas turmas',
+        'data': '02/12/2026',
+        'itens': [
+            ('todos', 'No primeiro acesso, o sistema pede as turmas em que você dá aula. Depois, na nova reserva aparecem só as suas turmas.'),
+            ('todos', 'Confira bem antes de salvar: depois, as suas turmas aparecem em Meu perfil, e para mudar é preciso pedir ao administrador.'),
+        ],
+    },
+    {
         'id': '2026-12-02-botao-painel',
         'titulo': 'Botão "Painel" no canto do menu',
         'data': '02/12/2026',
@@ -409,6 +438,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.89.4-alfa', '02/12/2026', 'Professor escolhe as próprias turmas no primeiro acesso (uma vez só); telas mais confortáveis no celular; avisos de chamados com o sistema fechado.'),
     ('0.89.3-alfa', '02/12/2026', 'Botão "Painel" no canto do menu; Relatórios: a descrição virou um "?" ao lado do título.'),
     ('0.89.2-alfa', '02/12/2026', 'Meu perfil: sem o cartão "Leitura" (fica no botão de acessibilidade).'),
     ('0.89.1-alfa', '01/12/2026', 'Histórico dentro de Relatórios; Agenda em grade: "Ocioso" no horário que passou sem reserva.'),

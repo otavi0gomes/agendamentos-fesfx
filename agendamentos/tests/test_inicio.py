@@ -104,3 +104,25 @@ class EstruturaDoTopoTest(BaseTestCase):
         self.assertIs(self.dentro_do_cabecalho(reservas, 'busca-reservas'), False)
         inicio = self.client.get(reverse('home')).content.decode()
         self.assertIs(self.dentro_do_cabecalho(inicio, 'card-hoje'), False)
+
+
+class CartoesDoInicioNoCelularTest(BaseTestCase):
+    """No celular, os cartões "Futuras" e "Próxima aula" do Início somem (classe so-computador)"""
+
+    def test_futuras_e_proxima_aula_marcados_so_para_computador(self):
+        self.criar_agendamento(data=self.amanha)
+        self.entrar(self.admin)
+        html = self.client.get(reverse('home')).content.decode()
+        self.assertRegex(html, r'class="cartao indicador indicador-link so-computador"[^>]*title="Ver todas as próximas reservas"')
+        self.assertIn('indicador-link so-computador" href="', html)
+        resumo = html.split('aria-label="Resumo"', 1)[1].split('</section>', 1)[0]
+        self.assertEqual(resumo.count('so-computador'), 3)  # Próximos 7 dias, Futuras e Próxima aula
+        # Os três somem no celular, então a faixa do resumo inteira some
+        self.assertIn('<section class="grade grade-4 mt so-computador" aria-label="Resumo">', html)
+
+    def test_professor_fica_so_com_este_mes_no_celular(self):
+        self.criar_agendamento(data=self.amanha)
+        self.entrar(self.professor)
+        html = self.client.get(reverse('home')).content.decode()
+        self.assertIn('<section class="grade grade-4 mt" aria-label="Resumo">', html)
+        self.assertRegex(html, r'class="cartao indicador indicador-link" href="[^"]*" title="Ver as suas reservas deste mês"')

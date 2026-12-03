@@ -1,0 +1,98 @@
+/* ==========================================================================
+   Sistema de Agendamentos FESFX
+   Tema claro/escuro por variáveis: o escuro vale com [data-tema="escuro"]
+   no <html>, ou automaticamente pela preferência do sistema.
+   ========================================================================== */
+
+/* Os estilos estão em arquivos numerados, carregados nesta ordem (partials/estilos.html):
+   01-base.css  Cores e temas (variáveis), base da página e tipografia
+   02-estrutura.css  Barra do topo, estrutura das páginas, botões, formulários, mensagens e indicadores
+   03-componentes.css  Componentes: card Hoje, etiquetas, listas, tabelas, grade, calendário, janela, telas de acesso, usuários
+   04-paginas.css  Páginas: Reservas, Agenda clássica e Modo TV
+   05-celular.css  Celular: ajustes gerais de responsividade
+   06-recursos.css  Recursos: acessibilidade, barra de baixo, legenda, semana, atalhos, sininho, impressão, Novidades
+   07-telas.css  Telas: Reservas e Agenda no celular, janela de nova reserva, porta (QR), chamados e Painel de controle
+   08-celular-ajustes.css  Celular: atalho do Painel, filtros recolhidos, Histórico em cartão, Início
+   A ordem importa: uma regra mais abaixo vale sobre a de cima com a mesma força. */
+
+:root {
+   --cor-primaria: #0b5cad;
+   --cor-primaria-forte: #084785;
+   --cor-primaria-suave: #e8f1fb;
+   --cor-sucesso: #13795b;
+   --cor-sucesso-suave: #e3f5ee;
+   --cor-aviso: #9a5b00;
+   --cor-aviso-suave: #fff4e0;
+   --cor-perigo: #c0392b;
+   --cor-perigo-suave: #fdecea;
+   --cor-info-suave: #eaf3ff;
+
+   --fundo: #f3f6fa;
+   --superficie: #ffffff;
+   --superficie-2: #f7f9fc;
+   --borda: #dbe3ee;
+   --texto: #15233a;
+   --texto-suave: #5a6a82;
+   --foco: rgba(11, 92, 173, 0.28);
+
+   --raio: 12px;
+   --raio-pequeno: 8px;
+   --sombra: 0 1px 2px rgba(16, 38, 70, 0.06), 0 6px 20px rgba(16, 38, 70, 0.06);
+   --fonte: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+   color-scheme: light;
+}
+
+:root[data-tema="escuro"] {
+   --cor-primaria: #5aa2ec;
+   --cor-primaria-forte: #8bbff3;
+   --cor-primaria-suave: #16304d;
+   --cor-sucesso: #4cc79c;
+   --cor-sucesso-suave: #123528;
+   --cor-aviso: #f0b45a;
+   --cor-aviso-suave: #3a2a10;
+   --cor-perigo: #f07b6e;
+   --cor-perigo-suave: #3d1a17;
+   --cor-info-suave: #15283f;
+
+   --fundo: #0e1522;
+   --superficie: #172133;
+   --superficie-2: #1c2840;
+   --borda: #2b3a54;
+   --texto: #e6edf7;
+   --texto-suave: #a4b3c9;
+   --foco: rgba(90, 162, 236, 0.35);
+   --sombra: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.25);
+   color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+/* O atributo hidden sempre vence o display das classes */
+[hidden] { display: none !important; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+   margin: 0;
+   font-family: var(--fonte);
+   font-size: .9375rem; /* 15px; acompanha o tamanho da letra escolhido (data-letra) */
+   line-height: 1.5;
+   background: var(--fundo);
+   color: var(--texto);
+   min-height: 100vh;
+}
+
+a { color: var(--cor-primaria); }
+img { max-width: 100%; }
+h1, h2, h3 { line-height: 1.25; margin: 0 0 .5rem; }
+h1 { font-size: 1.6rem; }
+h2 { font-size: 1.2rem; }
+h3 { font-size: 1.05rem; }
+p { margin: 0 0 .75rem; }
+
+.sr-only {
+   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+   overflow: hidden; clip: rect(0, 0, 0, 0); border: 0;
+}
+
+:focus-visible { outline: 3px solid var(--cor-primaria); outline-offset: 2px; }

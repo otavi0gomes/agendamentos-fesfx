@@ -54,5 +54,7 @@ class AvisoDeErroTests(SimpleTestCase):
         with mock.patch.dict(os.environ, {'DJANGO_SECRET_KEY': 'x' * 50}):
             prod = importlib.import_module('core.settings.prod')
         manipulador = prod.LOGGING['handlers']['email_admins']
-        self.assertEqual(manipulador['class'], 'django.utils.log.AdminEmailHandler')
+        self.assertEqual(manipulador['class'], 'agendamentos.avisos_de_erro.AvisoDeErroHandler')
         self.assertIn('email_admins', prod.LOGGING['loggers']['django.request']['handlers'])
+        # Falhas fora das páginas (avisos em segundo plano, tarefa diária) também chegam
+        self.assertIn('email_admins', prod.LOGGING['loggers']['agendamentos']['handlers'])

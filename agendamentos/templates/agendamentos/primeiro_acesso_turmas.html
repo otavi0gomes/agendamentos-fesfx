@@ -1,0 +1,32 @@
+{% extends 'agendamentos/base_acesso.html' %}
+{% load static %}
+
+{% block titulo %}Suas turmas{% endblock %}
+{% block classe_body %}acesso-largo{% endblock %}
+{% block cabecalho %}Em quais turmas você dá aula?{% endblock %}
+{% block subtitulo %}Toque nas suas turmas e salve. Na nova reserva vão aparecer só elas. Confira antes: depois, só o administrador muda.{% endblock %}
+
+{% block conteudo %}
+{% if erro %}<p class="mensagem mensagem-error" role="alert">{{ erro }}</p>{% endif %}
+<form method="post" class="turmas-em-botoes" data-escolha-turmas>
+   {% csrf_token %}
+   {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+   <fieldset class="campo">
+      <legend class="sr-only">Turmas</legend>
+      {% include 'agendamentos/partials/caixas_turmas.html' with nome_campo='turmas' %}
+   </fieldset>
+   <div class="barra-salvar-turmas">
+      <span class="texto-suave" data-contagem-turmas aria-live="polite"></span>
+      <button type="submit" class="botao botao-primario">Salvar e continuar</button>
+   </div>
+</form>
+{% endblock %}
+
+{% block links %}
+<span class="texto-suave">Marcou errado depois de salvar? Peça ao administrador.</span>
+<form method="post" action="{% url 'logout' %}" class="inline">{% csrf_token %}<button type="submit" class="botao-link">Sair</button></form>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'agendamentos/js/turmas_professor.js' %}?v={{ versao }}"></script>
+{% endblock %}

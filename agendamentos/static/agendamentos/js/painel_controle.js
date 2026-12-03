@@ -45,6 +45,7 @@
          var novas = linhas(nova).filter(function (linha) { return numeroDa(linha) > maiorVisto; });
          var abertosAgora = abertos(nova);
          caixa.innerHTML = nova.innerHTML;
+         if (window.empilharTabelas) window.empilharTabelas(caixa);  // no celular, a lista volta a ser cartões
          novas.forEach(function (linha) {
             var naPagina = caixa.querySelector('[data-chamado="' + numeroDa(linha) + '"]');
             if (naPagina) naPagina.classList.add('linha-nova');

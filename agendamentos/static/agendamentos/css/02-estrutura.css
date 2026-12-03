@@ -1,0 +1,324 @@
+/* 02-estrutura.css: Barra do topo, estrutura das páginas, botões, formulários, mensagens e indicadores.
+   Os arquivos de estilo são carregados na ordem do número (partials/estilos.html). */
+
+/* ---------- Barra de navegação ---------- */
+
+.topo {
+   position: sticky; top: 0; z-index: 50;
+   background: var(--superficie);
+   border-bottom: 1px solid var(--borda);
+}
+
+.topo-conteudo {
+   max-width: 1200px; margin: 0 auto;
+   display: flex; align-items: center; gap: 1rem;
+   padding: .6rem 1rem;
+}
+
+.marca {
+   display: flex; align-items: center; gap: .6rem;
+   text-decoration: none; color: var(--texto); font-weight: 600;
+   flex-shrink: 0;
+}
+.marca img { height: 36px; width: auto; }
+/* O logo é azul sobre fundo transparente; no tema escuro fica branco (sem caixa de fundo) */
+:root[data-tema="escuro"] .marca img,
+:root[data-tema="escuro"] .acesso-marca img { filter: brightness(0) invert(1); }
+.icone { width: 1.15rem; height: 1.15rem; display: block; }
+.marca span { font-size: .95rem; }
+
+.menu { display: flex; gap: .25rem; flex: 1; }
+.menu a {
+   text-decoration: none; color: var(--texto-suave);
+   padding: .45rem .75rem; border-radius: var(--raio-pequeno);
+   font-weight: 500; font-size: .92rem; white-space: nowrap;
+}
+.menu a:hover { background: var(--superficie-2); color: var(--texto); }
+.menu a.ativo { background: var(--cor-primaria-suave); color: var(--cor-primaria); }
+
+.usuario { display: flex; align-items: center; gap: .5rem; margin-left: auto; }
+.usuario-nome { font-size: .9rem; white-space: nowrap; max-width: 14ch; overflow: hidden; text-overflow: ellipsis; }
+
+/* Menu do usuário (perfil, administração, sair) */
+.menu-usuario { position: relative; }
+.menu-usuario-botao { gap: .4rem; padding: .4rem .6rem; color: var(--texto-suave); }
+.menu-usuario-botao:hover, .menu-usuario-botao[aria-expanded="true"], .menu-usuario-botao.ativo { color: var(--texto); background: var(--superficie-2); }
+.icone-seta { width: .85rem; height: .85rem; transition: transform .15s; }
+.menu-usuario-botao[aria-expanded="true"] .icone-seta { transform: rotate(180deg); }
+.menu-usuario-lista {
+   position: absolute; right: 0; top: calc(100% + .4rem); z-index: 60;
+   min-width: 15.5rem; padding: .35rem;
+   background: var(--superficie); border: 1px solid var(--borda);
+   border-radius: var(--raio); box-shadow: 0 12px 30px rgba(16, 38, 70, .16);
+   display: flex; flex-direction: column;
+}
+.menu-usuario-cabecalho { padding: .5rem .65rem .6rem; border-bottom: 1px solid var(--borda); margin-bottom: .3rem; display: grid; gap: .1rem; }
+.menu-usuario-cabecalho strong { font-size: .92rem; }
+.menu-usuario-cabecalho span { font-size: .78rem; color: var(--texto-suave); overflow-wrap: anywhere; }
+/* Só os links e o "Sair": os botões de Acessibilidade têm o estilo deles */
+.menu-usuario-lista > a, .menu-usuario-lista form button {
+   display: block; width: 100%; text-align: left;
+   padding: .5rem .65rem; border-radius: var(--raio-pequeno);
+   font: inherit; font-size: .92rem; color: var(--texto); text-decoration: none;
+   background: none; border: 0; cursor: pointer;
+}
+.menu-usuario-lista > a:hover, .menu-usuario-lista form button:hover { background: var(--superficie-2); }
+.menu-usuario-lista a.ativo { color: var(--cor-primaria); background: var(--cor-primaria-suave); }
+.menu-usuario-lista form { margin-top: .3rem; padding-top: .3rem; border-top: 1px solid var(--borda); }
+.menu-usuario-lista form button { color: var(--cor-perigo); }
+.relogio { font-variant-numeric: tabular-nums; font-weight: 600; font-size: .9rem; color: var(--texto-suave); }
+
+.topo .botao-menu { display: none; }
+
+@media (max-width: 1400px) {
+   .marca span { display: none; }
+}
+@media (max-width: 1180px) {
+   .usuario-nome { display: none; }
+}
+@media (max-width: 1250px) {
+   .relogio { display: none; }
+}
+
+@media (max-width: 1100px) {
+   .topo-conteudo { flex-wrap: wrap; gap: .5rem; }
+   .usuario { order: 1; margin-left: auto; gap: .25rem; }
+   .topo .botao-menu { display: inline-flex; order: 2; }
+   .menu {
+      display: none; order: 10; flex-basis: 100%;
+      flex-direction: column; padding-bottom: .5rem;
+   }
+   .menu.aberto { display: flex; }
+}
+@media (min-width: 421px) and (max-width: 1100px) { .marca span { display: inline; } }
+
+/* ---------- Estrutura ---------- */
+
+.pagina { max-width: 1200px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+.pagina-estreita { max-width: 760px; }
+
+.cabecalho-pagina {
+   display: flex; align-items: flex-end; justify-content: space-between;
+   gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem;
+}
+.cabecalho-pagina h1 { margin: 0; }
+.cabecalho-pagina p { margin: .25rem 0 0; color: var(--texto-suave); }
+.acoes { display: flex; gap: .5rem; flex-wrap: wrap; }
+
+.cartao {
+   background: var(--superficie);
+   border: 1px solid var(--borda);
+   border-radius: var(--raio);
+   box-shadow: var(--sombra);
+   padding: 1.25rem;
+}
+.pagina > .cartao + .cartao { margin-top: 1rem; }
+.cartao-titulo { display: flex; justify-content: space-between; align-items: center; gap: .75rem; margin-bottom: 1rem; }
+.cartao-titulo h2 { margin: 0; }
+
+.grade { display: grid; gap: 1rem; }
+.grade-2 { grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); }
+.grade-4 { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+
+.texto-suave { color: var(--texto-suave); }
+.mt { margin-top: 1rem; }
+
+/* ---------- Botões ---------- */
+
+.botao {
+   display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+   font: inherit; font-weight: 500; font-size: .92rem;
+   padding: .55rem 1rem;
+   border-radius: var(--raio-pequeno);
+   border: 1px solid var(--borda);
+   background: var(--superficie);
+   color: var(--texto);
+   text-decoration: none; cursor: pointer;
+   transition: background .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease, transform .1s ease;
+   white-space: nowrap;
+}
+.botao:active { transform: scale(.97); }
+.botao:hover { background: var(--superficie-2); }
+.botao:disabled { opacity: .55; cursor: not-allowed; }
+
+.botao-primario { background: var(--cor-primaria); border-color: var(--cor-primaria); color: #fff; }
+.botao-primario:hover { background: var(--cor-primaria-forte); border-color: var(--cor-primaria-forte); }
+/* No tema escuro as cores de destaque são claras: o texto sobre elas é escuro (branco não dá contraste) */
+:root[data-tema="escuro"] .botao-primario,
+:root[data-tema="escuro"] .botao-perigo,
+:root[data-tema="escuro"] .chip-horario[aria-pressed="true"],
+:root[data-tema="escuro"] .chip.ativo,
+:root[data-tema="escuro"] .paginacao-links .atual,
+:root[data-tema="escuro"] .celula-livre a.celula-selecionada,
+:root[data-tema="escuro"] .celula-livre a.alvo-soltar,
+:root[data-tema="escuro"] a.classica-livre.celula-selecionada,
+:root[data-tema="escuro"] .publico-dia.escolhido,
+:root[data-tema="escuro"] .publico-dia.escolhido .publico-dia-nome,
+:root[data-tema="escuro"] .publico-dia.escolhido small,
+:root[data-tema="escuro"] .barra-inferior .barra-inferior-nova,
+:root[data-tema="escuro"] .contagem-aula.contagem-agora,
+:root[data-tema="escuro"] .faixa-sem-conexao,
+:root[data-tema="escuro"] .disponibilidade tr.linha-andamento td:first-child::after,
+:root[data-tema="escuro"] .pular-conteudo,
+:root[data-tema="escuro"] .sino-contador { color: #0b1626; }
+
+.botao-perigo { background: var(--cor-perigo); border-color: var(--cor-perigo); color: #fff; }
+.botao-perigo:hover { filter: brightness(.92); background: var(--cor-perigo); }
+
+.botao-texto { border-color: transparent; background: transparent; }
+/* Botão do tema claro/escuro: ícone na cor principal (azul) */
+[data-alternar-tema] { color: var(--cor-primaria); display: inline-flex; align-items: center; justify-content: center; }
+[data-alternar-tema]:hover { background: var(--cor-primaria-suave); }
+[data-alternar-tema] svg { display: block; }
+
+/* Seletor de duas opções (Meus | Todos) */
+.seletor {
+   display: inline-flex; padding: 3px; gap: 2px;
+   border: 1px solid var(--borda); border-radius: var(--raio-pequeno);
+   background: var(--superficie-2);
+}
+.seletor-opcao {
+   padding: .4rem .9rem; border-radius: 6px;
+   font-size: .9rem; font-weight: 500; text-decoration: none;
+   color: var(--texto-suave);
+}
+.seletor-opcao:hover { color: var(--texto); }
+.seletor-opcao.ativo { background: var(--superficie); color: var(--cor-primaria); box-shadow: 0 1px 2px rgba(16, 38, 70, .12); }
+/* Quando o seletor usa <button> (Calendário: Mês / Semana): sem o fundo e a borda padrão do navegador */
+button.seletor-opcao { border: 0; background: none; font-family: inherit; cursor: pointer; }
+button.seletor-opcao.ativo { background: var(--superficie); }
+.botao-pequeno { padding: .35rem .7rem; font-size: .85rem; }
+.botao-icone { padding: .45rem .6rem; }
+.botao-largo { width: 100%; }
+/* Botão secundário com ícone (ex.: "Ver horários" na tela de login) */
+.botao-secundario { background: var(--superficie); border-color: var(--cor-primaria); color: var(--cor-primaria); font-weight: 600; }
+.botao-secundario:hover { background: var(--cor-primaria-suave); }
+.botao-com-icone { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; text-decoration: none; }
+.botao-com-icone .icone { flex: none; }
+.divisor-ou { display: flex; align-items: center; gap: .75rem; margin: 1rem 0; color: var(--texto-suave); font-size: .85rem; }
+.divisor-ou::before, .divisor-ou::after { content: ''; flex: 1; border-top: 1px solid var(--borda); }
+.texto-centro { display: block; text-align: center; margin-top: .4rem; }
+
+/* ---------- Formulários ---------- */
+
+.formulario { display: grid; gap: 1rem; }
+.formulario-2col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.formulario-2col .campo-largo { grid-column: 1 / -1; }
+@media (max-width: 640px) { .formulario-2col { grid-template-columns: 1fr; } }
+
+.campo { display: flex; flex-direction: column; gap: .35rem; }
+.campo > label, .campo-rotulo { font-weight: 500; font-size: .9rem; }
+.campo-ajuda { font-size: .8rem; color: var(--texto-suave); }
+.campo-erro { font-size: .82rem; color: var(--cor-perigo); }
+
+input[type="text"], input[type="email"], input[type="password"], input[type="date"],
+input[type="number"], input[type="search"], select, textarea {
+   width: 100%;
+   font: inherit; font-size: .95rem;
+   padding: .6rem .75rem;
+   border: 1px solid var(--borda);
+   border-radius: var(--raio-pequeno);
+   background: var(--superficie);
+   color: var(--texto);
+   transition: border-color .15s, box-shadow .15s;
+}
+input:focus, select:focus, textarea:focus {
+   outline: none; border-color: var(--cor-primaria); box-shadow: 0 0 0 3px var(--foco);
+}
+input[readonly] { background: var(--superficie-2); color: var(--texto-suave); }
+.campo.com-erro input, .campo.com-erro select { border-color: var(--cor-perigo); }
+option:disabled { color: var(--texto-suave); }
+
+.horarios-extras { display: grid; gap: .4rem; }
+.horarios-extras:empty { display: none; }
+.horario-extra { display: flex; gap: .4rem; align-items: center; }
+.horario-extra select { flex: 1; }
+.botao-adicionar { align-self: flex-start; border-style: dashed; color: var(--cor-primaria); }
+.botao-remover { padding: .4rem .65rem; line-height: 1; color: var(--texto-suave); }
+.botao-remover:hover { color: var(--cor-perigo); border-color: var(--cor-perigo); }
+
+.caixa-selecao { display: flex; align-items: center; gap: .5rem; font-size: .92rem; }
+.caixa-selecao input { width: 1.05rem; height: 1.05rem; accent-color: var(--cor-primaria); }
+
+.filtros {
+   display: grid; gap: .6rem;
+   grid-template-columns: 2fr repeat(3, 1fr) auto;
+   align-items: end;
+}
+@media (max-width: 900px) { .filtros { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .filtros { grid-template-columns: 1fr; } }
+.filtros .acoes { flex-wrap: nowrap; }
+/* Filtros com cinco campos (Agenda e Relatórios) */
+.filtros.filtros-5 { grid-template-columns: 2fr repeat(4, 1fr) auto; }
+@media (max-width: 1100px) { .filtros.filtros-5 { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 900px) { .filtros.filtros-5 { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .filtros.filtros-5 { grid-template-columns: 1fr; } }
+/* Filtros recolhíveis (no celular começam fechados) */
+.filtros-recolhiveis > summary {
+   cursor: pointer; font-weight: 600; list-style: none; display: flex; align-items: center; gap: .4rem;
+}
+.filtros-recolhiveis > summary::-webkit-details-marker { display: none; }
+.filtros-recolhiveis > summary::before { content: '▸'; transition: transform .15s; }
+.filtros-recolhiveis[open] > summary::before { transform: rotate(90deg); }
+.filtros-recolhiveis[open] > summary { margin-bottom: .75rem; }
+/* O título "Filtros" aparece também no computador: os filtros começam recolhidos em qualquer tela */
+/* Atalho de teclado para pular o menu */
+.pular-conteudo {
+   position: absolute; left: .75rem; top: -3rem; z-index: 100;
+   padding: .5rem .9rem; border-radius: var(--raio-pequeno);
+   background: var(--cor-primaria); color: #fff; font-weight: 600; text-decoration: none;
+}
+.pular-conteudo:focus { top: .75rem; }
+
+/* ---------- Mensagens ---------- */
+
+.mensagens { display: grid; gap: .5rem; margin-bottom: 1rem; }
+.mensagem {
+   display: flex; align-items: flex-start; gap: .6rem;
+   padding: .7rem .9rem;
+   border-radius: var(--raio-pequeno);
+   border: 1px solid transparent;
+   font-size: .92rem;
+}
+.mensagem-texto { flex: 1; }
+.mensagem-fechar {
+   border: 0; background: transparent; color: inherit; cursor: pointer;
+   font-size: 1.1rem; line-height: 1; padding: 0 .2rem; opacity: .7;
+}
+.mensagem-fechar:hover { opacity: 1; }
+.mensagem-success { background: var(--cor-sucesso-suave); color: var(--cor-sucesso); border-color: color-mix(in srgb, var(--cor-sucesso) 30%, transparent); }
+.mensagem-error { background: var(--cor-perigo-suave); color: var(--cor-perigo); border-color: color-mix(in srgb, var(--cor-perigo) 30%, transparent); }
+.mensagem-warning { background: var(--cor-aviso-suave); color: var(--cor-aviso); border-color: color-mix(in srgb, var(--cor-aviso) 30%, transparent); }
+.mensagem-info { background: var(--cor-info-suave); color: var(--cor-primaria); border-color: color-mix(in srgb, var(--cor-primaria) 25%, transparent); }
+
+/* ---------- Indicadores ---------- */
+
+.indicador { display: flex; flex-direction: column; gap: .15rem; }
+.indicador-rotulo { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--texto-suave); }
+.indicador-valor { font-size: 1.8rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.indicador-detalhe { font-size: .82rem; color: var(--texto-suave); }
+.indicador-valor-menor { font-size: 1.15rem; }
+
+/* ---------- Configurações: backup e administração ---------- */
+
+.lista-manutencao { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: .75rem; }
+.lista-manutencao li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.lista-manutencao li + li { padding-top: .75rem; border-top: 1px solid var(--borda); }
+.lista-manutencao strong { display: block; }
+.lista-manutencao li > div { flex: 1 1 16rem; }
+.form-backup { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+.form-backup input { width: 12rem; max-width: 100%; }
+
+/* ---------- Meu perfil: cartão "Senha" com o botão ---------- */
+
+.cartao-senha { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.cartao-senha h2 { margin: 0 0 .2rem; }
+.cartao-senha p { margin: 0; }
+
+/* ---------- Faixa do modo "Ver como" ---------- */
+
+.faixa-ver-como {
+   display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .5rem 1rem;
+   padding: .55rem 1rem; background: var(--cor-aviso-suave); color: var(--cor-aviso);
+   border-bottom: 1px solid color-mix(in srgb, var(--cor-aviso) 30%, transparent); font-size: .88rem; text-align: center;
+}

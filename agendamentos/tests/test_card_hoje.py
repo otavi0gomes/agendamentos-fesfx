@@ -6,7 +6,7 @@ from django.utils import timezone
 
 from ..models import Horario
 from ..views.card_hoje import situacao_do_dia
-from .base import BaseTestCase
+from .base import BaseTestCase, css_completo
 
 # Uma segunda-feira (a escola abre) e um domingo (fechado)
 SEGUNDA_CEDO = timezone.make_aware(datetime(2026, 10, 19, 6, 0))
@@ -231,7 +231,5 @@ class CardEnxutoTests(BaseTestCase):
 class EstiloEmAndamentoTests(BaseTestCase):
     def test_estilo_do_em_andamento_existe(self):
         """O "em andamento" da Agenda depende desta regra do CSS para ficar embaixo de "Livre" """
-        from pathlib import Path
-        from django.conf import settings
-        css = (Path(settings.BASE_DIR) / 'agendamentos' / 'static' / 'agendamentos' / 'css' / 'app.css').read_text(encoding='utf-8')
+        css = css_completo()
         self.assertIn('.celula-andamento { display: block;', css)

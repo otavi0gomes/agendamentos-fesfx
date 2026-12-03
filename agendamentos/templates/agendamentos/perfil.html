@@ -1,4 +1,5 @@
 {% extends 'agendamentos/base_app.html' %}
+{% load static %}
 
 {% block titulo %}Meu perfil{% endblock %}
 {% block classe_pagina %}pagina-estreita{% endblock %}
@@ -34,6 +35,20 @@
       <button type="submit" class="botao botao-primario">Salvar dados</button>
    </div>
 </form>
+
+{% if eh_professor %}
+<section class="cartao" aria-labelledby="titulo-minhas-turmas">
+   <h2 id="titulo-minhas-turmas">Minhas turmas</h2>
+   {% if minhas_turmas %}
+   <ul class="lista-minhas-turmas">
+      {% for turma in minhas_turmas %}<li><span class="etiqueta etiqueta-cor-{{ turma.segmento.cor }}">{{ turma.segmento.nome }}</span> {{ turma.nome }}</li>{% endfor %}
+   </ul>
+   {% else %}
+   <p class="texto-suave">Nenhuma turma ligada à sua conta: na nova reserva aparecem todas.</p>
+   {% endif %}
+   <p class="campo-ajuda mt">Na nova reserva aparecem só estas turmas. Para mudar, peça ao administrador.</p>
+</section>
+{% endif %}
 
 <form method="post" class="cartao" aria-labelledby="titulo-avisos">
    {% csrf_token %}
@@ -105,3 +120,4 @@
    </div>
 </div>
 {% endblock %}
+

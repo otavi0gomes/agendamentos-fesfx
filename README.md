@@ -187,7 +187,7 @@ agendamentos/
   views/               um arquivo por tela (Início, Reservas, Agenda...)
   management/commands/ comandos (popular_demo, backup_banco, tarefas_diarias...)
   templates/agendamentos/
-  static/agendamentos/ app.css e scripts por página
+  static/agendamentos/ estilos em css/01-base.css ... 08-celular-ajustes.css (nessa ordem) e scripts por página
   tests/               testes automatizados
 tests_js/              testes de JavaScript
 scripts/               entrega de versão e assistente do PythonAnywhere

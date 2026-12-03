@@ -56,6 +56,7 @@ MIDDLEWARE = [
     # Modo "Ver como" do administrador (precisa vir depois do login e das mensagens)
     'agendamentos.ver_como.VerComoMiddleware',
     # Confirmar o uso das aulas recentes antes de seguir (só logo depois do login)
+    'agendamentos.turmas_obrigatorias.TurmasObrigatoriasMiddleware',
     'agendamentos.confirmar_uso.ConfirmarUsoMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -202,7 +203,7 @@ ANYMAIL = {
 # Remetente: precisa ser um endereço aceito pelo provedor (no Gmail, a própria conta)
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'no-reply@csfx.com')
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
-# Quem recebe um e-mail quando o site dá erro (500), separados por vírgula. Vazio: ninguém.
+# Quem recebe um e-mail quando o site dá erro (500), separados por vírgula. Vazio: os administradores do sistema.
 ADMINS = env_list('ADMINS', '')
 
 # Avisos por e-mail saem em segundo plano, sem atrasar a tela (ver agendamentos/services/envio.py)
@@ -259,6 +260,8 @@ SITE_URL = os.environ.get('SITE_URL', '').strip().rstrip('/')
 AGENDA_PUBLICA = env_bool('AGENDA_PUBLICA', True)
 # Ao entrar, quem tem aulas recentes sem "Usei/Não usei" precisa responder antes de seguir
 CONFIRMAR_USO_NO_LOGIN = env_bool('CONFIRMAR_USO_NO_LOGIN', True)
+# Professor sem turmas ligadas escolhe as suas no primeiro acesso (docs/REGRAS.md, Contas e acesso, 14)
+TURMAS_NO_PRIMEIRO_ACESSO = env_bool('TURMAS_NO_PRIMEIRO_ACESSO', True)
 # Lista de espera: minutos que um horário liberado fica guardado para o primeiro da fila
 PRAZO_LISTA_ESPERA = int(os.environ.get('PRAZO_LISTA_ESPERA', '60'))
 # Ligar os computadores antes da aula (Wake-on-LAN); Configurações → Regras vale mais
@@ -273,11 +276,20 @@ TAREFAS_CHAVE = os.environ.get('TAREFAS_CHAVE', '')
 # Ambiente que já vem escolhido na nova reserva (código do ambiente)
 AMBIENTE_PADRAO = os.environ.get('AMBIENTE_PADRAO', 'LAB_INFO')
 
+# Cópia de teste (homologação): o texto aparece numa faixa no topo de todas as páginas e no título
+# da aba, para ninguém confundir com o site de verdade. Vazio no site publicado.
+AMBIENTE_AVISO = os.environ.get('AMBIENTE_AVISO', '').strip()
+
 # Nome do grupo cujos membros podem criar agendamentos
 GRUPO_PROFESSORES = 'Professores'
 
 # Grupo da equipe que atende os chamados das salas de aula (ver docs/REGRAS.md)
 GRUPO_TECNOLOGIA = 'Tecnologia Educacional'
+# Notificação push dos chamados (chega com o sistema fechado). Gere as chaves uma vez com
+# python manage.py gerar_chaves_push e cole no .env. Sem as chaves, o push fica desligado
+# (continuam o som e a notificação com uma página do sistema aberta).
+WEBPUSH_CHAVE_PUBLICA = os.environ.get('WEBPUSH_CHAVE_PUBLICA', '')
+WEBPUSH_CHAVE_PRIVADA = os.environ.get('WEBPUSH_CHAVE_PRIVADA', '')
 # Chamados pelo QR das salas (sem login): máximo por rede. A escola toda sai pelo mesmo
 # endereço de internet, por isso os limites são altos.
 CHAMADOS_MAX_POR_HORA = int(os.environ.get('CHAMADOS_MAX_POR_HORA', '20'))
@@ -285,4 +297,4 @@ CHAMADOS_MAX_POR_DIA = int(os.environ.get('CHAMADOS_MAX_POR_DIA', '60'))
 
 # Versão do sistema (ver CHANGELOG.md). Vai no endereço do CSS/JS para o
 # navegador baixar os arquivos novos a cada versão em vez de usar o cache.
-VERSAO = '0.89.3-alfa'
+VERSAO = '0.89.4-alfa'

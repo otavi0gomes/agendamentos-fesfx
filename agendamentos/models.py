@@ -672,6 +672,8 @@ class Chamado(models.Model):
     prazo_resolver = models.DateTimeField(null=True, blank=True)
     assumido_em = models.DateTimeField(null=True, blank=True, help_text='Quando alguém da equipe assumiu pela primeira vez')
     pausado_em = models.DateTimeField(null=True, blank=True, help_text='Desde quando está em Aguardando')
+    atraso_avisado_para = models.DateTimeField(
+        null=True, blank=True, help_text='O prazo vencido que já foi avisado por e-mail e push (um aviso por prazo)')
 
     class Meta:
         ordering = ['-aberto_em']
@@ -768,3 +770,26 @@ class RedeBloqueada(models.Model):
         ordering = ['-bloqueada_em']
         verbose_name = 'rede bloqueada'
         verbose_name_plural = 'redes bloqueadas'
+
+
+class InscricaoPush(models.Model):
+    """Um aparelho (navegador) que recebe as notificações push dos chamados, mesmo com o sistema fechado"""
+
+    usuario = models.ForeignKey(User, on_delete=models.CASCADE, related_name='inscricoes_push')
+    endpoint = models.URLField(max_length=1000, unique=True)
+    p256dh = models.CharField(max_length=200)
+    auth = models.CharField(max_length=100)
+    navegador = models.CharField(max_length=200, blank=True)
+    criada_em = models.DateTimeField(auto_now_add=True)
+    usada_em = models.DateTimeField(null=True, blank=True, help_text='Último envio que deu certo')
+
+    class Meta:
+        ordering = ['-criada_em']
+        verbose_name = 'aparelho com notificação push'
+        verbose_name_plural = 'aparelhos com notificação push'
+
+    def __str__(self):
+        return f'{self.usuario} · {self.navegador or "navegador"}'
+
+    def dados_para_envio(self):
+        return {'endpoint': self.endpoint, 'keys': {'p256dh': self.p256dh, 'auth': self.auth}}

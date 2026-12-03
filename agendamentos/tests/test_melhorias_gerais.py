@@ -9,7 +9,7 @@ from django.core.management import call_command
 from django.urls import reverse
 
 from ..models import Agendamento, Ambiente, PerfilUsuario
-from .base import BaseTestCase
+from .base import BaseTestCase, css_completo
 
 
 class DecisoesTests(BaseTestCase):
@@ -205,10 +205,9 @@ class CelularTests(BaseTestCase):
         self.assertContains(resposta, '‹<span class="texto-largo"> Anterior</span>')
 
     def test_css_e_js_das_tabelas_em_cartoes(self):
-        from pathlib import Path
         from django.conf import settings
         pasta = Path(settings.BASE_DIR) / 'agendamentos' / 'static' / 'agendamentos'
-        css = (pasta / 'css' / 'app.css').read_text(encoding='utf-8')
+        css = css_completo()
         js = (pasta / 'js' / 'base.js').read_text(encoding='utf-8')
         self.assertIn('.tabela-empilhada td[data-rotulo]::before', css)
         self.assertIn("tabela.classList.add('tabela-empilhada')", js)
@@ -428,8 +427,7 @@ class ExcluirNoCardDeEdicaoTests(BaseTestCase):
         self.assertContains(resposta, 'botao-excluir-edicao')
 
     def test_rodape_da_edicao_fica_numa_linha_so(self):
-        from django.conf import settings
-        css = (Path(settings.BASE_DIR) / 'agendamentos/static/agendamentos/css/app.css').read_text(encoding='utf-8')
+        css = css_completo()
         self.assertIn('.modal-caixa > form > .modal-rodape:has(.botao-excluir-edicao) { flex-wrap: nowrap; }', css)
         self.assertIn('.modal-rodape:has(.botao-excluir-edicao) .resumo-reserva { flex: 1 1 0; min-width: 0; }', css)
 
@@ -563,9 +561,7 @@ class AchadosDoQaTests(BaseTestCase):
     """Defeitos encontrados no teste de QA da simulação de produção (versão 0.55.0-alfa)"""
 
     def _css(self):
-        from pathlib import Path
-        from django.conf import settings
-        return (Path(settings.BASE_DIR) / 'agendamentos/static/agendamentos/css/app.css').read_text(encoding='utf-8')
+        return css_completo()
 
     def test_link_de_nova_reserva_com_ambiente_ou_horario_invalido_nao_derruba_a_pagina(self):
         self.entrar(self.professor)
@@ -609,7 +605,6 @@ class AchadosDoQaTests(BaseTestCase):
         self.assertNotContains(resposta, 'Agendamento excluído')
 
     def test_aviso_de_erro_do_campo_some_ao_corrigir(self):
-        from pathlib import Path
         from django.conf import settings
         js = (Path(settings.BASE_DIR) / 'agendamentos/static/agendamentos/js/base.js').read_text(encoding='utf-8')
         self.assertIn("document.addEventListener('input', limparErroDoCampo)", js)
@@ -655,17 +650,14 @@ class PainelModernoTests(BaseTestCase):
         self.assertContains(resposta, 'class="painel-botao" data-alternar-tema')
 
     def test_css_do_painel_tem_tema_claro_e_escuro(self):
-        from pathlib import Path
-        from django.conf import settings
-        css = (Path(settings.BASE_DIR) / 'agendamentos' / 'static' / 'agendamentos' / 'css' / 'app.css').read_text(encoding='utf-8')
+        css = css_completo()
         self.assertIn('.pagina-painel {\n   --tv-fundo: #f2f5fa;', css)  # claro é o padrão
         self.assertIn(':root[data-tema="escuro"] .pagina-painel {', css)
 
     def test_nomes_dos_ambientes_ficam_presos_na_rolagem(self):
-        from pathlib import Path
         from django.conf import settings
         pasta = Path(settings.BASE_DIR) / 'agendamentos' / 'static' / 'agendamentos'
-        css = (pasta / 'css' / 'app.css').read_text(encoding='utf-8')
+        css = css_completo()
         js = (pasta / 'js' / 'painel.js').read_text(encoding='utf-8')
         # Presos logo abaixo do topo, cuja altura o painel.js mede
         self.assertIn('position: sticky; top: calc(var(--tv-topo-altura, 6.5rem) + .4rem);', css)

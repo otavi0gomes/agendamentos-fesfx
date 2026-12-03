@@ -33,6 +33,57 @@
    function alertasLigados() { return ler(CHAVE_ALERTAS) === '1'; }
    function notificacaoPermitida() { return 'Notification' in window && Notification.permission === 'granted'; }
 
+   // ----- Push: a notificação chega mesmo com o sistema fechado (service worker em /sw.js) -----
+   var chavePush = script.getAttribute('data-push-chave');
+   var CHAVE_PUSH = 'push-ativo';
+   function pushDisponivel() {
+      return !!chavePush && 'serviceWorker' in navigator && 'PushManager' in window;
+   }
+   function pushAtivo() { return pushDisponivel() && ler(CHAVE_PUSH) === '1'; }
+   function chaveEmBytes(base64) {
+      var texto = window.atob((base64 + '==='.slice((base64.length + 3) % 4)).replace(/-/g, '+').replace(/_/g, '/'));
+      var bytes = new Uint8Array(texto.length);
+      for (var i = 0; i < texto.length; i++) bytes[i] = texto.charCodeAt(i);
+      return bytes;
+   }
+   function enviarAoServidor(endereco, dados) {
+      var token = document.querySelector('input[name=csrfmiddlewaretoken]');
+      return fetch(endereco, {
+         method: 'POST', credentials: 'same-origin', body: JSON.stringify(dados),
+         headers: { 'Content-Type': 'application/json', 'X-CSRFToken': token ? token.value : '' },
+      });
+   }
+   function ativarPush() {
+      if (!pushDisponivel() || !notificacaoPermitida()) return Promise.resolve(false);
+      return navigator.serviceWorker.register(script.getAttribute('data-push-sw'), { scope: '/' })
+         .then(function () { return navigator.serviceWorker.ready; })
+         .then(function (registro) {
+            return registro.pushManager.getSubscription().then(function (inscricao) {
+               return inscricao || registro.pushManager.subscribe({
+                  userVisibleOnly: true, applicationServerKey: chaveEmBytes(chavePush),
+               });
+            });
+         })
+         .then(function (inscricao) { return enviarAoServidor(script.getAttribute('data-push-inscrever'), inscricao.toJSON()); })
+         .then(function (resposta) {
+            gravar(CHAVE_PUSH, resposta.ok ? '1' : '0');
+            mostrarBotao();
+            return resposta.ok;
+         })
+         .catch(function () { gravar(CHAVE_PUSH, '0'); mostrarBotao(); return false; });
+   }
+   function desativarPush() {
+      gravar(CHAVE_PUSH, '0');
+      if (!pushDisponivel()) return;
+      navigator.serviceWorker.getRegistration('/').then(function (registro) {
+         return registro && registro.pushManager.getSubscription();
+      }).then(function (inscricao) {
+         if (!inscricao) return;
+         enviarAoServidor(script.getAttribute('data-push-cancelar'), { endpoint: inscricao.endpoint });
+         return inscricao.unsubscribe();
+      }).catch(function () { /* sem push no aparelho */ });
+   }
+
    // ----- Botão "Ativar som e notificação" (fica no Painel de controle) -----
 
    var botao = document.querySelector('[data-alertas]');
@@ -42,6 +93,7 @@
       botao.setAttribute('aria-pressed', ligado ? 'true' : 'false');
       botao.classList.toggle('botao-primario', ligado);
       if (!ligado) botao.textContent = '🔔 Ativar som e notificação';
+      else if (pushAtivo()) botao.textContent = '🔔 Ligados, também com o sistema fechado';
       else if (notificacaoPermitida()) botao.textContent = '🔔 Som e notificação ligados';
       else botao.textContent = '🔔 Som ligado (notificação bloqueada)';
    }
@@ -71,7 +123,8 @@
       });
    }
    function notificar(novos, atrasados) {
-      if (!notificacaoPermitida() || !novos.length) return;
+      // Com o push ativo, a notificação chega pelo servidor (não mostra em dobro); o bipe continua
+      if (!notificacaoPermitida() || !novos.length || pushAtivo()) return;
       try {
          var titulo = atrasados
             ? (novos.length === 1 ? 'Chamado atrasado' : novos.length + ' chamados atrasados')
@@ -93,6 +146,7 @@
       botao.addEventListener('click', function () {
          if (alertasLigados()) {
             gravar(CHAVE_ALERTAS, '0');
+            desativarPush();
             mostrarBotao();
             return;
          }
@@ -100,22 +154,30 @@
          prepararAudio();
          tocar();  // um bipe de teste: a pessoa ouve como vai ser
          if ('Notification' in window && Notification.permission === 'default') {
-            Notification.requestPermission().then(mostrarBotao, mostrarBotao);
+            Notification.requestPermission().then(function () { mostrarBotao(); ativarPush(); }, mostrarBotao);
+         } else {
+            ativarPush();
          }
          mostrarBotao();
       });
    }
+   // Ligado neste aparelho, mas sem a inscrição do push (ex.: o push foi ligado no servidor depois): inscreve agora
+   if (alertasLigados() && notificacaoPermitida() && pushDisponivel() && ler(CHAVE_PUSH) !== '1') ativarPush();
    // Já ligado de outra vez: o som volta no primeiro clique em qualquer página
    document.addEventListener('click', function () { if (alertasLigados()) prepararAudio(); }, true);
 
    // ----- Consulta -----
 
-   var contador = document.querySelector('[data-contador-chamados]');
+   // O número aparece no botão do menu e no atalho "Painel" do topo do celular
+   var contadores = document.querySelectorAll('[data-contador-chamados]');
    function atualizarMenu(total) {
-      if (!contador) return;
-      contador.textContent = total;
-      contador.hidden = total === 0;
-      contador.setAttribute('aria-label', total + (total === 1 ? ' chamado em aberto' : ' chamados em aberto'));
+      Array.prototype.forEach.call(contadores, function (contador) {
+         contador.textContent = total;
+         contador.hidden = total === 0;
+         if (contador.hasAttribute('aria-label')) {
+            contador.setAttribute('aria-label', total + (total === 1 ? ' chamado em aberto' : ' chamados em aberto'));
+         }
+      });
    }
 
    function verificar() {
