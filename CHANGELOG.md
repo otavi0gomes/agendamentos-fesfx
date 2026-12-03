@@ -17,7 +17,12 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
-## [0.89.5-alfa] - 2026-12-03
+## [0.89.6-alfa] - 2026-12-03
+
+### Alterado (desempenho)
+- **Fonte Poppins no próprio sistema** (`static/agendamentos/fontes/`, pesos 400, 500 e 600, só as letras latinas, cerca de 8 KB cada; licença SIL OFL 1.1 em `fontes/OFL.txt`). Antes vinha do Google Fonts: duas conexões a mais na primeira visita e o endereço de cada pessoa enviado ao Google. A fonte normal começa a baixar junto com os estilos (`preload`). A política de segurança (CSP) passou a aceitar estilos e fontes só do próprio sistema.
+- **Arquivos guardados no navegador por um ano:** no PythonAnywhere, a linha de **Static files** da aba Web sai, e o WhiteNoise passa a entregar estilos, scripts, fontes e imagens com `Cache-Control: max-age=315360000, public, immutable` (o nome de cada arquivo muda a cada versão, então nunca fica cópia velha). Antes, o navegador perguntava por cada arquivo de novo a cada página. Guia: `docs/PUBLICAR_PYTHONANYWHERE.md`, passo 6.
+
 
 ### Alterado
 - **Menu do usuário: o nome leva ao perfil.** O item "Meu perfil" saiu da lista; o cabeçalho com a inicial, o nome e o papel virou o link para **Meu perfil**. Ao passar o mouse (ou com o foco do teclado), ganha fundo e o nome fica azul e sublinhado; em Meu perfil, fica marcado em azul (`aria-current="page"`). Para leitor de tela, o link se chama "Meu perfil: <nome>".

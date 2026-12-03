@@ -148,8 +148,9 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 SECURE_CSP = {
     'default-src': [CSP.SELF],
     'script-src': [CSP.SELF, CSP.NONCE, 'https://cdnjs.cloudflare.com'],
-    'style-src': [CSP.SELF, 'https://fonts.googleapis.com'],
-    'font-src': [CSP.SELF, 'https://fonts.gstatic.com'],
+    # A fonte Poppins fica no próprio sistema (static/agendamentos/fontes/): estilos e fontes só daqui
+    'style-src': [CSP.SELF],
+    'font-src': [CSP.SELF],
     'img-src': [CSP.SELF, 'data:'],
     'connect-src': [CSP.SELF],
     'object-src': [CSP.NONE],
@@ -297,4 +298,4 @@ CHAMADOS_MAX_POR_DIA = int(os.environ.get('CHAMADOS_MAX_POR_DIA', '60'))
 
 # Versão do sistema (ver CHANGELOG.md). Vai no endereço do CSS/JS para o
 # navegador baixar os arquivos novos a cada versão em vez de usar o cache.
-VERSAO = '0.89.5-alfa'
+VERSAO = '0.89.6-alfa'

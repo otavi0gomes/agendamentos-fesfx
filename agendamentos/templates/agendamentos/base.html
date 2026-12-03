@@ -28,9 +28,8 @@
          if (densidade === 'compacta') document.documentElement.dataset.densidade = 'compacta';
       })();
    </script>
-   <link rel="preconnect" href="https://fonts.googleapis.com">
-   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+   {# Fonte Poppins guardada no próprio sistema (fontes/, licença OFL): nada vai para o Google. A normal já começa a baixar junto com os estilos. #}
+   <link rel="preload" href="{% static 'agendamentos/fontes/poppins-400.woff2' %}" as="font" type="font/woff2" crossorigin>
    {% include 'agendamentos/partials/estilos.html' %}
    <link rel="icon" href="{% static 'agendamentos/images/logo fsfx.png' %}">
    {# Instalar no celular ("Adicionar à tela inicial") #}

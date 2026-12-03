@@ -189,7 +189,7 @@ python manage.py testar_email seu-email@exemplo.com
 2. Na página da aplicação:
    - **Source code** e **Working directory**: `/home/SEUUSUARIO/agendamentos`
    - **Virtualenv**: `/home/SEUUSUARIO/.virtualenvs/agendamentos`
-   - **Static files** (opcional, deixa mais rápido): URL `/static/` → diretório `/home/SEUUSUARIO/agendamentos/staticfiles`
+   - **Static files**: deixe **sem** nenhuma linha para `/static/`. Quem entrega os estilos, scripts, fontes e imagens é o WhiteNoise (já no sistema), que manda o navegador guardar cada arquivo por um ano (o nome do arquivo muda a cada versão, então nunca fica uma cópia velha). Com a linha do PythonAnywhere, os arquivos chegam sem essa instrução e o navegador pergunta por eles de novo a cada página.
    - **Security → Force HTTPS**: **Enabled**
 3. Clique no link do **WSGI configuration file**, apague todo o conteúdo e cole (trocando `SEUUSUARIO`):
 
@@ -282,10 +282,10 @@ cd ~/agendamentos && workon agendamentos && python -c "import sqlite3; o=sqlite3
 
 O arquivo `backup-antes-2.20.sqlite3` precisa aparecer na listagem, com tamanho maior que zero.
 
-**2. Código novo.** Na aba **Files**, envie `agendamentos-v0.89.5-alfa.zip` para a pasta `publicar`. Depois, no Bash:
+**2. Código novo.** Na aba **Files**, envie `agendamentos-v0.89.6-alfa.zip` para a pasta `publicar`. Depois, no Bash:
 
 ```bash
-cd ~ && unzip -o -q publicar/agendamentos-v0.89.5-alfa.zip
+cd ~ && unzip -o -q publicar/agendamentos-v0.89.6-alfa.zip
 ```
 
 O `-o` sobrescreve os arquivos do sistema; o `.env` e o `db.sqlite3` não estão no pacote e continuam como estão.
@@ -320,7 +320,7 @@ Devem aparecer **56 turmas ativas** e o mesmo número de reservas que havia ante
 cd ~/agendamentos && cp backup-antes-2.20.sqlite3 db.sqlite3 && cd ~ && unzip -o -q publicar/PACOTE-ANTERIOR.zip
 ```
 
-(Troque `PACOTE-ANTERIOR.zip` pelo nome do pacote que estava publicado antes, por exemplo `agendamentos-v0.89.5-alfa.zip`.)
+(Troque `PACOTE-ANTERIOR.zip` pelo nome do pacote que estava publicado antes, por exemplo `agendamentos-v0.89.6-alfa.zip`.)
 
 ### Tarefa de hora em hora: chamados atrasados
 

@@ -65,3 +65,30 @@ class EstilosTest(BaseTestCase):
         html = self.client.get(reverse('login')).content.decode()
         carregados = re.findall(r'agendamentos/css/([\w-]+\.css)', html)
         self.assertEqual(carregados, arquivos)
+
+
+class FonteLocalTest(BaseTestCase):
+    """A fonte Poppins fica no próprio sistema (fontes/), sem buscar nada no Google Fonts"""
+
+    def test_fonte_vem_do_proprio_sistema(self):
+        from pathlib import Path
+
+        from django.conf import settings
+
+        from .base import css_completo
+        resposta = self.client.get(reverse('login'))
+        html = resposta.content.decode()
+        self.assertNotIn('googleapis', html)
+        self.assertNotIn('gstatic', html)
+        self.assertRegex(html, r'<link rel="preload" href="[^"]*agendamentos/fontes/poppins-400\.woff2" as="font" type="font/woff2" crossorigin>')
+        # Estilos e fontes só daqui
+        politica = resposta.headers['Content-Security-Policy']
+        self.assertIn("style-src 'self';", politica)
+        self.assertIn("font-src 'self';", politica)
+        # Os três pesos usados (400, 500 e 600), com os arquivos e a licença na pasta
+        pasta = Path(settings.BASE_DIR) / 'agendamentos' / 'static' / 'agendamentos' / 'fontes'
+        css = css_completo()
+        for peso in (400, 500, 600):
+            self.assertIn(f"font-weight: {peso}; font-display: swap;\n   src: url('../fontes/poppins-{peso}.woff2')", css)
+            self.assertEqual((pasta / f'poppins-{peso}.woff2').read_bytes()[:4], b'wOF2')
+        self.assertIn('SIL Open Font License', (pasta / 'OFL.txt').read_text(encoding='utf-8'))

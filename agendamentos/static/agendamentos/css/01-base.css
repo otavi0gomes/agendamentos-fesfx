@@ -15,6 +15,16 @@
    08-celular-ajustes.css  Celular: atalho do Painel, filtros recolhidos, Histórico em cartão, Início
    A ordem importa: uma regra mais abaixo vale sobre a de cima com a mesma força. */
 
+/* Fonte Poppins guardada no sistema (../fontes/, licença SIL OFL 1.1 em fontes/OFL.txt), só com as letras
+   latinas (português inteiro, inclusive acentos e ç). Antes vinha do Google Fonts. Enquanto baixa, aparece
+   a fonte do sistema (swap). */
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 400; font-display: swap;
+   src: url('../fontes/poppins-400.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 500; font-display: swap;
+   src: url('../fontes/poppins-500.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 600; font-display: swap;
+   src: url('../fontes/poppins-600.woff2') format('woff2'); }
+
 :root {
    --cor-primaria: #0b5cad;
    --cor-primaria-forte: #084785;

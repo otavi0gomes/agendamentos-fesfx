@@ -7,6 +7,14 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-12-03-mais-rapido',
+        'titulo': 'Páginas mais leves',
+        'data': '03/12/2026',
+        'itens': [
+            ('todos', 'O navegador passa a guardar os arquivos do sistema (aparência, letras e imagens): trocar de página fica mais rápido, principalmente no celular.'),
+        ],
+    },
+    {
         'id': '2026-12-03-nome-no-menu',
         'titulo': 'Meu perfil e Relatórios no menu com o seu nome',
         'data': '03/12/2026',
@@ -450,6 +458,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.89.6-alfa', '03/12/2026', 'Fonte guardada no próprio sistema (sem Google Fonts) e arquivos guardados no navegador por um ano.'),
     ('0.89.5-alfa', '03/12/2026', 'Menu: o nome leva ao perfil e Relatórios fica abaixo dele; celular sem o ☰ e sem os três pontos; "Mostrar passados" só com o ícone.'),
     ('0.89.4-alfa', '02/12/2026', 'Professor escolhe as próprias turmas no primeiro acesso (uma vez só); telas mais confortáveis no celular; avisos de chamados com o sistema fechado.'),
     ('0.89.3-alfa', '02/12/2026', 'Botão "Painel" no canto do menu; Relatórios: a descrição virou um "?" ao lado do título.'),
