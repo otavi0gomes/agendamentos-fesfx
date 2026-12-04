@@ -384,6 +384,26 @@ class SalasTest(ChamadosBase):
         self.assertIn('Sala 5', folha)
         self.assertNotIn('Sala 6', folha)
 
+    def test_adesivo_para_chamar_a_tecnologia_educacional(self):
+        self.sala6.ativa = False
+        self.sala6.save()
+        self.entrar(self.admin)
+        # A folha de placas oferece o formato adesivo
+        self.assertContains(self.client.get(reverse('placas_salas')), '?formato=adesivo')
+        folha = self.client.get(reverse('placas_salas'), {'formato': 'adesivo'}).content.decode()
+        self.assertIn('Precisa da Tecnologia Educacional?', folha)
+        self.assertEqual(folha.count('class="adesivo"'), 1)  # só a Sala 5 está ativa
+        self.assertIn('<div class="adesivo-qr"><svg', folha)  # o endereço da sala vai dentro do QR
+        self.assertNotIn('Sala 6', folha)
+        self.assertIn('1 adesivo · 1 folha A4', folha)
+        # Cópias de cada sala (1, 2, 4 ou 8); valor fora da lista volta a 1
+        quatro = self.client.get(reverse('qr_sala', args=[self.sala5.pk]), {'formato': 'adesivo', 'copias': '4'})
+        self.assertEqual(quatro.content.decode().count('class="adesivo"'), 4)
+        estranho = self.client.get(reverse('placas_salas'), {'formato': 'adesivo', 'copias': '99'})
+        self.assertEqual(estranho.content.decode().count('class="adesivo"'), 1)
+        # Sem o formato, continua a placa A4 de sempre
+        self.assertNotIn('class="adesivo"', self.client.get(reverse('placas_salas')).content.decode())
+
     def test_so_o_administrador_cuida_das_salas(self):
         self.entrar(self.coordenador)
         self.assertEqual(self.client.get(reverse('lista_salas')).status_code, 403)

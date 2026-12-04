@@ -7,6 +7,14 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-12-04-adesivo-tecnologia',
+        'titulo': 'Adesivo para chamar a Tecnologia Educacional',
+        'data': '04/12/2026',
+        'itens': [
+            ('administrador', 'Em Salas de aula → placas, escolha "Adesivo": 8 por folha A4, com o QR de cada sala e a linha de corte. Dá para imprimir 1, 2, 4 ou 8 de cada sala.'),
+        ],
+    },
+    {
         'id': '2026-12-04-prazo-para-reservar',
         'titulo': 'Prazo para reservar',
         'data': '04/12/2026',
@@ -496,6 +504,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.89.10-alfa', '04/12/2026', 'Adesivo para chamar a Tecnologia Educacional: 8 por folha A4, com o QR de cada sala.'),
     ('0.89.9-alfa', '04/12/2026', 'Prazo para reservar com pedido de aprovação (página Reservas para aprovação, na Agenda e no sino), sem a lista de espera; chamados com a lista de equipamentos e salas por segmento; quem cuida do sistema aparece como "Tecnologia Educacional".'),
     ('0.89.8-alfa', '03/12/2026', 'Telas de administração arrumadas (Turmas, Usuários, Configurações e Salas) e o rodapé do Painel sem o aviso dos 20 segundos.'),
     ('0.89.7-alfa', '03/12/2026', 'Revisão de UX: próxima aula no topo do celular, pendências sem repetição, turmas em ordem, chamado mais claro.'),

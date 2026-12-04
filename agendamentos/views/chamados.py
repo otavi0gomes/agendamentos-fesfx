@@ -484,13 +484,28 @@ def novo_qr_sala(request, pk):
     return redirect('qr_sala', pk=sala.pk)
 
 
+COPIAS_DE_ADESIVO = (1, 2, 4, 8)
+
+
+def _contexto_das_placas(request, placas, uma=None):
+    """Placa (A4, uma por página) ou adesivo (8 por folha A4, com linha de corte; ?formato=adesivo).
+    No adesivo, ?copias= repete cada sala (1, 2, 4 ou 8), para colar em mais de um lugar."""
+    formato = 'adesivo' if request.GET.get('formato') == 'adesivo' else 'placa'
+    copias = int(request.GET.get('copias', '1')) if request.GET.get('copias', '1') in {str(c) for c in COPIAS_DE_ADESIVO} else 1
+    adesivos = [placa for placa in placas for _ in range(copias)] if formato == 'adesivo' else []
+    return {
+        'placas': placas, 'uma': uma, 'endereco': placas[0][1] if placas else '',
+        'formato': formato, 'copias': copias, 'opcoes_copias': COPIAS_DE_ADESIVO, 'adesivos': adesivos,
+        'folhas': (len(adesivos) + 7) // 8,
+    }
+
+
 @superusuario_obrigatorio
 def qr_sala(request, pk):
     sala = get_object_or_404(SalaDeAula, pk=pk)
     endereco = _endereco_da_sala(request, sala)
-    return render(request, 'agendamentos/chamados/placas.html', {
-        'placas': [(sala, endereco, _svg_qr(endereco))], 'uma': sala, 'endereco': endereco,
-    })
+    return render(request, 'agendamentos/chamados/placas.html',
+                  _contexto_das_placas(request, [(sala, endereco, _svg_qr(endereco))], uma=sala))
 
 
 @superusuario_obrigatorio
@@ -500,9 +515,7 @@ def placas_salas(request):
     for sala in salas:
         endereco = _endereco_da_sala(request, sala)
         placas.append((sala, endereco, _svg_qr(endereco)))
-    return render(request, 'agendamentos/chamados/placas.html', {
-        'placas': placas, 'uma': None, 'endereco': placas[0][1] if placas else '',
-    })
+    return render(request, 'agendamentos/chamados/placas.html', _contexto_das_placas(request, placas))
 
 
 @superusuario_obrigatorio

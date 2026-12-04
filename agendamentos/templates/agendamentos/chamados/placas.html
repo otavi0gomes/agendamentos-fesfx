@@ -1,4 +1,5 @@
 {% extends 'agendamentos/base_app.html' %}
+{% load static %}
 
 {% block titulo %}{% if uma %}QR da sala · {{ uma.nome }}{% else %}Placas das salas{% endif %}{% endblock %}
 
@@ -6,7 +7,7 @@
 <div class="cabecalho-pagina nao-imprimir">
    <div>
       <h1>{% if uma %}QR da sala{% else %}Placas das salas{% endif %}</h1>
-      <p>{% if uma %}Imprima e cole na {{ uma.nome }}. Quem escanear relata um problema já nesta sala.{% else %}Uma placa por página, para todas as salas ativas.{% endif %}</p>
+      <p>{% if formato == 'adesivo' %}Adesivos para chamar a Tecnologia Educacional: 8 por folha A4, com a linha de corte. Imprima em papel adesivo, de preferência colorido.{% elif uma %}Imprima e cole na {{ uma.nome }}. Quem escanear relata um problema já nesta sala.{% else %}Uma placa por página, para todas as salas ativas.{% endif %}</p>
    </div>
    <div class="acoes">
       <a class="botao" href="{% url 'lista_salas' %}">Voltar</a>
@@ -20,6 +21,47 @@
    </div>
 </div>
 
+{% if placas %}
+{# Placa (A4, uma por página) ou adesivo (8 por folha); no adesivo, quantas cópias de cada sala #}
+<div class="formato-placas nao-imprimir">
+   <nav class="seletor" aria-label="Formato">
+      <a class="seletor-opcao{% if formato == 'placa' %} ativo{% endif %}" href="?formato=placa"{% if formato == 'placa' %} aria-current="page"{% endif %}>Placa (A4)</a>
+      <a class="seletor-opcao{% if formato == 'adesivo' %} ativo{% endif %}" href="?formato=adesivo&amp;copias={{ copias }}"{% if formato == 'adesivo' %} aria-current="page"{% endif %}>Adesivo</a>
+   </nav>
+   {% if formato == 'adesivo' %}
+   <nav class="seletor" aria-label="Cópias de cada sala">
+      <span class="formato-rotulo">Cópias de cada sala:</span>
+      {% for n in opcoes_copias %}<a class="seletor-opcao{% if copias == n %} ativo{% endif %}" href="?formato=adesivo&amp;copias={{ n }}"{% if copias == n %} aria-current="true"{% endif %}>{{ n }}</a>{% endfor %}
+   </nav>
+   <span class="texto-suave">{{ adesivos|length }} adesivo{{ adesivos|length|pluralize }} · {{ folhas }} folha{{ folhas|pluralize }} A4</span>
+   {% endif %}
+</div>
+{% endif %}
+
+{% if formato == 'adesivo' %}
+<div class="folha-adesivos">
+   {% for sala, endereco, svg in adesivos %}
+   <article class="adesivo" aria-label="Adesivo da {{ sala.nome }}">
+      <header class="adesivo-topo">
+         <img src="{% static 'agendamentos/images/logo fsfx.png' %}" alt="FESFX">
+         <span>Tecnologia Educacional</span>
+      </header>
+      <div class="adesivo-corpo">
+         <div class="adesivo-qr">{{ svg }}</div>
+         <div class="adesivo-texto">
+            <strong class="adesivo-chamada">Precisa da Tecnologia Educacional?</strong>
+            <span class="adesivo-passos">Aponte a câmera do celular para o QR e conte o problema. A equipe vem até a sala.</span>
+            <span class="adesivo-itens">Projetor · Internet · Notebook · Som · Lousa</span>
+         </div>
+      </div>
+      <footer class="adesivo-rodape">
+         <span class="adesivo-sala">{{ sala.nome }}</span>
+         <span>Não precisa entrar no sistema</span>
+      </footer>
+   </article>
+   {% endfor %}
+</div>
+{% else %}
 {% for sala, endereco, svg in placas %}
 <section class="cartao placa-porta placa-sala" aria-label="Placa da {{ sala.nome }}">
    <p class="placa-marca">Tecnologia Educacional · FESFX</p>
@@ -31,6 +73,7 @@
 {% empty %}
 <p class="texto-suave">Nenhuma sala ativa.</p>
 {% endfor %}
+{% endif %}
 {% if 'localhost' in endereco or '127.0.0.1' in endereco %}
 <p class="mensagem mensagem-warning mt nao-imprimir">Este endereço é do computador local e não abre no celular. Imprima as placas a partir do site publicado (ou preencha o SITE_URL no .env).</p>
 {% endif %}

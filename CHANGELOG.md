@@ -17,6 +17,11 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.89.10-alfa] - 2026-12-04
+
+### Adicionado
+- **Adesivo para chamar a Tecnologia Educacional** (Configurações → Salas de aula → placas, e o QR de cada sala): além da placa A4, o formato **Adesivo**, com 8 por folha A4 (9,5 x 6,5 cm), linha tracejada de corte, faixa azul com o logo, o QR da sala, a chamada "Precisa da Tecnologia Educacional?", o passo a passo curto, os equipamentos mais comuns e o nome da sala. Dá para escolher 1, 2, 4 ou 8 cópias de cada sala; a tela diz quantos adesivos e folhas vão sair. Cores fixas, iguais no tema escuro.
+
 ## [0.89.9-alfa] - 2026-12-04
 
 ### Adicionado
