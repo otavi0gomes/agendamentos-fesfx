@@ -9,10 +9,15 @@
       <h1>Painel de controle</h1>
       <p>Chamados das salas de aula, relatados pelo QR de cada sala. A lista se atualiza sozinha.</p>
    </div>
-   <div class="acoes">
+</div>
+
+<div class="barra-abas-acoes">
+   {% include 'agendamentos/chamados/abas_painel.html' with aba='chamados' %}
+   <div class="acoes-abas">
+      {# Registrar atendimento em destaque (o mesmo desenho do "Nova reserva"), primeiro da fila #}
+      {% if pode_atender_chamados %}<a class="botao botao-primario botao-destaque" href="{% url 'registrar_atendimento' %}"><svg class="icone-nova" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Registrar atendimento</span></a>{% endif %}
       <button type="button" class="botao" data-alertas aria-pressed="false" title="Toca um som e mostra uma notificação do computador quando chega um chamado ou uma reserva para aprovação">🔔 Ativar som e notificação</button>
-      <a class="botao" href="{% url 'reservas_para_aprovacao' %}">Reservas para aprovação</a>
-      {% if user.is_superuser %}<a class="botao" href="{% url 'lista_salas' %}">Salas de aula e QR</a>{% endif %}
+      {% if user.is_superuser %}<a class="botao" href="{% url 'lista_salas' %}"><svg class="icone-qr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h3v4h-3" /><rect x="5.6" y="5.6" width="1.8" height="1.8" fill="currentColor" stroke="none"/><rect x="16.6" y="5.6" width="1.8" height="1.8" fill="currentColor" stroke="none"/><rect x="5.6" y="16.6" width="1.8" height="1.8" fill="currentColor" stroke="none"/></svg><span>Salas de aula e QR</span></a>{% endif %}
    </div>
 </div>
 

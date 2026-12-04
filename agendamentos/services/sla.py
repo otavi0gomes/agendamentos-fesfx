@@ -167,7 +167,8 @@ def relatorio(inicio, fim):
     fuso = timezone.get_current_timezone()
     de = timezone.make_aware(datetime.combine(inicio, datetime.min.time()), fuso)
     ate = timezone.make_aware(datetime.combine(fim + timedelta(days=1), datetime.min.time()), fuso)
-    chamados = list(Chamado.objects.filter(aberto_em__gte=de, aberto_em__lt=ate).select_related('sala'))
+    chamados = list(Chamado.objects.filter(aberto_em__gte=de, aberto_em__lt=ate)
+                    .select_related('sala__segmento', 'responsavel'))
     calendario = Calendario(de)
 
     resolvidos = [c for c in chamados if c.situacao == Chamado.RESOLVIDO]
@@ -206,4 +207,31 @@ def relatorio(inicio, fim):
         'media_resolver': _duracao(media(tempos_resolver)),
         'por_sala': agrupar(lambda c: c.sala.nome),
         'por_tipo': agrupar(lambda c: c.get_tipo_display()),
+        # Como a aba TOTAIS da planilha antiga: tipo de incidente por segmento e por atendente
+        'incidente_por_segmento': _cruzar(chamados, lambda c: c.sala.segmento.nome if c.sala.segmento else 'Sem segmento'),
+        'incidente_por_atendente': _cruzar(chamados, lambda c: _nome_atendente(c.responsavel), so_com_responsavel=True),
     }
+
+
+def _nome_atendente(usuario):
+    from ..usuarios import nome_exibicao
+    return nome_exibicao(usuario) if usuario else ''
+
+
+def _cruzar(chamados, chave, so_com_responsavel=False):
+    """Tabela linha x tipo de incidente: {'colunas': [...], 'linhas': [{'nome', 'valores', 'total'}], 'totais': [...]}.
+    A última coluna é "Sem classificar" (chamados que o administrador ainda não classificou)."""
+    from collections import Counter, defaultdict
+
+    from ..models import Chamado, ordem_natural
+    codigos = [codigo for codigo, _ in Chamado.INCIDENTES] + ['']
+    contagem = defaultdict(Counter)
+    for c in chamados:
+        if so_com_responsavel and not c.responsavel_id:
+            continue
+        contagem[chave(c)][c.incidente or ''] += 1
+    linhas = [{'nome': nome, 'valores': [cont[c] for c in codigos], 'total': sum(cont.values())}
+              for nome, cont in sorted(contagem.items(), key=lambda item: (-sum(item[1].values()), ordem_natural(item[0])))]
+    totais = [sum(linha['valores'][i] for linha in linhas) for i in range(len(codigos))]
+    return {'colunas': [rotulo for _, rotulo in Chamado.INCIDENTES] + ['Sem classificar'],
+            'linhas': linhas, 'totais': totais, 'total': sum(totais)}

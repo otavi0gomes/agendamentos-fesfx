@@ -1,0 +1,40 @@
+{% extends 'agendamentos/base_app.html' %}
+
+{% block titulo %}Registrar atendimento{% endblock %}
+
+{% block conteudo %}
+<div class="cabecalho-pagina">
+   <div>
+      <h1>Registrar atendimento</h1>
+      <p>Atendimento presencial que já foi feito: o chamado entra no sistema resolvido, com o horário em que aconteceu. Ninguém recebe aviso.</p>
+   </div>
+   <div class="acoes"><a class="botao" href="{% url 'painel_controle' %}">← Painel de controle</a></div>
+</div>
+
+<form method="post" class="cartao formulario registrar-atendimento" novalidate>
+   {% csrf_token %}
+   <div class="registrar-linha">
+      {% include 'agendamentos/partials/campo.html' with campo=form.quando %}
+      {% include 'agendamentos/partials/campo.html' with campo=form.sala %}
+   </div>
+   <div class="registrar-linha">
+      {% include 'agendamentos/partials/campo.html' with campo=form.professor %}
+      {% include 'agendamentos/partials/campo.html' with campo=form.tipo %}
+   </div>
+   {% if form.incidente %}
+   <fieldset class="campo{% if form.incidente.errors %} com-erro{% endif %}">
+      <legend>{{ form.incidente.label }}</legend>
+      <div class="opcoes-chamado opcoes-incidente">
+         {% for opcao in form.incidente %}<label class="opcao-chamado">{{ opcao.tag }} <span>{{ opcao.choice_label }}</span></label>{% endfor %}
+      </div>
+      {% for erro in form.incidente.errors %}<span class="campo-erro">{{ erro }}</span>{% endfor %}
+   </fieldset>
+   {% endif %}
+   {% include 'agendamentos/partials/campo.html' with campo=form.descricao %}
+   {% include 'agendamentos/partials/campo.html' with campo=form.solucao %}
+   <div class="acoes">
+      <button type="submit" class="botao botao-primario">Registrar</button>
+      <button type="submit" name="outro" value="1" class="botao">Registrar e lançar outro</button>
+   </div>
+</form>
+{% endblock %}

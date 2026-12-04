@@ -404,3 +404,23 @@
 .opcao-incidente.ativo { color: var(--superficie); border-color: var(--cor-primaria); background: var(--cor-primaria); }
 .opcao-incidente-tecnico.ativo { border-color: var(--cor-aviso); background: var(--cor-aviso); }
 .opcao-incidente-manutencao.ativo { border-color: var(--cor-sucesso); background: var(--cor-sucesso); }
+.trocar-tipo { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35rem; vertical-align: middle; }
+.trocar-tipo select { width: auto; min-width: 11rem; padding-top: .3rem; padding-bottom: .3rem; }
+/* Registrar atendimento (Painel): dois campos por linha no computador */
+.registrar-atendimento { max-width: 760px; }
+.registrar-linha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem; }
+@media (max-width: 640px) { .registrar-linha { grid-template-columns: 1fr; } }
+.opcoes-incidente { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.opcoes-incidente .opcao-chamado { justify-content: center; }
+/* Painel: botão de som e notificação ligado (verde claro, sem competir com o "+ Registrar atendimento") */
+.botao-avisos-ligados { color: var(--cor-sucesso); border-color: var(--cor-sucesso); background: var(--cor-sucesso-suave); }
+.botao-avisos-ligados:hover { filter: brightness(.97); }
+/* Painel: "+ Registrar atendimento" em destaque, no mesmo desenho do "Nova reserva" (+ num círculo, sombra);
+   "Salas de aula e QR" com o ícone de QR code */
+.botao-destaque { gap: .5rem; padding: .5rem 1.05rem .5rem .55rem; font-weight: 600; letter-spacing: .01em;
+   box-shadow: 0 2px 6px rgba(11, 92, 173, .25); transition: transform .12s ease, box-shadow .12s ease; }
+.botao-destaque:hover { transform: translateY(-1px); box-shadow: 0 5px 14px rgba(11, 92, 173, .32); }
+.botao-destaque:active { transform: translateY(0); box-shadow: 0 1px 3px rgba(11, 92, 173, .25); }
+@media (prefers-reduced-motion: reduce) { .botao-destaque, .botao-destaque:hover { transition: none; transform: none; } }
+.icone-qr { flex: none; width: 1.15rem; height: 1.15rem; }
+@media (max-width: 640px) { .acoes-abas .botao-destaque { grid-column: 1 / -1; } }

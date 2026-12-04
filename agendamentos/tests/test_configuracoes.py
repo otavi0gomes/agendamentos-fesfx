@@ -12,7 +12,7 @@ from .base import BaseTestCase
 
 def dados(**campos):
     base = {'reserva_max_dias': 60, 'horario_bloqueia_ao_iniciar': 'on', 'dias_fechados': ['6'], 'noturno_ativo': '',
-            'ambiente_padrao': '', 'cadastro_dominios': ''}
+            'ambiente_padrao': ''}
     base.update(campos)
     return base
 
@@ -39,7 +39,7 @@ class TelaConfiguracoesTest(BaseTestCase):
     def test_salvar_muda_as_regras_na_hora(self):
         resposta = self.client.post(reverse('configuracoes'), dados(
             reserva_max_dias=10, horario_bloqueia_ao_iniciar='', dias_fechados=['5', '6'],
-            ambiente_padrao=self.sala.pk, cadastro_dominios='@CSFX.com.br, escola.org',
+            ambiente_padrao=self.sala.pk,
         ), follow=True)
         self.assertContains(resposta, 'Configurações salvas')
         r = regras()
@@ -47,7 +47,6 @@ class TelaConfiguracoesTest(BaseTestCase):
         self.assertFalse(r.horario_bloqueia_ao_iniciar)
         self.assertEqual(r.dias_fechados, (5, 6))
         self.assertEqual(r.ambiente_padrao, 'SALA_INVER')
-        self.assertEqual(r.cadastro_dominios, ('csfx.com.br', 'escola.org'))
         self.assertEqual(Configuracao.objects.get().atualizado_por, self.admin)
         self.assertContains(self.client.get(reverse('configuracoes')), 'Última alteração')
 
@@ -64,10 +63,11 @@ class TelaConfiguracoesTest(BaseTestCase):
         self.assertEqual(form['ambiente'].value(), self.sala.pk)
         longe = self.dados_formulario(data=(self.hoje + timedelta(days=20)).isoformat())
         self.assertIn('10 dias à frente', AgendamentoForm(data=longe, usuario=self.professor).errors['data'][0])
-        # Cadastro restrito aos domínios
-        self.client.post(reverse('configuracoes'), dados(cadastro_dominios='csfx.com.br'))
+        # Cadastro aceita qualquer e-mail (a restrição por domínio saiu em 04/12/2026)
         form = RegistroForm(data={'nome': 'X', 'sobrenome': 'Y', 'email': 'x@gmail.com', 'password1': 'Senha#Forte1', 'password2': 'Senha#Forte1'})
-        self.assertIn('email', form.errors)
+        self.assertNotIn('email', form.errors)
+        self.assertNotContains(self.client.get(reverse('configuracoes')), 'cadastro_dominios')
+        self.assertNotContains(self.client.get(reverse('configuracoes')), 'Ligar os computadores')
 
     def test_zero_dias_e_sem_limite(self):
         self.client.post(reverse('configuracoes'), dados(reserva_max_dias=0))
@@ -78,8 +78,6 @@ class TelaConfiguracoesTest(BaseTestCase):
     def test_valores_invalidos_sao_recusados(self):
         resposta = self.client.post(reverse('configuracoes'), dados(dias_fechados=[str(d) for d in range(7)]))
         self.assertIn('dias_fechados', resposta.context['form'].errors)
-        resposta = self.client.post(reverse('configuracoes'), dados(cadastro_dominios='gmail'))
-        self.assertIn('cadastro_dominios', resposta.context['form'].errors)
         self.assertFalse(Configuracao.objects.exists())
 
     def test_link_no_menu_so_do_administrador(self):

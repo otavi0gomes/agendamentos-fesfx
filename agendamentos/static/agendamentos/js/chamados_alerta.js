@@ -95,11 +95,25 @@
       if (!botao) return;
       var ligado = alertasLigados();
       botao.setAttribute('aria-pressed', ligado ? 'true' : 'false');
-      botao.classList.toggle('botao-primario', ligado);
-      if (!ligado) botao.textContent = '🔔 Ativar som e notificação';
-      else if (pushAtivo()) botao.textContent = '🔔 Ligados, também com o sistema fechado';
-      else if (notificacaoPermitida()) botao.textContent = '🔔 Som e notificação ligados';
-      else botao.textContent = '🔔 Som ligado (notificação bloqueada)';
+      botao.classList.toggle('botao-avisos-ligados', ligado);
+      // Rótulo curto; o detalhe (e como resolver a notificação bloqueada) vai na dica
+      var texto, dica;
+      if (!ligado) {
+         texto = '🔔 Ativar som e notificação';
+         dica = 'Toca um som e mostra uma notificação do computador quando chega um chamado ou uma reserva para aprovação.';
+      } else if (pushAtivo()) {
+         texto = '🔔 Avisos ligados';
+         dica = 'Som e notificação ligados, também com o sistema fechado. Clique para desligar.';
+      } else if (notificacaoPermitida()) {
+         texto = '🔔 Avisos ligados';
+         dica = 'Som e notificação do computador ligados. Clique para desligar.';
+      } else {
+         texto = '🔔 Som ligado';
+         dica = 'Só o som: o navegador bloqueou as notificações deste site. Para receber também a notificação, ' +
+            'libere em "Notificações" no cadeado ao lado do endereço. Clique para desligar o som.';
+      }
+      botao.textContent = texto;
+      botao.title = dica;
    }
 
    // O navegador só deixa tocar som depois de um clique na página: o "aparelho de som" nasce no clique

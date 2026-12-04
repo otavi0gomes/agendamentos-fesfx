@@ -28,11 +28,8 @@ def _configuracao_atual():
         horario_bloqueia_ao_iniciar=env.horario_bloqueia_ao_iniciar,
         dias_fechados=','.join(str(d) for d in env.dias_fechados),
         ambiente_padrao=Ambiente.objects.filter(codigo=env.ambiente_padrao).first(),
-        cadastro_dominios=', '.join(env.cadastro_dominios),
         agenda_publica=env.agenda_publica,
         confirmar_uso_no_login=env.confirmar_uso_no_login,
-        ligar_computadores=env.ligar_computadores,
-        minutos_ligar_antes=env.minutos_ligar_antes,
         noturno_ativo=env.noturno_ativo,
         lembrete_vespera=env.lembrete_vespera,
         resumo_semanal=env.resumo_semanal,
@@ -58,13 +55,7 @@ def configuracoes(request):
                                               'elas continuam valendo e aparecem em Reservas.')
             return redirect('configuracoes')
         exibir_erros_formulario(request, form)
-    from django.conf import settings
-    return render(request, 'agendamentos/configuracoes.html', {
-        'form': form, 'config': config, 'salva': salva,
-        # Ligar os computadores: só mostra se a chave existe (nunca o valor)
-        'wol_chave': bool(getattr(settings, 'WOL_CHAVE', '')),
-        'ambientes_com_computadores': Ambiente.objects.filter(ativo=True).exclude(computadores='').count(),
-    })
+    return render(request, 'agendamentos/configuracoes.html', {'form': form, 'config': config, 'salva': salva})
 
 
 @superusuario_obrigatorio
@@ -208,31 +199,6 @@ def porta_ambiente(request, codigo):
         'reserva': reserva,
         'comecou': reserva.ja_comecou,
         'agenda': destino,
-    })
-
-
-
-def api_computadores_para_ligar(request):
-    """Para o programa scripts/ligar_computadores.py (num computador da escola): o que ligar agora.
-
-    Sem login; só responde com a chave WOL_CHAVE do .env no cabeçalho "Authorization: Bearer <chave>".
-    Sem a chave configurada, o endereço não existe (404).
-    """
-    import hmac
-    from django.conf import settings
-    from django.http import Http404, JsonResponse
-    from ..services import wol
-    chave = getattr(settings, 'WOL_CHAVE', '')
-    if not chave:
-        raise Http404
-    enviada = request.headers.get('Authorization', '').removeprefix('Bearer ').strip()
-    if not hmac.compare_digest(enviada.encode(), chave.encode()):
-        return JsonResponse({'erro': 'chave inválida'}, status=403)
-    config = regras()
-    return JsonResponse({
-        'ligado': config.ligar_computadores,
-        'minutos_antes': config.minutos_ligar_antes,
-        'ligar': wol.para_ligar(),
     })
 
 

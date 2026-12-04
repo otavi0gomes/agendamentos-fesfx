@@ -48,8 +48,7 @@ def _descrever(chamado):
             f'Professor: {quem}\n'
             f'Aberto em: {timezone.localtime(chamado.aberto_em):%d/%m/%Y %H:%M}\n'
             + (f'Assumir até: {timezone.localtime(chamado.prazo_assumir):%d/%m/%Y %H:%M}\n' if chamado.prazo_assumir else '')
-            + '\n'
-            f'O que aconteceu:\n{chamado.descricao}\n')
+            + (f'\nO que aconteceu:\n{chamado.descricao}\n' if chamado.descricao else ''))
 
 
 def avisar_novo(chamado):

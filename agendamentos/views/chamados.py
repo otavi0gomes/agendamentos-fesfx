@@ -18,7 +18,7 @@ from django.utils import timezone
 from django.utils.safestring import mark_safe
 from django.views.decorators.http import require_POST
 
-from ..forms_chamados import ChamadoForm, NovasSalasForm, SalaForm
+from ..forms_chamados import ChamadoForm, NovasSalasForm, RegistrarAtendimentoForm, SalaForm
 from ..models import Agendamento, Chamado, EventoSeguranca, HistoricoChamado, RedeBloqueada, SalaDeAula, Segmento, ordem_natural
 from ..permissoes import pode_atender_chamados, pode_ver_chamados
 from ..services import chamados as servico
@@ -118,6 +118,35 @@ def painel_controle(request):
         contexto['parcial'] = True
         return render(request, 'agendamentos/chamados/painel_parcial.html', contexto)
     return render(request, 'agendamentos/chamados/painel_controle.html', contexto)
+
+
+@login_required
+def registrar_atendimento(request):
+    """Atendimento presencial já feito (como a planilha antiga de suporte): o chamado nasce resolvido, com o horário
+    informado, sem avisos por e-mail ou push. Equipe de Tecnologia Educacional e administrador."""
+    if not pode_atender_chamados(request.user):
+        raise PermissionDenied('Só a equipe de Tecnologia Educacional registra atendimentos.')
+    administrador = request.user.is_superuser
+    form = RegistrarAtendimentoForm(request.POST or None, administrador=administrador)
+    if request.method == 'POST' and form.is_valid():
+        dados, eu = form.cleaned_data, request.user
+        quando = dados['quando']
+        with transaction.atomic():
+            # Prazos no próprio horário: atendido na hora, conta como no prazo no relatório
+            chamado = Chamado.objects.create(
+                sala=dados['sala'], tipo=dados['tipo'], descricao=dados['descricao'], professor=dados['professor'],
+                impede_aula=False, aberto_por=eu, situacao=Chamado.RESOLVIDO, responsavel=eu, solucao=dados['solucao'],
+                incidente=dados.get('incidente', ''), prazo_assumir=quando, prazo_resolver=quando,
+                assumido_em=quando, concluido_em=quando)
+            Chamado.objects.filter(pk=chamado.pk).update(aberto_em=quando)
+            _mudar(chamado, eu, Chamado.ABERTO, f'Atendimento presencial registrado por {nome_exibicao(eu)}.')
+            _mudar(chamado, eu, Chamado.RESOLVIDO, dados['solucao'])
+            chamado.historico.update(quando=quando)  # o histórico também no horário do atendimento
+        messages.success(request, f'Atendimento registrado: chamado nº {chamado.pk} ({dados["sala"].nome}, resolvido).')
+        if request.POST.get('outro'):
+            return redirect('registrar_atendimento')
+        return redirect('detalhe_chamado', pk=chamado.pk)
+    return render(request, 'agendamentos/chamados/registrar_atendimento.html', {'form': form})
 
 
 @login_required
@@ -321,6 +350,8 @@ def detalhe_chamado(request, pk):
         return redirect('detalhe_chamado', pk=chamado.pk)
     return render(request, 'agendamentos/chamados/detalhe.html', {
         'chamado': chamado, 'atende': atende, 'incidentes': Chamado.INCIDENTES,
+        # Equipamento: a lista atual e, num chamado antigo, o tipo dele (Computador, Som...)
+        'tipos': Chamado.TIPOS_ATUAIS + [(c, r) for c, r in Chamado.TIPOS_ANTIGOS if c == chamado.tipo],
         'historico': chamado.historico.select_related('autor'),
     })
 
@@ -374,6 +405,19 @@ def _atender(request, chamado, acao, texto):
             _mudar(chamado, eu, chamado.situacao, texto)
             servico.avisar_conclusao(chamado)
             messages.success(request, f'Chamado nº {chamado.pk} {"resolvido" if acao == "resolver" else "fechado"}.')
+        elif acao == 'tipo':
+            # Equipamento (o "Tipo de problema" escolhido pelo professor): só o administrador corrige
+            if not eu.is_superuser:
+                return 'Só o administrador troca o tipo de problema.'
+            tipo = request.POST.get('tipo', '')
+            if tipo not in dict(Chamado.TIPOS_ATUAIS) and tipo != chamado.tipo:
+                return 'Escolha um tipo de problema da lista.'
+            if tipo != chamado.tipo:
+                antes = chamado.get_tipo_display()
+                chamado.tipo = tipo
+                chamado.save(update_fields=['tipo'])
+                _mudar(chamado, eu, '', f'Tipo de problema: {antes} → {chamado.get_tipo_display()}.')
+            messages.success(request, f'Chamado nº {chamado.pk}: tipo de problema {chamado.get_tipo_display()}.')
         elif acao == 'incidente':
             # Tipo de incidente (Usuário, Técnico, Manutenção): só o administrador, depois de aberto, em qualquer situação
             if not eu.is_superuser:

@@ -231,10 +231,6 @@ MFA_REENVIO_SEGUNDOS = int(os.environ.get('MFA_REENVIO_SEGUNDOS', '60'))
 MFA_MAX_CODIGOS_POR_HORA = int(os.environ.get('MFA_MAX_CODIGOS_POR_HORA', '6'))
 MFA_CONFIAR_DIAS = int(os.environ.get('MFA_CONFIAR_DIAS', '30'))
 
-# Cadastro aberto: só aceita e-mails destes domínios (ex.: csfx.com.br,escola.org).
-# Vazio = qualquer domínio.
-CADASTRO_DOMINIOS = [d.lower().lstrip('@') for d in env_list('CADASTRO_DOMINIOS', '')]
-
 # Dias da semana em que a escola fecha e não há reservas (0 = segunda ... 6 = domingo)
 DIAS_FECHADOS = [int(dia) for dia in env_list('DIAS_FECHADOS', '6')]
 
@@ -263,11 +259,6 @@ AGENDA_PUBLICA = env_bool('AGENDA_PUBLICA', True)
 CONFIRMAR_USO_NO_LOGIN = env_bool('CONFIRMAR_USO_NO_LOGIN', True)
 # Professor sem turmas ligadas escolhe as suas no primeiro acesso (docs/REGRAS.md, Contas e acesso, 14)
 TURMAS_NO_PRIMEIRO_ACESSO = env_bool('TURMAS_NO_PRIMEIRO_ACESSO', True)
-# Ligar os computadores antes da aula (Wake-on-LAN); Configurações → Regras vale mais
-LIGAR_COMPUTADORES = os.environ.get('LIGAR_COMPUTADORES', 'False').lower() in ('1', 'true', 'sim', 'yes')
-MINUTOS_LIGAR_ANTES = int(os.environ.get('MINUTOS_LIGAR_ANTES', '10'))
-# Chave que o programa scripts/ligar_computadores.py usa para perguntar ao site o que ligar (vazio = desligado)
-WOL_CHAVE = os.environ.get('WOL_CHAVE', '')
 # Chave do programa scripts/tarefa_diaria_remota.py (computador da escola): roda a tarefa diária pelo site.
 # Vazio = endereço desligado. Para contas sem tarefa agendada (PythonAnywhere gratuito).
 TAREFAS_CHAVE = os.environ.get('TAREFAS_CHAVE', '')
@@ -296,4 +287,4 @@ CHAMADOS_MAX_POR_DIA = int(os.environ.get('CHAMADOS_MAX_POR_DIA', '60'))
 
 # Versão do sistema (ver CHANGELOG.md). Vai no endereço do CSS/JS para o
 # navegador baixar os arquivos novos a cada versão em vez de usar o cache.
-VERSAO = '0.89.13-alfa'
+VERSAO = '0.89.14-alfa'

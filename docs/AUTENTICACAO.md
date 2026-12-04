@@ -50,7 +50,7 @@ O administrador confere o que cada papel enxerga pelo botão **Ver como**, na li
 - Usuários comuns (professores, coordenação, contas aguardando liberação) **não têm nome de usuário**: são identificados pelo **e-mail**. O cadastro pede só nome, e-mail e senha.
 - **O cadastro confirma o e-mail**: a conta só passa a valer depois do código de 6 dígitos enviado para o endereço informado (prazo de 1 hora). Quem fechou a página pode entrar com o e-mail e a senha para receber um código novo.
 - O cadastro **não revela** se um e-mail já tem conta: nesse caso, o dono do e-mail recebe um aviso e a tela é a mesma.
-- `CADASTRO_DOMINIOS` no `.env` limita o cadastro a domínios da escola (ex.: `csfx.com.br`). Vazio aceita qualquer domínio.
+- O cadastro aceita qualquer e-mail: a conta nova fica "Aguardando liberação" até o administrador liberar (a restrição por domínio, `CADASTRO_DOMINIOS`, saiu em 04/12/2026).
 - `/login/` com **e-mail e senha** (sem diferenciar maiúsculas).
 - Só o **administrador** (superusuário) tem nome de usuário: pode entrar com ele ou com o e-mail. Um nome de usuário digitado por quem não é administrador é recusado.
 - Internamente o Django exige um nome de usuário único; para usuários comuns ele é preenchido automaticamente com o e-mail e acompanha o e-mail quando ele muda no perfil. A migração 0012 converteu as contas que já existiam.

@@ -15,12 +15,6 @@ class Ambiente(models.Model):
     nome = models.CharField(max_length=100)
     capacidade = models.PositiveIntegerField(null=True, blank=True)
     descricao = models.TextField(blank=True)
-    # Ligar os computadores antes da aula (Wake-on-LAN): o endereço MAC de cada um, um por linha
-    computadores = models.TextField(
-        'computadores (endereços MAC)', blank=True,
-        help_text='Um por linha, ex.: 00:1A:2B:3C:4D:5E. Pode ter um nome antes (PC01 00:1A:...). '
-                  'Usado para ligar os computadores antes das aulas reservadas.',
-    )
     ativo = models.BooleanField(default=True, help_text='Ambientes inativos não aparecem para novas reservas')
 
     class Meta:
@@ -30,11 +24,6 @@ class Ambiente(models.Model):
 
     def __str__(self):
         return self.nome
-
-    def lista_macs(self):
-        """Os endereços MAC da lista de computadores, no formato AA:BB:CC:DD:EE:FF"""
-        from .services.wol import macs_do_texto
-        return macs_do_texto(self.computadores)
 
 
 class Horario(models.Model):
@@ -174,10 +163,6 @@ class Configuracao(models.Model):
         Ambiente, on_delete=models.SET_NULL, null=True, blank=True, related_name='+',
         verbose_name='ambiente padrão', help_text='Já vem escolhido na nova reserva de quem ainda não reservou.',
     )
-    cadastro_dominios = models.CharField(
-        'domínios aceitos no cadastro', max_length=255, blank=True,
-        help_text='Separados por vírgula, ex.: csfx.com.br. Vazio = qualquer e-mail.',
-    )
     noturno_ativo = models.BooleanField(
         'turno da noite disponível', default=True,
         help_text='Desmarcado: os horários da noite somem da nova reserva, da Agenda e da página pública. '
@@ -202,16 +187,6 @@ class Configuracao(models.Model):
         'pedir a confirmação de uso ao entrar', default=True,
         help_text='Quem tem aulas dos últimos 14 dias sem check-in nem "Não utilizado" vê o card "Confirme o uso" ao entrar '
                   'e só segue depois de responder.',
-    )
-    ligar_computadores = models.BooleanField(
-        'ligar os computadores antes da aula', default=False,
-        help_text='Manda o sinal de ligar (Wake-on-LAN) aos computadores do ambiente antes de cada aula reservada. '
-                  'Os endereços ficam em Ambientes; precisa do programa de ligar rodando num computador da escola.',
-    )
-    minutos_ligar_antes = models.PositiveSmallIntegerField(
-        'ligar quantos minutos antes', default=10,
-        validators=[MinValueValidator(5), MaxValueValidator(60)],
-        help_text='De 5 a 60 minutos.',
     )
     agenda_publica = models.BooleanField(
         'mostrar os horários sem login', default=True,
@@ -246,8 +221,6 @@ class Configuracao(models.Model):
     def lista_dias_fechados(self):
         return tuple(sorted(int(d) for d in self.dias_fechados.split(',') if d.strip().isdigit()))
 
-    def lista_dominios(self):
-        return tuple(d.strip().lower().lstrip('@') for d in self.cadastro_dominios.split(',') if d.strip())
 
     def save(self, *args, **kwargs):
         self.pk = 1
@@ -621,7 +594,7 @@ class Chamado(models.Model):
 
     sala = models.ForeignKey(SalaDeAula, on_delete=models.PROTECT, related_name='chamados')
     tipo = models.CharField(max_length=20, choices=TIPOS)
-    descricao = models.TextField('o que aconteceu', max_length=TAMANHO_DESCRICAO)
+    descricao = models.TextField('o que aconteceu', max_length=TAMANHO_DESCRICAO, blank=True)  # opcional (04/12/2026)
     impede_aula = models.BooleanField('impede a aula', default=False)
     professor = models.CharField('professor', max_length=100, help_text='Nome informado no formulário')
     aberto_por = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='chamados_abertos',

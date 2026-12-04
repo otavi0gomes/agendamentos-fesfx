@@ -533,7 +533,7 @@ class PontaAPontaTests(StaticLiveServerTestCase):
         }""")
         botao = pagina.get_by_role('button', name=re.compile('Ativar som e notificação'))
         botao.click()
-        expect(pagina.get_by_role('button', name=re.compile('Som e notificação ligados'))).to_have_attribute('aria-pressed', 'true')
+        expect(pagina.get_by_role('button', name=re.compile('Avisos ligados'))).to_have_attribute('aria-pressed', 'true')
         chamado = Chamado.objects.create(sala=sala, tipo='som', descricao='Caixa de som muda.', professor='Paula Teste')
         pagina.clock.run_for(21000)
         linha = pagina.locator(f'tr[data-chamado="{chamado.pk}"]')
@@ -544,7 +544,7 @@ class PontaAPontaTests(StaticLiveServerTestCase):
         self.assertEqual(pagina.evaluate('window.__notificacoes'), [['Chamado novo', f'nº {chamado.pk} · Sala 3 · Som']])
         # A escolha fica guardada neste navegador
         pagina.reload()
-        expect(pagina.get_by_role('button', name=re.compile('Som e notificação ligados|Som ligado'))).to_have_attribute('aria-pressed', 'true')
+        expect(pagina.get_by_role('button', name=re.compile('Avisos ligados|Som ligado'))).to_have_attribute('aria-pressed', 'true')
         self.assertEqual(pagina.url, self.live_server_url + '/painel-de-controle/')
         self.assertEqual(self.erros, [])
 

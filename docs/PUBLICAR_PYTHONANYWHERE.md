@@ -278,6 +278,8 @@ Esta atualização tem **23 migrações**, e quatro delas mexem nos dados. Siga 
 | 0045 | Pedido de reserva (campo "aguardando aprovação", desligado nas reservas que já existem) e **retira a lista de espera**: apaga as tabelas dos avisos "Avise-me" e dos horários guardados para a fila, e o prazo da lista de espera em Configurações. O backup antes da atualização guarda esses dados |
 | 0046 | Só o texto de ajuda de dois campos de Configurações ("administrador" virou "Tecnologia Educacional"); não mexe nos dados |
 | 0047 | Tipo de incidente do chamado (Usuário, Técnico, Manutenção): campo novo, vazio nos chamados que já existem |
+| 0048 | "O que aconteceu" do chamado passa a ser opcional; não mexe nos dados |
+| 0049 | Tira "Ligar os computadores" (a lista de computadores de cada ambiente e as duas opções em Configurações) e os domínios aceitos no cadastro. O backup antes da atualização guarda esses dados |
 
 **1. Backup do banco** (no Bash do PythonAnywhere):
 
@@ -287,10 +289,10 @@ cd ~/agendamentos && workon agendamentos && python -c "import sqlite3; o=sqlite3
 
 O arquivo `backup-antes-2.20.sqlite3` precisa aparecer na listagem, com tamanho maior que zero.
 
-**2. Código novo.** Na aba **Files**, envie `agendamentos-v0.89.13-alfa.zip` para a pasta `publicar`. Depois, no Bash:
+**2. Código novo.** Na aba **Files**, envie `agendamentos-v0.89.14-alfa.zip` para a pasta `publicar`. Depois, no Bash:
 
 ```bash
-cd ~ && unzip -o -q publicar/agendamentos-v0.89.13-alfa.zip
+cd ~ && unzip -o -q publicar/agendamentos-v0.89.14-alfa.zip
 ```
 
 O `-o` sobrescreve os arquivos do sistema; o `.env` e o `db.sqlite3` não estão no pacote e continuam como estão.
@@ -325,7 +327,7 @@ Devem aparecer **56 turmas ativas** e o mesmo número de reservas que havia ante
 cd ~/agendamentos && cp backup-antes-2.20.sqlite3 db.sqlite3 && cd ~ && unzip -o -q publicar/PACOTE-ANTERIOR.zip
 ```
 
-(Troque `PACOTE-ANTERIOR.zip` pelo nome do pacote que estava publicado antes, por exemplo `agendamentos-v0.89.13-alfa.zip`.)
+(Troque `PACOTE-ANTERIOR.zip` pelo nome do pacote que estava publicado antes, por exemplo `agendamentos-v0.89.14-alfa.zip`.)
 
 ### Tarefa de hora em hora: chamados atrasados
 

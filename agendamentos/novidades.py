@@ -7,10 +7,29 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-12-04-registrar-atendimento',
+        'titulo': 'Registrar atendimento e relatório por incidente',
+        'data': '04/12/2026',
+        'itens': [
+            ('administrador', 'Saíram de Configurações duas opções: ligar os computadores antes da aula e os domínios aceitos no cadastro (o cadastro aceita qualquer e-mail, e você continua liberando cada conta).'),
+            ('coordenacao', 'No Painel de controle, "+ Registrar atendimento" lança um atendimento presencial que já foi feito: o chamado entra resolvido, no horário em que aconteceu.'),
+            ('administrador', 'Em Relatórios → Chamados das salas, o tipo de incidente por segmento e por atendente, como na planilha antiga de suporte.'),
+        ],
+    },
+    {
+        'id': '2026-12-04-chamado-sem-descricao',
+        'titulo': 'Chamado mais rápido',
+        'data': '04/12/2026',
+        'itens': [
+            ('todos', 'No chamado pelo QR da sala, "O que aconteceu" agora é opcional: basta o seu nome, o tipo de problema e se ele impede a aula.'),
+        ],
+    },
+    {
         'id': '2026-12-04-tipo-de-incidente',
         'titulo': 'Tipo de incidente nos chamados',
         'data': '04/12/2026',
         'itens': [
+            ('administrador', 'Na ficha do chamado, dá para trocar também o tipo de problema (o equipamento que o professor escolheu); a troca fica no histórico.'),
             ('administrador', 'Na ficha de cada chamado, classifique o tipo de incidente: Usuário, Técnico ou Manutenção (um clique grava; dá para trocar depois). No Painel de controle, o filtro "Incidente" mostra só os de um tipo.'),
         ],
     },
@@ -513,6 +532,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.89.14-alfa', '04/12/2026', 'Registrar atendimento e relatório por tipo de incidente; Painel com abas Chamados e Reservas; troca do equipamento na ficha; "O que aconteceu" opcional; saíram ligar os computadores e os domínios do cadastro.'),
     ('0.89.13-alfa', '04/12/2026', 'Tipo de incidente nos chamados (Usuário, Técnico, Manutenção), marcado na ficha do chamado; adesivo com título em iniciais maiúsculas e sala em azul.'),
     ('0.89.12-alfa', '04/12/2026', 'Adesivo da Tecnologia Educacional com títulos em Poppins (também no PDF) e ícones 2D dos equipamentos.'),
     ('0.89.11-alfa', '04/12/2026', 'Adesivo maior (2 por folha A4), com "Ver em PDF" e o logo em branco; saiu o botão "Gerar novo QR".'),

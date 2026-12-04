@@ -28,6 +28,28 @@
       </div>
       {% endfor %}
    </div>
+   {% if chamados.ver_incidentes %}
+   {# Como a aba TOTAIS da planilha antiga de suporte: tipo de incidente por segmento e por atendente #}
+   <h3 class="mt">Tipo de incidente</h3>
+   <div class="grade grade-2">
+      {% for titulo, primeira, tabela in chamados.tabelas_incidente %}
+      <div class="tabela-rolagem">
+         <table class="tabela tabela-incidentes">
+            <caption class="texto-esquerda">{{ titulo }}</caption>
+            <thead><tr><th scope="col">{{ primeira }}</th>{% for coluna in tabela.colunas %}<th scope="col">{{ coluna }}</th>{% endfor %}<th scope="col">Total</th></tr></thead>
+            <tbody>
+               {% for linha in tabela.linhas %}
+               <tr><td>{{ linha.nome }}</td>{% for valor in linha.valores %}<td>{{ valor }}</td>{% endfor %}<td><strong>{{ linha.total }}</strong></td></tr>
+               {% empty %}
+               <tr><td colspan="6" class="texto-suave">Nenhum chamado com atendente no período.</td></tr>
+               {% endfor %}
+            </tbody>
+            {% if tabela.linhas %}<tfoot><tr><th scope="row">Total</th>{% for valor in tabela.totais %}<td><strong>{{ valor }}</strong></td>{% endfor %}<td><strong>{{ tabela.total }}</strong></td></tr></tfoot>{% endif %}
+         </table>
+      </div>
+      {% endfor %}
+   </div>
+   {% endif %}
    {% else %}
    <p class="texto-suave">Nenhum chamado aberto neste período.</p>
    {% endif %}

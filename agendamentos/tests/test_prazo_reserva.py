@@ -220,6 +220,17 @@ class PedidoTest(BaseTestCase):
         self.assertContains(pagina, 'Reservas para aprovação')
         self.assertContains(pagina, 'Nenhuma reserva esperando aprovação.')
 
+    def test_submenu_chamados_e_reservas_no_painel(self):
+        self.criar_agendamento(horario=self.manha_2, aguardando_aprovacao=True)
+        self.entrar(self.tecnico)
+        for nome, ativa in (('painel_controle', 'Chamados'), ('reservas_para_aprovacao', 'Reservas para aprovação')):
+            html = self.client.get(reverse(nome)).content.decode()
+            self.assertIn('aria-label="Painel de controle"', html, nome)
+            self.assertIn(f'href="{reverse("painel_controle")}"', html, nome)
+            self.assertIn(f'href="{reverse("reservas_para_aprovacao")}"', html, nome)
+            self.assertIn(f'aria-current="page">{ativa}', html, nome)
+            self.assertIn('aria-label="1 esperando">1</span>', html, nome)  # quantas reservas esperam
+
     def test_professor_nao_abre_reservas_para_aprovacao(self):
         self.entrar(self.professor)
         self.assertEqual(self.client.get(reverse('reservas_para_aprovacao')).status_code, 403)

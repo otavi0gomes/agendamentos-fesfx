@@ -104,7 +104,7 @@ class AgendaPublicaTest(BaseTestCase):
         self.assertContains(resposta, 'Mostrar os horários sem login')
         self.client.post(reverse('configuracoes'), {
             'reserva_max_dias': 60, 'horario_bloqueia_ao_iniciar': 'on', 'dias_fechados': ['6'],
-            'ambiente_padrao': '', 'cadastro_dominios': '',
+            'ambiente_padrao': '',
         })
         self.assertFalse(Configuracao.objects.get().agenda_publica)  # desmarcado = desligada
         self.client.logout()

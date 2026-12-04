@@ -16,7 +16,22 @@
    <h2 id="titulo-chamado" class="sr-only">Dados do chamado</h2>
    <dl class="lista-dados">
       <dt>Sala</dt><dd>{{ chamado.sala.nome }}{% if chamado.sala.segmento %} <span class="etiqueta etiqueta-cor-{{ chamado.sala.segmento.cor }}" title="Segmento da sala">{{ chamado.sala.segmento.nome }}</span>{% endif %}</dd>
-      <dt>Tipo</dt><dd>{{ chamado.get_tipo_display }}{% if chamado.impede_aula %} <span class="etiqueta etiqueta-aviso">impede a aula</span>{% endif %}</dd>
+      <dt>Tipo</dt>
+      <dd>
+         {% if user.is_superuser %}
+         {# O administrador corrige o equipamento que o professor escolheu (vai para o histórico) #}
+         <form method="post" class="trocar-tipo" aria-label="Tipo de problema">
+            {% csrf_token %}
+            <input type="hidden" name="acao" value="tipo">
+            <label for="tipo-chamado" class="sr-only">Tipo de problema</label>
+            <select id="tipo-chamado" name="tipo">
+               {% for valor, rotulo in tipos %}<option value="{{ valor }}"{% if chamado.tipo == valor %} selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+            </select>
+            <button type="submit" class="botao botao-pequeno">Trocar</button>
+         </form>
+         {% else %}{{ chamado.get_tipo_display }}{% endif %}
+         {% if chamado.impede_aula %} <span class="etiqueta etiqueta-aviso">impede a aula</span>{% endif %}
+      </dd>
       {% if user.is_superuser %}
       {# Tipo de incidente: só o administrador classifica, depois que o chamado foi aberto (um clique grava) #}
       <dt>Tipo de incidente</dt>
@@ -31,7 +46,7 @@
       {% endif %}
       <dt>Professor</dt><dd>{{ chamado.professor }}{% if not chamado.aberto_por_id %} <span class="texto-suave">(sem login)</span>{% endif %}</dd>
       <dt>Aberto em</dt><dd>{{ chamado.aberto_em|date:"d/m/Y \à\s H:i" }}</dd>
-      <dt>O que aconteceu</dt><dd class="texto-chamado">{{ chamado.descricao|linebreaksbr }}</dd>
+      <dt>O que aconteceu</dt><dd class="texto-chamado">{% if chamado.descricao %}{{ chamado.descricao|linebreaksbr }}{% else %}<span class="texto-suave">não informado</span>{% endif %}</dd>
       {# Prazos: só a etiqueta ("Até 09:00", "Atrasado há 1 hora", "Assumido no prazo"); a data completa fica na dica #}
       {% with prazo=chamado.etiqueta_assumir %}{% if prazo %}<dt>Prazo para assumir</dt><dd><span class="prazo prazo-{{ prazo.estado }}" title="{{ chamado.prazo_assumir|date:'D d/m/Y H:i' }}{% if chamado.assumido_em %} · assumido em {{ chamado.assumido_em|date:'d/m H:i' }}{% endif %}">{{ prazo.texto }}</span></dd>{% endif %}{% endwith %}
       {% with prazo=chamado.etiqueta_resolver %}{% if prazo %}<dt>Prazo para resolver</dt><dd><span class="prazo prazo-{{ prazo.estado }}" title="{{ chamado.prazo_resolver|date:'D d/m/Y H:i' }}">{{ prazo.texto }}</span></dd>{% endif %}{% endwith %}

@@ -47,6 +47,16 @@ class AbrirPeloQrTest(ChamadosBase):
         self.assertNotContains(resposta, 'name="sala"')
         self.assertNotContains(resposta, 'Nome informado no formulário')  # ajuda do modelo, só para a equipe
 
+    def test_o_que_aconteceu_e_opcional(self):
+        self.assertContains(self.client.get(self.endereco()), 'O que aconteceu (opcional)')
+        self.enviar(descricao='')
+        chamado = Chamado.objects.get()
+        self.assertEqual((chamado.tipo, chamado.descricao), ('projetor', ''))
+        # O e-mail da equipe não leva o bloco vazio, e a ficha diz "não informado"
+        self.assertNotIn('O que aconteceu', mail.outbox[-1].body)
+        self.entrar(self.tecnico)
+        self.assertContains(self.client.get(reverse('detalhe_chamado', args=[chamado.pk])), 'não informado')
+
     def test_sem_login_cria_o_chamado_e_avisa_a_equipe(self):
         resposta = self.enviar(impede_aula='on')
         chamado = Chamado.objects.get()
@@ -213,6 +223,29 @@ class AtenderTest(ChamadosBase):
         self.client.post(reverse('detalhe_chamado', args=[chamado.pk]), {'acao': 'incidente', 'incidente': 'outro'})
         chamado.refresh_from_db()
         self.assertEqual(chamado.incidente, 'usuario')
+
+    def test_administrador_troca_o_tipo_de_problema_na_ficha(self):
+        chamado = self.chamado(tipo='projetor')
+        acao = reverse('detalhe_chamado', args=[chamado.pk])
+        # A equipe vê o tipo, sem poder trocar
+        self.entrar(self.tecnico)
+        self.assertNotContains(self.client.get(acao), 'name="tipo"')
+        self.client.post(acao, {'acao': 'tipo', 'tipo': 'hdmi'})
+        chamado.refresh_from_db()
+        self.assertEqual(chamado.tipo, 'projetor')
+        # O administrador troca, e fica no histórico
+        self.entrar(self.admin)
+        ficha = self.client.get(acao).content.decode()
+        self.assertIn('name="tipo"', ficha)
+        self.assertIn('value="projetor" selected', ficha)
+        self.client.post(acao, {'acao': 'tipo', 'tipo': 'hdmi'})
+        chamado.refresh_from_db()
+        self.assertEqual(chamado.tipo, 'hdmi')
+        self.assertEqual(chamado.historico.last().texto, 'Tipo de problema: Projetor → Cabo HDMI.')
+        # Fora da lista não grava
+        self.client.post(acao, {'acao': 'tipo', 'tipo': 'qualquer'})
+        chamado.refresh_from_db()
+        self.assertEqual(chamado.tipo, 'hdmi')
 
     def test_filtro_por_tipo_de_incidente_so_para_o_administrador(self):
         self.chamado(descricao='Problema de usuário', incidente='usuario')
@@ -474,3 +507,72 @@ class SalasTest(ChamadosBase):
     def test_ordem_natural_dos_nomes(self):
         nomes = ['Sala 10', 'Sala 2', 'Sala 1']
         self.assertEqual(sorted(nomes, key=ordem_natural), ['Sala 1', 'Sala 2', 'Sala 10'])
+
+
+class RegistrarAtendimentoTest(ChamadosBase):
+    """Atendimento presencial já feito (como a planilha antiga de suporte): nasce resolvido, sem avisos"""
+
+    def dados(self, **campos):
+        quando = timezone.localtime() - timedelta(hours=1)
+        dados = {'quando': quando.strftime('%Y-%m-%dT%H:%M'), 'sala': self.sala5.pk, 'professor': 'Paula  Teste',
+                 'tipo': 'lousa', 'descricao': '', 'solucao': 'Calibrei a lousa.'}
+        dados.update(campos)
+        return dados
+
+    def test_equipe_registra_e_o_chamado_ja_nasce_resolvido(self):
+        self.entrar(self.tecnico)
+        self.assertContains(self.client.get(reverse('painel_controle')), reverse('registrar_atendimento'))
+        pagina = self.client.get(reverse('registrar_atendimento'))
+        self.assertContains(pagina, 'Registrar atendimento')
+        self.assertNotContains(pagina, 'name="incidente"')  # o tipo de incidente é só do administrador
+        resposta = self.client.post(reverse('registrar_atendimento'), self.dados())
+        chamado = Chamado.objects.get()
+        self.assertRedirects(resposta, reverse('detalhe_chamado', args=[chamado.pk]))
+        self.assertEqual((chamado.situacao, chamado.responsavel, chamado.aberto_por, chamado.tipo, chamado.professor),
+                         (Chamado.RESOLVIDO, self.tecnico, self.tecnico, 'lousa', 'Paula Teste'))
+        self.assertEqual(chamado.solucao, 'Calibrei a lousa.')
+        # O horário é o informado, e os prazos ficam cumpridos (atendido na hora)
+        self.assertEqual(chamado.aberto_em, chamado.concluido_em)
+        self.assertEqual(chamado.prazo_resolver, chamado.concluido_em)
+        self.assertEqual(list(chamado.historico.values_list('situacao', flat=True)), [Chamado.ABERTO, Chamado.RESOLVIDO])
+        self.assertEqual(len(mail.outbox), 0)  # ninguém é avisado
+
+    def test_administrador_ja_classifica_o_tipo_de_incidente(self):
+        self.entrar(self.admin)
+        self.assertContains(self.client.get(reverse('registrar_atendimento')), 'name="incidente"')
+        self.client.post(reverse('registrar_atendimento'), self.dados(incidente='usuario', outro='1'))
+        self.assertEqual(Chamado.objects.get().incidente, 'usuario')
+
+    def test_validacoes_e_permissao(self):
+        self.entrar(self.tecnico)
+        futuro = (timezone.localtime() + timedelta(days=1)).strftime('%Y-%m-%dT%H:%M')
+        self.assertContains(self.client.post(reverse('registrar_atendimento'), self.dados(quando=futuro)),
+                            'não pode estar no futuro')
+        self.assertContains(self.client.post(reverse('registrar_atendimento'), self.dados(solucao='  ')), 'Escreva a solução')
+        self.assertFalse(Chamado.objects.exists())
+        for usuario in (self.coordenador, self.professor):
+            self.entrar(usuario)
+            self.assertEqual(self.client.get(reverse('registrar_atendimento')).status_code, 403)
+
+
+class RelatorioIncidentesTest(ChamadosBase):
+    def test_tipo_de_incidente_por_segmento_e_atendente_so_para_o_administrador(self):
+        from ..models import Segmento
+        infantil = Segmento.objects.create(nome='Infantil')
+        self.sala5.segmento = infantil
+        self.sala5.save()
+        agora = timezone.now()
+        self.chamado(incidente='tecnico', responsavel=self.tecnico, situacao=Chamado.RESOLVIDO, concluido_em=agora)
+        self.chamado(incidente='tecnico', responsavel=self.tecnico, situacao=Chamado.RESOLVIDO, concluido_em=agora)
+        self.chamado(sala=self.sala6, incidente='usuario')
+        self.chamado(sala=self.sala6)  # sem classificar
+        self.entrar(self.admin)
+        html = self.client.get(reverse('relatorios')).content.decode()
+        self.assertIn('Tipo de incidente', html)
+        self.assertIn('Sem classificar', html)
+        texto = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', html))
+        self.assertIn('Infantil 0 2 0 0 2', texto)       # Usuário, Técnico, Manutenção, Sem classificar, Total
+        self.assertIn('Sem segmento 1 0 0 1 2', texto)
+        self.assertIn('Tiago Técnico 0 2 0 0 2', texto)   # por atendente
+        self.entrar(self.tecnico)
+        self.assertNotIn('Sem classificar', self.client.get(reverse('relatorios')).content.decode())

@@ -63,7 +63,7 @@ O projeto original não estava sob controle de versão. A tag `v0.0.1-alfa` já 
 | Cadastro e login com nome de usuário | Cadastro só com nome e e-mail; login pelo e-mail. Só o administrador tem nome de usuário |
 | Qualquer `is_staff` podia agendar; contas novas não tinham caminho claro | Grupo **Professores** controla quem agenda; a tela avisa quem aguarda liberação |
 | Com `DEBUG` ausente do `.env`, o HTTPS forçado ligava até no computador local | `dev` sem HTTPS; `prod` com HTTPS, cookies seguros, HSTS, `nosniff` e `X-Frame-Options: DENY`, e exige `DJANGO_SECRET_KEY` |
-| Cadastro aceitava qualquer e-mail e dizia quando ele já tinha conta | E-mail confirmado por código; o cadastro não revela contas existentes; domínios podem ser limitados (`CADASTRO_DOMINIOS`) |
+| Cadastro aceitava qualquer e-mail e dizia quando ele já tinha conta | E-mail confirmado por código; o cadastro não revela contas existentes |
 | Sessão de 2 semanas | Termina ao fechar o navegador e após 8 horas sem uso |
 | Scripts e estilos escritos no HTML, Chart.js sem conferência | Política de segurança de conteúdo (CSP) em todas as páginas; Chart.js conferido por hash (SRI) |
 | `.gitignore` só com `.env` | Ignora também ambientes virtuais, cache do Python, logs, backups e banco SQLite |

@@ -17,6 +17,22 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.89.14-alfa] - 2026-12-04
+
+### Adicionado
+- **Registrar atendimento** (Painel de controle, botão "+ Registrar atendimento"; equipe e administrador): o atendimento presencial já feito entra no sistema resolvido, com quando foi, sala, professor, equipamento, o que aconteceu (opcional) e a solução (o administrador já escolhe o tipo de incidente). Sem avisos; "Registrar e lançar outro" para lançar vários seguidos. Substitui a planilha diária de suporte presencial.
+- **Relatórios → Chamados: tipo de incidente por segmento e por atendente** (só o administrador), com "Sem classificar" e os totais, como a aba TOTAIS da planilha antiga.
+- **O administrador troca o tipo de problema (equipamento) do chamado** na ficha: a lista "Tipo" com o botão **Trocar**, em qualquer situação; a troca vai para o histórico ("Tipo de problema: Projetor → Cabo HDMI."). A equipe e a coordenação continuam só vendo.
+### Removido
+- **Ligar os computadores antes da aula (Wake-on-LAN)**: a lista de computadores de cada ambiente, a opção e os minutos em Configurações → Regras, o comando `ligar_computadores`, o programa `scripts/ligar_computadores.py`, o endereço `/api/computadores-para-ligar/`, a chave `WOL_CHAVE` e o guia `docs/LIGAR_COMPUTADORES.md`.
+- **Domínios aceitos no cadastro** (Configurações → Regras e `CADASTRO_DOMINIOS` no `.env`): o cadastro aceita qualquer e-mail; a conta nova continua esperando o administrador liberar. **Migração 0049** (`sem_ligar_computadores_e_dominio`): apaga esses campos; o backup antes da atualização os guarda.
+
+### Alterado
+- **Botão de som e notificação do Painel mais claro:** "🔔 Ativar som e notificação", "🔔 Avisos ligados" ou, com as notificações bloqueadas pelo navegador, "🔔 Som ligado"; o detalhe (e como liberar a notificação no cadeado ao lado do endereço) fica na dica. Ligado, o botão fica verde-claro, sem competir com o "+ Registrar atendimento".
+- **Painel: "Registrar atendimento" em destaque** (o mesmo desenho do "Nova reserva": + num círculo, letra firme e sombra), primeiro da fila; **"Salas de aula e QR"** ganhou o ícone de QR code.
+- **Painel de controle com submenu: Chamados · Reservas para aprovação** (abas no topo das duas páginas, com quantos esperam em cada uma). Os botões "Ativar som e notificação", "Salas de aula e QR" e "+ Registrar atendimento" ficam ao lado das abas; saíram o botão "Reservas para aprovação" e o "← Painel de controle" da página das reservas.
+- **Chamado: "O que aconteceu" ficou opcional.** O formulário pelo QR mostra "O que aconteceu (opcional)"; sem texto, o e-mail da equipe não leva o bloco e a ficha diz "não informado". **Migração 0048** (`descricao_do_chamado_opcional`): só a regra do campo, sem mexer nos dados.
+
 ## [0.89.13-alfa] - 2026-12-04
 
 ### Adicionado

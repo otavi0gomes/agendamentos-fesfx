@@ -211,6 +211,10 @@ def _relatorio_chamados(request, form):
     inicio, fim, _ = _periodo_ocupacao(form)
     dados = relatorio(inicio, fim)
     dados['grupos'] = [('Por sala', dados['por_sala']), ('Por tipo', dados['por_tipo'])]
+    # Tipo de incidente: só o administrador (é ele quem classifica)
+    dados['ver_incidentes'] = request.user.is_superuser
+    dados['tabelas_incidente'] = [('Por segmento', 'Segmento', dados['incidente_por_segmento']),
+                                  ('Por atendente', 'Atendente', dados['incidente_por_atendente'])]
     return dados
 
 

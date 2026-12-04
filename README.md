@@ -86,7 +86,7 @@ Todos os ambientes e horários numa grade. Um clique num horário **Livre** já 
 | 🔓 **Horários sem login** (`/agenda-publica/`) | Livre, ocupado ou fechado, sem nomes; para reservar, entra e cai direto na janela de reserva. |
 | 🏫 **Turmas e segmentos** | Por ano letivo, cadastro de várias de uma vez, cópia para o ano seguinte e cor de cada segmento. |
 | 📅 **Dias sem aula** | Feriados, recessos e férias fecham a Agenda e as reservas. Domingo é fechado sempre. |
-| ⚙️ **Configurações** | Antecedência, bloqueio de horário, dias sem aula da semana, ambiente padrão e domínios do cadastro, sem mexer no `.env`. |
+| ⚙️ **Configurações** | Antecedência, bloqueio de horário, dias sem aula da semana e ambiente padrão, sem mexer no `.env`. |
 | 🕵️ **Alterações de reservas** | Quem criou, alterou, excluiu ou restaurou cada reserva, e o que mudou. |
 | 🧑‍💼 **Usuários e grupos** | Liberar quem se cadastrou, criar contas, mudar papéis, desativar sem perder o histórico e **baixar backup**. |
 | 🔐 **Segurança** | Código de 6 dígitos por e-mail a cada login (com "confiar neste navegador"), bloqueio após tentativas erradas, senhas com Argon2, CSP em todas as páginas. |

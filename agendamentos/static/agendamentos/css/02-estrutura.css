@@ -211,7 +211,7 @@ button.seletor-opcao.ativo { background: var(--superficie); }
 .campo-ajuda { font-size: .8rem; color: var(--texto-suave); }
 .campo-erro { font-size: .82rem; color: var(--cor-perigo); }
 
-input[type="text"], input[type="email"], input[type="password"], input[type="date"],
+input[type="text"], input[type="email"], input[type="password"], input[type="date"], input[type="datetime-local"],
 input[type="number"], input[type="search"], select, textarea {
    width: 100%;
    font: inherit; font-size: .95rem;

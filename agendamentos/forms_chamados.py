@@ -39,7 +39,7 @@ class ChamadoForm(forms.ModelForm):
         labels = {
             'professor': 'Professor',
             'tipo': 'Tipo de problema',
-            'descricao': 'O que aconteceu',
+            'descricao': 'O que aconteceu (opcional)',
             'impede_aula': 'O problema impede a aula',
         }
         widgets = {
@@ -65,10 +65,8 @@ class ChamadoForm(forms.ModelForm):
         return nome
 
     def clean_descricao(self):
-        texto = self.cleaned_data['descricao'].strip()
-        if not texto:
-            raise forms.ValidationError('Conte o que aconteceu.')
-        return texto
+        # Opcional: o tipo de problema já diz o principal; o texto ajuda quando há o que contar
+        return self.cleaned_data['descricao'].strip()
 
     @property
     def robo(self):
@@ -132,3 +130,58 @@ class SalaForm(forms.ModelForm):
         if SalaDeAula.objects.filter(nome__iexact=nome).exclude(pk=self.instance.pk).exists():
             raise forms.ValidationError('Já existe uma sala com esse nome.')
         return nome
+
+
+class RegistrarAtendimentoForm(forms.Form):
+    """Atendimento presencial já feito (como a planilha antiga de suporte): a equipe lança e o chamado já nasce
+    resolvido, com o horário de quando foi. O tipo de incidente só aparece para o administrador."""
+
+    quando = forms.DateTimeField(
+        label='Quando foi', input_formats=['%Y-%m-%dT%H:%M'],
+        widget=forms.DateTimeInput(attrs={'type': 'datetime-local'}, format='%Y-%m-%dT%H:%M'))
+    sala = forms.ModelChoiceField(queryset=SalaDeAula.objects.none(), label='Sala', empty_label='Escolha a sala')
+    professor = forms.CharField(label='Professor', max_length=100, error_messages={'required': 'Informe o professor.'},
+                                widget=forms.TextInput(attrs={'placeholder': 'Quem pediu o atendimento'}))
+    tipo = forms.ChoiceField(label='Equipamento', choices=Chamado.TIPOS_ATUAIS)
+    incidente = forms.ChoiceField(label='Tipo de incidente', choices=Chamado.INCIDENTES, widget=forms.RadioSelect)
+    descricao = forms.CharField(label='O que aconteceu (opcional)', required=False, max_length=Chamado.TAMANHO_DESCRICAO,
+                                widget=forms.Textarea(attrs={'rows': 2, 'placeholder': 'Ex.: a lousa não respondia ao toque'}))
+    solucao = forms.CharField(label='Solução', max_length=2000, error_messages={'required': 'Escreva a solução.'},
+                              widget=forms.Textarea(attrs={'rows': 2, 'placeholder': 'Ex.: calibrei a lousa'}))
+
+    def __init__(self, *args, administrador=False, **kwargs):
+        from django.utils import timezone
+
+        from .models import ordem_natural
+        super().__init__(*args, **kwargs)
+        salas = sorted(SalaDeAula.objects.filter(ativa=True).select_related('segmento'), key=lambda s: ordem_natural(s.nome))
+        self.fields['sala'].queryset = SalaDeAula.objects.filter(pk__in=[s.pk for s in salas])
+        self.fields['sala'].choices = [('', 'Escolha a sala')] + [
+            (s.pk, f'{s.nome} · {s.segmento.nome}' if s.segmento else s.nome) for s in salas]
+        if not self.is_bound:
+            self.initial.setdefault('quando', timezone.localtime().replace(second=0, microsecond=0))
+        if not administrador:
+            del self.fields['incidente']
+
+    def clean_quando(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+        quando = self.cleaned_data['quando']
+        if quando > timezone.now() + timedelta(minutes=5):
+            raise forms.ValidationError('O atendimento não pode estar no futuro.')
+        if quando < timezone.now() - timedelta(days=60):
+            raise forms.ValidationError('Só dá para registrar atendimentos dos últimos 60 dias.')
+        return quando
+
+    def clean_professor(self):
+        nome = ' '.join(self.cleaned_data['professor'].split())
+        if not nome:
+            raise forms.ValidationError('Informe o professor.')
+        return nome
+
+    def clean_solucao(self):
+        texto = self.cleaned_data['solucao'].strip()
+        if not texto:
+            raise forms.ValidationError('Escreva a solução.')
+        return texto

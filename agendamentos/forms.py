@@ -61,13 +61,7 @@ class RegistroForm(UserCreationForm):
    def clean_email(self):
       # Não avisa se o e-mail já tem conta (isso revelaria quem está cadastrado): a view
       # trata esse caso mandando um aviso para o dono do e-mail
-      email = normalizar_email(self.cleaned_data.get('email'))
-      dominios = regras().cadastro_dominios
-      if dominios and email.rpartition('@')[2] not in dominios:
-         raise forms.ValidationError(
-            'Use o seu e-mail da escola (' + ', '.join('@' + d for d in dominios) + ').'
-         )
-      return email
+      return normalizar_email(self.cleaned_data.get('email'))
 
    def _post_clean(self):
       # Preenche nome e login interno antes da validação da senha, que compara a

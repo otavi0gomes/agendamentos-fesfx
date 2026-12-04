@@ -3,7 +3,6 @@ import re
 from django.contrib.auth.models import User
 from django.core import mail
 from django.core.cache import cache
-from django.test import override_settings
 from django.urls import reverse
 
 from ..models import PerfilUsuario
@@ -82,13 +81,9 @@ class CadastroComConfirmacaoTest(BaseTestCase):
         self.assertTrue(self.professor.check_password('senha-de-teste-123'))
         self.assertFalse(self.logado())
 
-    @override_settings(CADASTRO_DOMINIOS=['escola.com'])
-    def test_restricao_de_dominio(self):
-        resposta = self.cadastrar(email='alguem@gmail.com')
-        self.assertEqual(resposta.status_code, 200)
-        self.assertIn('email', resposta.context['form'].errors)
-        self.assertFalse(User.objects.filter(email='alguem@gmail.com').exists())
-        self.assertRedirects(self.cadastrar(email='alguem@escola.com'), reverse('confirmar_cadastro'))
+    def test_cadastro_aceita_qualquer_dominio(self):
+        # A restrição por domínio saiu (04/12/2026): o administrador libera cada conta
+        self.assertRedirects(self.cadastrar(email='alguem@gmail.com'), reverse('confirmar_cadastro'))
 
     def test_reenviar_codigo_do_cadastro(self):
         self.cadastrar()

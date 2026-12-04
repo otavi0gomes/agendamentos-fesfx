@@ -58,15 +58,6 @@
          <span class="campo-ajuda" id="{{ form.confirmar_uso_no_login.auto_id }}_helptext">{{ form.confirmar_uso_no_login.help_text }}</span>
       </div>
 
-      <h2>Ligar os computadores</h2>
-      <div class="campo">
-         <label class="caixa-selecao">{{ form.ligar_computadores }} {{ form.ligar_computadores.label|capfirst }}</label>
-         <span class="campo-ajuda" id="{{ form.ligar_computadores.auto_id }}_helptext">{{ form.ligar_computadores.help_text }}
-            {% if not wol_chave %}<strong>Falta a chave WOL_CHAVE no .env</strong> (veja docs/LIGAR_COMPUTADORES.md).{% endif %}
-            {{ ambientes_com_computadores }} ambiente{{ ambientes_com_computadores|pluralize }} com computadores cadastrados.</span>
-      </div>
-      {% include 'agendamentos/partials/campo.html' with campo=form.minutos_ligar_antes %}
-
       <h2>Prazos dos chamados</h2>
       <p class="campo-ajuda">Contados só no horário escolar (do primeiro ao último horário de cada turno, nos dias de aula). Valem para os chamados abertos depois de salvar.</p>
       {% include 'agendamentos/partials/campo.html' with campo=form.chamado_assumir_urgente %}
@@ -78,9 +69,6 @@
          <label class="caixa-selecao">{{ form.agenda_publica }} {{ form.agenda_publica.label|capfirst }}</label>
          <span class="campo-ajuda" id="{{ form.agenda_publica.auto_id }}_helptext">{{ form.agenda_publica.help_text }} {% if form.agenda_publica.value %}Endereço: <a href="{% url 'agenda_publica' %}">{{ request.scheme }}://{{ request.get_host }}{% url 'agenda_publica' %}</a>{% else %}Desligada: o endereço {{ request.scheme }}://{{ request.get_host }}{% url 'agenda_publica' %} passa a funcionar quando você marcar e salvar.{% endif %}</span>
       </div>
-
-      <h2>Cadastro</h2>
-      {% include 'agendamentos/partials/campo.html' with campo=form.cadastro_dominios %}
    </div>
    {# Preso embaixo da tela: quem muda uma regra no topo salva sem rolar a página inteira #}
    <div class="acoes barra-salvar-config">

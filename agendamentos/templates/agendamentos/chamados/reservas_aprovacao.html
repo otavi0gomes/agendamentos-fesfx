@@ -5,12 +5,13 @@
 {% block conteudo %}
 <div class="cabecalho-pagina">
    <div>
-      <h1>Reservas para aprovação</h1>
+      <h1>Painel de controle</h1>
       <p>Reservas que o professor fez depois do prazo (de manhã, até 5 minutos depois de começar a aula anterior, e a das 07:00 até as 18h da véspera; à tarde, até as 9h30 do dia). Sem resposta até o fim da aula, o pedido sai sozinho.</p>
    </div>
-   <div class="acoes">
-      <a class="botao" href="{% url 'painel_controle' %}">← Painel de controle</a>
-   </div>
+</div>
+
+<div class="barra-abas-acoes">
+   {% include 'agendamentos/chamados/abas_painel.html' with aba='reservas' %}
 </div>
 
 <section class="cartao" aria-labelledby="titulo-pedidos">
