@@ -366,7 +366,7 @@
    background: #fff; color: #102646; border: 1px dashed #9aa6b8; border-radius: .8cm; outline: 4px solid #0b5cad; outline-offset: -.35cm;
    break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .adesivo-topo { display: flex; align-items: center; justify-content: space-between; gap: .5cm; margin: .35cm .35cm 0; padding: .3cm .6cm;
-   background: #0b5cad; color: #fff; border-radius: .5cm .5cm 0 0; font-size: .6cm; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; }
+   background: #0b5cad; color: #fff; border-radius: .5cm .5cm 0 0; font-family: 'Poppins', sans-serif; font-size: .6cm; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
 .adesivo-topo img { height: 1.4cm; width: auto; margin: -.15cm 0; }  /* logo em branco, sem fundo, direto na faixa azul */
 .adesivo-corpo { display: grid; grid-template-columns: 6.6cm 1fr; align-items: center; gap: .7cm; padding: .3cm .9cm; }
 .adesivo-qr { background: #fff; line-height: 0; }
@@ -374,7 +374,15 @@
 .adesivo-texto { display: grid; gap: .3cm; }
 .adesivo-chamada { font-size: .9cm; line-height: 1.12; color: #0b5cad; }
 .adesivo-passos { font-size: .52cm; line-height: 1.3; }
-.adesivo-itens { font-size: .44cm; color: #4a5a70; }
+.adesivo-chamada, .adesivo-passos, .adesivo-rodape { font-family: 'Poppins', sans-serif; }
+.adesivo-chamada { font-weight: 600; }
+/* Ícones 2D dos equipamentos: traço azul num círculo azul-claro, com o nome embaixo */
+.adesivo-icones { list-style: none; margin: .15cm 0 0; padding: 0; display: flex; gap: .3cm; }
+.adesivo-icones li { display: grid; justify-items: center; gap: .08cm; }
+.adesivo-icone { display: grid; place-items: center; width: 1.45cm; height: 1.45cm; border-radius: 50%; background: #e8f1fb; }
+.adesivo-icone svg { width: .95cm; height: .95cm; fill: none; stroke: #0b5cad; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.adesivo-icone svg .cheio { fill: #0b5cad; stroke: none; }
+.adesivo-icones small { font-family: 'Poppins', sans-serif; font-size: .3cm; color: #4a5a70; }
 .adesivo-rodape { display: flex; align-items: center; justify-content: space-between; gap: .4cm; margin: 0 .35cm .35cm; padding: .2cm .6cm;
    background: #e8f1fb; border-radius: 0 0 .5cm .5cm; font-size: .46cm; color: #4a5a70; }
 .adesivo-sala { font-size: .7cm; font-weight: 700; color: #102646; }

@@ -17,6 +17,11 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.89.12-alfa] - 2026-12-04
+
+### Alterado
+- **Adesivo da Tecnologia Educacional:** os títulos em **Poppins** (a fonte do sistema) também no PDF, e os equipamentos viram **ícones 2D** (Projetor, Internet, Notebook, Som e Lousa: traço azul num círculo azul-claro, com o nome embaixo), na tela, na impressão e no PDF. A Poppins do PDF fica em `fontes/ttf/` (convertida do `.woff2`, licença OFL).
+
 ## [0.89.11-alfa] - 2026-12-04
 
 ### Alterado

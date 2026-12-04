@@ -394,6 +394,7 @@ class SalasTest(ChamadosBase):
         self.assertContains(self.client.get(reverse('placas_salas')), '?formato=adesivo')
         folha = self.client.get(reverse('placas_salas'), {'formato': 'adesivo'}).content.decode()
         self.assertIn('Precisa da Tecnologia Educacional?', folha)
+        self.assertIn('class="adesivo-icones"', folha)  # ícones 2D dos equipamentos
         self.assertEqual(folha.count('class="adesivo"'), 1)  # só a Sala 5 está ativa
         self.assertIn('<div class="adesivo-qr"><svg', folha)  # o endereço da sala vai dentro do QR
         self.assertNotIn('Sala 6', folha)
@@ -411,6 +412,7 @@ class SalasTest(ChamadosBase):
         self.assertTrue(pdf['Content-Disposition'].startswith('inline'))
         self.assertTrue(pdf.content.startswith(b'%PDF'))
         self.assertEqual(len(re.findall(rb'/Type /Page[^s]', pdf.content)), 2)
+        self.assertIn(b'Poppins', pdf.content)  # a mesma fonte das telas, embutida no PDF
         # Só o administrador
         self.entrar(self.coordenador)
         self.assertEqual(self.client.get(reverse('placas_salas'), {'formato': 'adesivo', 'pdf': '1'}).status_code, 403)

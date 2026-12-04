@@ -105,6 +105,99 @@ CINZA = colors.HexColor('#4a5a70')
 FAIXA_CLARA = colors.HexColor('#e8f1fb')
 
 
+def _fontes_poppins():
+    """Registra a Poppins (a mesma das telas; fontes/ttf, convertida do .woff2) uma vez. Sem os arquivos, fica a Helvetica."""
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+    if 'Poppins' in pdfmetrics.getRegisteredFontNames():
+        return 'Poppins', 'Poppins-SemiBold'
+    normal = finders.find('agendamentos/fontes/ttf/poppins-400.ttf')
+    forte = finders.find('agendamentos/fontes/ttf/poppins-600.ttf')
+    if not (normal and forte):
+        return 'Helvetica', 'Helvetica-Bold'
+    pdfmetrics.registerFont(TTFont('Poppins', normal))
+    pdfmetrics.registerFont(TTFont('Poppins-SemiBold', forte))
+    return 'Poppins', 'Poppins-SemiBold'
+
+
+# Ícones 2D dos equipamentos, no mesmo desenho do adesivo da tela (partials/icones_equipamentos.html):
+# coordenadas numa caixa de 24 x 24, com y para baixo, como no SVG
+ICONES_EQUIPAMENTOS = ('Projetor', 'Internet', 'Notebook', 'Som', 'Lousa')
+
+
+def _desenhar_icone(tela, nome, x, y, lado):
+    """Um ícone num quadrado de `lado`, com (x, y) no canto de baixo à esquerda"""
+    e = lado / 24
+
+    def px(cx):
+        return x + cx * e
+
+    def py(cy):
+        return y + lado - cy * e
+
+    def caixa(rx, ry, w, h, raio):
+        tela.roundRect(px(rx), py(ry + h), w * e, h * e, raio * e, stroke=1, fill=0)
+
+    def linha(*pontos):
+        caminho = tela.beginPath()
+        caminho.moveTo(px(pontos[0][0]), py(pontos[0][1]))
+        for cx, cy in pontos[1:]:
+            caminho.lineTo(px(cx), py(cy))
+        tela.drawPath(caminho, stroke=1, fill=0)
+
+    def roda(cx, cy, r, cheio=False):
+        tela.circle(px(cx), py(cy), r * e, stroke=0 if cheio else 1, fill=1 if cheio else 0)
+
+    def arco(cx, cy, r):
+        tela.arc(px(cx) - r * e, py(cy) - r * e, px(cx) + r * e, py(cy) + r * e, 45, 90)
+
+    if nome == 'Projetor':
+        caixa(2.5, 8, 19, 9, 2)
+        roda(15.5, 12.5, 2.6)
+        linha((5.5, 11), (9.5, 11))
+        linha((5.5, 14), (9.5, 14))
+        linha((6, 17), (6, 19))
+        linha((18, 17), (18, 19))
+    elif nome == 'Internet':
+        # Os mesmos arcos do SVG (raios 12, 7,5 e 3, com o centro abaixo da corda)
+        arco(12, 18.47, 12)
+        arco(12, 18.8, 7.5)
+        arco(12, 19.04, 3)
+        roda(12, 19.6, 1, cheio=True)
+    elif nome == 'Notebook':
+        caixa(5, 5, 14, 10, 1.5)
+        linha((2.5, 19), (21.5, 19), (19.5, 15), (4.5, 15), (2.5, 19))
+    elif nome == 'Som':
+        caixa(6, 2.5, 12, 19, 2)
+        roda(12, 14.5, 3.6)
+        roda(12, 7.2, 1.4)
+    elif nome == 'Lousa':
+        caixa(2.5, 3.5, 19, 12.5, 1.5)
+        linha((6.5, 12), (9.5, 8.5), (12, 11), (16, 6.5))
+        linha((9, 21), (11, 16))
+        linha((15, 21), (13, 16))
+
+
+def _desenhar_icones(tela, x, y, fonte):
+    """A fileira de ícones (círculo azul-claro, traço azul e o nome embaixo); (x, y) é o canto de baixo à esquerda"""
+    circulo, vao = 1.45 * cm, 0.3 * cm
+    for n, nome in enumerate(ICONES_EQUIPAMENTOS):
+        cx = x + n * (circulo + vao) + circulo / 2
+        cy = y + 0.45 * cm + circulo / 2
+        tela.setFillColor(FAIXA_CLARA)
+        tela.circle(cx, cy, circulo / 2, stroke=0, fill=1)
+        tela.setStrokeColor(AZUL)
+        tela.setFillColor(AZUL)
+        tela.setLineWidth(1.6)
+        tela.setLineCap(1)
+        tela.setLineJoin(1)
+        _desenhar_icone(tela, nome, cx - 0.475 * cm, cy - 0.475 * cm, 0.95 * cm)
+        tela.setFillColor(CINZA)
+        tela.setFont(fonte, 8.5)
+        tela.drawCentredString(cx, y + 0.05 * cm, nome)
+    return 0.45 * cm + circulo
+
+
 def _desenhar_qr(tela, endereco, x, y, lado):
     """QR em vetor (quadradinhos), nítido em qualquer impressora; (x, y) é o canto de baixo à esquerda"""
     import segno
@@ -121,6 +214,7 @@ def _desenhar_qr(tela, endereco, x, y, lado):
 
 def _desenhar_adesivo(tela, sala, endereco, x, y):
     from reportlab.lib.utils import simpleSplit
+    normal, forte = _fontes_poppins()
     w, h = ADESIVO_LARGURA, ADESIVO_ALTURA
     # Linha de corte
     tela.setStrokeColor(colors.HexColor('#9aa6b8'))
@@ -149,7 +243,7 @@ def _desenhar_adesivo(tela, sala, endereco, x, y):
         largura_logo = altura_logo * lw / lh
         tela.drawImage(logo, x + m + 0.6 * cm, topo - faixa / 2 - altura_logo / 2, largura_logo, altura_logo, mask='auto')
     tela.setFillColor(colors.white)
-    tela.setFont('Helvetica-Bold', 17)
+    tela.setFont(forte, 17)
     tela.drawRightString(x + w - m - 0.6 * cm, topo - faixa / 2 - 6, 'TECNOLOGIA EDUCACIONAL')
     # Rodapé: nome da sala e "Não precisa entrar no sistema"
     rodape = 1.15 * cm
@@ -158,10 +252,10 @@ def _desenhar_adesivo(tela, sala, endereco, x, y):
     tela.roundRect(x + m, base, w - 2 * m, rodape, 0.5 * cm, stroke=0, fill=1)
     tela.rect(x + m, base + rodape / 2, w - 2 * m, rodape / 2, stroke=0, fill=1)
     tela.setFillColor(AZUL_ESCURO)
-    tela.setFont('Helvetica-Bold', 20)
+    tela.setFont(forte, 20)
     tela.drawString(x + m + 0.6 * cm, base + rodape / 2 - 7, sala.nome[:40])
     tela.setFillColor(CINZA)
-    tela.setFont('Helvetica', 13)
+    tela.setFont(normal, 13)
     tela.drawRightString(x + w - m - 0.6 * cm, base + rodape / 2 - 4.5, 'Não precisa entrar no sistema')
     # Corpo: QR à esquerda e o texto à direita
     lado = 6.6 * cm
@@ -172,13 +266,13 @@ def _desenhar_adesivo(tela, sala, endereco, x, y):
     texto_x = qr_x + lado + 0.7 * cm
     largura_texto = x + w - m - 0.6 * cm - texto_x
     blocos = [
-        ('Helvetica-Bold', 25, 29, AZUL, 'Precisa da Tecnologia Educacional?'),
-        ('Helvetica', 14.5, 19, AZUL_ESCURO, 'Aponte a câmera do celular para o QR e conte o problema. A equipe vem até a sala.'),
-        ('Helvetica', 12.5, 16, CINZA, 'Projetor · Internet · Notebook · Som · Lousa'),
+        (forte, 24, 30, AZUL, 'Precisa da Tecnologia Educacional?'),
+        (normal, 13.5, 19, AZUL_ESCURO, 'Aponte a câmera do celular para o QR e conte o problema. A equipe vem até a sala.'),
     ]
     linhas = [(fonte, tam, ent, cor, simpleSplit(texto, fonte, tam, largura_texto)) for fonte, tam, ent, cor, texto in blocos]
     espaco = 0.3 * cm
-    altura = sum(ent * len(ls) for _, _, ent, _, ls in linhas) + espaco * (len(linhas) - 1)
+    altura_icones = 0.45 * cm + 1.45 * cm
+    altura = sum(ent * len(ls) for _, _, ent, _, ls in linhas) + espaco * len(linhas) + altura_icones
     cursor = corpo_baixo + (corpo_alto - corpo_baixo + altura) / 2
     for fonte, tam, ent, cor, ls in linhas:
         tela.setFont(fonte, tam)
@@ -187,6 +281,7 @@ def _desenhar_adesivo(tela, sala, endereco, x, y):
             cursor -= ent
             tela.drawString(texto_x, cursor + (ent - tam) / 2 + 1, linha)
         cursor -= espaco
+    _desenhar_icones(tela, texto_x, cursor - altura_icones, normal)
 
 
 def gerar_pdf_adesivos(adesivos):
