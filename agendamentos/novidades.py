@@ -11,7 +11,8 @@ NOVIDADES = [
         'titulo': 'Adesivo para chamar a Tecnologia Educacional',
         'data': '04/12/2026',
         'itens': [
-            ('administrador', 'Em Salas de aula → placas, escolha "Adesivo": 8 por folha A4, com o QR de cada sala e a linha de corte. Dá para imprimir 1, 2, 4 ou 8 de cada sala.'),
+            ('administrador', 'Em Salas de aula → placas, escolha "Adesivo": 2 por folha A4 em retrato (19 x 13 cm), com o QR de cada sala e a linha de corte. Dá para imprimir 1, 2, 4 ou 8 de cada sala.'),
+            ('administrador', '"Ver em PDF" abre os adesivos no leitor de PDF do navegador, para conferir antes de imprimir.'),
         ],
     },
     {
@@ -504,6 +505,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.89.11-alfa', '04/12/2026', 'Adesivo maior (2 por folha A4), com "Ver em PDF" e o logo em branco; saiu o botão "Gerar novo QR".'),
     ('0.89.10-alfa', '04/12/2026', 'Adesivo para chamar a Tecnologia Educacional: 8 por folha A4, com o QR de cada sala.'),
     ('0.89.9-alfa', '04/12/2026', 'Prazo para reservar com pedido de aprovação (página Reservas para aprovação, na Agenda e no sino), sem a lista de espera; chamados com a lista de equipamentos e salas por segmento; quem cuida do sistema aparece como "Tecnologia Educacional".'),
     ('0.89.8-alfa', '03/12/2026', 'Telas de administração arrumadas (Turmas, Usuários, Configurações e Salas) e o rodapé do Painel sem o aviso dos 20 segundos.'),

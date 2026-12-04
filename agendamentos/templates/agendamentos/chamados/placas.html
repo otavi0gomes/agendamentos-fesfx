@@ -7,22 +7,20 @@
 <div class="cabecalho-pagina nao-imprimir">
    <div>
       <h1>{% if uma %}QR da sala{% else %}Placas das salas{% endif %}</h1>
-      <p>{% if formato == 'adesivo' %}Adesivos para chamar a Tecnologia Educacional: 8 por folha A4, com a linha de corte. Imprima em papel adesivo, de preferência colorido.{% elif uma %}Imprima e cole na {{ uma.nome }}. Quem escanear relata um problema já nesta sala.{% else %}Uma placa por página, para todas as salas ativas.{% endif %}</p>
+      <p>{% if formato == 'adesivo' %}Adesivos para chamar a Tecnologia Educacional: 2 por folha A4 em retrato (19 x 13 cm), com a linha de corte. Imprima em papel adesivo, de preferência colorido.{% elif uma %}Imprima e cole na {{ uma.nome }}. Quem escanear relata um problema já nesta sala.{% else %}Uma placa por página, para todas as salas ativas.{% endif %}</p>
    </div>
    <div class="acoes">
       <a class="botao" href="{% url 'lista_salas' %}">Voltar</a>
-      {% if uma %}
-      <form method="post" action="{% url 'novo_qr_sala' uma.pk %}" class="inline">
-         {% csrf_token %}
-         <button type="submit" class="botao" title="A placa antiga para de funcionar">Gerar novo QR</button>
-      </form>
-      {% endif %}
-      {% if placas %}<button type="button" class="botao botao-primario" data-imprimir>Imprimir</button>{% endif %}
+      {% if placas and formato == 'adesivo' %}
+      {# Abre o PDF numa aba nova, no leitor de PDF do navegador: dá para conferir e imprimir de lá #}
+      <a class="botao botao-primario" href="?formato=adesivo&amp;copias={{ copias }}&amp;pdf=1" target="_blank" rel="noopener">Ver em PDF</a>
+      <button type="button" class="botao" data-imprimir>Imprimir</button>
+      {% elif placas %}<button type="button" class="botao botao-primario" data-imprimir>Imprimir</button>{% endif %}
    </div>
 </div>
 
 {% if placas %}
-{# Placa (A4, uma por página) ou adesivo (8 por folha); no adesivo, quantas cópias de cada sala #}
+{# Placa (A4, uma por página) ou adesivo (2 por folha); no adesivo, quantas cópias de cada sala #}
 <div class="formato-placas nao-imprimir">
    <nav class="seletor" aria-label="Formato">
       <a class="seletor-opcao{% if formato == 'placa' %} ativo{% endif %}" href="?formato=placa"{% if formato == 'placa' %} aria-current="page"{% endif %}>Placa (A4)</a>
@@ -43,7 +41,7 @@
    {% for sala, endereco, svg in adesivos %}
    <article class="adesivo" aria-label="Adesivo da {{ sala.nome }}">
       <header class="adesivo-topo">
-         <img src="{% static 'agendamentos/images/logo fsfx.png' %}" alt="FESFX">
+         <img src="{% static 'agendamentos/images/logo-fsfx-branco.png' %}" alt="FESFX">
          <span>Tecnologia Educacional</span>
       </header>
       <div class="adesivo-corpo">

@@ -1,5 +1,6 @@
 """Chamados das salas de aula: QR por sala, formulário sem login, atendimento e salas (docs/REGRAS.md)"""
 
+import re
 from datetime import timedelta
 
 from django.conf import settings
@@ -379,6 +380,7 @@ class SalasTest(ChamadosBase):
         self.entrar(self.admin)
         resposta = self.client.get(reverse('qr_sala', args=[self.sala5.pk]))
         self.assertContains(resposta, '<svg')
+        self.assertNotContains(resposta, 'Gerar novo QR')  # o botão saiu da tela (04/12/2026)
         self.assertContains(resposta, self.endereco())
         folha = self.client.get(reverse('placas_salas')).content.decode()
         self.assertIn('Sala 5', folha)
@@ -399,8 +401,20 @@ class SalasTest(ChamadosBase):
         # Cópias de cada sala (1, 2, 4 ou 8); valor fora da lista volta a 1
         quatro = self.client.get(reverse('qr_sala', args=[self.sala5.pk]), {'formato': 'adesivo', 'copias': '4'})
         self.assertEqual(quatro.content.decode().count('class="adesivo"'), 4)
+        self.assertIn('4 adesivos · 2 folhas A4', quatro.content.decode())  # 2 por folha A4 em retrato
         estranho = self.client.get(reverse('placas_salas'), {'formato': 'adesivo', 'copias': '99'})
         self.assertEqual(estranho.content.decode().count('class="adesivo"'), 1)
+        # "Ver em PDF": abre o PDF dos adesivos no navegador (2 por folha: 4 cópias = 2 páginas)
+        self.assertIn('pdf=1', folha)
+        pdf = self.client.get(reverse('qr_sala', args=[self.sala5.pk]), {'formato': 'adesivo', 'copias': '4', 'pdf': '1'})
+        self.assertEqual(pdf['Content-Type'], 'application/pdf')
+        self.assertTrue(pdf['Content-Disposition'].startswith('inline'))
+        self.assertTrue(pdf.content.startswith(b'%PDF'))
+        self.assertEqual(len(re.findall(rb'/Type /Page[^s]', pdf.content)), 2)
+        # Só o administrador
+        self.entrar(self.coordenador)
+        self.assertEqual(self.client.get(reverse('placas_salas'), {'formato': 'adesivo', 'pdf': '1'}).status_code, 403)
+        self.entrar(self.admin)
         # Sem o formato, continua a placa A4 de sempre
         self.assertNotIn('class="adesivo"', self.client.get(reverse('placas_salas')).content.decode())
 

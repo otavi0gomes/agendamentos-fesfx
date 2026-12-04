@@ -357,28 +357,31 @@
 @media (prefers-reduced-motion: reduce) { .botao-nova-topo, .botao-nova-topo:hover { transition: none; transform: none; } }
 
 /* Placas das salas: escolha Placa (A4) ou Adesivo, e o adesivo para chamar a Tecnologia Educacional
-   (9,5 x 6,5 cm, 8 por folha A4, com linha tracejada de corte; cores fixas, iguais no tema escuro) */
+   (19 x 13 cm, 2 por folha A4 em retrato, um embaixo do outro, com linha tracejada de corte;
+   cores fixas, iguais no tema escuro) */
 .formato-placas { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin-bottom: 1rem; }
 .formato-rotulo { align-self: center; padding: 0 .4rem; font-size: .85rem; color: var(--texto-suave); }
-.folha-adesivos { display: grid; grid-template-columns: repeat(auto-fill, 9.5cm); gap: .3cm; justify-content: center; }
-.adesivo { box-sizing: border-box; width: 9.5cm; height: 6.5cm; display: grid; grid-template-rows: auto 1fr auto; overflow: hidden;
-   background: #fff; color: #102646; border: 1px dashed #9aa6b8; border-radius: .45cm; outline: 2px solid #0b5cad; outline-offset: -.18cm;
+.folha-adesivos { display: grid; grid-template-columns: 19cm; gap: .6cm; justify-content: center; }
+.adesivo { box-sizing: border-box; width: 19cm; height: 13cm; display: grid; grid-template-rows: auto 1fr auto; overflow: hidden;
+   background: #fff; color: #102646; border: 1px dashed #9aa6b8; border-radius: .8cm; outline: 4px solid #0b5cad; outline-offset: -.35cm;
    break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.adesivo-topo { display: flex; align-items: center; justify-content: space-between; gap: .3cm; margin: .18cm .18cm 0; padding: .14cm .3cm;
-   background: #0b5cad; color: #fff; border-radius: .3cm .3cm 0 0; font-size: .3cm; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; }
-.adesivo-topo img { height: .5cm; width: auto; background: #fff; border-radius: .08cm; padding: .04cm .1cm; }
-.adesivo-corpo { display: grid; grid-template-columns: 3.3cm 1fr; align-items: center; gap: .3cm; padding: .15cm .45cm; }
+.adesivo-topo { display: flex; align-items: center; justify-content: space-between; gap: .5cm; margin: .35cm .35cm 0; padding: .3cm .6cm;
+   background: #0b5cad; color: #fff; border-radius: .5cm .5cm 0 0; font-size: .6cm; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; }
+.adesivo-topo img { height: 1.4cm; width: auto; margin: -.15cm 0; }  /* logo em branco, sem fundo, direto na faixa azul */
+.adesivo-corpo { display: grid; grid-template-columns: 6.6cm 1fr; align-items: center; gap: .7cm; padding: .3cm .9cm; }
 .adesivo-qr { background: #fff; line-height: 0; }
-.adesivo-qr .qr-porta { width: 3.3cm; height: auto; display: block; }
-.adesivo-texto { display: grid; gap: .12cm; }
-.adesivo-chamada { font-size: .44cm; line-height: 1.15; color: #0b5cad; }
-.adesivo-passos { font-size: .28cm; line-height: 1.3; }
-.adesivo-itens { font-size: .24cm; color: #4a5a70; }
-.adesivo-rodape { display: flex; align-items: center; justify-content: space-between; gap: .2cm; margin: 0 .18cm .18cm; padding: .1cm .3cm;
-   background: #e8f1fb; border-radius: 0 0 .3cm .3cm; font-size: .24cm; color: #4a5a70; }
-.adesivo-sala { font-size: .34cm; font-weight: 700; color: #102646; }
+.adesivo-qr .qr-porta { width: 6.6cm; height: auto; display: block; }
+.adesivo-texto { display: grid; gap: .3cm; }
+.adesivo-chamada { font-size: .9cm; line-height: 1.12; color: #0b5cad; }
+.adesivo-passos { font-size: .52cm; line-height: 1.3; }
+.adesivo-itens { font-size: .44cm; color: #4a5a70; }
+.adesivo-rodape { display: flex; align-items: center; justify-content: space-between; gap: .4cm; margin: 0 .35cm .35cm; padding: .2cm .6cm;
+   background: #e8f1fb; border-radius: 0 0 .5cm .5cm; font-size: .46cm; color: #4a5a70; }
+.adesivo-sala { font-size: .7cm; font-weight: 700; color: #102646; }
+/* Na tela, o adesivo encolhe para caber (a impressão sai no tamanho real) */
+@media screen and (max-width: 800px) { .folha-adesivos { zoom: .45; } }
 @media print {
-   @page { size: A4; margin: 1cm; }
-   .folha-adesivos { grid-template-columns: repeat(2, 9.5cm); gap: .2cm; }
-   .adesivo:nth-child(8n) { break-after: page; }
+   @page { size: A4 portrait; margin: 1cm; }
+   .folha-adesivos { grid-template-columns: 19cm; gap: 1cm; }
+   .adesivo:nth-child(2n) { break-after: page; }
 }

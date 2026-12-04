@@ -17,6 +17,13 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.89.11-alfa] - 2026-12-04
+
+### Alterado
+- **QR da sala:** saiu o botão "Gerar novo QR" (trocava o QR e a placa colada parava de funcionar).
+- **Adesivo da Tecnologia Educacional maior: 2 por folha A4 em retrato** (19 x 13 cm cada, um embaixo do outro), com o QR de 6,6 cm e as letras no dobro do tamanho, para ler de longe. O logo da FESFX fica em branco, sem fundo, direto na faixa azul (`images/logo-fsfx-branco.png`, feito a partir do logo com o fundo transparente). A tela diz quantas folhas vão sair; no celular, a prévia encolhe para caber (a impressão sai no tamanho real).
+- **"Ver em PDF" nos adesivos:** abre numa aba nova o PDF pronto (gerado no servidor com o reportlab, QR em vetor), no leitor de PDF do navegador, para conferir as folhas e imprimir de lá. O "Imprimir" da própria página continua.
+
 ## [0.89.10-alfa] - 2026-12-04
 
 ### Adicionado

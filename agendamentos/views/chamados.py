@@ -485,10 +485,11 @@ def novo_qr_sala(request, pk):
 
 
 COPIAS_DE_ADESIVO = (1, 2, 4, 8)
+ADESIVOS_POR_FOLHA = 2  # A4 em retrato, um embaixo do outro
 
 
 def _contexto_das_placas(request, placas, uma=None):
-    """Placa (A4, uma por página) ou adesivo (8 por folha A4, com linha de corte; ?formato=adesivo).
+    """Placa (A4, uma por página) ou adesivo (2 por folha A4 em retrato, com linha de corte; ?formato=adesivo).
     No adesivo, ?copias= repete cada sala (1, 2, 4 ou 8), para colar em mais de um lugar."""
     formato = 'adesivo' if request.GET.get('formato') == 'adesivo' else 'placa'
     copias = int(request.GET.get('copias', '1')) if request.GET.get('copias', '1') in {str(c) for c in COPIAS_DE_ADESIVO} else 1
@@ -496,16 +497,30 @@ def _contexto_das_placas(request, placas, uma=None):
     return {
         'placas': placas, 'uma': uma, 'endereco': placas[0][1] if placas else '',
         'formato': formato, 'copias': copias, 'opcoes_copias': COPIAS_DE_ADESIVO, 'adesivos': adesivos,
-        'folhas': (len(adesivos) + 7) // 8,
+        'folhas': (len(adesivos) + ADESIVOS_POR_FOLHA - 1) // ADESIVOS_POR_FOLHA,
     }
+
+
+def _responder_placas(request, placas, uma=None):
+    """A página das placas ou, com ?pdf=1 no formato adesivo, o PDF dos adesivos, aberto no leitor de PDF
+    do navegador (inline) para ver antes de imprimir"""
+    contexto = _contexto_das_placas(request, placas, uma=uma)
+    if contexto['formato'] == 'adesivo' and request.GET.get('pdf') == '1':
+        from django.http import HttpResponse
+
+        from ..services.pdf import gerar_pdf_adesivos
+        resposta = HttpResponse(gerar_pdf_adesivos([(sala, endereco) for sala, endereco, _ in contexto['adesivos']]),
+                                content_type='application/pdf')
+        resposta['Content-Disposition'] = 'inline; filename="adesivos-tecnologia-educacional.pdf"'
+        return resposta
+    return render(request, 'agendamentos/chamados/placas.html', contexto)
 
 
 @superusuario_obrigatorio
 def qr_sala(request, pk):
     sala = get_object_or_404(SalaDeAula, pk=pk)
     endereco = _endereco_da_sala(request, sala)
-    return render(request, 'agendamentos/chamados/placas.html',
-                  _contexto_das_placas(request, [(sala, endereco, _svg_qr(endereco))], uma=sala))
+    return _responder_placas(request, [(sala, endereco, _svg_qr(endereco))], uma=sala)
 
 
 @superusuario_obrigatorio
@@ -515,7 +530,7 @@ def placas_salas(request):
     for sala in salas:
         endereco = _endereco_da_sala(request, sala)
         placas.append((sala, endereco, _svg_qr(endereco)))
-    return render(request, 'agendamentos/chamados/placas.html', _contexto_das_placas(request, placas))
+    return _responder_placas(request, placas)
 
 
 @superusuario_obrigatorio
