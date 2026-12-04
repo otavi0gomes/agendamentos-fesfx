@@ -243,15 +243,15 @@ def _desenhar_adesivo(tela, sala, endereco, x, y):
         largura_logo = altura_logo * lw / lh
         tela.drawImage(logo, x + m + 0.6 * cm, topo - faixa / 2 - altura_logo / 2, largura_logo, altura_logo, mask='auto')
     tela.setFillColor(colors.white)
-    tela.setFont(forte, 17)
-    tela.drawRightString(x + w - m - 0.6 * cm, topo - faixa / 2 - 6, 'TECNOLOGIA EDUCACIONAL')
+    tela.setFont(forte, 19)
+    tela.drawRightString(x + w - m - 0.6 * cm, topo - faixa / 2 - 6.5, 'Tecnologia Educacional')
     # Rodapé: nome da sala e "Não precisa entrar no sistema"
     rodape = 1.15 * cm
     base = y + m
     tela.setFillColor(FAIXA_CLARA)
     tela.roundRect(x + m, base, w - 2 * m, rodape, 0.5 * cm, stroke=0, fill=1)
     tela.rect(x + m, base + rodape / 2, w - 2 * m, rodape / 2, stroke=0, fill=1)
-    tela.setFillColor(AZUL_ESCURO)
+    tela.setFillColor(AZUL)  # o nome da sala no mesmo azul da faixa
     tela.setFont(forte, 20)
     tela.drawString(x + m + 0.6 * cm, base + rodape / 2 - 7, sala.nome[:40])
     tela.setFillColor(CINZA)

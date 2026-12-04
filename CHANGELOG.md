@@ -17,6 +17,14 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.89.13-alfa] - 2026-12-04
+
+### Adicionado
+- **Tipo de incidente no chamado: Usuário, Técnico ou Manutenção** (`Chamado.incidente`; regra em `docs/REGRAS.md`, Chamados, item 10). **Só o administrador** classifica, depois que o chamado é aberto: na ficha do chamado, um clique em Usuário, Técnico ou Manutenção grava (em qualquer situação, também depois de resolvido). O formulário de abrir e o "Resolvido" não mudam, e a lista de equipamentos continua. A mudança vai para o histórico, e o administrador tem o filtro **Incidente** no Painel de controle. **Migração 0047** (`tipo_de_incidente_do_chamado`): acrescenta o campo, vazio nos chamados que já existem.
+
+### Alterado
+- **Adesivo:** o título da faixa azul fica "Tecnologia Educacional" (só as iniciais maiúsculas, um pouco maior), e o nome da sala, no rodapé, no mesmo azul da faixa; na tela, na impressão e no PDF.
+
 ## [0.89.12-alfa] - 2026-12-04
 
 ### Alterado

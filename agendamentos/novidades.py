@@ -7,6 +7,14 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-12-04-tipo-de-incidente',
+        'titulo': 'Tipo de incidente nos chamados',
+        'data': '04/12/2026',
+        'itens': [
+            ('administrador', 'Na ficha de cada chamado, classifique o tipo de incidente: Usuário, Técnico ou Manutenção (um clique grava; dá para trocar depois). No Painel de controle, o filtro "Incidente" mostra só os de um tipo.'),
+        ],
+    },
+    {
         'id': '2026-12-04-adesivo-tecnologia',
         'titulo': 'Adesivo para chamar a Tecnologia Educacional',
         'data': '04/12/2026',
@@ -505,6 +513,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.89.13-alfa', '04/12/2026', 'Tipo de incidente nos chamados (Usuário, Técnico, Manutenção), marcado na ficha do chamado; adesivo com título em iniciais maiúsculas e sala em azul.'),
     ('0.89.12-alfa', '04/12/2026', 'Adesivo da Tecnologia Educacional com títulos em Poppins (também no PDF) e ícones 2D dos equipamentos.'),
     ('0.89.11-alfa', '04/12/2026', 'Adesivo maior (2 por folha A4), com "Ver em PDF" e o logo em branco; saiu o botão "Gerar novo QR".'),
     ('0.89.10-alfa', '04/12/2026', 'Adesivo para chamar a Tecnologia Educacional: 8 por folha A4, com o QR de cada sala.'),

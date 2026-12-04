@@ -17,6 +17,18 @@
    <dl class="lista-dados">
       <dt>Sala</dt><dd>{{ chamado.sala.nome }}{% if chamado.sala.segmento %} <span class="etiqueta etiqueta-cor-{{ chamado.sala.segmento.cor }}" title="Segmento da sala">{{ chamado.sala.segmento.nome }}</span>{% endif %}</dd>
       <dt>Tipo</dt><dd>{{ chamado.get_tipo_display }}{% if chamado.impede_aula %} <span class="etiqueta etiqueta-aviso">impede a aula</span>{% endif %}</dd>
+      {% if user.is_superuser %}
+      {# Tipo de incidente: só o administrador classifica, depois que o chamado foi aberto (um clique grava) #}
+      <dt>Tipo de incidente</dt>
+      <dd>
+         <form method="post" class="classificar-incidente" aria-label="Tipo de incidente">
+            {% csrf_token %}
+            <input type="hidden" name="acao" value="incidente">
+            {% for valor, rotulo in incidentes %}<button type="submit" name="incidente" value="{{ valor }}" class="botao botao-pequeno opcao-incidente opcao-incidente-{{ valor }}{% if chamado.incidente == valor %} ativo{% endif %}" aria-pressed="{% if chamado.incidente == valor %}true{% else %}false{% endif %}">{{ rotulo }}</button>{% endfor %}
+         </form>
+         {% if not chamado.incidente %}<span class="texto-suave classificar-ajuda">ainda não classificado</span>{% endif %}
+      </dd>
+      {% endif %}
       <dt>Professor</dt><dd>{{ chamado.professor }}{% if not chamado.aberto_por_id %} <span class="texto-suave">(sem login)</span>{% endif %}</dd>
       <dt>Aberto em</dt><dd>{{ chamado.aberto_em|date:"d/m/Y \à\s H:i" }}</dd>
       <dt>O que aconteceu</dt><dd class="texto-chamado">{{ chamado.descricao|linebreaksbr }}</dd>

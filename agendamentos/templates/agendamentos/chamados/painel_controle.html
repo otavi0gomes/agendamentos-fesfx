@@ -22,8 +22,8 @@
 
 <section class="cartao" aria-labelledby="titulo-chamados-painel">
    <h2 id="titulo-chamados-painel">Chamados</h2>
-   <details class="filtros-celular" data-recolher-no-celular{% if sala_filtro or segmento_filtro or tipo_filtro or filtro != 'abertos' %} data-filtro-ativo{% endif %} open>
-   <summary>Filtrar por situação, sala, segmento e tipo</summary>
+   <details class="filtros-celular" data-recolher-no-celular{% if sala_filtro or segmento_filtro or tipo_filtro or incidente_filtro or filtro != 'abertos' %} data-filtro-ativo{% endif %} open>
+   <summary>Filtrar por situação, sala, segmento e tipo{% if incidentes %} e incidente{% endif %}</summary>
    <form method="get" class="filtros filtros-chamados" data-filtro-automatico aria-label="Filtrar chamados">
       <div class="campo">
          <label for="situacao">Mostrar</label>
@@ -54,6 +54,15 @@
             {% for valor, rotulo in tipos %}<option value="{{ valor }}"{% if tipo_filtro == valor %} selected{% endif %}>{{ rotulo }}</option>{% endfor %}
          </select>
       </div>
+      {% if incidentes %}
+      <div class="campo">
+         <label for="incidente">Incidente</label>
+         <select id="incidente" name="incidente">
+            <option value="">Todos</option>
+            {% for valor, rotulo in incidentes %}<option value="{{ valor }}"{% if incidente_filtro == valor %} selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+         </select>
+      </div>
+      {% endif %}
       <div class="acoes"><button type="submit" class="botao botao-primario">Filtrar</button></div>
    </form>
    </details>

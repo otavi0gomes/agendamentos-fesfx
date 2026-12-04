@@ -182,6 +182,52 @@ class AtenderTest(ChamadosBase):
         self.assertEqual(mail.outbox[-1].to, [self.professor.email])
         self.assertIn('resolvido', mail.outbox[-1].subject)
 
+    def test_tipo_de_incidente_so_o_administrador_depois_de_aberto(self):
+        # Ninguém escolhe ao abrir (nem a equipe, nem o administrador)
+        for usuario in (self.tecnico, self.admin):
+            self.entrar(usuario)
+            self.assertNotContains(self.client.get(self.endereco()), 'name="incidente"')
+        chamado = self.chamado()
+        # A equipe atende sem ver o tipo de incidente e não consegue marcar
+        self.entrar(self.tecnico)
+        self.assertNotContains(self.client.get(reverse('detalhe_chamado', args=[chamado.pk])), 'Tipo de incidente')
+        self.client.post(reverse('detalhe_chamado', args=[chamado.pk]), {'acao': 'incidente', 'incidente': 'usuario'})
+        chamado.refresh_from_db()
+        self.assertEqual(chamado.incidente, '')
+        self.acao(chamado, 'resolver', 'Ensinei a ligar o projetor.')  # resolver não pede o tipo
+        chamado.refresh_from_db()
+        self.assertEqual(chamado.situacao, Chamado.RESOLVIDO)
+        # O administrador marca na ficha, também com o chamado já resolvido
+        self.entrar(self.admin)
+        ficha = self.client.get(reverse('detalhe_chamado', args=[chamado.pk])).content.decode()
+        self.assertIn('Tipo de incidente', ficha)
+        self.assertIn('ainda não classificado', ficha)
+        for valor in ('usuario', 'tecnico', 'manutencao'):
+            self.assertIn(f'name="incidente" value="{valor}"', ficha)
+        self.client.post(reverse('detalhe_chamado', args=[chamado.pk]), {'acao': 'incidente', 'incidente': 'usuario'})
+        chamado.refresh_from_db()
+        self.assertEqual(chamado.incidente, 'usuario')
+        self.assertEqual(chamado.historico.last().texto, 'Tipo de incidente: Usuário.')
+        self.assertContains(self.client.get(reverse('detalhe_chamado', args=[chamado.pk])), 'aria-pressed="true">Usuário')
+        # Valor fora da lista não grava
+        self.client.post(reverse('detalhe_chamado', args=[chamado.pk]), {'acao': 'incidente', 'incidente': 'outro'})
+        chamado.refresh_from_db()
+        self.assertEqual(chamado.incidente, 'usuario')
+
+    def test_filtro_por_tipo_de_incidente_so_para_o_administrador(self):
+        self.chamado(descricao='Problema de usuário', incidente='usuario')
+        self.chamado(descricao='Problema de manutenção', incidente='manutencao')
+        self.entrar(self.admin)
+        painel = self.client.get(reverse('painel_controle'), {'incidente': 'manutencao'}).content.decode()
+        self.assertIn('name="incidente"', painel)
+        self.assertIn('Problema de manutenção', painel)
+        self.assertNotIn('Problema de usuário', painel)
+        # A equipe não vê o filtro (e o parâmetro não filtra)
+        self.entrar(self.tecnico)
+        painel = self.client.get(reverse('painel_controle'), {'incidente': 'manutencao'}).content.decode()
+        self.assertNotIn('name="incidente"', painel)
+        self.assertIn('Problema de usuário', painel)
+
     def test_resolver_e_fechar_pedem_texto(self):
         chamado = self.chamado()
         self.entrar(self.tecnico)

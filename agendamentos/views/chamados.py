@@ -273,6 +273,10 @@ def _contexto_da_lista(request, ver_todos):
     tipo_filtro = request.GET.get('tipo', '')
     if tipo_filtro in dict(Chamado.TIPOS):
         chamados = chamados.filter(tipo=tipo_filtro)
+    # Filtro do tipo de incidente: só o administrador (é ele quem classifica)
+    incidente_filtro = request.GET.get('incidente', '') if request.user.is_superuser else ''
+    if incidente_filtro in dict(Chamado.INCIDENTES):
+        chamados = chamados.filter(incidente=incidente_filtro)
     if filtro == 'abertos':
         chamados = _pelo_prazo(chamados)
     else:
@@ -286,6 +290,8 @@ def _contexto_da_lista(request, ver_todos):
         'filtros': [(chave, rotulo) for chave, (rotulo, _) in FILTROS_SITUACAO.items()],
         'salas': salas, 'sala_filtro': sala_filtro, 'tipos': _tipos_do_filtro(), 'tipo_filtro': tipo_filtro,
         'segmentos': segmentos, 'segmento_filtro': segmento_filtro,
+        'incidentes': Chamado.INCIDENTES if ver_todos and request.user.is_superuser else [],
+        'incidente_filtro': incidente_filtro,
     }
 
 
@@ -314,7 +320,7 @@ def detalhe_chamado(request, pk):
             messages.error(request, erro)
         return redirect('detalhe_chamado', pk=chamado.pk)
     return render(request, 'agendamentos/chamados/detalhe.html', {
-        'chamado': chamado, 'atende': atende,
+        'chamado': chamado, 'atende': atende, 'incidentes': Chamado.INCIDENTES,
         'historico': chamado.historico.select_related('autor'),
     })
 
@@ -368,6 +374,18 @@ def _atender(request, chamado, acao, texto):
             _mudar(chamado, eu, chamado.situacao, texto)
             servico.avisar_conclusao(chamado)
             messages.success(request, f'Chamado nº {chamado.pk} {"resolvido" if acao == "resolver" else "fechado"}.')
+        elif acao == 'incidente':
+            # Tipo de incidente (Usuário, Técnico, Manutenção): só o administrador, depois de aberto, em qualquer situação
+            if not eu.is_superuser:
+                return 'Só o administrador classifica o tipo de incidente.'
+            incidente = request.POST.get('incidente', '')
+            if incidente not in dict(Chamado.INCIDENTES):
+                return 'Escolha Usuário, Técnico ou Manutenção.'
+            if incidente != chamado.incidente:
+                chamado.incidente = incidente
+                chamado.save(update_fields=['incidente'])
+                _mudar(chamado, eu, '', f'Tipo de incidente: {chamado.get_incidente_display()}.')
+            messages.success(request, f'Chamado nº {chamado.pk}: tipo de incidente {chamado.get_incidente_display()}.')
         elif acao == 'reabrir':
             if chamado.em_aberto:
                 return 'Este chamado já está em aberto.'

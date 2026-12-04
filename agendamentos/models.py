@@ -633,6 +633,16 @@ class Chamado(models.Model):
     aberto_em = models.DateTimeField(auto_now_add=True, db_index=True)
     concluido_em = models.DateTimeField(null=True, blank=True)
     solucao = models.TextField('o que foi feito', blank=True)
+    # Tipo de incidente: a classificação da equipe (Usuário, Técnico ou Manutenção), escolhida ao abrir (equipe logada)
+    # e ao resolver. O equipamento continua no "tipo".
+    INCIDENTE_USUARIO, INCIDENTE_TECNICO, INCIDENTE_MANUTENCAO = 'usuario', 'tecnico', 'manutencao'
+    INCIDENTES = [
+        (INCIDENTE_USUARIO, 'Usuário'),
+        (INCIDENTE_TECNICO, 'Técnico'),
+        (INCIDENTE_MANUTENCAO, 'Manutenção'),
+    ]
+    incidente = models.CharField('tipo de incidente', max_length=12, choices=INCIDENTES, blank=True,
+                                 help_text='Classificação da equipe: Usuário, Técnico ou Manutenção')
     # Prazos (SLA), contados só no horário escolar (services/sla.py)
     prazo_assumir = models.DateTimeField(null=True, blank=True)
     prazo_resolver = models.DateTimeField(null=True, blank=True)
