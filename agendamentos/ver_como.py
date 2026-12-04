@@ -56,7 +56,7 @@ def _nome_da_rota(request):
 
 
 def _recusar(request):
-    texto = 'No modo "Ver como" nada é salvo. Para fazer alterações, volte a ser administrador.'
+    texto = 'No modo "Ver como" nada é salvo. Para fazer alterações, volte à sua conta.'
     if requisicao_ajax(request):
         return JsonResponse({'erro': texto}, status=403)
     messages.warning(request, texto)

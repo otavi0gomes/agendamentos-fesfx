@@ -44,7 +44,7 @@ def escolher_turmas(request):
         if erro is None:
             request.session.pop(CHAVE, None)
             messages.success(request, 'Turmas salvas. Na nova reserva aparecem só as suas turmas; '
-                                      'para mudar depois, peça ao administrador.')
+                                      'para mudar depois, peça à Tecnologia Educacional.')
             return redirect(proximo or 'home')
         marcadas = {int(v) for v in request.POST.getlist('turmas') if str(v).isdigit()}
     return render(request, 'agendamentos/primeiro_acesso_turmas.html', {

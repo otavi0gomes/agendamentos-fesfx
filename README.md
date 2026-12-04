@@ -81,7 +81,7 @@ Todos os ambientes e horários numa grade. Um clique num horário **Livre** já 
 | 🔁 **Recorrência** | Diária (com opção de pular fins de semana) ou semanal; avisa os conflitos e cria só as datas livres. A série é excluída junta. |
 | 📊 **Histórico e relatórios** | Uso por ambiente, turno, dia da semana e turma, com check-in e "Não utilizado". **PDF** com logo e **CSV**. |
 | 👥 **Papéis** | Professores veem só as próprias reservas; a **coordenação** vê e gerencia todas, e o dono recebe um e-mail quando a reserva dele é alterada. |
-| ⏳ **Lista de espera** | "Avise-me" num horário ocupado; quando ele libera, fica guardado para o primeiro da lista. |
+| ⏳ **Prazo para reservar** | De manhã, o professor reserva com um horário de antecedência; à tarde, até as 9h30 do dia. Depois disso, a reserva vira um pedido que a Tecnologia Educacional aprova em "Reservas para aprovação", no Painel. |
 | 🔔 **Avisos por e-mail** | Lembrete na véspera, resumo da semana e convite para o calendário (Google Agenda, Outlook). |
 | 🔓 **Horários sem login** (`/agenda-publica/`) | Livre, ocupado ou fechado, sem nomes; para reservar, entra e cai direto na janela de reserva. |
 | 🏫 **Turmas e segmentos** | Por ano letivo, cadastro de várias de uma vez, cópia para o ano seguinte e cor de cada segmento. |

@@ -50,16 +50,12 @@ def reservas_futuras(usuario):
 def desativar(usuario, liberar_reservas_futuras=False, autor=None):
     """Desativa a conta (não entra mais) sem apagar o histórico. Devolve quantas reservas futuras foram excluídas.
 
-    A pessoa sai das listas de espera, e um horário guardado para ela passa para o próximo da fila.
     As reservas liberadas ficam no histórico como excluídas (autor: quem desativou).
     """
-    from ..models import HistoricoReserva, InteresseHorario, OfertaHorario
-    from . import historico, lista_espera
+    from ..models import HistoricoReserva
+    from . import historico
     usuario.is_active = False
     usuario.save(update_fields=['is_active'])
-    InteresseHorario.objects.filter(usuario=usuario).delete()
-    for oferta in OfertaHorario.objects.filter(usuario=usuario, situacao=OfertaHorario.ABERTA).select_related('ambiente', 'horario'):
-        lista_espera.recusar(oferta)
     if not liberar_reservas_futuras:
         return 0
     reservas = list(reservas_futuras(usuario).select_related('ambiente', 'horario', 'usuario', 'turma__segmento'))

@@ -13,7 +13,7 @@ from django.views.decorators.http import require_GET
 from ..config import horarios_em_uso, regras
 from ..dias import em_andamento, horario_passou, motivo_ambiente_bloqueado, motivo_fechado
 from ..forms import AgendamentoForm
-from ..ocupacao import guardados, ocupados as reservados
+from ..ocupacao import ocupados as reservados
 from ..models import Agendamento, Ambiente, DiaSemAula, Horario
 
 from ..permissoes import pode_ver_todos
@@ -111,9 +111,6 @@ def montar_grade(request, data, so_ocupacao=False):
         por_celula = {(a, h): True for a, h in reservas.values_list('ambiente_id', 'horario_id')}
     else:
         por_celula = {(r.ambiente_id, r.horario_id): r for r in reservas.select_related('usuario', 'turma')}
-    # Horários guardados para a lista de espera (para quem está na vez, aparecem livres)
-    # (a página sem login não reserva, então não precisa saber)
-    presos = guardados([data], [a.pk for a in ambientes], request.user) if request.user.is_authenticated else {}
     agora = timezone.localtime()
     bloquear = regras().horario_bloqueia_ao_iniciar
     # Feriado (escola toda) e ambientes bloqueados nesse dia, numa consulta só
@@ -130,9 +127,7 @@ def montar_grade(request, data, so_ocupacao=False):
         celulas = []
         for amb in ambientes:
             reserva = por_celula.get((amb.pk, horario.pk))
-            oferta = presos.get((data, amb.pk, horario.pk))
             celula = {'ambiente': amb, 'bloqueado': bloqueios.get(amb.pk),
-                      'guardado_ate': timezone.localtime(oferta.expira_em) if oferta else None,
                       'ocupado': reserva is not None,
                       'agendamento': None if so_ocupacao else reserva}
             celulas.append(celula)
@@ -178,13 +173,12 @@ def api_horarios_ocupados(request):
     if ambiente is None:
         return JsonResponse({'ocupados': []})
     ignorar = request.GET.get('ignorar', '')
-    # Ocupado: já tem reserva ou está guardado para a lista de espera
+    # Ocupado: já tem reserva
     excluir = [int(ignorar)] if ignorar.isdigit() else ()
     reservas = {h for (_d, _a, h) in reservados([data], [ambiente.pk], excluir=excluir)}
-    na_espera = {h for (_d, _a, h) in guardados([data], [ambiente.pk], request.user)} - reservas
     # Motivo de cada horário que não dá para escolher (mostrado ao tocar nele).
     # Quem reservou segue a regra de sempre: o professor vê o nome só nas próprias reservas.
-    motivos = {h: 'guardado para a lista de espera' for h in na_espera}
+    motivos = {}
     ve_todos = pode_ver_todos(request.user)
     donos = (Agendamento.objects.filter(data=data, ambiente=ambiente, horario_id__in=reservas)
              .exclude(pk__in=excluir).values_list('horario_id', 'usuario_id', 'professor'))
@@ -195,7 +189,7 @@ def api_horarios_ocupados(request):
             motivos[horario_id] = f'reservado por {professor}'
         else:
             motivos[horario_id] = 'reservado'
-    return JsonResponse({'ocupados': sorted(reservas | na_espera),
+    return JsonResponse({'ocupados': sorted(reservas),
                          'motivos': {str(h): texto for h, texto in motivos.items()}})
 
 
@@ -229,7 +223,7 @@ def reserva_rapida(request):
             erro = erros[0] if erros else 'Não deu para reservar.'
         return JsonResponse({'ok': False, 'erro': erro}, status=400)
     dono = form.cleaned_data.get('para') or request.user
-    resultado = criar_agendamentos(form.cleaned_data, dono)
+    resultado = criar_agendamentos(form.cleaned_data, dono, autor=request.user)
     if resultado.bloqueado_por_conflito or not resultado.criados:
         return JsonResponse({'ok': False, 'erro': 'Este horário acabou de ser reservado. Recarregue a página.'}, status=409)
     em_nome = dono.pk != request.user.pk
@@ -240,6 +234,11 @@ def reserva_rapida(request):
     else:
         avisos.avisar_serie(request.user, resultado.criados)
     reserva = resultado.criados[0]
+    if reserva.aguardando_aprovacao:
+        from ..services.pedidos import avisar_novos
+
+        from .comum import MENSAGEM_PEDIDO
+        avisar_novos([reserva])
     return JsonResponse({
         'ok': True,
         'id': reserva.pk,
@@ -248,7 +247,9 @@ def reserva_rapida(request):
         'turma': str(reserva.turma),
         'aula': reserva.aula,
         'editar': reverse('editar_agendamento', args=[reserva.pk]),
-        'mensagem': f'Reserva criada em nome de {nome_exibicao(dono)}.' if em_nome else 'Reserva criada.',
+        'pedido': reserva.aguardando_aprovacao,
+        'mensagem': (MENSAGEM_PEDIDO if reserva.aguardando_aprovacao else
+                     f'Reserva criada em nome de {nome_exibicao(dono)}.' if em_nome else 'Reserva criada.'),
     })
 
 
@@ -272,7 +273,7 @@ def resumo_do_dia(grade):
             if celula['ocupado']:
                 ocupados += 1
                 turno[0] += 1
-            elif not linha['encerrado'] and not celula['guardado_ate']:
+            elif not linha['encerrado']:
                 # "Próximo livre" é um horário que ainda não começou; o que já começou e está livre
                 # aparece como "Livre agora até HH:MM" (antes ficava "Próximo livre: 13:50 (já começou)")
                 if linha['em_andamento']:

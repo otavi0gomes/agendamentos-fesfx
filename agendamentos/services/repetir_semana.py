@@ -9,7 +9,6 @@ from django.utils import timezone
 from ..config import horarios_em_uso, regras
 from ..dias import ambientes_bloqueados, dias_sem_aula, horario_passou, motivo_fechado
 from ..models import Agendamento
-from ..ocupacao import guardados
 from ..permissoes import turmas_permitidas
 from ..usuarios import nome_exibicao
 
@@ -41,7 +40,6 @@ def planejar(usuario, origem):
     for data, amb, hor, dono in (Agendamento.objects.filter(data__in=datas, ambiente_id__in=ambientes)
                                  .values_list('data', 'ambiente_id', 'horario_id', 'usuario_id')):
         reservados[(data, amb, hor)] = dono
-    guardados_outros = guardados(datas, ambientes, exceto_usuario=usuario)
     sem_aula = dias_sem_aula(destino_inicio, destino_fim)
     bloqueados = ambientes_bloqueados(destino_inicio, destino_fim)
     em_uso = set(horarios_em_uso().values_list('pk', flat=True))
@@ -71,8 +69,6 @@ def planejar(usuario, origem):
             motivo = 'Essa turma não está mais ligada a você.'
         elif chave in reservados:
             motivo = 'Você já reservou.' if reservados[chave] == usuario.pk else 'Já reservado por outra pessoa.'
-        elif chave in guardados_outros:
-            motivo = 'Guardado para a lista de espera.'
         plano.append({'original': original, 'data': data, 'motivo': motivo})
     return plano
 
@@ -80,7 +76,7 @@ def planejar(usuario, origem):
 def repetir(usuario, origem, escolhidas):
     """Cria as reservas escolhidas (ids das originais) que ainda podem ser repetidas.
     Devolve (criadas, perdidas): perdidas = escolhidas que alguém reservou nesse meio-tempo."""
-    from .lista_espera import marcar_aceitas
+    from ..prazo_reserva import precisa_aprovacao
     escolhidas = set(escolhidas)
     criadas, perdidas = [], []
     professor = nome_exibicao(usuario)
@@ -93,7 +89,8 @@ def repetir(usuario, origem, escolhidas):
             continue
         nova = Agendamento(usuario=usuario, data=item['data'], ambiente=original.ambiente, horario=original.horario,
                            professor=professor, turma=original.turma, aula=original.aula,
-                           observacao=original.observacao)
+                           observacao=original.observacao,
+                           aguardando_aprovacao=precisa_aprovacao(usuario, item['data'], original.horario))
         try:
             with transaction.atomic():
                 nova.save()
@@ -102,5 +99,4 @@ def repetir(usuario, origem, escolhidas):
             perdidas.append(item)
             continue
         criadas.append(nova)
-    marcar_aceitas(criadas)
     return criadas, perdidas

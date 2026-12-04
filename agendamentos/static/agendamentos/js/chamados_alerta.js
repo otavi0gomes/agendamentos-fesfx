@@ -5,6 +5,8 @@
 //   toca dois bipes e mostra uma notificação do computador, também com a aba em segundo plano.
 // No Painel de controle, cada consulta daqui dispara a atualização da lista (painel_controle.js).
 // Chamado que passa a estar atrasado também toca e notifica ("Chamado atrasado"), uma vez por chamado.
+// Reserva para aprovação (professor depois do prazo) também conta no número do menu e toca, para quem
+// responde (Tecnologia Educacional e administrador).
 // O maior número de chamado já avisado fica guardado no navegador: trocar de página ou ter várias abas
 // abertas não repete o aviso do mesmo chamado.
 (function () {
@@ -12,11 +14,13 @@
    var script = document.currentScript;
    var url = script && script.getAttribute('data-url');
    var painel = script && script.getAttribute('data-painel');
+   var paginaPedidos = script && script.getAttribute('data-pedidos');
    if (!url || !window.fetch) return;
    var INTERVALO = 20000;
    var CHAVE_ALERTAS = 'alertas-chamados';
    var CHAVE_VISTO = 'chamados-maior-visto';
    var CHAVE_ATRASOS = 'chamados-atrasos-avisados';
+   var CHAVE_PEDIDO_VISTO = 'pedidos-maior-visto';
    var tituloOriginal = document.title;
    var naoVistos = 0;
    var audio = null;
@@ -122,21 +126,27 @@
          oscilador.stop(inicio + 0.2);
       });
    }
-   function notificar(novos, atrasados) {
+   // tipo: 'novo' (chamado novo), 'atrasado' (chamado atrasado) ou 'pedido' (reserva para aprovação)
+   var TITULOS = {
+      novo: ['Chamado novo', ' chamados novos'],
+      atrasado: ['Chamado atrasado', ' chamados atrasados'],
+      pedido: ['Reserva para aprovação', ' reservas para aprovação'],
+   };
+   function notificar(novos, tipo) {
       // Com o push ativo, a notificação chega pelo servidor (não mostra em dobro); o bipe continua
       if (!notificacaoPermitida() || !novos.length || pushAtivo()) return;
       try {
-         var titulo = atrasados
-            ? (novos.length === 1 ? 'Chamado atrasado' : novos.length + ' chamados atrasados')
-            : (novos.length === 1 ? 'Chamado novo' : novos.length + ' chamados novos');
+         var titulo = novos.length === 1 ? TITULOS[tipo][0] : novos.length + TITULOS[tipo][1];
          var corpo = novos.slice(0, 3).map(function (n) { return n.aviso; }).join('\n');
          var notificacao = new Notification(titulo, {
-            body: corpo, tag: atrasados ? 'chamados-atrasados' : 'chamados-salas', renotify: true,
+            body: corpo, tag: tipo === 'novo' ? 'chamados-salas' : (tipo === 'atrasado' ? 'chamados-atrasados' : 'pedidos-reserva'),
+            renotify: true,
          });
          notificacao.onclick = function () {
             window.focus();
             notificacao.close();
-            if (painel && !document.querySelector('[data-painel-ao-vivo]')) window.location.href = painel;
+            if (tipo === 'pedido' && paginaPedidos) window.location.href = paginaPedidos;
+            else if (painel && !document.querySelector('[data-painel-ao-vivo]')) window.location.href = painel;
          };
       } catch (e) { /* alguns navegadores só notificam por service worker */ }
    }
@@ -170,13 +180,15 @@
 
    // O número aparece no botão do menu e no atalho "Painel" do topo do celular
    var contadores = document.querySelectorAll('[data-contador-chamados]');
-   function atualizarMenu(total) {
+   // O número soma os chamados em aberto e as reservas para aprovação (só vêm para quem responde)
+   function atualizarMenu(chamados, pedidos) {
+      var total = chamados + pedidos;
+      var texto = chamados + (chamados === 1 ? ' chamado em aberto' : ' chamados em aberto') +
+         (pedidos ? ' e ' + pedidos + (pedidos === 1 ? ' reserva para aprovação' : ' reservas para aprovação') : '');
       Array.prototype.forEach.call(contadores, function (contador) {
          contador.textContent = total;
          contador.hidden = total === 0;
-         if (contador.hasAttribute('aria-label')) {
-            contador.setAttribute('aria-label', total + (total === 1 ? ' chamado em aberto' : ' chamados em aberto'));
-         }
+         if (contador.hasAttribute('aria-label')) contador.setAttribute('aria-label', texto);
       });
    }
 
@@ -185,14 +197,18 @@
       // Aba escondida: só continua perguntando se a pessoa quer ser avisada
       if (document.visibilityState === 'hidden' && !ligado) return;
       var visto = ler(CHAVE_VISTO);
-      var endereco = url + (visto !== null ? '?desde=' + encodeURIComponent(visto) : '');
+      var pedidoVisto = ler(CHAVE_PEDIDO_VISTO);
+      var parametros = [];
+      if (visto !== null) parametros.push('desde=' + encodeURIComponent(visto));
+      if (pedidoVisto !== null) parametros.push('desde_pedido=' + encodeURIComponent(pedidoVisto));
+      var endereco = url + (parametros.length ? '?' + parametros.join('&') : '');
       fetch(endereco, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
          .then(function (resposta) {
             if (!resposta.ok || resposta.redirected) throw new Error('sem resposta');
             return resposta.json();
          })
          .then(function (dados) {
-            atualizarMenu(dados.em_aberto);
+            atualizarMenu(dados.em_aberto, dados.pedidos || 0);
             // O Painel de controle atualiza a lista logo depois desta consulta (uma de cada vez)
             document.dispatchEvent(new CustomEvent('chamados:verificados', { detail: dados }));
             // Atrasos: cada chamado avisa uma vez (a lista guardada fica só com os atrasados de agora)
@@ -200,21 +216,31 @@
             var avisados = lerLista(CHAVE_ATRASOS);
             var atrasosNovos = atrasados.filter(function (a) { return avisados.indexOf(a.numero) === -1; });
             gravar(CHAVE_ATRASOS, JSON.stringify(atrasados.map(function (a) { return a.numero; })));
+            // Reservas para aprovação: mesma ideia dos chamados novos, com o próprio "maior já visto"
+            var pedidosNovos = [];
+            if (pedidoVisto === null) {
+               gravar(CHAVE_PEDIDO_VISTO, String(dados.maior_pedido || 0));
+            } else {
+               var pedidoJaVisto = parseInt(ler(CHAVE_PEDIDO_VISTO), 10) || 0;
+               pedidosNovos = (dados.pedidos_novos || []).filter(function (n) { return n.numero > pedidoJaVisto; });
+               gravar(CHAVE_PEDIDO_VISTO, String(Math.max(pedidoJaVisto, dados.maior_pedido || 0)));
+            }
             // Primeira vez neste navegador: só anota até onde já existe, sem avisar o que é antigo
             if (visto === null) { gravar(CHAVE_VISTO, String(dados.maior)); return; }
             // Outra aba pode ter avisado enquanto esta perguntava
             var jaVisto = parseInt(ler(CHAVE_VISTO), 10) || 0;
             var novos = (dados.novos || []).filter(function (n) { return n.numero > jaVisto; });
             gravar(CHAVE_VISTO, String(Math.max(jaVisto, dados.maior)));
-            if (!novos.length && !atrasosNovos.length) return;
+            if (!novos.length && !atrasosNovos.length && !pedidosNovos.length) return;
             if (document.visibilityState === 'hidden' || (document.hasFocus && !document.hasFocus())) {
-               naoVistos += novos.length + atrasosNovos.length;
+               naoVistos += novos.length + atrasosNovos.length + pedidosNovos.length;
                document.title = '(' + naoVistos + ') ' + tituloOriginal;
             }
             if (ligado) {
                tocar();
-               notificar(novos, false);
-               notificar(atrasosNovos, true);
+               notificar(novos, 'novo');
+               notificar(atrasosNovos, 'atrasado');
+               notificar(pedidosNovos, 'pedido');
             }
          })
          .catch(function () { /* sem conexão: tenta de novo na próxima volta */ });

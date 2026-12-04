@@ -1,4 +1,4 @@
-"""Convite de calendário (.ics), lembrete da véspera, "Avise-me se liberar" e a tarefa diária"""
+"""Convite de calendário (.ics), lembrete da véspera e a tarefa diária"""
 from datetime import timedelta
 from io import StringIO
 
@@ -8,7 +8,7 @@ from django.test import override_settings
 from django.urls import reverse
 
 from ..dias import proximo_dia_aberto
-from ..models import Configuracao, Horario, InteresseHorario
+from ..models import Configuracao
 from ..services.convite import gerar_ics
 from .base import BaseTestCase
 
@@ -77,60 +77,3 @@ class LembreteTests(BaseTestCase):
         self.criar_agendamento(data=self.dia)
         call_command('tarefas_diarias', '--sem-backup', stdout=StringIO())
         self.assertIn('https://escola.example.com/', mail.outbox[0].body)
-
-    def test_tarefa_apaga_avisos_de_dias_passados(self):
-        InteresseHorario.objects.create(usuario=self.professor, data=self.hoje - timedelta(days=1),
-                                        ambiente=self.lab, turno=Horario.MATUTINO)
-        call_command('tarefas_diarias', '--sem-backup', '--sem-lembretes', stdout=StringIO())
-        self.assertFalse(InteresseHorario.objects.exists())
-
-
-class AviseMeTests(BaseTestCase):
-    def pedir(self, usuario, **campos):
-        self.client.force_login(usuario)
-        dados = {'data': self.daqui_5.isoformat(), 'ambiente': self.lab.pk, 'turno': Horario.MATUTINO, 'voltar': '/'}
-        dados.update(campos)
-        return self.client.post(reverse('avisar_quando_liberar'), dados)
-
-    def test_pedir_e_cancelar(self):
-        self.pedir(self.outro_professor)
-        self.assertEqual(InteresseHorario.objects.count(), 1)
-        self.pedir(self.outro_professor)
-        self.assertEqual(InteresseHorario.objects.count(), 0)
-
-    def test_quem_nao_reserva_nao_pede(self):
-        self.pedir(self.sem_permissao)
-        self.assertFalse(InteresseHorario.objects.exists())
-
-    def test_endereco_de_volta_de_fora_e_ignorado(self):
-        resposta = self.pedir(self.outro_professor, voltar='https://golpe.example.com/')
-        self.assertEqual(resposta['Location'], '/')
-
-    def test_excluir_reserva_avisa_quem_pediu_uma_vez(self):
-        reserva = self.criar_agendamento(horario=self.manha_1)
-        outra = self.criar_agendamento(horario=self.manha_2)
-        self.pedir(self.outro_professor)
-        reserva.delete()
-        self.assertEqual(len(mail.outbox), 1)
-        self.assertEqual(mail.outbox[0].to, [self.outro_professor.email])
-        self.assertIn('07:00', mail.outbox[0].body)
-        self.assertFalse(InteresseHorario.objects.exists())
-        outra.delete()
-        self.assertEqual(len(mail.outbox), 1)  # já foi avisado
-
-    def test_outro_turno_nao_avisa(self):
-        reserva = self.criar_agendamento(horario=self.tarde_1)
-        self.pedir(self.outro_professor)
-        reserva.delete()
-        self.assertEqual(len(mail.outbox), 0)
-        self.assertTrue(InteresseHorario.objects.exists())
-
-    def test_horario_de_hoje_que_ja_passou_nao_avisa(self):
-        from unittest import mock
-        from django.utils import timezone
-        reserva = self.criar_agendamento(data=self.hoje, horario=self.manha_1)
-        self.pedir(self.outro_professor, data=self.hoje.isoformat())
-        depois_das_7 = timezone.make_aware(timezone.datetime.combine(self.hoje, self.manha_1.inicio)) + timedelta(minutes=5)
-        with mock.patch('django.utils.timezone.now', return_value=depois_das_7):
-            reserva.delete()
-        self.assertEqual(len(mail.outbox), 0)

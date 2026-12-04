@@ -18,7 +18,7 @@ PAPEIS = [
     (PENDENTE, 'Aguardando liberação'),
     (PROFESSOR, 'Professor'),
     (COORDENACAO, 'Coordenação'),
-    (ADMINISTRADOR, 'Administrador'),
+    (ADMINISTRADOR, 'Tecnologia Educacional'),
 ]
 AJUDA_PAPEIS = {
     PENDENTE: 'Entra no sistema, mas não cria reservas.',
@@ -64,7 +64,7 @@ class UsuarioForm(forms.ModelForm):
     turmas = forms.ModelMultipleChoiceField(
         queryset=Turma.objects.none(), required=False, label='Turmas',
         help_text='Na nova reserva, a pessoa vê só as turmas marcadas. Nenhuma marcada: vê todas. '
-                  'Não vale para administradores. Também dá para ligar pela tela de cada turma.',
+                  'Não vale para a Tecnologia Educacional. Também dá para ligar pela tela de cada turma.',
     )
 
     class Meta:
@@ -128,9 +128,9 @@ class UsuarioForm(forms.ModelForm):
         instancia = self.instance
         if instancia.pk and instancia.is_superuser and papel != ADMINISTRADOR:
             if self.editor and instancia.pk == self.editor.pk:
-                raise forms.ValidationError('Você não pode tirar o seu próprio acesso de administrador.')
+                raise forms.ValidationError('Você não pode tirar o seu próprio acesso de Tecnologia Educacional.')
             if not User.objects.filter(is_superuser=True, is_active=True).exclude(pk=instancia.pk).exists():
-                raise forms.ValidationError('Esta é a única conta de administrador ativa; crie outra antes.')
+                raise forms.ValidationError('Esta é a única conta de Tecnologia Educacional ativa; crie outra antes.')
         return papel
 
     def save(self, commit=True):

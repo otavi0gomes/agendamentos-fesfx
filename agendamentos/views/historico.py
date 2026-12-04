@@ -20,7 +20,7 @@ from .comum import _aplicar_filtros, _escopo, _paginar, _parse_data
 def historico_alteracoes(request):
     """Todas as alterações de reservas, para a coordenação e o administrador"""
     if not pode_ver_todos(request.user):
-        raise PermissionDenied('Só a coordenação e o administrador veem o histórico de alterações.')
+        raise PermissionDenied('Só a coordenação e a Tecnologia Educacional veem o histórico de alterações.')
     linhas = HistoricoReserva.objects.select_related('agendamento')
     acao = request.GET.get('acao', '')
     if acao in dict(HistoricoReserva.ACOES):

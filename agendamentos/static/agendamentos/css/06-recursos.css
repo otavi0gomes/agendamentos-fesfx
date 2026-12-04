@@ -328,8 +328,9 @@ kbd {
    color: var(--texto); text-decoration: none; border-left: 3px solid var(--cor-primaria);
 }
 .sino-item:hover { background: var(--superficie-2); }
-.sino-oferta { border-left-color: var(--cor-aviso); }
 .sino-uso { border-left-color: var(--cor-sucesso); }
+.sino-pedido { border-left-color: var(--cor-aviso); font-weight: 600; }
+.sino-chamado { border-left-color: var(--cor-perigo); font-weight: 600; }
 
 /* ---------- Próxima aula: contagem regressiva ---------- */
 .contagem-aula { display: inline-block; margin-top: .3rem; padding: .05rem .5rem; border-radius: 999px; font-size: .75rem; font-weight: 600; color: var(--cor-primaria); background: var(--cor-primaria-suave); }

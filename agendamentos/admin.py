@@ -4,7 +4,7 @@ from django.contrib import admin
 from django.http import HttpResponse
 from django.utils import timezone
 
-from .models import (Agendamento, Ambiente, CodigoVerificacao, DiaSemAula, HistoricoReserva, Horario, InteresseHorario,
+from .models import (Agendamento, Ambiente, CodigoVerificacao, DiaSemAula, HistoricoReserva, Horario,
                      Segmento, Turma)
 from .services import historico
 from .utils import celula_csv_segura
@@ -139,7 +139,3 @@ class HistoricoReservaAdmin(admin.ModelAdmin):
         return False
 
 
-@admin.register(InteresseHorario)
-class InteresseHorarioAdmin(admin.ModelAdmin):
-    list_display = ('usuario', 'data', 'ambiente', 'turno', 'criado_em')
-    list_filter = ('ambiente', 'turno')

@@ -125,7 +125,7 @@
                <tr{% if linha.agora %} class="linha-andamento"{% elif linha.encerrado %} class="linha-encerrada"{% endif %}>
                   <td><span class="hora-inicio">{{ linha.horario.inicio|time:"H:i" }}</span><span class="hora-fim"> às {{ linha.horario.fim|time:"H:i" }}</span></td>
                   {% for celula in linha.celulas %}
-                  <td>
+                  <td{% if celula.agendamento.aguardando_aprovacao %} id="pedido-{{ celula.agendamento.pk }}" class="celula-pedido"{% endif %}>
                      {% if celula.agendamento %}
                         {# A coordenação e o administrador alteram qualquer reserva; o professor, as próprias #}
                         {% if not linha.encerrado and pode_ver_todos or not linha.encerrado and celula.agendamento.usuario_id == user.id %}
@@ -138,27 +138,26 @@
                            title="Alterar esta reserva"
                            aria-label="Alterar reserva de {{ celula.agendamento.turma }}, {{ celula.ambiente.nome }}, {{ linha.horario }}">
                            <span class="celula-linha"><strong>{{ celula.agendamento.turma }}</strong> <span class="celula-aula">· {{ celula.agendamento.aula }}</span></span>
-                           <span class="celula-linha">{% if celula.agendamento.usuario_id == user.id %}Você{% else %}{{ celula.agendamento.professor }}{% endif %}</span>
+                           <span class="celula-linha">{% if celula.agendamento.usuario_id == user.id %}Você{% else %}{{ celula.agendamento.professor }}{% endif %}{% if celula.agendamento.aguardando_aprovacao %} <span class="etiqueta etiqueta-pedido">aguardando aprovação</span>{% endif %}</span>
                            {% if celula.agendamento.observacao %}<span class="celula-aula celula-observacao" title="{{ celula.agendamento.observacao }}"><span class="sr-only">Observação: </span>{{ celula.agendamento.observacao }}</span>{% endif %}
                         </a>
-                        {% elif pode_ver_todos or celula.agendamento.usuario_id == user.id %}
+                        {% elif pode_ver_todos or celula.agendamento.usuario_id == user.id or celula.agendamento.aguardando_aprovacao and pode_aprovar_pedidos %}
                         <div class="celula-ocupada{% if celula.agendamento.usuario_id == user.id %} celula-minha{% endif %}">
                            <span class="celula-linha"><strong>{{ celula.agendamento.turma }}</strong> <span class="celula-aula">· {{ celula.agendamento.aula }}</span></span>
-                           <span class="celula-linha">{% if celula.agendamento.usuario_id == user.id %}Você{% else %}{{ celula.agendamento.professor }}{% endif %}</span>
+                           <span class="celula-linha">{% if celula.agendamento.usuario_id == user.id %}Você{% else %}{{ celula.agendamento.professor }}{% endif %}{% if celula.agendamento.aguardando_aprovacao %} <span class="etiqueta etiqueta-pedido">aguardando aprovação</span>{% endif %}</span>
                            {% if celula.agendamento.observacao %}<span class="celula-aula celula-observacao" title="{{ celula.agendamento.observacao }}"><span class="sr-only">Observação: </span>{{ celula.agendamento.observacao }}</span>{% endif %}
                         </div>
                         {% else %}
                         {# Reserva de outra pessoa: o professor só fica sabendo que o horário está ocupado #}
                         <div class="celula-ocupada celula-reservada">Reservado</div>
                         {% endif %}
+                        {# Reserva para aprovação: a Tecnologia Educacional e o administrador respondem aqui mesmo #}
+                        {% if celula.agendamento.aguardando_aprovacao and pode_aprovar_pedidos %}{% include 'agendamentos/partials/acoes_pedido.html' with pedido=celula.agendamento %}{% endif %}
                      {% elif fechado or celula.bloqueado %}
                         <div class="celula-livre celula-fechada"{% if celula.bloqueado %} title="{{ celula.bloqueado }}"{% endif %}><span>{% if fechado %}Fechado{% else %}Indisponível{% endif %}</span></div>
                      {% elif linha.encerrado %}
                         {# Horário que passou sem reserva #}
                         <div class="celula-livre celula-ociosa" title="O horário passou sem reserva"><span>Ocioso</span></div>
-                     {% elif celula.guardado_ate %}
-                        {# Lista de espera: guardado para outra pessoa por um tempo #}
-                        <div class="celula-livre celula-guardada" title="Liberou e está guardado para quem estava na lista de espera"><span>Reservado para a fila de espera<small class="celula-andamento">até {{ celula.guardado_ate|time:"H:i" }}</small></span></div>
                      {% elif pode_agendar %}
                         <div class="celula-livre">
                            <a href="{% url 'home' %}?novo=1&data={{ data|date:'Y-m-d' }}&ambiente={{ celula.ambiente.pk }}&horario={{ linha.horario.pk }}"

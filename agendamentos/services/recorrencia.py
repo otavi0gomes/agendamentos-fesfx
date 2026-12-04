@@ -3,6 +3,7 @@ from dataclasses import dataclass, field
 from datetime import timedelta
 
 from django.db import IntegrityError, transaction
+from django.utils import timezone
 
 from ..dias import ambientes_bloqueados, dias_sem_aula, esta_fechado
 from ..models import Agendamento
@@ -49,21 +50,19 @@ def gerar_datas(inicio, recorrencia, quantidade, pular_fim_de_semana=False):
 def em_conflito(datas, ambiente, horarios, dono=None, excluir=()):
     """Pares (data, horário) em que o ambiente já está reservado, em ordem.
 
-    Também contam os dias de manutenção e os horários guardados para outra pessoa da lista de espera.
+    Também contam os dias de manutenção.
     """
-    from ..ocupacao import guardados, ocupados
+    from ..ocupacao import ocupados
     por_id = {h.pk: h for h in horarios}
     pares = {(data, horario_id) for (data, _amb, horario_id) in ocupados(datas, [ambiente.pk], por_id, excluir)}
     if datas:
-        pares |= {(data, horario_id) for (data, _amb, horario_id) in guardados(datas, [ambiente.pk], dono)
-                  if horario_id in por_id}
         # Dias em que o ambiente está bloqueado (manutenção) contam como ocupados em todos os horários
         bloqueados = ambientes_bloqueados(min(datas), max(datas), ambiente)
         pares |= {(data, h.pk) for data in datas if (data, ambiente.pk) in bloqueados for h in horarios}
     return sorted(((data, por_id[horario_id]) for data, horario_id in pares), key=lambda par: (par[0], par[1].inicio))
 
 
-def criar_agendamentos(dados, usuario, ignorar_conflitos=False):
+def criar_agendamentos(dados, usuario, ignorar_conflitos=False, autor=None):
     """Cria uma reserva, várias no mesmo dia (vários horários) ou uma série inteira.
 
     É criada uma reserva para cada combinação de data e horário. Se alguma já
@@ -71,8 +70,11 @@ def criar_agendamentos(dados, usuario, ignorar_conflitos=False):
     conflitos são devolvidos para o usuário decidir. Com ignorar_conflitos,
     cria só as livres. Tudo acontece numa transação: ou o grupo inteiro (sem
     os conflitos) é salvo, ou nada é.
+
+    Reservado pelo professor depois do prazo (prazo_reserva.py), cada reserva vira um pedido
+    (aguardando_aprovacao). `autor` é quem está reservando (padrão: o próprio dono).
     """
-    from .lista_espera import marcar_aceitas
+    from ..prazo_reserva import precisa_aprovacao
     datas = gerar_datas(
         dados['data'], dados['recorrencia'], dados['quantidade'], dados.get('pular_fim_de_semana', False)
     )
@@ -86,6 +88,7 @@ def criar_agendamentos(dados, usuario, ignorar_conflitos=False):
     livres = [(d, h) for d in datas for h in horarios if (d, h.pk) not in ocupados]
     serie = uuid.uuid4() if len(datas) * len(horarios) > 1 else None
     professor = nome_exibicao(usuario)
+    agora = timezone.now()
 
     novos = [
         Agendamento(
@@ -99,6 +102,7 @@ def criar_agendamentos(dados, usuario, ignorar_conflitos=False):
             observacao=dados.get('observacao', ''),
             recorrencia=dados['recorrencia'],
             serie=serie,
+            aguardando_aprovacao=precisa_aprovacao(autor or usuario, data, horario, agora),
         )
         for data, horario in livres
     ]
@@ -110,5 +114,4 @@ def criar_agendamentos(dados, usuario, ignorar_conflitos=False):
         # Outra pessoa reservou o mesmo horário entre a checagem e a gravação
         return ResultadoCriacao(conflitos=em_conflito(datas, ambiente, horarios, dono=usuario))
 
-    marcar_aceitas(novos)
     return ResultadoCriacao(criados=novos, conflitos=conflitos)

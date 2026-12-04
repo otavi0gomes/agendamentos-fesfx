@@ -1,0 +1,22 @@
+{# Painel de controle: reservas do professor depois do prazo, esperando aprovação. Fica acima dos chamados; #}
+{# painel_controle.js troca este bloco junto com a lista (a resposta parcial também o traz) #}
+<div data-bloco-pedidos>
+{% if pedidos %}
+{% with total=pedidos|length %}
+<section class="cartao cartao-pedidos" aria-labelledby="titulo-aviso-pedidos">
+   <div class="cartao-pedidos-numero" aria-hidden="true">{{ total }}</div>
+   <div class="cartao-pedidos-texto">
+      <h2 id="titulo-aviso-pedidos">{{ total }} reserva{{ total|pluralize }} para aprovação</h2>
+      <p class="texto-suave">Feita{{ total|pluralize }} pelo professor depois do prazo{% if not pode_aprovar %}; a Tecnologia Educacional responde{% endif %}.</p>
+      <ul class="cartao-pedidos-lista">
+         {% for p in pedidos|slice:":3" %}
+         <li><strong>{{ p.professor }}</strong> · {% if p.eh_hoje %}Hoje{% elif p.eh_amanha %}Amanhã{% else %}{{ p.data|date:"D, d/m" }}{% endif %} {{ p.horario.inicio|time:"H:i" }} · {{ p.ambiente.nome }}</li>
+         {% endfor %}
+         {% if total > 3 %}<li class="texto-suave">e mais {{ total|add:"-3" }}</li>{% endif %}
+      </ul>
+   </div>
+   <a class="botao botao-primario cartao-pedidos-botao" href="{% url 'reservas_para_aprovacao' %}">{% if pode_aprovar %}Ver e responder{% else %}Ver pedidos{% endif %}</a>
+</section>
+{% endwith %}
+{% endif %}
+</div>

@@ -8,7 +8,7 @@
       </div>
       {# O número interno (com o histórico da reserva) só interessa a quem cuida dos espaços #}
       {% if pode_ver_todos %}{% include 'agendamentos/partials/numero_reserva.html' with numero=agendamento.pk %}{% endif %}
-      <span class="etiqueta etiqueta-{{ agendamento.horario.turno }}">{{ agendamento.get_turno_display }}</span>
+      {% if agendamento.aguardando_aprovacao %}<span class="etiqueta etiqueta-pedido" title="Reservada depois do prazo: a Tecnologia Educacional precisa aprovar">Aguardando aprovação</span>{% else %}<span class="etiqueta etiqueta-{{ agendamento.horario.turno }}">{{ agendamento.get_turno_display }}</span>{% endif %}
    </div>
    <h4 class="agendamento-titulo">{{ agendamento.aula }}</h4>
    {% if agendamento.observacao %}<p class="agendamento-observacao"><span class="sr-only">Observação: </span>{{ agendamento.observacao }}</p>{% endif %}

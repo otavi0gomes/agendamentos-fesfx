@@ -5,6 +5,7 @@
    <td class="coluna-aula">
       {% include 'agendamentos/partials/numero_reserva.html' with numero=agendamento.pk %}
       <strong>{{ agendamento.aula }}</strong>
+      {% if agendamento.aguardando_aprovacao %}<span class="etiqueta etiqueta-pedido">Aguardando aprovação</span>{% endif %}
       {% if agendamento.ja_passou and agendamento.uso %}<span class="etiqueta etiqueta-uso-{{ agendamento.uso }}">{{ agendamento.get_uso_display }}</span>{% endif %}
       {% if agendamento.observacao %}<span class="linha-observacao"><span class="sr-only">Observação: </span>{{ agendamento.observacao }}</span>{% endif %}
       {% if agendamento.serie_datas|length > 1 %}<span class="texto-suave" title="{% for data in agendamento.serie_datas %}{{ data|date:'d/m' }}{% if not forloop.last %}, {% endif %}{% endfor %}"> · série, {{ agendamento.serie_datas|length }} vezes</span>{% endif %}

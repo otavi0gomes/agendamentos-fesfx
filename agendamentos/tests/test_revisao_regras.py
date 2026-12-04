@@ -4,44 +4,21 @@ from datetime import timedelta
 from django.core import mail
 from django.urls import reverse
 
-from ..models import Agendamento, HistoricoReserva, InteresseHorario, OfertaHorario
+from ..models import Agendamento, HistoricoReserva
 from .base import BaseTestCase
 
 
-class DesfazerComListaDeEsperaTests(BaseTestCase):
+class DesfazerTests(BaseTestCase):
     """Regra 4.3: a reserva só volta se o horário ainda estiver livre. Guardado para a fila não é livre."""
 
     def setUp(self):
         self.reserva = self.criar_agendamento(usuario=self.admin, horario=self.manha_2, professor='Admin')
         self.entrar(self.admin)
 
-    def test_desfazer_nao_passa_por_cima_do_horario_guardado_para_a_fila(self):
-        InteresseHorario.objects.create(usuario=self.professor, data=self.daqui_5, ambiente=self.lab, turno='MATUTINO')
-        self.client.post(reverse('deletar_agendamento', args=[self.reserva.pk]))
-        oferta = OfertaHorario.objects.get()
-        self.assertEqual(oferta.situacao, OfertaHorario.ABERTA)
-        resposta = self.client.post(reverse('desfazer_exclusao'), follow=True)
-        self.assertFalse(Agendamento.objects.filter(data=self.daqui_5, ambiente=self.lab, horario=self.manha_2).exists())
-        self.assertContains(resposta, 'guardado para a lista de espera')
-        # Quem estava na fila continua com o horário guardado e consegue reservar
-        self.entrar(self.professor)
-        self.client.post(reverse('home'), self.dados_formulario())
-        self.assertTrue(Agendamento.objects.filter(usuario=self.professor, horario=self.manha_2).exists())
-
     def test_sem_fila_o_desfazer_continua_funcionando(self):
         self.client.post(reverse('deletar_agendamento', args=[self.reserva.pk]))
         self.client.post(reverse('desfazer_exclusao'))
         self.assertTrue(Agendamento.objects.filter(pk=self.reserva.pk).exists())
-
-    def test_guardado_para_o_proprio_dono_nao_impede(self):
-        # A coordenação exclui a reserva do professor; se o horário ficar guardado para o próprio dono, volta
-        reserva = self.criar_agendamento(horario=self.manha_3)
-        OfertaHorario.objects.create(usuario=self.professor, data=reserva.data, ambiente=reserva.ambiente,
-                                     horario=self.tarde_1, expira_em=reserva.inicio)
-        self.client.post(reverse('deletar_agendamento', args=[reserva.pk]))
-        self.client.post(reverse('desfazer_exclusao'))
-        self.assertTrue(Agendamento.objects.filter(pk=reserva.pk).exists())
-
 
 class DesativarContaTests(BaseTestCase):
     """Regra 9.1: toda reserva excluída fica registrada, também as liberadas ao desativar a conta"""
@@ -57,21 +34,6 @@ class DesativarContaTests(BaseTestCase):
         self.assertIsNotNone(registro)
         self.assertEqual(registro.autor, self.admin)
         self.assertIn('Conta desativada', registro.detalhes)
-
-    def test_desativar_tira_a_pessoa_da_fila_e_passa_o_horario_guardado(self):
-        InteresseHorario.objects.create(usuario=self.professor, data=self.daqui_5, ambiente=self.lab, turno='MATUTINO')
-        InteresseHorario.objects.create(usuario=self.outro_professor, data=self.daqui_5, ambiente=self.sala, turno='MATUTINO')
-        oferta = OfertaHorario.objects.create(usuario=self.professor, data=self.daqui_5, ambiente=self.sala,
-                                              horario=self.manha_2, expira_em=self.criar_agendamento().inicio)
-        mail.outbox.clear()
-        self.entrar(self.admin)
-        self.client.post(reverse('desativar_usuario', args=[self.professor.pk]))
-        self.assertFalse(InteresseHorario.objects.filter(usuario=self.professor).exists())
-        oferta.refresh_from_db()
-        self.assertNotEqual(oferta.situacao, OfertaHorario.ABERTA)
-        # O horário guardado passou para o próximo da fila
-        self.assertTrue(OfertaHorario.objects.filter(usuario=self.outro_professor, situacao=OfertaHorario.ABERTA).exists())
-
 
 class DiaSemAulaNoPassadoTests(BaseTestCase):
     """Regra 5.3: marcar um dia sem aula cancela só as reservas que ainda não terminaram"""
@@ -110,34 +72,6 @@ class DecisoesDeNovembroTests(BaseTestCase):
         self.assertIn('login', resposta['Location'])
         self.entrar(self.admin)
         self.assertEqual(self.client.get(endereco).status_code, 200)
-
-    def test_reserva_mudada_de_lugar_oferece_o_horario_antigo_a_fila(self):
-        reserva = self.criar_agendamento(usuario=self.outro_professor, horario=self.manha_2, professor='Bruno')
-        InteresseHorario.objects.create(usuario=self.professor, data=self.daqui_5, ambiente=self.lab, turno='MATUTINO')
-        self.entrar(self.outro_professor)
-        resposta = self.client.post(reverse('editar_agendamento', args=[reserva.pk]),
-                                    self.dados_formulario(horario=self.tarde_1.pk, turma=reserva.turma_id, aula=reserva.aula))
-        self.assertEqual(resposta.status_code, 302)
-        oferta = OfertaHorario.objects.get()
-        self.assertEqual((oferta.usuario, oferta.horario, oferta.ambiente, oferta.data, oferta.situacao),
-                         (self.professor, self.manha_2, self.lab, self.daqui_5, OfertaHorario.ABERTA))
-
-    def test_alterar_sem_mudar_de_lugar_nao_mexe_na_fila(self):
-        reserva = self.criar_agendamento(usuario=self.outro_professor, horario=self.manha_2, professor='Bruno')
-        InteresseHorario.objects.create(usuario=self.professor, data=self.daqui_5, ambiente=self.lab, turno='MATUTINO')
-        self.entrar(self.outro_professor)
-        self.client.post(reverse('editar_agendamento', args=[reserva.pk]),
-                         self.dados_formulario(horario=self.manha_2.pk, turma=reserva.turma_id, aula='Outra aula'))
-        self.assertFalse(OfertaHorario.objects.exists())
-        self.assertTrue(InteresseHorario.objects.filter(usuario=self.professor).exists())
-
-    def test_dono_que_mudou_a_reserva_nao_recebe_a_oferta_do_proprio_horario(self):
-        reserva = self.criar_agendamento(horario=self.manha_2)
-        InteresseHorario.objects.create(usuario=self.professor, data=self.daqui_5, ambiente=self.lab, turno='MATUTINO')
-        self.entrar(self.professor)
-        self.client.post(reverse('editar_agendamento', args=[reserva.pk]),
-                         self.dados_formulario(horario=self.tarde_1.pk, turma=reserva.turma_id, aula=reserva.aula))
-        self.assertFalse(OfertaHorario.objects.exists())
 
     def test_lista_de_turmas_leva_o_ano_para_a_tela_filtrar(self):
         from ..models import Turma

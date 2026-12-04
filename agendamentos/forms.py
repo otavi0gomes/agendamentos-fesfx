@@ -371,9 +371,8 @@ class AgendamentoForm(forms.ModelForm):
       """Próximos horários livres nesse dia e ambiente (os de hoje que já passaram ficam de fora)"""
       if not data or not ambiente:
          return
-      from .ocupacao import guardados, ocupados as reservados
+      from .ocupacao import ocupados as reservados
       ocupados = {h for (_d, _a, h) in reservados([data], [ambiente.pk], excluir=[self.instance.pk])}
-      ocupados |= {h for (_d, _a, h) in guardados([data], [ambiente.pk], self._dono())}
       agora = timezone.localtime()
       livres = [h for h in self.fields['horario'].objetos()
                 if h.pk not in ocupados and not (data == agora.date() and horario_passou(h, agora.time()))]
@@ -381,11 +380,10 @@ class AgendamentoForm(forms.ModelForm):
 
    def sugerir_ambientes(self, data, horario):
       """Outros ambientes livres no mesmo dia e horário"""
-      from .ocupacao import guardados, ocupados
+      from .ocupacao import ocupados
       ambientes = self.fields['ambiente'].objetos()
       reservados = {a for (_d, a, _h) in ocupados([data], [a.pk for a in ambientes], [horario.pk], excluir=[self.instance.pk])}
-      presos = {a for (_d, a, _h) in guardados([data], [a.pk for a in ambientes], self._dono()) if _h == horario.pk}
-      self.sugestoes['ambientes'] = [(a.pk, a.nome) for a in ambientes if a.pk not in presos and a.pk not in reservados]
+      self.sugestoes['ambientes'] = [(a.pk, a.nome) for a in ambientes if a.pk not in reservados]
 
    def _dono(self):
       """Em nome de quem a reserva fica (o administrador escolhe em "Professor")"""

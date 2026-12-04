@@ -2,12 +2,14 @@
 {% load static %}
 
 {% block corpo %}
-<main class="acesso">
+<main class="acesso{% block classe_acesso %}{% endblock %}">
    <div class="acesso-caixa">
       <div class="acesso-marca">
          <img src="{% static 'agendamentos/images/logo fsfx.png' %}" alt="FESFX">
+         {% block marca_textos %}
          <h1>{% block cabecalho %}{% endblock %}</h1>
          <p>{% block subtitulo %}{% endblock %}</p>
+         {% endblock %}
       </div>
       <div class="cartao">
          {% include 'agendamentos/partials/mensagens.html' %}

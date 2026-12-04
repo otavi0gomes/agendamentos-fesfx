@@ -19,6 +19,13 @@ from ..usuarios import nome_exibicao
 from ..utils import normalizar_texto, plural
 
 
+# Reserva feita depois do prazo (prazo_reserva.py): vira pedido para a Tecnologia Educacional aprovar
+MENSAGEM_PEDIDO_MOTIVO = ('Passou do prazo para reservar sozinho (de manhã, até 5 minutos depois de a aula anterior '
+                          'começar, e a das 07:00 até as 18h da véspera; à tarde, até as 9h30 do dia): a Tecnologia '
+                          'Educacional precisa aprovar. Você recebe um e-mail com a resposta.')
+MENSAGEM_PEDIDO = 'Pedido enviado. ' + MENSAGEM_PEDIDO_MOTIVO
+
+
 def _escopo(request):
     """Agendamentos visíveis: os do próprio usuário ou, para a coordenação, os de todos.
 
@@ -134,12 +141,12 @@ def _criar(request, form, destino='home'):
 
     dados = form.cleaned_data
     if dados['recorrencia'] != Agendamento.NENHUMA and not pode_criar_recorrencia(request.user):
-        messages.error(request, 'Somente administradores podem criar reservas recorrentes.')
+        messages.error(request, 'Somente a Tecnologia Educacional pode criar reservas recorrentes.')
         return redirect(destino)
 
     # O administrador pode reservar em nome de outro professor
     dono = dados.get('para') or request.user
-    resultado = criar_agendamentos(dados, dono, ignorar_conflitos=dados.get('ignorar_conflitos'))
+    resultado = criar_agendamentos(dados, dono, ignorar_conflitos=dados.get('ignorar_conflitos'), autor=request.user)
     if resultado.bloqueado_por_conflito:
         # Os conflitos são listados dentro do modal; com várias reservas, dá para pular os ocupados
         form.conflitos = resultado.conflitos
@@ -149,13 +156,22 @@ def _criar(request, form, destino='home'):
     em_nome = f' em nome de {nome_exibicao(dono)}' if dono.pk != request.user.pk else ''
     historico.registrar(resultado.criados, HistoricoReserva.CRIADA, request.user,
                         f'Em nome de {nome_exibicao(dono)}' if em_nome else '')
-    if len(resultado.criados) == 1:
+    pedidos = [a for a in resultado.criados if a.aguardando_aprovacao]
+    if pedidos:
+        from ..services.pedidos import avisar_novos
+        avisar_novos(pedidos)
+    if pedidos and len(pedidos) == len(resultado.criados):
+        messages.info(request, MENSAGEM_PEDIDO if len(pedidos) == 1 else
+                      f'{len(pedidos)} pedidos enviados. ' + MENSAGEM_PEDIDO_MOTIVO)
+    elif len(resultado.criados) == 1:
         messages.success(request, f'Reserva criada com sucesso{em_nome}!')
     elif resultado.criados:
         msg = f'{len(resultado.criados)} reservas criadas{em_nome}.'
         if resultado.conflitos:
             n = len(resultado.conflitos)
             msg += f' {plural(n, "horário já ocupado foi pulado", "horários já ocupados foram pulados")}.'
+        if pedidos:
+            msg += f' {plural(len(pedidos), "ficou aguardando aprovação", "ficaram aguardando aprovação")} (passou do prazo).'
         messages.success(request, msg)
     else:
         messages.warning(request, 'Nenhum horário livre: nada foi criado.')

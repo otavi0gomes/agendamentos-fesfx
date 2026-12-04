@@ -54,7 +54,7 @@ class ChamadoMaisClaroTest(BaseTestCase):
         self.endereco = reverse('abrir_chamado', args=[self.sala.codigo])
 
     def enviar(self, **campos):
-        dados = {'professor': 'Paula Teste', 'tipo': 'som', 'descricao': 'Sem som.'}
+        dados = {'professor': 'Paula Teste', 'tipo': 'amplificador', 'descricao': 'Sem som.'}
         dados.update(campos)
         return self.client.post(self.endereco, dados)
 
@@ -64,12 +64,12 @@ class ChamadoMaisClaroTest(BaseTestCase):
         self.assertFalse(Chamado.objects.exists())
         self.enviar(impede_aula='sim')
         self.assertTrue(Chamado.objects.get().impede_aula)
-        self.enviar(impede_aula='nao', tipo='ar')
-        self.assertFalse(Chamado.objects.get(tipo='ar').impede_aula)
+        self.enviar(impede_aula='nao', tipo='webcam')
+        self.assertFalse(Chamado.objects.get(tipo='webcam').impede_aula)
 
     def test_formulario_tem_icones_e_sim_nao(self):
         html = self.client.get(self.endereco).content.decode()
-        self.assertEqual(html.count('class="icone-chamado"'), len(Chamado.TIPOS))
+        self.assertEqual(html.count('class="icone-chamado"'), len(Chamado.TIPOS_ATUAIS))
         self.assertIn('Sim, a aula parou', html)
         self.assertIn('Não, dá para continuar', html)
 
@@ -150,5 +150,138 @@ class AdministracaoDisposicaoTest(BaseTestCase):
         sala = SalaDeAula.objects.create(nome='Sala 3')
         self.entrar(self.admin)
         html = self.client.get(reverse('lista_salas')).content.decode()
-        self.assertIn(f'href="{reverse("editar_sala", args=[sala.pk])}" title="Renomear Sala 3">Sala 3</a>', html)
+        self.assertIn(f'href="{reverse("editar_sala", args=[sala.pk])}" title="Editar Sala 3">Sala 3</a>', html)
         self.assertNotIn('>Renomear</a>', html)
+
+
+class ChamadoSalaDentroDoCartaoTest(BaseTestCase):
+    def test_sala_ao_lado_do_relate_o_problema_dentro_do_cartao(self):
+        sala = SalaDeAula.objects.create(nome='Sala 12')
+        html = self.client.get(reverse('abrir_chamado', args=[sala.codigo])).content.decode()
+        cartao = html.split('<div class="cartao">')[1]
+        self.assertIn('<div class="chamado-topo">\n   <h1>Sala 12</h1>', cartao)
+        self.assertIn('>Relate o problema</p>', cartao)
+        # Em cima, fora do cartão, fica só o logo (sem título repetido) e a tela é a compacta
+        marca = html.split('class="acesso-marca"')[1].split('<div class="cartao">')[0]
+        self.assertNotIn('<h1>', marca)
+        self.assertIn('class="acesso acesso-compacto"', html)
+
+
+class EquipamentosDoChamadoTest(BaseTestCase):
+    def test_formulario_mostra_os_equipamentos_e_os_antigos_continuam_com_o_nome(self):
+        sala = SalaDeAula.objects.create(nome='Sala 2')
+        html = self.client.get(reverse('abrir_chamado', args=[sala.codigo])).content.decode()
+        rotulos = ['Cabo HDMI', 'Notebook', 'Projetor', 'Internet', 'Lousa Digital', 'Amplificador de Áudio',
+                   'Interface de áudio', 'Extensor USB', 'Webcam', 'Programas', 'Outro']
+        posicoes = [html.index(f'<span>{rotulo}</span>') for rotulo in rotulos]
+        self.assertEqual(posicoes, sorted(posicoes))  # nessa ordem: os mais usados primeiro
+        self.assertNotIn('Software', html)
+        for antigo in ('Ar-condicionado', 'Mobília', '>Som<', 'Computador'):
+            self.assertNotIn(antigo, html)
+        # Um tipo antigo não é mais aceito no formulário...
+        self.client.post(reverse('abrir_chamado', args=[sala.codigo]),
+                         {'professor': 'Paula', 'tipo': 'ar', 'descricao': 'Quente.', 'impede_aula': 'nao'})
+        self.assertFalse(Chamado.objects.exists())
+        # ...mas o chamado antigo mostra o nome, e o filtro do Painel inclui o tipo enquanto houver chamado com ele
+        antigo = Chamado.objects.create(sala=sala, tipo='ar', descricao='Quente.', professor='Paula')
+        self.assertEqual(antigo.get_tipo_display(), 'Ar-condicionado')
+        self.entrar(self.admin)
+        painel = self.client.get(reverse('painel_controle')).content.decode()
+        self.assertIn('value="ar"', painel)
+        self.assertIn('value="lousa"', painel)
+        self.assertNotIn('value="mobilia"', painel)
+
+
+class SalaComSegmentoTest(BaseTestCase):
+    def test_criar_editar_mostrar_e_filtrar_pelo_segmento(self):
+        self.entrar(self.admin)
+        # Várias salas de uma vez, já com o segmento
+        self.client.post(reverse('lista_salas'), {'nomes': 'Sala 21\nSala 22', 'segmento': self.ef2.pk})
+        self.assertEqual(set(SalaDeAula.objects.filter(segmento=self.ef2).values_list('nome', flat=True)), {'Sala 21', 'Sala 22'})
+        # Editar uma sala: nome e segmento
+        sala = SalaDeAula.objects.get(nome='Sala 21')
+        self.client.post(reverse('editar_sala', args=[sala.pk]), {'nome': 'Sala 21', 'segmento': self.em.pk})
+        sala.refresh_from_db()
+        self.assertEqual(sala.segmento, self.em)
+        # A lista mostra o segmento
+        html = self.client.get(reverse('lista_salas')).content.decode()
+        self.assertIn(f'etiqueta-cor-{self.em.cor}">{self.em.nome}</span>', html)
+        # Painel: o filtro "Segmento" mostra só os segmentos com sala e filtra os chamados
+        Chamado.objects.create(sala=sala, tipo='projetor', descricao='Não liga.', professor='Paula')
+        Chamado.objects.create(sala=SalaDeAula.objects.get(nome='Sala 22'), tipo='webcam', descricao='Sem imagem.', professor='Paula')
+        painel = self.client.get(reverse('painel_controle'))
+        self.assertContains(painel, '<label for="segmento">Segmento</label>')
+        filtro_segmento = painel.content.decode().split('<select id="segmento"')[1].split('</select>')[0]
+        self.assertNotIn(f'<option value="{self.ef1.pk}">', filtro_segmento)
+        self.assertIn(f'<option value="{self.em.pk}">', filtro_segmento)
+        filtrado = self.client.get(reverse('painel_controle'), {'segmento': self.em.pk}).content.decode()
+        self.assertIn('Não liga.', filtrado)
+        self.assertNotIn('Sem imagem.', filtrado)
+
+    def test_sem_salas_com_segmento_o_filtro_nao_aparece(self):
+        SalaDeAula.objects.create(nome='Sala 1')
+        self.entrar(self.admin)
+        self.assertNotContains(self.client.get(reverse('painel_controle')), 'name="segmento"')
+
+
+class DetalheDoChamadoTest(BaseTestCase):
+    def test_segmento_ao_lado_da_sala_e_prazos_so_com_a_etiqueta(self):
+        from datetime import timedelta
+        sala = SalaDeAula.objects.create(nome='Sala 30', segmento=self.ef2)
+        agora = timezone.now()
+        chamado = Chamado.objects.create(sala=sala, tipo='hdmi', descricao='Sem imagem.', professor='Paula',
+                                         prazo_assumir=agora + timedelta(minutes=20), prazo_resolver=agora + timedelta(days=2))
+        self.entrar(self.admin)
+        html = self.client.get(reverse('detalhe_chamado', args=[chamado.pk])).content.decode()
+        self.assertIn(f'<dt>Sala</dt><dd>Sala 30 <span class="etiqueta etiqueta-cor-{self.ef2.cor}" title="Segmento da sala">EF II</span></dd>', html)
+        # Assumir: a 20 minutos, a etiqueta amarela ("perto"), sem a data escrita ao lado
+        assumir = html.split('<dt>Prazo para assumir</dt><dd>')[1].split('</dd>')[0]
+        self.assertTrue(assumir.startswith('<span class="prazo prazo-perto"'), assumir)
+        self.assertIn('>Até ', assumir)
+        resolver = html.split('<dt>Prazo para resolver</dt><dd>')[1].split('</dd>')[0]
+        self.assertTrue(resolver.startswith('<span class="prazo prazo-ok"'), resolver)
+        # Depois de assumido no prazo e resolvido fora dele
+        Chamado.objects.filter(pk=chamado.pk).update(
+            assumido_em=agora, situacao=Chamado.RESOLVIDO, concluido_em=agora + timedelta(days=3))
+        html = self.client.get(reverse('detalhe_chamado', args=[chamado.pk])).content.decode()
+        self.assertIn('>Assumido no prazo</span>', html)
+        self.assertIn('prazo-fora', html)
+        self.assertIn('>Resolvido fora do prazo</span>', html)
+
+
+class AtenderChamadoTest(BaseTestCase):
+    def test_caixa_atender_com_solucao_e_excluir_pede_o_motivo_numa_janela(self):
+        sala = SalaDeAula.objects.create(nome='Sala 31')
+        chamado = Chamado.objects.create(sala=sala, tipo='notebook', descricao='Não liga.', professor='Paula')
+        self.entrar(self.admin)
+        html = self.client.get(reverse('detalhe_chamado', args=[chamado.pk])).content.decode()
+        self.assertIn('<label for="texto-conclusao">Solução</label>', html)
+        self.assertNotIn('O que foi feito', html)
+        self.assertIn('Para fechar sem resolver, escreva aqui o motivo.', html)
+        # Excluir abre a janela com o motivo (obrigatório)
+        self.assertIn('data-abrir-modal="modal-excluir-chamado"', html)
+        janela = html.split('id="modal-excluir-chamado"')[1].split('</form>')[0]
+        self.assertIn('name="motivo"', janela)
+        self.assertIn('required', janela)
+        # Resolvido: aparece como "Solução" nos dados do chamado
+        self.client.post(reverse('detalhe_chamado', args=[chamado.pk]), {'acao': 'resolver', 'texto': 'Troquei a fonte.'})
+        html = self.client.get(reverse('detalhe_chamado', args=[chamado.pk])).content.decode()
+        self.assertIn('<dt>Solução</dt>', html)
+
+
+class TermoTecnologiaEducacionalTest(BaseTestCase):
+    """O papel de acesso total aparece nas telas como "Tecnologia Educacional", não como "administrador"
+    (o código e os comentários continuam com o nome técnico)"""
+
+    def test_telas_principais_sem_o_termo_administrador(self):
+        import re
+        self.entrar(self.admin)
+        for nome in ('home', 'reservas', 'disponibilidade', 'perfil', 'lista_usuarios', 'configuracoes', 'novidades'):
+            html = self.client.get(reverse(nome)).content.decode()
+            # Só o texto que se vê: sem scripts e sem as marcações (classes e valores internos ficam de fora),
+            # mas com os títulos e rótulos de acessibilidade, que também aparecem
+            sem_scripts = re.sub(r'(?s)<script.*?</script>', '', html)
+            rotulos = ' '.join(re.findall(r'(?:title|aria-label|placeholder)="([^"]*)"', sem_scripts))
+            visivel = re.sub(r'<[^>]+>', ' ', sem_scripts) + ' ' + rotulos
+            self.assertNotRegex(visivel, r'(?i)\badministrador(es)?\b', nome)
+        self.assertIn('Tecnologia Educacional', self.client.get(reverse('home')).content.decode())

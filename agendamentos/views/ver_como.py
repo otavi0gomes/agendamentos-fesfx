@@ -17,7 +17,7 @@ from .usuarios import superusuario_obrigatorio
 def ver_como(request, pk):
     alvo = get_object_or_404(User, pk=pk)
     if alvo.is_superuser or not alvo.is_active:
-        messages.error(request, 'Só dá para ver como uma conta ativa que não seja de administrador.')
+        messages.error(request, 'Só dá para ver como uma conta ativa que não seja da Tecnologia Educacional.')
         return redirect('editar_usuario', pk=pk)
     request.session[CHAVE] = alvo.pk
     logger.info('%s passou a ver o sistema como %s', request.user.username, alvo.username)
@@ -31,6 +31,6 @@ def ver_como(request, pk):
 def parar_ver_como(request):
     pk = request.session.pop(CHAVE, None)
     if pk and request.user.is_superuser:
-        messages.success(request, 'Você voltou a ser administrador.')
+        messages.success(request, 'Você voltou à sua conta.')
         return redirect('editar_usuario', pk=pk)
     return redirect('home')

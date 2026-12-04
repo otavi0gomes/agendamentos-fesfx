@@ -20,9 +20,11 @@ def permissoes(request):
         # (consultas lidas só se o template usar)
         'pode_ver_chamados': (lambda: pode_ver_chamados(usuario)) if logado else False,
         'pode_atender_chamados': (lambda: pode_atender_chamados(usuario)) if logado else False,
+        # Reservas para aprovação: quem aprova e recusa (também direto na Agenda)
+        'pode_aprovar_pedidos': (lambda: _pode_aprovar(usuario)) if logado else False,
         # Professor que já abriu chamado com login: o menu mostra "Meus chamados"
-        # Número no botão "Painel de controle" do menu
-        'chamados_em_aberto': (lambda: _chamados_em_aberto()) if logado else 0,
+        # Número no botão "Painel" do menu: chamados em aberto e, para quem aprova, reservas para aprovação
+        'pendentes_painel': (lambda: pendentes_do_painel(usuario)) if logado else None,
         'tem_chamados': (lambda: usuario.chamados_abertos.exists()) if logado else False,
         'versao': settings.VERSAO,
         'ambiente_aviso': settings.AMBIENTE_AVISO,
@@ -37,6 +39,16 @@ def permissoes(request):
     }
 
 
-def _chamados_em_aberto():
-    from .models import Chamado
-    return Chamado.objects.filter(situacao__in=Chamado.EM_ABERTO).count()
+def _pode_aprovar(usuario):
+    from .services.pedidos import pode_aprovar
+    return pode_aprovar(usuario)
+
+
+def pendentes_do_painel(usuario):
+    """O que espera no Painel: chamados em aberto e, para a Tecnologia Educacional e o administrador
+    (quem responde), as reservas para aprovação"""
+    from .models import Agendamento, Chamado
+    from .services.pedidos import pode_aprovar
+    chamados = Chamado.objects.filter(situacao__in=Chamado.EM_ABERTO).count()
+    pedidos = Agendamento.objects.filter(aguardando_aprovacao=True).count() if pode_aprovar(usuario) else 0
+    return {'chamados': chamados, 'pedidos': pedidos, 'total': chamados + pedidos}

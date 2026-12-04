@@ -1,10 +1,15 @@
 {% extends 'agendamentos/base_acesso.html' %}
 
 {% block titulo %}Chamado · {{ sala.nome }}{% endblock %}
-{% block cabecalho %}{{ sala.nome }}{% endblock %}
-{% block subtitulo %}Relatar um problema nesta sala para a equipe de Tecnologia Educacional{% endblock %}
+{# A sala fica dentro do cartão, ao lado do "Relate o problema" (embaixo do logo, só o logo) #}
+{% block marca_textos %}{% endblock %}
+{% block classe_acesso %} acesso-compacto{% endblock %}
 
 {% block conteudo %}
+<div class="chamado-topo">
+   <h1>{{ sala.nome }}</h1>
+   <p title="O chamado vai para a equipe de Tecnologia Educacional">Relate o problema</p>
+</div>
 {% if recusa %}<p class="mensagem mensagem-error" role="alert">{{ recusa }}</p>{% endif %}
 {% if em_aberto %}
 <p class="mensagem mensagem-info chamado-ja-aberto">

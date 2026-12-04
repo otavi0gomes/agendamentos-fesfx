@@ -10,17 +10,20 @@
       <p>Chamados das salas de aula, relatados pelo QR de cada sala. A lista se atualiza sozinha.</p>
    </div>
    <div class="acoes">
-      <button type="button" class="botao" data-alertas aria-pressed="false" title="Toca um som e mostra uma notificação do computador quando chega um chamado">🔔 Ativar som e notificação</button>
+      <button type="button" class="botao" data-alertas aria-pressed="false" title="Toca um som e mostra uma notificação do computador quando chega um chamado ou uma reserva para aprovação">🔔 Ativar som e notificação</button>
+      <a class="botao" href="{% url 'reservas_para_aprovacao' %}">Reservas para aprovação</a>
       {% if user.is_superuser %}<a class="botao" href="{% url 'lista_salas' %}">Salas de aula e QR</a>{% endif %}
    </div>
 </div>
 
 <p class="mensagem mensagem-info painel-aviso-novo" data-aviso-novo role="status" hidden></p>
 
+{% include 'agendamentos/chamados/aviso_pedidos.html' %}
+
 <section class="cartao" aria-labelledby="titulo-chamados-painel">
    <h2 id="titulo-chamados-painel">Chamados</h2>
-   <details class="filtros-celular" data-recolher-no-celular{% if sala_filtro or tipo_filtro or filtro != 'abertos' %} data-filtro-ativo{% endif %} open>
-   <summary>Filtrar por situação, sala e tipo</summary>
+   <details class="filtros-celular" data-recolher-no-celular{% if sala_filtro or segmento_filtro or tipo_filtro or filtro != 'abertos' %} data-filtro-ativo{% endif %} open>
+   <summary>Filtrar por situação, sala, segmento e tipo</summary>
    <form method="get" class="filtros filtros-chamados" data-filtro-automatico aria-label="Filtrar chamados">
       <div class="campo">
          <label for="situacao">Mostrar</label>
@@ -35,6 +38,15 @@
             {% for sala in salas %}<option value="{{ sala.pk }}"{% if sala_filtro == sala.pk|stringformat:'d' %} selected{% endif %}>{{ sala.nome }}</option>{% endfor %}
          </select>
       </div>
+      {% if segmentos %}
+      <div class="campo">
+         <label for="segmento">Segmento</label>
+         <select id="segmento" name="segmento">
+            <option value="">Todos</option>
+            {% for s in segmentos %}<option value="{{ s.pk }}"{% if segmento_filtro == s.pk|stringformat:'d' %} selected{% endif %}>{{ s.nome }}</option>{% endfor %}
+         </select>
+      </div>
+      {% endif %}
       <div class="campo">
          <label for="tipo">Tipo</label>
          <select id="tipo" name="tipo">

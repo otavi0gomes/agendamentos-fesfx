@@ -5,8 +5,8 @@ from django.utils import timezone
 
 from ..config import horarios_em_uso, regras
 from ..dias import em_andamento, horario_passou, motivo_ambiente_bloqueado, motivo_fechado
-from ..models import Ambiente, Horario, InteresseHorario
-from ..ocupacao import guardados, ocupados as reservados
+from ..models import Ambiente, Horario
+from ..ocupacao import ocupados as reservados
 
 from .comum import _endereco
 
@@ -31,9 +31,8 @@ def situacao_do_dia(ambiente, agora=None, horarios=None, usuario=None):
     if fechado or ambiente is None:
         return {'fechado': fechado, 'turnos': []}
 
-    # Ocupado: já tem reserva ou está guardado para a lista de espera
+    # Ocupado: já tem reserva
     ocupados = {h for (_d, _a, h) in reservados([hoje], [ambiente.pk])}
-    ocupados |= {h for (_d, _a, h) in guardados([hoje], [ambiente.pk], usuario)}
     bloquear = regras().horario_bloqueia_ao_iniciar
     nomes = dict(Horario.TURNO_CHOICES)
     grupos = {}
@@ -70,17 +69,13 @@ def _card_de_hoje(request):
     e o próximo horário livre em qualquer ambiente"""
     ambientes = sorted(Ambiente.objects.filter(ativo=True), key=lambda a: (a.codigo != regras().ambiente_padrao, a.nome))
     hoje = timezone.localdate()
-    # Turnos em que a pessoa já pediu "Avise-me se liberar", por ambiente
-    avisos = {}
-    for amb, turno in InteresseHorario.objects.filter(usuario=request.user, data=hoje).values_list('ambiente_id', 'turno'):
-        avisos.setdefault(amb, set()).add(turno)
     colunas, proximo = [], None
     horarios = list(horarios_em_uso())
     for ambiente in ambientes:
         situacao = situacao_do_dia(ambiente, horarios=horarios, usuario=request.user)
         # O primeiro horário livre deste ambiente (no celular ganha a palavra "próximo")
         livres = [h for t in situacao['turnos'] for h in t['livres']]
-        colunas.append({'ambiente': ambiente, 'avisos': avisos.get(ambiente.pk, set()), **situacao,
+        colunas.append({'ambiente': ambiente, **situacao,
                         'proximo_pk': min(livres, key=lambda h: h.inicio).pk if livres else None,
                         'cheios': sum(1 for t in situacao['turnos'] if t['situacao'] == 'cheio')})
         for turno in situacao['turnos']:

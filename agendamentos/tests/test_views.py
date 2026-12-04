@@ -105,7 +105,7 @@ class MenuUsuarioTest(BaseTestCase):
         self.assertIn(reverse('perfil'), do_usuario)
 
     def test_papel_exibido_no_menu(self):
-        self.assertIn('Administrador', self.partes(self.admin)[1])
+        self.assertIn('Tecnologia Educacional', self.partes(self.admin)[1])
         self.assertIn('Coordenação', self.partes(self.coordenador)[1])
         self.assertIn('Aguardando liberação', self.partes(self.sem_permissao)[1])
 

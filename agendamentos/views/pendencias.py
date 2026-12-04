@@ -1,5 +1,5 @@
-"""O que espera a pessoa: "Usei / Não usei" das aulas que já começaram, os horários guardados
-da lista de espera ("Não preciso") e o sininho do topo (api_pendencias)"""
+"""O que espera a pessoa: check-in ou "Não utilizado" das aulas que já começaram e o sininho do topo
+(api_pendencias), que mostra também as reservas para aprovação e os chamados em aberto para a equipe"""
 
 from datetime import timedelta
 
@@ -16,7 +16,6 @@ from django.views.decorators.http import require_POST
 
 from ..models import Agendamento
 from ..permissoes import pode_agendar
-from ..services import lista_espera
 from ..utils import requisicao_ajax
 
 from .comum import _voltar_seguro
@@ -40,7 +39,8 @@ def _confirmar_uso(usuario):
     if not pode_agendar(usuario):
         return {'confirmar_uso': [], 'confirmar_uso_total': 0, 'mais_confirmar_uso': False}
     pendentes = (Agendamento.objects.com_relacionados()
-                 .filter(usuario=usuario, uso='', data__gte=timezone.localdate() - timedelta(days=DIAS_PARA_CONFIRMAR_USO))
+                 .filter(usuario=usuario, uso='', aguardando_aprovacao=False,
+                         data__gte=timezone.localdate() - timedelta(days=DIAS_PARA_CONFIRMAR_USO))
                  .filter(_ja_comecou()).order_by('-data', '-horario__inicio'))
     lista = list(pendentes[:NO_CARD_CONFIRMAR_USO])
     total = len(lista) if len(lista) < NO_CARD_CONFIRMAR_USO else pendentes.count()
@@ -93,35 +93,35 @@ def confirmar_uso(request):
     return redirect(seguir)
 
 
-@login_required
-@require_POST
-def recusar_oferta(request, pk):
-    """Lista de espera: "Não preciso" — o horário passa para o próximo da fila"""
-    from ..models import OfertaHorario
-    oferta = get_object_or_404(OfertaHorario.objects.select_related('ambiente', 'horario'), pk=pk, usuario=request.user)
-    if lista_espera.recusar(oferta):
-        messages.info(request, 'Combinado: o horário foi oferecido ao próximo da fila (ou ficou livre para todos).')
-    return redirect(_voltar_seguro(request, 'home'))
+def _plural(quantos, singular, plural):
+    return f'{quantos} {singular if quantos == 1 else plural}'
 
 
 @login_required
 def api_pendencias(request):
-    """O que espera a pessoa: horários guardados da lista de espera e aulas sem "Usei/Não usei".
+    """O que espera a pessoa, no sininho do topo:
+    - reservas para aprovação (Tecnologia Educacional e administrador, que respondem);
+    - chamados em aberto (quem vê o Painel de controle);
+    - aulas sem check-in nem "Não utilizado" (quem reserva).
 
-    O sininho do topo busca isto depois que a página abre (não pesa o carregamento das páginas).
+    O sininho busca isto depois que a página abre (não pesa o carregamento das páginas).
     """
-    if not pode_agendar(request.user):
-        return JsonResponse({'total': 0, 'itens': []})
-    inicio = reverse('home')
+    from ..context_processors import pendentes_do_painel
+    from ..permissoes import pode_ver_chamados
+    usuario = request.user
     itens = []
-    for oferta in lista_espera.abertas_de(request.user):
-        ate = timezone.localtime(oferta.expira_em)
-        itens.append({'tipo': 'oferta', 'url': f'{inicio}#titulo-ofertas',
-                      'texto': f'Horário guardado para você: {oferta.ambiente.nome}, {oferta.data:%d/%m} '
-                               f'{oferta.horario.inicio:%H:%M} (até {ate:%H:%M})'})
-    quantas = _confirmar_uso(request.user)['confirmar_uso_total']
-    if quantas:
-        itens.append({'tipo': 'uso', 'url': f'{inicio}#titulo-confirmar-uso',
-                      'texto': f'{quantas} aula{"s" if quantas > 1 else ""} para confirmar o uso'})
-    # Cada assunto conta um: as aulas para confirmar são uma linha só (o card do Início mostra quantas)
+    if pode_ver_chamados(usuario):
+        painel = pendentes_do_painel(usuario)
+        if painel['pedidos']:
+            itens.append({'tipo': 'pedido', 'url': reverse('reservas_para_aprovacao'),
+                          'texto': _plural(painel['pedidos'], 'reserva para aprovação', 'reservas para aprovação')})
+        if painel['chamados']:
+            itens.append({'tipo': 'chamado', 'url': reverse('painel_controle'),
+                          'texto': _plural(painel['chamados'], 'chamado em aberto', 'chamados em aberto')})
+    if pode_agendar(usuario):
+        quantas = _confirmar_uso(usuario)['confirmar_uso_total']
+        if quantas:
+            itens.append({'tipo': 'uso', 'url': f'{reverse("home")}#titulo-confirmar-uso',
+                          'texto': _plural(quantas, 'aula para confirmar o uso', 'aulas para confirmar o uso')})
+    # Cada assunto conta um: cada linha diz quantos são (o número do sino é de assuntos, não de itens)
     return JsonResponse({'total': len(itens), 'itens': itens})

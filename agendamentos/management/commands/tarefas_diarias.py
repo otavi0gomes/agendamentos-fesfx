@@ -15,7 +15,7 @@ from django.utils import timezone
 
 from ...config import regras
 from ...dias import proximo_dia_aberto
-from ...models import Agendamento, EventoSeguranca, InteresseHorario
+from ...models import Agendamento, EventoSeguranca
 from ...services import seguranca
 from ...services.avisos import avisar_lembrete, avisar_resumo_semanal
 from .backup_banco import enviar_backup_por_email, fazer_backup
@@ -87,8 +87,8 @@ class Command(BaseCommand):
             except Exception as erro:  # noqa: BLE001
                 falhas.append(f'resumo da semana ({erro})')
 
-        apagados, _ = InteresseHorario.objects.filter(data__lt=hoje).delete()
-        self.stdout.write(f'Avisos antigos apagados: {apagados}.')
+        from ...services.pedidos import expirar_vencidos
+        self.stdout.write(f'Pedidos de reserva sem resposta retirados: {expirar_vencidos()}.')
         self.stdout.write(f'Registro de segurança com mais de {EventoSeguranca.DIAS_GUARDADOS} dias apagado: '
                           f'{seguranca.apagar_antigos()}.')
 

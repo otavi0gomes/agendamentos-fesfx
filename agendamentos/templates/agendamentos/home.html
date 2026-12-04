@@ -63,27 +63,6 @@
 </div>
 {% endif %}
 
-{% if ofertas %}
-{# Lista de espera: um horário liberou e está guardado para a pessoa #}
-<section class="cartao oferta-espera" aria-labelledby="titulo-ofertas">
-   <h2 id="titulo-ofertas">Guardamos {% if ofertas|length == 1 %}um horário{% else %}horários{% endif %} para você</h2>
-   {% for oferta in ofertas %}
-   <div class="oferta-linha">
-      <p><strong>{{ oferta.data|date:"l, d/m"|capfirst }}, {{ oferta.horario }}</strong> · {{ oferta.ambiente.nome }}
-         <span class="texto-suave">· guardado até as {{ oferta.expira_em|time:"H:i" }}</span></p>
-      <div class="acoes">
-         <a class="botao botao-pequeno botao-primario" href="{% url 'home' %}?novo=1&data={{ oferta.data|date:'Y-m-d' }}&ambiente={{ oferta.ambiente_id }}&horario={{ oferta.horario_id }}">Reservar</a>
-         <form method="post" action="{% url 'recusar_oferta' oferta.pk %}">
-            {% csrf_token %}
-            <input type="hidden" name="voltar" value="{{ card_hoje.endereco }}">
-            <button type="submit" class="botao botao-pequeno">Não preciso</button>
-         </form>
-      </div>
-   </div>
-   {% endfor %}
-</section>
-{% endif %}
-
 {# O que importa hoje vem primeiro: o card do dia e as aulas para confirmar; depois os números, a busca e a lista #}
 {% include 'agendamentos/partials/card_hoje.html' with card=card_hoje %}
 

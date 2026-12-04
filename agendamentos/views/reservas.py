@@ -20,7 +20,6 @@ from ..forms import AgendamentoForm
 from ..models import Agendamento, Ambiente, Horario, Segmento
 from ..permissoes import pode_agendar, pode_alterar, pode_ver_todos
 from ..usuarios import primeiro_nome, saudacao
-from ..services import lista_espera
 
 from .comum import _aplicar_filtros, _criar, _escopo, _id_da_url, _parse_data
 from .alterar import _professores_para_lote
@@ -269,8 +268,6 @@ def home_agendamento(request):
         'endereco_semana': _endereco_da_lista(request, periodo='semana'),
         'endereco_mes': _endereco_da_lista(request, periodo='mes'),
         'card_hoje': _card_de_hoje(request),
-        # Lista de espera: horários guardados para a pessoa, esperando a resposta
-        'ofertas': lista_espera.abertas_de(request.user),
         # Usei / Não usei: as aulas recentes da pessoa ainda sem resposta
         **_confirmar_uso(request.user),
         # Aviso no topo: as aulas acontecendo agora (todas, para quem cuida dos espaços)

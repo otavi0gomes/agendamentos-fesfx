@@ -1,0 +1,45 @@
+{% extends 'agendamentos/base_app.html' %}
+
+{% block titulo %}Reservas para aprovação{% endblock %}
+
+{% block conteudo %}
+<div class="cabecalho-pagina">
+   <div>
+      <h1>Reservas para aprovação</h1>
+      <p>Reservas que o professor fez depois do prazo (de manhã, até 5 minutos depois de começar a aula anterior, e a das 07:00 até as 18h da véspera; à tarde, até as 9h30 do dia). Sem resposta até o fim da aula, o pedido sai sozinho.</p>
+   </div>
+   <div class="acoes">
+      <a class="botao" href="{% url 'painel_controle' %}">← Painel de controle</a>
+   </div>
+</div>
+
+<section class="cartao" aria-labelledby="titulo-pedidos">
+   <h2 id="titulo-pedidos">Esperando resposta {% if pedidos %}<span class="contador-titulo">{{ pedidos|length }}</span>{% endif %}</h2>
+   {% if pedidos %}
+   <ul class="lista-pedidos">
+      {% for p in pedidos %}
+      <li class="pedido-reserva">
+         <div class="pedido-texto">
+            <strong>{{ p.professor }}</strong>
+            <span>{% if p.eh_hoje %}Hoje{% elif p.eh_amanha %}Amanhã{% else %}{{ p.data|date:"D, d/m" }}{% endif %} · {{ p.horario.inicio|time:"H:i" }}–{{ p.horario.fim|time:"H:i" }} · {{ p.ambiente.nome }}</span>
+            <span class="texto-suave">{{ p.turma }} · {{ p.aula }}{% if p.observacao %} · {{ p.observacao }}{% endif %}</span>
+            <a class="pedido-na-agenda" href="{% url 'disponibilidade' %}?data={{ p.data|date:'Y-m-d' }}&amp;ambiente={{ p.ambiente_id }}#pedido-{{ p.pk }}">Mostrar na agenda</a>
+         </div>
+         {% if pode_aprovar %}
+         <form method="post" action="{% url 'responder_pedido' p.pk %}" class="pedido-acoes">
+            {% csrf_token %}
+            <input type="text" name="motivo" maxlength="300" placeholder="Motivo (se recusar)" aria-label="Motivo de recusar o pedido de {{ p.professor }}">
+            <button type="submit" name="acao" value="recusar" class="botao botao-pequeno">Recusar</button>
+            <button type="submit" name="acao" value="aprovar" class="botao botao-pequeno botao-primario">Aprovar</button>
+         </form>
+         {% else %}
+         <span class="etiqueta etiqueta-aviso">Aguardando a Tecnologia Educacional</span>
+         {% endif %}
+      </li>
+      {% endfor %}
+   </ul>
+   {% else %}
+   <p class="vazio">Nenhuma reserva esperando aprovação.</p>
+   {% endif %}
+</section>
+{% endblock %}

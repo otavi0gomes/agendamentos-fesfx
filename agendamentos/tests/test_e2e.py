@@ -17,7 +17,7 @@ from django.test import Client
 from django.utils import timezone
 
 from ..dias import proximo_dia_aberto
-from ..models import Agendamento, Ambiente, Configuracao, DiaSemAula, Horario, InteresseHorario, OfertaHorario, Segmento, Turma
+from ..models import Agendamento, Ambiente, Configuracao, DiaSemAula, Horario, Segmento, Turma
 
 try:
     from playwright.sync_api import expect, sync_playwright
@@ -294,26 +294,6 @@ class PontaAPontaTests(StaticLiveServerTestCase):
         expect(pagina.locator('#mes-atual')).not_to_be_empty()
         self.assertEqual(self.erros, [])
 
-    # ----- "Avise-me se liberar" -----
-
-    def test_avise_me_e_o_horario_guardado_quando_libera(self):
-        outro = User.objects.create_user('bruno@example.com', 'bruno@example.com', first_name='Bruno')
-        manha = Horario.objects.filter(turno=Horario.MATUTINO, ativo=True)
-        reservas = [Agendamento.objects.create(usuario=outro, professor='Bruno', data=self.hoje, ambiente=self.lab,
-                                               horario=h, turma=self.turma, aula='Cheio') for h in manha]
-        pagina = self.abrir(self.professor)
-        self.ir(pagina, '/')
-        coluna = pagina.locator('.card-hoje-coluna', has_text=self.lab.nome)
-        coluna.locator('button.link-avise').click()
-        expect(pagina.locator('.card-hoje-coluna', has_text=self.lab.nome).locator('button.link-avise.ligado')).to_be_visible()
-        self.assertTrue(InteresseHorario.objects.filter(usuario=self.professor, ambiente=self.lab, data=self.hoje).exists())
-        # Bruno exclui uma das reservas: o horário fica guardado para quem pediu o aviso
-        reservas[-1].delete()
-        oferta = OfertaHorario.objects.get(usuario=self.professor)
-        self.ir(pagina, '/')
-        expect(pagina.locator('#titulo-ofertas')).to_contain_text('Guardamos')
-        self.assertEqual(oferta.situacao, OfertaHorario.ABERTA)
-        self.assertEqual(self.erros, [])
 
     # ----- Administrador -----
 
@@ -525,7 +505,7 @@ class PontaAPontaTests(StaticLiveServerTestCase):
         # O campo isca contra robôs fica fora da tela
         self.assertFalse(pagina.locator('input[name=site]').is_visible() and pagina.locator('input[name=site]').bounding_box()['x'] >= 0)
         pagina.get_by_label('Professor').fill('Paula Teste')
-        pagina.get_by_text('Projetor/TV', exact=True).click()
+        pagina.get_by_text('Projetor', exact=True).click()
         pagina.get_by_label('O que aconteceu').fill('A imagem não aparece.')
         pagina.get_by_text('Sim, a aula parou').click()
         pagina.get_by_role('button', name='Enviar chamado').click()

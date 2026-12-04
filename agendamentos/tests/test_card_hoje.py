@@ -195,8 +195,8 @@ class EmAndamentoTests(BaseTestCase):
         self.assertContains(resposta, 'linha-andamento')
 
 
-class VoltaDoAviseMeTests(BaseTestCase):
-    def test_avise_me_volta_sem_reabrir_a_nova_reserva(self):
+class EnderecoDoCardTests(BaseTestCase):
+    def test_endereco_do_card_nao_reabre_a_nova_reserva(self):
         self.client.force_login(self.professor)
         resposta = self.client.get(reverse('home'), {'novo': '1', 'data': self.hoje.isoformat(),
                                                      'horario': self.manha_1.pk, 'ambiente': self.lab.pk, 'busca': 'x'})
@@ -206,7 +206,7 @@ class VoltaDoAviseMeTests(BaseTestCase):
 
 
 class CardEnxutoTests(BaseTestCase):
-    """Card Hoje enxuto: uma linha por turno, "Agenda →" no topo de cada ambiente e "Avise-me" na linha do turno cheio"""
+    """Card Hoje enxuto: uma linha por turno, "Agenda →" no topo de cada ambiente e "Sem horários disponíveis" na linha do turno cheio"""
 
     def test_turno_cheio_tem_o_aviso_na_propria_linha(self):
         from ..models import Horario
@@ -217,7 +217,7 @@ class CardEnxutoTests(BaseTestCase):
         linha = html.split('data-situacao="cheio"')[1].split('</li>')[0]
         self.assertIn('Sem horários disponíveis', linha)
         self.assertIn('no turno (Matutino)', linha)  # para leitores de tela
-        self.assertIn('Avise-me', linha)
+        self.assertNotIn('Avise-me', linha)  # a lista de espera saiu (0.89.9)
 
     def test_links_para_a_agenda(self):
         self.client.force_login(self.professor)

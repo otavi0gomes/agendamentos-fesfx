@@ -5,7 +5,7 @@
    <section class="classica-coluna" aria-label="{{ nome }}">
       <h2 class="classica-turno">{{ nome }}</h2>
       {% for linha in linhas_turno %}{% with celula=linha.celulas.0 %}
-      <div class="classica-bloco{% if celula.agendamento %} classica-ocupado{% if celula.agendamento.usuario_id == user.id %} classica-minha{% endif %}{% if celula.agendamento.uso == 'NAO_USOU' %}{% if pode_ver_todos or celula.agendamento.usuario_id == user.id %} classica-nao-usou{% endif %}{% elif celula.agendamento.uso == 'USOU' and celula.agendamento.ja_passou %} classica-usou{% endif %}{% elif fechado or celula.bloqueado %} classica-fechado{% elif linha.encerrado %} classica-encerrado{% else %} classica-livre-bloco{% endif %}"{% if pode_agendar and not celula.agendamento and not fechado and not celula.bloqueado and not linha.encerrado and not celula.guardado_ate %} data-celula-planilha data-data="{{ data|date:'Y-m-d' }}" data-ambiente="{{ celula.ambiente.pk }}" data-horario="{{ linha.horario.pk }}"{% endif %}>
+      <div{% if celula.agendamento.aguardando_aprovacao %} id="pedido-{{ celula.agendamento.pk }}"{% endif %} class="classica-bloco{% if celula.agendamento.aguardando_aprovacao %} classica-pedido{% endif %}{% if celula.agendamento %} classica-ocupado{% if celula.agendamento.usuario_id == user.id %} classica-minha{% endif %}{% if celula.agendamento.uso == 'NAO_USOU' %}{% if pode_ver_todos or celula.agendamento.usuario_id == user.id %} classica-nao-usou{% endif %}{% elif celula.agendamento.uso == 'USOU' and celula.agendamento.ja_passou %} classica-usou{% endif %}{% elif fechado or celula.bloqueado %} classica-fechado{% elif linha.encerrado %} classica-encerrado{% else %} classica-livre-bloco{% endif %}"{% if pode_agendar and not celula.agendamento and not fechado and not celula.bloqueado and not linha.encerrado and not celula.guardado_ate %} data-celula-planilha data-data="{{ data|date:'Y-m-d' }}" data-ambiente="{{ celula.ambiente.pk }}" data-horario="{{ linha.horario.pk }}"{% endif %}>
          <div class="classica-hora">
             <span>{{ linha.horario.inicio|time:"H:i" }}</span><span class="texto-suave">{{ linha.horario.fim|time:"H:i" }}</span>
             {% if linha.em_andamento %}<small class="texto-suave">já começou</small>{% endif %}
@@ -13,12 +13,12 @@
          <div class="classica-dados">
             {% if celula.agendamento %}
                {% with a=celula.agendamento %}
-               {% if pode_ver_todos or a.usuario_id == user.id %}
+               {% if pode_ver_todos or a.usuario_id == user.id or a.aguardando_aprovacao and pode_aprovar_pedidos %}
                   {% if not linha.encerrado and pode_ver_todos or not linha.encerrado and a.usuario_id == user.id %}
-                  <a class="classica-status" href="{% url 'editar_agendamento' a.pk %}?voltar={{ request.get_full_path|urlencode }}" title="Alterar esta reserva">{% if a.uso == 'NAO_USOU' %}Não utilizado{% else %}Ocupado{% endif %}{% if a.usuario_id == user.id %} · você{% endif %}</a>
+                  <a class="classica-status{% if a.aguardando_aprovacao %} classica-status-pedido{% endif %}" href="{% url 'editar_agendamento' a.pk %}?voltar={{ request.get_full_path|urlencode }}" title="Alterar esta reserva">{% if a.uso == 'NAO_USOU' %}Não utilizado{% else %}Ocupado{% endif %}{% if a.usuario_id == user.id %} · você{% endif %}{% if a.aguardando_aprovacao %} · aguardando aprovação{% endif %}</a>
                   {% else %}
                   {# Depois da aula: "Não utilizado" (vermelho) ou, com check-in, "Encerrado" (apagado); sem resposta, "Ocupado" #}
-                  <div class="classica-status"{% if a.uso and a.uso_em %} title="Marcada como {{ a.get_uso_display }} em {{ a.uso_em|date:'d/m H:i' }}"{% endif %}>{% if a.uso == 'NAO_USOU' %}Não utilizado{% elif a.uso == 'USOU' and a.ja_passou %}Encerrado{% else %}Ocupado{% endif %}{% if a.usuario_id == user.id %} · você{% endif %}</div>
+                  <div class="classica-status{% if a.aguardando_aprovacao %} classica-status-pedido{% endif %}"{% if a.uso and a.uso_em %} title="Marcada como {{ a.get_uso_display }} em {{ a.uso_em|date:'d/m H:i' }}"{% endif %}>{% if a.uso == 'NAO_USOU' %}Não utilizado{% elif a.uso == 'USOU' and a.ja_passou %}Encerrado{% else %}Ocupado{% endif %}{% if a.usuario_id == user.id %} · você{% endif %}{% if a.aguardando_aprovacao %} · aguardando aprovação{% endif %}</div>
                   {% endif %}
                   <dl>
                      <dt>Prof.</dt><dd>{{ a.professor }}</dd>
@@ -26,6 +26,7 @@
                      <dt>Aula</dt><dd>{{ a.aula }}</dd>
                      {% if a.observacao %}<dt>Obs.</dt><dd>{{ a.observacao }}</dd>{% endif %}
                   </dl>
+                  {% if a.aguardando_aprovacao and pode_aprovar_pedidos %}{% include 'agendamentos/partials/acoes_pedido.html' with pedido=a %}{% endif %}
                {% else %}
                   {# Reserva de outra pessoa: o professor só fica sabendo que o horário está ocupado #}
                   <div class="classica-status">{% if a.uso == 'USOU' and a.ja_passou %}Encerrado{% else %}Ocupado{% endif %}</div>
@@ -37,9 +38,6 @@
                <dl><dt>Prof.</dt><dd></dd><dt>Turma</dt><dd></dd><dt>Aula</dt><dd></dd></dl>
             {% elif linha.encerrado %}
                <div class="classica-status">Encerrado</div>
-               <dl><dt>Prof.</dt><dd></dd><dt>Turma</dt><dd></dd><dt>Aula</dt><dd></dd></dl>
-            {% elif celula.guardado_ate %}
-               <div class="classica-status" title="Liberou e está guardado para quem estava na lista de espera">Reservado para a fila de espera até {{ celula.guardado_ate|time:"H:i" }}</div>
                <dl><dt>Prof.</dt><dd></dd><dt>Turma</dt><dd></dd><dt>Aula</dt><dd></dd></dl>
             {% else %}
                {% if pode_agendar %}

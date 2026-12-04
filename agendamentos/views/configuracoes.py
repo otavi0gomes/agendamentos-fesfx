@@ -31,7 +31,6 @@ def _configuracao_atual():
         cadastro_dominios=', '.join(env.cadastro_dominios),
         agenda_publica=env.agenda_publica,
         confirmar_uso_no_login=env.confirmar_uso_no_login,
-        prazo_lista_espera=env.prazo_lista_espera,
         ligar_computadores=env.ligar_computadores,
         minutos_ligar_antes=env.minutos_ligar_antes,
         noturno_ativo=env.noturno_ativo,

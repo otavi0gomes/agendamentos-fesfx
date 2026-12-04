@@ -31,7 +31,7 @@ def superusuario_obrigatorio(view):
     @login_required
     def _view(request, *args, **kwargs):
         if not request.user.is_superuser:
-            raise PermissionDenied('Só o administrador pode gerenciar usuários e grupos.')
+            raise PermissionDenied('Só a Tecnologia Educacional pode gerenciar usuários e grupos.')
         return view(request, *args, **kwargs)
     return _view
 
@@ -39,7 +39,7 @@ def superusuario_obrigatorio(view):
 def _nome_do_papel(usuario):
     """Nome do papel como aparece na tela (Professor, Coordenação...), para o registro de segurança"""
     if usuario.is_superuser:
-        return 'Administrador'
+        return 'Tecnologia Educacional'
     return dict(PAPEIS).get(papel_de(usuario), papel_de(usuario))
 
 
@@ -106,7 +106,7 @@ def lista_usuarios(request):
         'total_pendentes': pendentes,
         'filtros': [
             ('', 'Todos'), ('pendentes', f'Aguardando liberação ({pendentes})'), ('professores', 'Professores'),
-            ('coordenacao', 'Coordenação'), ('administradores', 'Administradores'), ('desativados', 'Desativados'),
+            ('coordenacao', 'Coordenação'), ('administradores', 'Tecnologia Educacional'), ('desativados', 'Desativados'),
         ] + ([('sem_email', f'Falta o e-mail ({sem_email})')] if sem_email else []),
         'dominio_provisorio': '@' + DOMINIO_PROVISORIO,
         # Último acesso deste ano sem o ano ("02/12 08:19"); de outro ano, só a data com o ano
@@ -180,7 +180,7 @@ def desativar_usuario(request, pk):
         messages.error(request, 'Você não pode desativar a sua própria conta.')
         return redirect('editar_usuario', pk=pk)
     if usuario.is_superuser and not User.objects.filter(is_superuser=True, is_active=True).exclude(pk=pk).exists():
-        messages.error(request, 'Esta é a única conta de administrador ativa; crie outra antes de desativá-la.')
+        messages.error(request, 'Esta é a única conta de Tecnologia Educacional ativa; crie outra antes de desativá-la.')
         return redirect('editar_usuario', pk=pk)
     futuras = contas.reservas_futuras(usuario)
     if request.method == 'POST':

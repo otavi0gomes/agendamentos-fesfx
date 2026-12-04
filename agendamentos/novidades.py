@@ -7,6 +7,21 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-12-04-prazo-para-reservar',
+        'titulo': 'Prazo para reservar',
+        'data': '04/12/2026',
+        'itens': [
+            ('todos', 'De manhã, reserve com um horário de antecedência: a aula das 07:50 até as 07:05, a das 08:40 até as 07:55. A primeira (07:00), até as 18h da véspera.'),
+            ('todos', 'À tarde, qualquer aula pode ser reservada até as 9h30 do mesmo dia.'),
+            ('todos', 'Depois desse prazo, a reserva vira um pedido ("Aguardando aprovação") e a Tecnologia Educacional aprova. Você recebe a resposta por e-mail.'),
+            ('todos', 'O "Avise-me se liberar" (lista de espera) saiu.'),
+            ('todos', 'Quem cuida do sistema agora aparece nas telas como "Tecnologia Educacional" (por exemplo: "peça à Tecnologia Educacional").'),
+            ('coordenacao', 'Os pedidos ficam na página "Reservas para aprovação", aberta pelo botão do Painel de controle (o Painel avisa quantas esperam); a Tecnologia Educacional aprova ou recusa ali.'),
+            ('coordenacao', 'Cada pedido tem "Mostrar na agenda", e quem aprova também pode aprovar ou recusar direto na Agenda (grade e clássica).'),
+            ('coordenacao', 'O sino de Avisos mostra os chamados em aberto e, para quem aprova, as reservas para aprovação. O número do botão "Painel" e o som do Painel contam as reservas também.'),
+        ],
+    },
+    {
         'id': '2026-12-03-telas-administracao',
         'titulo': 'Telas de administração mais arrumadas',
         'data': '03/12/2026',
@@ -55,8 +70,8 @@ NOVIDADES = [
         'data': '03/12/2026',
         'itens': [
             ('coordenacao', 'Chamado das salas atrasado agora também chega por e-mail para a equipe de Tecnologia Educacional.'),
-            ('coordenacao', 'Com o push ligado pelo administrador, "Ativar som e notificação" no Painel faz o aviso de chamado novo e de atraso chegar no celular ou no computador mesmo com o sistema fechado.'),
-            ('administrador', 'Erros do site chegam por e-mail aos administradores, e a tarefa diária confere aos domingos se o backup volta inteiro.'),
+            ('coordenacao', 'Com o push ligado pela Tecnologia Educacional, "Ativar som e notificação" no Painel faz o aviso de chamado novo e de atraso chegar no celular ou no computador mesmo com o sistema fechado.'),
+            ('administrador', 'Erros do site chegam por e-mail à Tecnologia Educacional, e a tarefa diária confere aos domingos se o backup volta inteiro.'),
         ],
     },
     {
@@ -75,7 +90,7 @@ NOVIDADES = [
         'data': '02/12/2026',
         'itens': [
             ('todos', 'No primeiro acesso, o sistema pede as turmas em que você dá aula. Depois, na nova reserva aparecem só as suas turmas.'),
-            ('todos', 'Confira bem antes de salvar: depois, as suas turmas aparecem em Meu perfil, e para mudar é preciso pedir ao administrador.'),
+            ('todos', 'Confira bem antes de salvar: depois, as suas turmas aparecem em Meu perfil, e para mudar é preciso pedir à Tecnologia Educacional.'),
         ],
     },
     {
@@ -215,7 +230,7 @@ NOVIDADES = [
         'data': '30/11/2026',
         'itens': [
             ('todos', 'Ao passar o mouse num horário livre da Agenda clássica, aparecem apagadas as sugestões: seu nome e a turma da sua última reserva. Deixar a Turma em branco aceita a sugestão.'),
-            ('administrador', 'O administrador digita também o professor na célula, com a lista de sugestões; a reserva fica no nome dele, que recebe o aviso por e-mail.'),
+            ('administrador', 'A Tecnologia Educacional digita também o professor na célula, com a lista de sugestões; a reserva fica no nome dele, que recebe o aviso por e-mail.'),
         ],
     },
     {
@@ -481,6 +496,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.89.9-alfa', '04/12/2026', 'Prazo para reservar com pedido de aprovação (página Reservas para aprovação, na Agenda e no sino), sem a lista de espera; chamados com a lista de equipamentos e salas por segmento; quem cuida do sistema aparece como "Tecnologia Educacional".'),
     ('0.89.8-alfa', '03/12/2026', 'Telas de administração arrumadas (Turmas, Usuários, Configurações e Salas) e o rodapé do Painel sem o aviso dos 20 segundos.'),
     ('0.89.7-alfa', '03/12/2026', 'Revisão de UX: próxima aula no topo do celular, pendências sem repetição, turmas em ordem, chamado mais claro.'),
     ('0.89.6-alfa', '03/12/2026', 'Fonte guardada no próprio sistema (sem Google Fonts) e arquivos guardados no navegador por um ano.'),
@@ -517,7 +533,7 @@ VERSOES = [
     ('0.78.0-alfa', '30/11/2026', 'Cancelar uma aula que já terminou a registra como "Não usei".'),
     ('0.77.2-alfa', '30/11/2026', 'Agenda clássica: sugestões de professor e turma logo abaixo da célula.'),
     ('0.77.1-alfa', '30/11/2026', 'Agenda clássica: a célula mantém o tamanho ao ser preenchida.'),
-    ('0.77.0-alfa', '30/11/2026', 'Agenda clássica: professor digitável (administrador) e sugestões de professor e turma.'),
+    ('0.77.0-alfa', '30/11/2026', 'Agenda clássica: professor digitável (Tecnologia Educacional) e sugestões de professor e turma.'),
     ('0.76.0-alfa', '30/11/2026', 'Agenda clássica: Turma e Aula preenchidas na própria célula, como numa planilha.'),
     ('0.75.0-alfa', '30/11/2026', 'Check de uso pelo QR da porta e nomes dos ambientes presos na Agenda.'),
     ('0.74.4-alfa', '27/11/2026', 'Janela de editar reserva: os botões do rodapé ficam numa linha só.'),
@@ -539,7 +555,7 @@ VERSOES = [
     ('0.68.0-alfa', '25/11/2026', 'Nova reserva mais rápida: botão de confirmar sempre à vista, resumo, atalhos de data, turmas mais usadas primeiro e tela cheia no celular.'),
     ('0.67.0-alfa', '24/11/2026', 'Observação na reserva (o que você vai precisar), filtro "Com observação" e o Desfazer mais confiável.'),
     ('0.66.0-alfa', '24/11/2026', 'QR da porta abre os horários do ambiente sem precisar entrar.'),
-    ('0.65.0-alfa', '19/11/2026', 'Editar usuário: a lista de turmas some quando o papel é Administrador.'),
+    ('0.65.0-alfa', '19/11/2026', 'Editar usuário: a lista de turmas some quando o papel é Tecnologia Educacional.'),
     ('0.64.0-alfa', '19/11/2026', 'Tarefa diária (backup e lembretes) chamada por um computador da escola, já que o PythonAnywhere gratuito não agenda mais tarefas.'),
     ('0.63.0-alfa', '13/11/2026', 'Decisões das regras: coordenação clica nas reservas na Agenda, lista de espera quando a reserva muda de lugar e turmas só do ano da data.'),
     ('0.62.0-alfa', '11/11/2026', 'Revisão geral: correções na lista de espera e no histórico, acessibilidade (leitor de tela, contraste, toque) e testes de ponta a ponta.'),
@@ -609,7 +625,7 @@ VERSOES = [
     ('0.27.3-alfa', '21/10/2026', 'Dados de exemplo como numa escola de verdade.'),
     ('0.27.2-alfa', '21/10/2026', 'Dados de exemplo com a ocupação escolhida.'),
     ('0.27.1-alfa', '21/10/2026', 'Mais professores e reservas nos dados de exemplo.'),
-    ('0.27.0-alfa', '21/10/2026', '"Ver como": o administrador vê o sistema como outra pessoa.'),
+    ('0.27.0-alfa', '21/10/2026', '"Ver como": a Tecnologia Educacional vê o sistema como outra pessoa.'),
     ('0.26.2-alfa', '21/10/2026', '"Em andamento" embaixo de "Livre", em letra pequena.'),
     ('0.26.1-alfa', '21/10/2026', 'Aula já começada continua aceitando reserva, quando configurado.'),
     ('0.26.0-alfa', '21/10/2026', 'Bloquear um ambiente só (por exemplo, em manutenção).'),
@@ -638,7 +654,7 @@ VERSOES = [
     ('0.17.0-alfa', '20/10/2026', 'Clicar em "Livre" abre a reserva ali mesmo.'),
     ('0.16.0-alfa', '20/10/2026', 'Horário de hoje que já terminou não pode ser reservado.'),
     ('0.15.1-alfa', '20/10/2026', 'A nova reserva já vem com o Laboratório de Informática.'),
-    ('0.15.0-alfa', '20/10/2026', 'O administrador reserva em nome de um professor.'),
+    ('0.15.0-alfa', '20/10/2026', 'A Tecnologia Educacional reserva em nome de um professor.'),
     ('0.14.0-alfa', '20/10/2026', 'Tela Turmas e segmentos.'),
     ('0.13.0-alfa', '20/10/2026', 'Turmas e segmentos cadastrados no sistema.'),
     ('0.12.6-alfa', '20/10/2026', 'Lista de horários com visual novo.'),
@@ -657,7 +673,7 @@ VERSOES = [
     ('0.5.0-alfa', '19/10/2026', 'Reservar vários horários de uma vez.'),
     ('0.4.0-alfa', '19/10/2026', 'O professor vê só as próprias reservas.'),
     ('0.3.0-alfa', '19/10/2026', 'Seletor "Meus | Todos".'),
-    ('0.2.0-alfa', '19/10/2026', 'O administrador altera uma reserva clicando na grade.'),
+    ('0.2.0-alfa', '19/10/2026', 'A Tecnologia Educacional altera uma reserva clicando na grade.'),
     ('0.1.1-alfa', '19/10/2026', 'Botão "Ver todos".'),
     ('0.1.0-alfa', '19/10/2026', 'Dados de exemplo.'),
     ('0.0.3-alfa', '19/10/2026', 'Correções no formulário de reserva.'),

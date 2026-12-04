@@ -267,6 +267,91 @@
    .tabela-usuarios td.tu-acesso { grid-area: acesso; font-size: .85rem; color: var(--texto-suave); text-align: right; }
    .tabela-usuarios td.celula-acoes { grid-area: acoes; }
 }
-.link-forte { font-weight: 600; }
+.link-forte { font-weight: 600; white-space: nowrap; }
 /* Abas um pouco mais justas: as 7 das Configurações cabem inteiras na página estreita do computador */
 .seletor-abas .seletor-opcao { padding-left: .62rem; padding-right: .62rem; }
+
+/* Chamado pelo QR: a sala dentro do cartão, ao lado do "Relate o problema" */
+.chamado-topo {
+   display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .75rem;
+   margin-bottom: 1rem; padding-bottom: .85rem; border-bottom: 1px solid var(--borda);
+}
+.chamado-topo h1 { margin: 0; font-size: 1.6rem; line-height: 1.15; color: var(--cor-primaria); }
+.chamado-topo p { margin: 0; font-weight: 600; }
+/* Aproveitamento de tela: só o logo em cima, com pouco espaço, e o cartão começa logo */
+.acesso-compacto .acesso-marca { margin-bottom: .75rem; }
+.acesso-compacto .acesso-marca img { margin-bottom: 0; }
+@media (max-width: 640px) {
+   .acesso.acesso-compacto { padding-top: .75rem; }
+   .acesso-compacto .acesso-marca img { height: 2.25rem; width: auto; }
+   .acesso-compacto .cartao { padding-top: 1rem; }
+}
+
+/* Painel: com o filtro de segmento são 4 campos e o botão; cabem numa linha no computador */
+@media (min-width: 641px) { .filtros-chamados { grid-template-columns: repeat(4, minmax(0, 1fr)) auto; align-items: end; } }
+@media (min-width: 641px) { .filtros-chamados:not(:has(#segmento)) { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; } }
+
+/* Chamado → Atender: o título com o "Assumir" ao lado; a Solução em destaque; pausar, reabrir e recado em
+   linhas curtas (campo e botão juntos); Excluir no fim, separado */
+.atender-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+.atender-topo h2 { margin: 0; }
+.atender-bloco { margin-top: 1rem; padding: 1rem; border: 1px solid var(--borda); border-radius: var(--raio); background: var(--superficie-2); }
+.atender-bloco .acoes { margin-top: .25rem; }
+.atender-linha { display: grid; gap: .35rem; margin-top: 1rem; }
+.atender-linha > label { font-weight: 600; font-size: .9rem; }
+.campo-com-botao { display: flex; gap: .5rem; }
+.campo-com-botao input { flex: 1; min-width: 0; }
+.campo-com-botao .botao { flex: none; }
+.atender-excluir { margin-top: 1.25rem; padding-top: .75rem; border-top: 1px solid var(--borda); display: flex; justify-content: flex-end; }
+.atender-excluir .botao-perigo-texto { margin-left: 0; }
+
+/* Painel de controle: card das reservas para aprovação, acima dos chamados (número, os primeiros pedidos e o botão) */
+.cartao-pedidos { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .5rem 1.1rem;
+   margin-bottom: 1rem; border-left: 4px solid var(--cor-aviso); background: linear-gradient(90deg, var(--cor-aviso-suave), var(--superficie) 70%); }
+.cartao-pedidos-numero { display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 999px;
+   font-size: 1.6rem; font-weight: 700; color: var(--cor-aviso); background: var(--superficie); border: 2px solid var(--cor-aviso); }
+.cartao-pedidos-texto h2 { margin: 0; font-size: 1.1rem; }
+.cartao-pedidos-texto > p { margin: .1rem 0 .35rem; font-size: .85rem; }
+.cartao-pedidos-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: .15rem; font-size: .9rem; }
+.cartao-pedidos-botao { white-space: nowrap; }
+@media (max-width: 640px) {
+   .cartao-pedidos { grid-template-columns: auto minmax(0, 1fr); }
+   .cartao-pedidos-botao { grid-column: 1 / -1; justify-content: center; }
+}
+/* Página Reservas para aprovação: um pedido por linha, com motivo, Recusar e Aprovar */
+.lista-pedidos { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.pedido-reserva { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem;
+   padding: .7rem .85rem; border: 1px solid var(--borda); border-left: 3px solid var(--cor-aviso); border-radius: var(--raio-pequeno); background: var(--superficie); }
+.pedido-texto { display: grid; gap: .1rem; min-width: 0; }
+.pedido-texto span { font-size: .88rem; }
+.pedido-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.pedido-acoes input { width: 12rem; max-width: 100%; }
+@media (max-width: 640px) { .pedido-acoes { width: 100%; } .pedido-acoes input { flex: 1 1 100%; width: auto; } }
+/* Reserva aguardando aprovação: etiqueta no cartão, na lista e na Agenda */
+.etiqueta-pedido { background: var(--cor-aviso-suave); color: var(--cor-aviso); }
+
+/* Reservas para aprovação na Agenda: a célula do pedido ganha borda laranja e os botões Recusar e Aprovar;
+   "Mostrar na agenda" (página Reservas para aprovação) leva até ela (#pedido-N) e a destaca */
+.celula-pedido .celula-ocupada { border: 1px dashed var(--cor-aviso); }
+/* Recusar e Aprovar lado a lado, do mesmo tamanho, ocupando a largura da célula */
+.acoes-pedido-agenda { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; margin-top: .45rem; }
+.acoes-pedido-agenda .botao { width: 100%; justify-content: center; gap: .3rem; padding: .32rem .5rem; font-size: .8rem; font-weight: 600; }
+.acoes-pedido-agenda .botao-recusar { color: var(--cor-perigo); border-color: var(--cor-perigo); background: var(--superficie); }
+.acoes-pedido-agenda .botao-recusar:hover { color: var(--superficie); background: var(--cor-perigo); }
+.acoes-pedido-agenda .botao-aprovar { color: var(--superficie); border-color: var(--cor-sucesso); background: var(--cor-sucesso); }
+.acoes-pedido-agenda .botao-aprovar:hover { filter: brightness(.92); }
+/* Na clássica, os botões ficam numa faixa própria embaixo dos dados, separada por uma linha */
+.classica-dados .acoes-pedido-agenda { margin: 0; padding: .45rem .5rem; border-top: 1px solid var(--borda); background: var(--cor-aviso-suave); }
+.classica-pedido { box-shadow: inset 3px 0 0 var(--cor-aviso); }
+.classica-pedido .classica-status-pedido { color: var(--cor-aviso); background: var(--cor-aviso-suave); }
+.celula-pedido, .classica-pedido { scroll-margin-top: 7rem; }
+.celula-pedido:target, .classica-pedido:target { outline: 3px solid var(--cor-aviso); outline-offset: -3px; background: var(--cor-aviso-suave); }
+.pedido-na-agenda { justify-self: start; font-size: .85rem; }
+
+/* "Nova reserva" do topo (Início e Reservas): o + num círculo claro, letra mais firme e uma sombra leve */
+.botao-nova-topo { gap: .5rem; padding: .5rem 1.05rem .5rem .55rem; font-weight: 600; letter-spacing: .01em;
+   box-shadow: 0 2px 6px rgba(11, 92, 173, .25); transition: transform .12s ease, box-shadow .12s ease; }
+.botao-nova-topo:hover { transform: translateY(-1px); box-shadow: 0 5px 14px rgba(11, 92, 173, .32); }
+.botao-nova-topo:active { transform: translateY(0); box-shadow: 0 1px 3px rgba(11, 92, 173, .25); }
+.icone-nova { flex: none; width: 1.45rem; height: 1.45rem; padding: .25rem; border-radius: 999px; background: rgba(255, 255, 255, .22); }
+@media (prefers-reduced-motion: reduce) { .botao-nova-topo, .botao-nova-topo:hover { transition: none; transform: none; } }

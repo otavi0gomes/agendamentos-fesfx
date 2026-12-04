@@ -86,38 +86,6 @@ def avisar_resumo_semanal(dono, agendamentos, segunda):
     )
 
 
-def avisar_liberacao(interessado, data, ambiente, horario):
-    """"Avise-me se liberar": um horário do turno ficou livre"""
-    endereco = link(f'{reverse("disponibilidade")}?data={data:%Y-%m-%d}&ambiente={ambiente.pk}')
-    _enviar(
-        interessado,
-        f'Liberou um horário: {ambiente.nome}',
-        f'Olá{", " + interessado.first_name if interessado.first_name else ""}!\n\n'
-        f'Você pediu para ser avisado: ficou livre {data:%d/%m/%Y}, {horario} — {ambiente.nome}.\n\n'
-        'Quem reservar primeiro fica com o horário.'
-        + (f' Reserve aqui: {endereco}\n' if endereco else ' Entre no sistema para reservar.\n'),
-        sempre=True,  # foi a própria pessoa que pediu o aviso
-    )
-
-
-def avisar_oferta(oferta):
-    """Lista de espera: o horário ficou guardado para a pessoa por um tempo"""
-    from django.utils import timezone
-    pessoa = oferta.usuario
-    ate = timezone.localtime(oferta.expira_em)
-    endereco = link(reverse('home'))
-    _enviar(
-        pessoa,
-        f'Guardamos um horário para você: {oferta.ambiente.nome}',
-        f'Olá{", " + pessoa.first_name if pessoa.first_name else ""}!\n\n'
-        f'Você estava na lista de espera e liberou {oferta.data:%d/%m/%Y}, {oferta.horario} — {oferta.ambiente.nome}.\n\n'
-        f'O horário fica guardado para você até as {ate:%H:%M}. Na página Reservas aparecem os botões '
-        '"Reservar" e "Não preciso"; se não responder até lá, ele passa para o próximo da fila.\n'
-        + (f'\nEntre aqui: {endereco}\n' if endereco else ''),
-        sempre=True,  # foi a própria pessoa que pediu o aviso
-    )
-
-
 def avisar_serie(dono, agendamentos):
     """Resumo para quem criou várias reservas de uma vez"""
     if len(agendamentos) < 2:
@@ -178,13 +146,13 @@ def ambientes_livres(agendamentos):
     Devolve {(data, horario_id): [ambiente, ...]}. Poucas consultas, para qualquer número de reservas."""
     from ..dias import ambientes_bloqueados
     from ..models import Ambiente
-    from ..ocupacao import guardados, ocupados
+    from ..ocupacao import ocupados
     if not agendamentos:
         return {}
     datas = sorted({a.data for a in agendamentos})
     ambientes = list(Ambiente.objects.filter(ativo=True).order_by('nome'))
     ids = [amb.pk for amb in ambientes]
-    tomados = ocupados(datas, ids) | set(guardados(datas, ids))
+    tomados = ocupados(datas, ids)
     bloqueados = ambientes_bloqueados(datas[0], datas[-1])
     livres = {}
     for a in agendamentos:

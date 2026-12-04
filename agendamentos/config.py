@@ -2,7 +2,7 @@
 
 Enquanto ninguém salvar a tela, valem os valores do .env (RESERVA_MAX_DIAS,
 HORARIO_BLOQUEIA_AO_INICIAR, DIAS_FECHADOS, AMBIENTE_PADRAO, CADASTRO_DOMINIOS, AGENDA_PUBLICA, NOTURNO_ATIVO, LEMBRETE_VESPERA,
-CONFIRMAR_USO_NO_LOGIN, PRAZO_LISTA_ESPERA, LIGAR_COMPUTADORES, MINUTOS_LIGAR_ANTES,
+CONFIRMAR_USO_NO_LOGIN, LIGAR_COMPUTADORES, MINUTOS_LIGAR_ANTES,
 RESUMO_SEMANAL, BACKUP_POR_EMAIL).
 Depois de salva, vale o que está no banco.
 
@@ -28,7 +28,6 @@ class Regras:
     noturno_ativo: bool              # horários do turno da noite aparecem para reservar
     lembrete_vespera: bool           # a tarefa diária manda o lembrete das reservas do próximo dia
     confirmar_uso_no_login: bool     # card "Confirme o uso" obrigatório ao entrar
-    prazo_lista_espera: int          # minutos que um horário liberado fica guardado para a fila
     ligar_computadores: bool = False # Wake-on-LAN antes das aulas reservadas
     resumo_semanal: bool = True      # domingo: as reservas da semana por e-mail
     backup_por_email: bool = True    # cópia do backup diário para os administradores
@@ -52,7 +51,6 @@ def regras_do_env():
         noturno_ativo=settings.NOTURNO_ATIVO,
         lembrete_vespera=settings.LEMBRETE_VESPERA,
         confirmar_uso_no_login=getattr(settings, 'CONFIRMAR_USO_NO_LOGIN', True),
-        prazo_lista_espera=getattr(settings, 'PRAZO_LISTA_ESPERA', 60),
         ligar_computadores=getattr(settings, 'LIGAR_COMPUTADORES', False),
         minutos_ligar_antes=getattr(settings, 'MINUTOS_LIGAR_ANTES', 10),
         resumo_semanal=getattr(settings, 'RESUMO_SEMANAL', True),
@@ -91,7 +89,6 @@ def regras():
         noturno_ativo=linha.noturno_ativo,
         lembrete_vespera=linha.lembrete_vespera,
         confirmar_uso_no_login=linha.confirmar_uso_no_login,
-        prazo_lista_espera=linha.prazo_lista_espera,
         ligar_computadores=linha.ligar_computadores,
         minutos_ligar_antes=linha.minutos_ligar_antes,
         resumo_semanal=linha.resumo_semanal,

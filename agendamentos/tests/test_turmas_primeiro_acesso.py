@@ -104,7 +104,7 @@ class MinhasTurmasNoPerfilTest(BaseTestCase):
         html = self.client.get(reverse('perfil')).content.decode()
         self.assertIn('Minhas turmas', html)
         self.assertIn(f'{self.turma_ef2.segmento.nome}</span> {self.turma_ef2.nome}</li>', html)
-        self.assertIn('Para mudar, peça ao administrador.', html)
+        self.assertIn('Para mudar, peça à Tecnologia Educacional.', html)
         self.assertNotIn('name="turmas"', html)
         self.assertNotIn('value="turmas"', html)
 

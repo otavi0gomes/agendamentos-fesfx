@@ -4,7 +4,7 @@
 {% block titulo %}Suas turmas{% endblock %}
 {% block classe_body %}acesso-largo{% endblock %}
 {% block cabecalho %}Em quais turmas você dá aula?{% endblock %}
-{% block subtitulo %}Toque nas suas turmas e salve. Na nova reserva vão aparecer só elas. Confira antes: depois, só o administrador muda.{% endblock %}
+{% block subtitulo %}Toque nas suas turmas e salve. Na nova reserva vão aparecer só elas. Confira antes: depois, só a Tecnologia Educacional muda.{% endblock %}
 
 {% block conteudo %}
 {% if erro %}<p class="mensagem mensagem-error" role="alert">{{ erro }}</p>{% endif %}
@@ -23,7 +23,7 @@
 {% endblock %}
 
 {% block links %}
-<span class="texto-suave">Marcou errado depois de salvar? Peça ao administrador.</span>
+<span class="texto-suave">Marcou errado depois de salvar? Peça à Tecnologia Educacional.</span>
 <form method="post" action="{% url 'logout' %}" class="inline">{% csrf_token %}<button type="submit" class="botao-link">Sair</button></form>
 {% endblock %}
 

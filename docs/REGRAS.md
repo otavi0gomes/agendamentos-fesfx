@@ -17,7 +17,7 @@ Os números marcados com ⚙ podem ser mudados pelo administrador em **Configura
 | **Administrador** | Quem instala o sistema | Tudo o que a coordenação faz, e mais: reservar em nome de um professor, criar reservas que se repetem, reservar sem limite de data, trocar o professor de uma reserva, e cuidar de usuários, turmas, dias sem aula, configurações e backup. |
 
 - A coordenação reserva sempre, mesmo sem estar no grupo **Professores** (decidido em 22/10/2026).
-- Uma conta desativada não entra mais, mas as reservas e o histórico dela continuam. Se o administrador escolher liberar as reservas futuras dela, cada uma fica em Alterações de reservas como excluída ("Conta desativada"). A pessoa sai das listas de espera, e um horário que estava guardado para ela passa para o próximo da fila.
+- Uma conta desativada não entra mais, mas as reservas e o histórico dela continuam. Se o administrador escolher liberar as reservas futuras dela, cada uma fica em Alterações de reservas como excluída ("Conta desativada").
 
 ## 2. Fazer uma reserva
 
@@ -48,7 +48,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 
 1. O professor exclui só as próprias reservas **futuras**. As que já aconteceram fazem parte do histórico, e só a coordenação as exclui.
 2. Numa série, dá para excluir só a reserva escolhida ou ela e as seguintes. As que já aconteceram nunca são excluídas junto.
-3. Excluir uma reserva é na hora, sem janela de confirmação: o aviso no rodapé traz **Desfazer**, que vale por **10 minutos**. Numa série, a janela abre para perguntar se as seguintes vão junto. Sem JavaScript, continua a página de confirmação. A reserva volta só se o horário ainda estiver livre e não tiver passado. Horário **guardado para a lista de espera** não conta como livre: se a exclusão já ofereceu o horário a alguém da fila, o "Desfazer" não passa por cima (quem excluiu pode reservar de novo se a pessoa da fila não quiser).
+3. Excluir uma reserva é na hora, sem janela de confirmação: o aviso no rodapé traz **Desfazer**, que vale por **10 minutos**. Numa série, a janela abre para perguntar se as seguintes vão junto. Sem JavaScript, continua a página de confirmação. A reserva volta só se o horário ainda estiver livre e não tiver passado.
 4. Quando a coordenação exclui a reserva de outra pessoa, o dono recebe um e-mail; se ela desfizer, o dono é avisado de novo.
 5. **Cancelar uma aula que já terminou não apaga a reserva:** ela continua no histórico e fica registrada como **"Não usei"** (com a data e quem marcou). Vale para o botão "Cancelar horário" e para as ações em lote. Em Alterações de reservas aparece como "Alterada", com o detalhe "Cancelada depois da aula: registrada como Não usei". Não há "Desfazer" para isso: para trocar a resposta, use Usei / Não usei.
    - Junto com reservas que ainda não terminaram (ex.: em lote), as que ainda vão acontecer ou estão acontecendo são excluídas, como antes, e só as que já terminaram viram "Não usei".
@@ -100,7 +100,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 3. **Data:** botões "Hoje", "Amanhã" (ou o próximo dia de aula, se amanhã a escola fecha) e "+1 semana" (o mesmo dia da semana seguinte), e o dia da semana escrito ao lado. Os botões respeitam o limite de dias à frente.
 4. **Horários:**
    - livre: borda sólida verde; escolhido: azul cheio; ocupado: cinza, riscado e com listras; já passou: cinza. Uma legenda curta ao lado de "Horário" explica as cores.
-   - tocar (ou passar o mouse) num horário que não dá para escolher mostra o motivo, abaixo dos horários: "já passou", "guardado para a lista de espera", o motivo do bloqueio do ambiente, ou quem reservou. Quem reservou segue a regra de sempre: a coordenação e o administrador veem o nome; o professor vê "sua reserva" nas próprias e só "reservado" nas dos colegas.
+   - tocar (ou passar o mouse) num horário que não dá para escolher mostra o motivo, abaixo dos horários: "já passou", o motivo do bloqueio do ambiente, ou quem reservou. Quem reservou segue a regra de sempre: a coordenação e o administrador veem o nome; o professor vê "sua reserva" nas próprias e só "reservado" nas dos colegas.
    - dá para tocar em mais de um (por exemplo, duas aulas seguidas) para reservar vários no mesmo dia; o ícone "?" ao lado de "Horário" avisa isso (abre ao passar o mouse ou ao tocar).
    - no celular os botões de horário têm 44 px de altura.
 5. **Turma:** um campo só, de busca: ao tocar abre a lista, ao digitar filtra (sem acento nem maiúscula; "7" mostra 70 a 74), e dá para escolher com as setas e Enter. As 5 turmas que a pessoa mais usou aparecem primeiro, em "Suas mais usadas". Continua valendo só as turmas do ano da data.
@@ -217,7 +217,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
    - **Coordenação e administrador** (quem cuida dos laboratórios e espaços): **todas as aulas acontecendo agora**, uma linha por ambiente, com horário, ambiente, turma, aula, professor e quanto falta para terminar.
    - **Professor:** só as próprias aulas ("Sua aula agora").
    - O aviso leva a **Ver na Agenda** (o dia de hoje). Sem aula acontecendo, o Início fica como sempre, sem o aviso.
-1. É a primeira página depois de entrar: o que importa **hoje**. Ordem: a saudação, **no celular** o cartão **"Sua próxima aula"** (a próxima reserva da pessoa que ainda não começou: quando, onde, turma e aula; tocar abre a reserva), os horários guardados da lista de espera, o card **Hoje**, "Confirme o uso", os números e as **próximas 5 reservas**, com o link **Ver todas as reservas**. Não há card "Como reservar": quem entra pela primeira vez vê o passeio de boas-vindas (tutorial), que explica o mesmo.
+1. É a primeira página depois de entrar: o que importa **hoje**. Ordem: a saudação, **no celular** o cartão **"Sua próxima aula"** (a próxima reserva da pessoa que ainda não começou: quando, onde, turma e aula; tocar abre a reserva), o card **Hoje**, "Confirme o uso", os números e as **próximas 5 reservas**, com o link **Ver todas as reservas**. Não há card "Como reservar": quem entra pela primeira vez vê o passeio de boas-vindas (tutorial), que explica o mesmo.
 2. Os números (próximos 7 dias, este mês ou futuras, próxima aula) só aparecem quando a pessoa tem alguma reserva; sem nenhuma, seriam só zeros. Clicar num número abre a página Reservas já filtrada.
 3. As próximas reservas vêm na mesma forma da página Reservas (cards ou lista), e dá para alterar, repetir ou cancelar ali mesmo. Sem nenhuma, a mensagem segue a regra da lista vazia (abaixo).
 4. A busca, os filtros e as ações em lote ficam só na página Reservas.
@@ -257,16 +257,18 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 5. As datas vão até hoje (o Histórico só tem o que já aconteceu). Se "De" for depois de "Até", as duas são trocadas.
 6. Tudo acompanha a busca automática: os filtros rápidos, o "Filtrando por" e a contagem mudam enquanto se digita ou escolhe.
 
-### "Avise-me se liberar"
+### Prazo para reservar (pedido de reserva)
 
-1. Quando o card **Hoje** mostra "Sem horários disponíveis no turno", quem pode reservar clica em **Avise-me se liberar**. Os pedidos formam uma **fila**, por ordem de chegada (um por ambiente, dia e turno).
-2. Se uma reserva daquele ambiente, dia e turno for **excluída** ou **mudada de lugar** (outro dia, horário ou ambiente), o horário que ficou livre fica **guardado para o primeiro da fila por 1 hora** (ou até a aula começar, o que vier antes). O prazo muda em **Configurações → Regras** (de 15 minutos a 4 horas). Ele recebe um e-mail e vê, na página Reservas, os botões **Reservar** e **Não preciso**.
-3. Enquanto está guardado, os outros veem o horário como "Guardado para a fila até 14:30" e não conseguem reservar.
-4. Se a pessoa reservar, o horário é dela. Se clicar em **Não preciso** ou o prazo acabar, o horário passa para o próximo da fila, com o mesmo prazo; sem ninguém na fila, fica livre para todos.
-5. Cada pessoa recebe a oferta uma vez: o pedido dela sai da fila quando o horário é oferecido.
-6. Se faltarem menos de 15 minutos para a aula, não há como guardar: todos da fila recebem o e-mail e quem reservar primeiro fica com o horário (como antes).
-7. Não avisa quando o horário que liberou já passou, quando o dia ou o ambiente ficou fechado, nem o dono da reserva que foi excluída ou mudada.
-8. Clicar de novo em **Avise-me se liberar** sai da fila. Os pedidos de dias que já passaram são apagados pela tarefa diária.
+Decidido em 04/12/2026, junto com a retirada da lista de espera ("Avise-me se liberar").
+
+1. **Manhã: o professor reserva com um horário de antecedência, dentro do turno.** Um horário da manhã pode ser reservado sozinho até **5 minutos depois de o horário anterior começar**. Exemplo, com aulas às 07:00, 07:50 e 08:40: a aula das 07:50 até as 07:05; a das 08:40 até as 07:55. A **primeira aula da manhã** (07:00, sem horário antes) pode ser reservada sozinha até as **18:00 da véspera**. O turno da noite, quando ligado, segue a mesma conta (a primeira da noite, até 5 minutos depois de começar a última da tarde).
+2. **Tarde: todas as aulas até as 09:30 do mesmo dia** (o fim da 3ª aula da manhã, antes do intervalo). Exemplo: a aula das 13:00 e a das 17:30 podem ser reservadas sozinhas até as 09:30 daquele dia; de outro dia, a qualquer hora antes (decidido em 04/12/2026).
+3. **Depois do prazo, a reserva vira um pedido:** ela é gravada como **aguardando aprovação** (o horário fica preso para o professor) e a equipe de **Tecnologia Educacional** recebe um e-mail (com o grupo vazio, os administradores) e o push do Painel. O professor vê a mensagem "Pedido enviado" e a etiqueta **Aguardando aprovação** na reserva.
+4. **Quem aprova:** a Tecnologia Educacional ou o administrador, na página **Reservas para aprovação** (botão no **Painel de controle**, que mostra também um card com quantas esperam; o número do botão **Painel** do menu as soma aos chamados em aberto, o som do Painel toca quando chega uma e o sino de Avisos mostra quantas — tudo isso só para quem responde) ou **direto na Agenda**, na grade e na clássica: a célula do pedido tem Recusar e Aprovar, e "Mostrar na agenda" (na página) abre o dia e o ambiente com o pedido em destaque: **Aprovar** (vira uma reserva normal) ou **Recusar** (com o motivo, opcional; a reserva sai e o horário fica livre). Nos dois casos o professor recebe um e-mail, e fica no histórico (Alterações de reservas).
+5. **Sem resposta até o fim da aula,** o pedido sai sozinho e o professor é avisado.
+6. Vale para criar, para mudar uma reserva de dia, horário ou ambiente e para "Repetir a semana". **Coordenação e administrador não passam pelo prazo** (nem quando o administrador reserva em nome de um professor).
+7. Continua valendo a regra de sempre: um horário que já começou não aceita reserva ⚙ (item 2.2). O pedido existe entre o fim do prazo e o começo da aula.
+8. Pedido não aprovado não entra no "Confirme o uso".
 
 ### Observação da reserva
 
@@ -322,7 +324,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 ### Repetir a semana passada
 
 1. Nas páginas **Início** e **Reservas**, o menu de três pontos tem **Repetir a semana passada**, que mostra as reservas da própria pessoa na semana anterior (segunda a sábado), cada uma levada para o mesmo dia e horário desta semana.
-2. Antes de criar, cada linha diz se pode ser repetida. Não pode quando o horário já está reservado ou guardado para a lista de espera, o dia ou o ambiente está fechado, o horário já passou, passa do limite de dias à frente, ou a turma está desativada ou é de outro ano letivo.
+2. Antes de criar, cada linha diz se pode ser repetida. Não pode quando o horário já está reservado, o dia ou o ambiente está fechado, o horário já passou, passa do limite de dias à frente, ou a turma está desativada ou é de outro ano letivo.
 3. As que podem vêm marcadas; a pessoa desmarca o que não quer e confirma. Se outra pessoa reservar um horário nesse meio-tempo, só aquela reserva fica de fora, e a tela avisa.
 4. A coordenação e o administrador repetem só as próprias reservas, como os professores.
 
@@ -344,7 +346,7 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 2. Cada sala tem um **QR próprio** (botão **QR da sala**). **Imprimir todas as placas** gera uma folha com o QR de todas as salas ativas. O endereço do QR (`/s/CODIGO/`) já leva a sala: quem escaneia não escolhe a sala.
 3. O formulário abre **sem login** e pede:
    - **professor**: o nome, obrigatório (com login, já vem o nome da conta, e dá para mudar);
-   - **tipo**: Computador, Projetor/TV, Internet, Som, Ar-condicionado, Mobília ou Outro;
+   - **equipamento** (tipo do problema): Cabo HDMI, Notebook, Projetor, Internet, Lousa Digital (os mais usados, primeiro), Amplificador de Áudio, Interface de áudio, Extensor USB, Webcam, Programas ou Outro, cada um com um ícone. Os tipos da primeira lista (Computador, Som, Ar-condicionado, Mobília) saíram do formulário; os chamados antigos continuam com o nome deles, e o filtro do Painel mostra esses tipos enquanto houver chamado com eles;
    - **o que aconteceu**: obrigatório, até 1.000 letras;
    - **"O problema impede a aula?"**: escolha obrigatória entre **"Sim, a aula parou"** e **"Não, dá para continuar"** (antes era uma caixinha fácil de esquecer; é ela que define a urgência e o prazo).
 4. Se a sala já tem chamado aberto, o formulário avisa o tipo (ex.: "1 chamado aberto: Projetor/TV"), sem mostrar quem abriu nem o texto.
@@ -356,9 +358,9 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
    O endereço da rede é guardado embaralhado, nunca o número em si. Exclusões e bloqueios vão para o registro de segurança.
 7. Sala desativada: o QR mostra "Esta sala não recebe chamados no momento". Um QR que não existe mais (por exemplo, de uma placa substituída) mostra "QR não reconhecido".
 8. Renomear a sala não muda o QR: as placas coladas continuam valendo. **Gerar novo QR** faz a placa antiga parar de funcionar (para quando for preciso trocar a placa).
-9. **Situações:** **Aberto** → **Em atendimento** (alguém da equipe assumiu) → **Resolvido** (com o que foi feito, obrigatório) ou **Fechado sem resolver** (com o motivo, obrigatório; ex.: "repetido do nº 120"). Um chamado resolvido ou fechado pode ser reaberto. Cada mudança fica no histórico do chamado, com quem fez e quando.
+9. **Situações:** **Aberto** → **Em atendimento** (alguém da equipe assumiu) → **Resolvido** (com a **solução**, obrigatória) ou **Fechado sem resolver** (com o motivo, obrigatório; ex.: "repetido do nº 120"). Um chamado resolvido ou fechado pode ser reaberto. Cada mudança fica no histórico do chamado, com quem fez e quando.
 10. Quem abriu com login vê os próprios chamados em **Meus chamados** (menu com o nome da pessoa) e recebe um e-mail quando o chamado é resolvido ou fechado. Sem login, o nome digitado aparece com "(sem login)", porque ninguém conferiu.
-11. **Quem vê o quê:** a equipe de Tecnologia Educacional e o administrador veem e atendem todos os chamados; a coordenação vê todos, sem atender. Eles acompanham pelo **Painel de controle** (botão azul **"Painel"** no canto direito do menu, com o número de chamados em aberto): no topo, quantos estão abertos, em atendimento, impedindo a aula e resolvidos hoje; embaixo, a lista com filtros. O painel se **atualiza sozinho a cada 20 segundos**, sem recarregar a página; um chamado novo aparece destacado, com o aviso "Chegou 1 chamado novo", o número no título da aba e no botão azul. Com **Ativar som e notificação** (botão no painel; escolha guardada em cada computador), cada chamado novo toca um bipe e mostra uma notificação do computador com o número, a sala e o tipo, **em qualquer página do sistema** e mesmo com a aba em segundo plano. O navegador pede licença para notificar na primeira vez; sem ela, fica só o som, que volta no primeiro clique depois de abrir uma página. Ter várias abas abertas ou trocar de página não repete o aviso do mesmo chamado. O número do botão azul também se atualiza sozinho em todas as páginas. Sem essa opção, com a aba escondida o painel espera e atualiza ao voltar; o professor vê só os que abriu com login. Só o administrador exclui.
+11. **Quem vê o quê:** a equipe de Tecnologia Educacional e o administrador veem e atendem todos os chamados; a coordenação vê todos, sem atender. Eles acompanham pelo **Painel de controle** (botão azul **"Painel"** no canto direito do menu, com o número de chamados em aberto): no topo, quantos estão abertos, em atendimento, impedindo a aula e resolvidos hoje; embaixo, a lista com filtros. O painel se **atualiza sozinho a cada 20 segundos**, sem recarregar a página; um chamado novo aparece destacado, com o aviso "Chegou 1 chamado novo", o número no título da aba e no botão azul. Com **Ativar som e notificação** (botão no painel; escolha guardada em cada computador), cada chamado novo toca um bipe e mostra uma notificação do computador com o número, a sala e o tipo, **em qualquer página do sistema** e mesmo com a aba em segundo plano. O navegador pede licença para notificar na primeira vez; sem ela, fica só o som, que volta no primeiro clique depois de abrir uma página. Ter várias abas abertas ou trocar de página não repete o aviso do mesmo chamado. O número do botão azul também se atualiza sozinho em todas as páginas. Sem essa opção, com a aba escondida o painel espera e atualiza ao voltar; o professor vê só os que abriu com login. Só o administrador exclui (para brincadeira ou spam): o botão abre uma janela que pede o **motivo**, obrigatório, guardado no registro de segurança junto com a exclusão.
 12. Um chamado não muda nenhuma reserva nem fecha nenhum ambiente.
 
 ### Prazos dos chamados (SLA)
@@ -429,13 +431,13 @@ Nenhuma pergunta aberta no momento (as de 9 a 14 foram decididas em 13/11/2026).
 | 2 | Cancelar as reservas do dia e avisar cada professor por e-mail | Coordenação | 22/10/2026 |
 | 3 | Sim, mas no máximo até o fim do ano letivo (31/12) | Coordenação | 22/10/2026 |
 | 4 | Não: sem limite por professor | Coordenação | 22/10/2026 |
-| 5 | Nenhum ambiente exige aprovação | Coordenação | 22/10/2026 |
+| 5 | Nenhum ambiente exige aprovação (mudou em 04/12/2026: reserva do professor depois do prazo vira pedido, veja "Prazo para reservar") | Coordenação | 22/10/2026 |
 | 6 | Sem prazo mínimo para cancelar | Coordenação | 22/10/2026 |
 | 7 | Sim, 10 minutos | Coordenação | 22/10/2026 |
 | 8 | Continuam vendo só "Reservado" | Coordenação | 22/10/2026 |
 | 9 | Liberar o clique para alterar, sem o arrastar | Administrador | 13/11/2026 |
 | 10 | Fechar o painel de administração para a coordenação | Administrador | 13/11/2026 |
-| 11 | Manter: a lista de espera tem prioridade sobre o "Desfazer" | Administrador | 13/11/2026 |
-| 12 | Avisar a fila também quando o horário libera por mudança | Administrador | 13/11/2026 |
+| 11 | Manter: a lista de espera tem prioridade sobre o "Desfazer" (não vale mais: a lista de espera saiu em 04/12/2026) | Administrador | 13/11/2026 |
+| 12 | Avisar a fila também quando o horário libera por mudança (não vale mais: a lista de espera saiu em 04/12/2026) | Administrador | 13/11/2026 |
 | 13 | Manter: dia sem aula no passado não apaga o que aconteceu | Administrador | 13/11/2026 |
 | 14 | Mostrar só as turmas do ano da data escolhida | Administrador | 13/11/2026 |

@@ -1,4 +1,5 @@
 {# Parte do Painel de controle que se atualiza sozinha (painel_controle.js troca este bloco a cada 20 s) #}
+{% if parcial %}{% include 'agendamentos/chamados/aviso_pedidos.html' %}{% endif %}
 <div class="painel-resumo" data-abertos="{{ resumo.abertos }}" data-em-aberto="{{ resumo.abertos|add:resumo.atendimento|add:resumo.aguardando }}">
    <a class="painel-numero painel-numero-aberto" href="?situacao=abertos"><strong>{{ resumo.abertos }}</strong><span>Aberto{{ resumo.abertos|pluralize }}, esperando alguém</span></a>
    <a class="painel-numero" href="?situacao=abertos"><strong>{{ resumo.atendimento }}</strong><span>Em atendimento</span></a>

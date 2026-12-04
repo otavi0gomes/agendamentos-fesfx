@@ -39,6 +39,13 @@ def repetir_semana(request):
         if criadas:
             historico.registrar(criadas, HistoricoReserva.CRIADA, request.user,
                                 f'Repetida da semana de {origem:%d/%m}')
+            pedidos = [a for a in criadas if a.aguardando_aprovacao]
+            if pedidos:
+                from ..services.pedidos import avisar_novos
+                avisar_novos(pedidos)
+                messages.info(request, f'{len(pedidos)} passou do prazo e aguarda aprovação da Tecnologia Educacional.'
+                              if len(pedidos) == 1 else
+                              f'{len(pedidos)} passaram do prazo e aguardam aprovação da Tecnologia Educacional.')
             request.session[SESSAO_RESERVAS_NOVAS] = [a.pk for a in criadas][:50]
             messages.success(request, f'{len(criadas)} reserva{"s" if len(criadas) > 1 else ""} '
                                       f'criada{"s" if len(criadas) > 1 else ""}.')

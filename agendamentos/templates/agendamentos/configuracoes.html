@@ -52,12 +52,11 @@
          {% for erro in form.dias_fechados.errors %}<span class="campo-erro">{{ erro }}</span>{% endfor %}
       </fieldset>
 
-      <h2>Uso e lista de espera</h2>
+      <h2>Uso</h2>
       <div class="campo">
          <label class="caixa-selecao">{{ form.confirmar_uso_no_login }} {{ form.confirmar_uso_no_login.label|capfirst }}</label>
          <span class="campo-ajuda" id="{{ form.confirmar_uso_no_login.auto_id }}_helptext">{{ form.confirmar_uso_no_login.help_text }}</span>
       </div>
-      {% include 'agendamentos/partials/campo.html' with campo=form.prazo_lista_espera %}
 
       <h2>Ligar os computadores</h2>
       <div class="campo">

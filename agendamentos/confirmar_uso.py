@@ -27,7 +27,8 @@ METODOS_DE_LEITURA = {'GET', 'HEAD', 'OPTIONS'}
 def pendentes_obrigatorios(usuario):
     """Aulas da pessoa que já terminaram nos últimos 14 dias e estão sem resposta"""
     from .models import Agendamento
-    return (Agendamento.objects.filter(usuario=usuario, uso='', data__gte=timezone.localdate() - timedelta(days=DIAS))
+    return (Agendamento.objects.filter(usuario=usuario, uso='', aguardando_aprovacao=False,
+                                       data__gte=timezone.localdate() - timedelta(days=DIAS))
             .passados())
 
 

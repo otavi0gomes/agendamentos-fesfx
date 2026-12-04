@@ -263,8 +263,6 @@ AGENDA_PUBLICA = env_bool('AGENDA_PUBLICA', True)
 CONFIRMAR_USO_NO_LOGIN = env_bool('CONFIRMAR_USO_NO_LOGIN', True)
 # Professor sem turmas ligadas escolhe as suas no primeiro acesso (docs/REGRAS.md, Contas e acesso, 14)
 TURMAS_NO_PRIMEIRO_ACESSO = env_bool('TURMAS_NO_PRIMEIRO_ACESSO', True)
-# Lista de espera: minutos que um horário liberado fica guardado para o primeiro da fila
-PRAZO_LISTA_ESPERA = int(os.environ.get('PRAZO_LISTA_ESPERA', '60'))
 # Ligar os computadores antes da aula (Wake-on-LAN); Configurações → Regras vale mais
 LIGAR_COMPUTADORES = os.environ.get('LIGAR_COMPUTADORES', 'False').lower() in ('1', 'true', 'sim', 'yes')
 MINUTOS_LIGAR_ANTES = int(os.environ.get('MINUTOS_LIGAR_ANTES', '10'))
@@ -298,4 +296,4 @@ CHAMADOS_MAX_POR_DIA = int(os.environ.get('CHAMADOS_MAX_POR_DIA', '60'))
 
 # Versão do sistema (ver CHANGELOG.md). Vai no endereço do CSS/JS para o
 # navegador baixar os arquivos novos a cada versão em vez de usar o cache.
-VERSAO = '0.89.8-alfa'
+VERSAO = '0.89.9-alfa'

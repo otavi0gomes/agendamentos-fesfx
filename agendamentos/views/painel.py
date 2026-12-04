@@ -22,7 +22,7 @@ def painel(request):
     # Resumo do topo: o horário de agora, quantos ambientes estão livres nele e as reservas do dia
     livres_agora = sum(
         1 for celula in linha_agora['celulas']
-        if not (celula['ocupado'] or celula['bloqueado'] or celula['guardado_ate'])
+        if not (celula['ocupado'] or celula['bloqueado'])
     ) if linha_agora else 0
     reservas_hoje = sum(1 for linha in grade['linhas'] for celula in linha['celulas'] if celula['ocupado'])
     return render(request, 'agendamentos/painel.html', {

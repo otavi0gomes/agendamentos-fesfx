@@ -1,8 +1,11 @@
 """Formulários dos chamados das salas de aula e do cadastro das salas"""
 
 from django import forms
+from django.db.models import Q
+from django.utils.html import conditional_escape
+from django.utils.safestring import mark_safe
 
-from .models import Chamado, SalaDeAula
+from .models import Chamado, SalaDeAula, Segmento
 
 
 class ImpedeAulaField(forms.TypedChoiceField):
@@ -48,7 +51,10 @@ class ChamadoForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['professor'].help_text = ''  # o texto de ajuda do modelo é para a equipe, não para quem preenche
-        self.fields['tipo'].choices = Chamado.TIPOS  # sem a opção vazia "---------"
+        # Só a lista atual, sem a opção vazia "---------". Depois da "/" a linha pode quebrar no celular
+        # ("Software/Programas" não cabia no botão)
+        self.fields['tipo'].choices = [(codigo, mark_safe(conditional_escape(rotulo).replace('/', '/<wbr>')))
+                                       for codigo, rotulo in Chamado.TIPOS_ATUAIS]
         self.fields['descricao'].max_length = Chamado.TAMANHO_DESCRICAO
         self.fields['descricao'].widget.attrs['maxlength'] = Chamado.TAMANHO_DESCRICAO
 
@@ -81,6 +87,14 @@ class NovasSalasForm(forms.Form):
         label='Nomes das salas', widget=forms.Textarea(attrs={'rows': 6, 'placeholder': 'Sala 1\nSala 2\nSala 3'}),
         help_text='Um nome por linha. Nomes que já existem são ignorados.',
     )
+    segmento = forms.ModelChoiceField(
+        queryset=Segmento.objects.none(), required=False, label='Segmento', empty_label='Sem segmento',
+        help_text='Vale para todas as salas desta lista. Dá para mudar depois, sala por sala.',
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['segmento'].queryset = Segmento.objects.filter(ativo=True)
 
     def clean_nomes(self):
         nomes, vistos = [], set()
@@ -100,12 +114,18 @@ class NovasSalasForm(forms.Form):
 
 
 class SalaForm(forms.ModelForm):
-    """Renomear uma sala (o QR continua o mesmo)"""
+    """Renomear uma sala ou mudar o segmento (o QR continua o mesmo)"""
 
     class Meta:
         model = SalaDeAula
-        fields = ('nome',)
-        labels = {'nome': 'Nome'}
+        fields = ('nome', 'segmento')
+        labels = {'nome': 'Nome', 'segmento': 'Segmento'}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        atual = self.instance.segmento_id
+        self.fields['segmento'].queryset = Segmento.objects.filter(Q(ativo=True) | Q(pk=atual))
+        self.fields['segmento'].empty_label = 'Sem segmento'
 
     def clean_nome(self):
         nome = _limpar_nome(self.cleaned_data['nome'])

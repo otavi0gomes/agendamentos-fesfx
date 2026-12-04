@@ -1,5 +1,5 @@
-// Painel de controle (chamados das salas): busca o resumo e a tabela de novo e troca na página, sem
-// recarregar. Chamado novo ganha destaque e o aviso "Chegou 1 chamado novo".
+// Painel de controle (chamados das salas): busca o resumo, a tabela e o card das reservas para aprovação
+// de novo e troca na página, sem recarregar. Chamado novo ganha destaque e o aviso "Chegou 1 chamado novo".
 // O som, a notificação do computador e o número do menu ficam com chamados_alerta.js, que roda em todas
 // as páginas e consulta o sistema a cada 20 segundos; logo depois de cada consulta dele, o painel
 // atualiza a lista (um pedido de cada vez). Com a aba escondida, o painel não busca.
@@ -44,6 +44,13 @@
          nova.innerHTML = html;
          var novas = linhas(nova).filter(function (linha) { return numeroDa(linha) > maiorVisto; });
          var abertosAgora = abertos(nova);
+         // O card das reservas para aprovação fica acima dos chamados: vem na mesma resposta e é trocado lá
+         var pedidosNovos = nova.querySelector('[data-bloco-pedidos]');
+         var pedidosNaPagina = document.querySelector('[data-bloco-pedidos]');
+         if (pedidosNovos) {
+            pedidosNovos.parentNode.removeChild(pedidosNovos);
+            if (pedidosNaPagina) pedidosNaPagina.parentNode.replaceChild(pedidosNovos, pedidosNaPagina);
+         }
          caixa.innerHTML = nova.innerHTML;
          if (window.empilharTabelas) window.empilharTabelas(caixa);  // no celular, a lista volta a ser cartões
          novas.forEach(function (linha) {

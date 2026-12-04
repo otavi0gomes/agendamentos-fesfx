@@ -32,7 +32,6 @@ urlpatterns = [
     path('reservas/lote/', views.acoes_em_lote, name='acoes_em_lote'),
     path('agendamento/<int:pk>/uso/', views.marcar_uso, name='marcar_uso'),
     path('confirmar-uso/', views.confirmar_uso, name='confirmar_uso'),
-    path('lista-de-espera/<int:pk>/recusar/', views.recusar_oferta, name='recusar_oferta'),
     path('api/computadores-para-ligar/', configuracoes.api_computadores_para_ligar, name='api_computadores_para_ligar'),
     path('api/tarefas-diarias/', configuracoes.api_tarefas_diarias, name='api_tarefas_diarias'),
     path('alteracoes/', views.historico_alteracoes, name='historico_alteracoes'),
@@ -40,7 +39,6 @@ urlpatterns = [
     path('agendamento/<int:pk>/calendario.ics', avisos.convite_calendario, name='convite_calendario'),
     path('minhas-reservas.ics', avisos.convite_calendario, name='convite_minhas_reservas'),
     path('calendario/assinatura/<str:token>.ics', avisos.calendario_assinatura, name='calendario_assinatura'),
-    path('avisar-quando-liberar/', avisos.avisar_quando_liberar, name='avisar_quando_liberar'),
     path('api/horarios-ocupados/', views.api_horarios_ocupados, name='api_horarios_ocupados'),
     path('agenda/reserva-rapida/', agenda_views.reserva_rapida, name='reserva_rapida'),
     path('api/calendario/', views.api_calendario, name='api_calendario'),
@@ -85,6 +83,8 @@ urlpatterns = [
     # Chamados das salas de aula (QR em cada sala)
     path('s/<slug:codigo>/', chamados.abrir_chamado, name='abrir_chamado'),
     path('painel-de-controle/', chamados.painel_controle, name='painel_controle'),
+    path('painel-de-controle/reservas-para-aprovacao/', chamados.reservas_para_aprovacao, name='reservas_para_aprovacao'),
+    path('pedidos-de-reserva/<int:pk>/', chamados.responder_pedido, name='responder_pedido'),
     path('api/chamados-novos/', chamados.api_chamados_novos, name='api_chamados_novos'),
     # Notificação push dos chamados (chega com o sistema fechado)
     path('sw.js', push_views.service_worker, name='service_worker'),

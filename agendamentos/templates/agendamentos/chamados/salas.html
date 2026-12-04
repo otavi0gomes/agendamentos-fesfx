@@ -18,16 +18,18 @@
       <form method="post" action="{% if editando %}{% url 'editar_sala' editando.pk %}{% else %}{% url 'lista_salas' %}{% endif %}" novalidate>
          {% csrf_token %}
          <div class="modal-topo">
-            <h2 id="titulo-sala">{% if editando %}Renomear {{ editando.nome }}{% else %}Novas salas{% endif %}</h2>
+            <h2 id="titulo-sala">{% if editando %}Editar {{ editando.nome }}{% else %}Novas salas{% endif %}</h2>
             {% if editando %}<a class="fechar" href="{% url 'lista_salas' %}" aria-label="Fechar">&times;</a>{% else %}<button type="button" class="fechar" data-fechar-modal aria-label="Fechar">&times;</button>{% endif %}
          </div>
          <div class="modal-corpo">
             <div class="formulario">
                {% if editando %}
                {% include 'agendamentos/partials/campo.html' with campo=form.nome %}
+               {% include 'agendamentos/partials/campo.html' with campo=form.segmento %}
                <p class="campo-ajuda">O QR continua o mesmo: as placas já coladas continuam valendo.</p>
                {% else %}
                {% include 'agendamentos/partials/campo.html' with campo=form.nomes %}
+               {% include 'agendamentos/partials/campo.html' with campo=form.segmento %}
                {% endif %}
             </div>
          </div>
@@ -55,13 +57,14 @@
    <div class="tabela-rolagem">
       <table class="tabela">
          <thead>
-            <tr><th scope="col">Nome</th><th scope="col">Situação</th><th scope="col">Chamados em aberto</th><th scope="col"><span class="sr-only">Ações</span></th></tr>
+            <tr><th scope="col">Nome</th><th scope="col">Segmento</th><th scope="col">Situação</th><th scope="col">Chamados em aberto</th><th scope="col"><span class="sr-only">Ações</span></th></tr>
          </thead>
          <tbody>
             {% for sala in salas %}
             <tr>
-               {# O nome abre "Renomear" (antes era um botão a mais em cada linha) #}
-               <td><a class="link-forte" href="{% url 'editar_sala' sala.pk %}" title="Renomear {{ sala.nome }}">{{ sala.nome }}</a></td>
+               {# O nome abre "Editar" (nome e segmento; antes era um botão a mais em cada linha) #}
+               <td><a class="link-forte" href="{% url 'editar_sala' sala.pk %}" title="Editar {{ sala.nome }}">{{ sala.nome }}</a></td>
+               <td>{% if sala.segmento %}<span class="etiqueta etiqueta-cor-{{ sala.segmento.cor }}">{{ sala.segmento.nome }}</span>{% else %}<span class="texto-suave">—</span>{% endif %}</td>
                <td><span class="situacao situacao-{% if sala.ativa %}ativo{% else %}desativado{% endif %}">{% if sala.ativa %}Ativa{% else %}Desativada{% endif %}</span></td>
                <td>{% if sala.abertos %}<a href="{% url 'lista_chamados' %}?sala={{ sala.pk }}">{{ sala.abertos }}</a>{% else %}0{% endif %}</td>
                <td class="celula-acoes">

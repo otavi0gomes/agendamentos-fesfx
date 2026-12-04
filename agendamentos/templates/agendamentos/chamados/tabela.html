@@ -9,7 +9,7 @@
          {% for chamado in pagina.object_list %}
          <tr data-chamado="{{ chamado.pk }}" data-aviso="{{ chamado.resumo_curto }}">
             <td><a href="{% url 'detalhe_chamado' chamado.pk %}">nº {{ chamado.pk }}</a></td>
-            <td>{{ chamado.sala.nome }}</td>
+            <td>{{ chamado.sala.nome }}{% if chamado.sala.segmento %} <span class="etiqueta etiqueta-cor-{{ chamado.sala.segmento.cor }}">{{ chamado.sala.segmento.nome }}</span>{% endif %}</td>
             <td>
                <strong>{{ chamado.get_tipo_display }}</strong>{% if chamado.impede_aula %} <span class="etiqueta etiqueta-aviso">impede a aula</span>{% endif %}
                <div class="campo-ajuda">{{ chamado.descricao|truncatechars:90 }}</div>

@@ -2,7 +2,7 @@
 <div class="acoes acoes-reservas">
    {% include 'agendamentos/partials/alternar_todos.html' %}
    {% if pode_agendar %}
-   <button type="button" class="botao botao-primario botao-nova-topo" data-abrir-modal="modal-novo" title="Atalho: tecla N">+ Nova<span class="texto-nova-reserva"> reserva</span></button>
+   <button type="button" class="botao botao-primario botao-nova-topo" data-abrir-modal="modal-novo" title="Atalho: tecla N"><svg class="icone-nova" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Nova<span class="texto-nova-reserva"> reserva</span></span></button>
    {% endif %}
    {# Ações menos usadas ficam no menu de três pontos, no fim da linha #}
    <details class="menu-mais" data-menu-mais>

@@ -820,6 +820,15 @@
       // A contagem aparece logo, sem esperar o clique (e se atualiza a cada 5 minutos)
       setTimeout(carregarSino, 400);
       setInterval(function () { if (document.visibilityState === 'visible') carregarSino(); }, 300000);
+      // Equipe do Painel: chegou chamado ou reserva para aprovação (consulta de chamados_alerta.js a cada
+      // 20 segundos) e o sino se atualiza na hora, sem esperar os 5 minutos
+      var ultimoPainel = null;
+      document.addEventListener('chamados:verificados', function (evento) {
+         var dados = evento.detail || {};
+         var agora = (dados.em_aberto || 0) + '/' + (dados.pedidos || 0);
+         if (ultimoPainel !== null && agora !== ultimoPainel) carregarSino();
+         ultimoPainel = agora;
+      });
    }
 
    // ----- Próxima aula: "em 25 min", "agora" -----
@@ -917,7 +926,7 @@
       { seletor: '[data-abrir-modal="modal-novo"], [data-nova-reserva]',
         texto: 'Nova reserva: escolha o dia, o ambiente, a turma e toque nos horários.' },
       { seletor: '.menu a[href$="/reservas/"], .barra-inferior a[href$="/reservas/"]', texto: 'Reservas: todas as suas reservas, com busca e filtros por turma, aula ou ambiente.' },
-      { seletor: '[data-sino]', texto: 'Avisos: horários guardados para você e aulas para confirmar o uso aparecem aqui.' },
+      { seletor: '[data-sino]', texto: 'Avisos: aulas para confirmar o uso (e, para a equipe, reservas para aprovação e chamados) aparecem aqui.' },
    ];
    function iniciarTour() {
       var passos = PASSOS_TOUR.map(function (p) {

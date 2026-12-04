@@ -1,12 +1,10 @@
-"""Usei / Não usei, lista de espera com o horário guardado e a confirmação de uso ao entrar"""
+"""Check-in / Não utilizado e a confirmação de uso ao entrar"""
 from datetime import timedelta
 
-from django.core import mail
 from django.test import override_settings
 from django.urls import reverse
-from django.utils import timezone
 
-from ..models import Agendamento, InteresseHorario, OfertaHorario
+from ..models import Agendamento
 from .base import BaseTestCase
 
 
@@ -61,79 +59,6 @@ class UsoTests(BaseTestCase):
         self.assertEqual(relatorio.context['uso'], {'usadas': 1, 'nao_usadas': 0, 'sem_resposta': 1, 'taxa': 100, 'taxa_em_10': 10})
         self.assertContains(relatorio, 'Aulas que aconteceram')
         self.assertContains(relatorio, 'de cada 10 respondidas, 10 tiveram check-in')
-
-
-class ListaDeEsperaTests(BaseTestCase):
-    def setUp(self):
-        # Turno da manhã do laboratório com uma reserva, e dois professores na fila
-        self.reserva = self.criar_agendamento(usuario=self.admin, horario=self.manha_2, professor='Admin')
-        InteresseHorario.objects.create(usuario=self.professor, data=self.daqui_5, ambiente=self.lab, turno='MATUTINO')
-        InteresseHorario.objects.create(usuario=self.outro_professor, data=self.daqui_5, ambiente=self.lab, turno='MATUTINO')
-        mail.outbox.clear()
-
-    def excluir(self):
-        self.entrar(self.admin)
-        self.client.post(reverse('deletar_agendamento', args=[self.reserva.pk]))
-        mail.outbox[:] = [m for m in mail.outbox if 'Guardamos' in m.subject or 'Liberou' in m.subject]
-
-    def test_horario_fica_guardado_para_o_primeiro_da_fila(self):
-        self.excluir()
-        oferta = OfertaHorario.objects.get()
-        self.assertEqual((oferta.usuario, oferta.horario, oferta.situacao), (self.professor, self.manha_2, OfertaHorario.ABERTA))
-        self.assertAlmostEqual((oferta.expira_em - timezone.now()).total_seconds(), 3600, delta=60)
-        self.assertEqual([m.to for m in mail.outbox], [[self.professor.email]])
-        # O pedido dele sai da fila; o do outro continua
-        self.assertEqual(list(InteresseHorario.objects.values_list('usuario', flat=True)), [self.outro_professor.pk])
-
-    def test_outro_nao_reserva_e_o_da_vez_reserva(self):
-        self.excluir()
-        self.entrar(self.outro_professor)
-        resposta = self.client.post(reverse('home'), self.dados_formulario())
-        self.assertContains(resposta, 'guardado para a lista de espera')
-        self.assertFalse(Agendamento.objects.filter(usuario=self.outro_professor).exists())
-        self.entrar(self.professor)
-        self.assertContains(self.client.get(reverse('home')), 'Guardamos um horário para você')
-        self.client.post(reverse('home'), self.dados_formulario())
-        self.assertTrue(Agendamento.objects.filter(usuario=self.professor, horario=self.manha_2).exists())
-        self.assertEqual(OfertaHorario.objects.get().situacao, OfertaHorario.ACEITA)
-
-    def test_agenda_mostra_guardado_para_os_outros(self):
-        self.excluir()
-        self.entrar(self.outro_professor)
-        agenda = self.client.get(reverse('disponibilidade'), {'data': self.daqui_5.isoformat(), 'visao': 'grade'})
-        self.assertContains(agenda, 'Reservado para a fila de espera')
-        api = self.client.get(reverse('api_horarios_ocupados'), {'data': self.daqui_5.isoformat(), 'ambiente': self.lab.pk})
-        self.assertIn(self.manha_2.pk, api.json()['ocupados'])
-        self.entrar(self.professor)
-        api = self.client.get(reverse('api_horarios_ocupados'), {'data': self.daqui_5.isoformat(), 'ambiente': self.lab.pk})
-        self.assertNotIn(self.manha_2.pk, api.json()['ocupados'])
-
-    def test_nao_preciso_passa_para_o_proximo(self):
-        self.excluir()
-        mail.outbox.clear()
-        self.entrar(self.professor)
-        self.client.post(reverse('recusar_oferta', args=[OfertaHorario.objects.get().pk]))
-        self.assertEqual(OfertaHorario.objects.get(usuario=self.professor).situacao, OfertaHorario.RECUSADA)
-        self.assertEqual(OfertaHorario.objects.get(usuario=self.outro_professor).situacao, OfertaHorario.ABERTA)
-        self.assertEqual([m.to for m in mail.outbox], [[self.outro_professor.email]])
-
-    def test_prazo_acabou_passa_para_o_proximo_ao_abrir_a_agenda(self):
-        self.excluir()
-        OfertaHorario.objects.update(expira_em=timezone.now() - timedelta(minutes=1))
-        self.entrar(self.outro_professor)
-        self.client.get(reverse('disponibilidade'), {'data': self.daqui_5.isoformat()})
-        self.assertEqual(OfertaHorario.objects.get(usuario=self.professor).situacao, OfertaHorario.EXPIRADA)
-        self.assertEqual(OfertaHorario.objects.get(usuario=self.outro_professor).situacao, OfertaHorario.ABERTA)
-
-    def test_sem_ninguem_na_fila_fica_livre(self):
-        InteresseHorario.objects.all().delete()
-        self.excluir()
-        self.assertFalse(OfertaHorario.objects.exists())
-
-    def test_so_um_pode_recusar_a_propria_oferta(self):
-        self.excluir()
-        self.entrar(self.outro_professor)
-        self.assertEqual(self.client.post(reverse('recusar_oferta', args=[OfertaHorario.objects.get().pk])).status_code, 404)
 
 
 @override_settings(CONFIRMAR_USO_NO_LOGIN=True)

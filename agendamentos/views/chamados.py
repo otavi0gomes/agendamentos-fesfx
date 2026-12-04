@@ -19,9 +19,10 @@ from django.utils.safestring import mark_safe
 from django.views.decorators.http import require_POST
 
 from ..forms_chamados import ChamadoForm, NovasSalasForm, SalaForm
-from ..models import Chamado, EventoSeguranca, HistoricoChamado, RedeBloqueada, SalaDeAula, ordem_natural
+from ..models import Agendamento, Chamado, EventoSeguranca, HistoricoChamado, RedeBloqueada, SalaDeAula, Segmento, ordem_natural
 from ..permissoes import pode_atender_chamados, pode_ver_chamados
 from ..services import chamados as servico
+from ..services import pedidos as pedidos_servico
 from ..services import seguranca
 from ..services import sla
 from ..usuarios import nome_exibicao
@@ -105,13 +106,60 @@ def painel_controle(request):
     cada 20 segundos (cabeçalho, e não parâmetro, para os links da paginação não o levarem junto).
     """
     if not pode_ver_chamados(request.user):
-        raise PermissionDenied('O Painel de controle é da equipe de Tecnologia Educacional, da coordenação e do administrador.')
+        raise PermissionDenied('O Painel de controle é da equipe de Tecnologia Educacional e da coordenação.')
     contexto = _contexto_da_lista(request, ver_todos=True)
     contexto['resumo'] = _resumo()
     contexto['agora'] = timezone.localtime()
+    # Reservas para aprovação (do professor depois do prazo): um card acima dos chamados; a página própria responde
+    pedidos_servico.expirar_vencidos()
+    contexto['pedidos'] = list(pedidos_servico.pendentes())
+    contexto['pode_aprovar'] = pedidos_servico.pode_aprovar(request.user)
     if request.headers.get('X-Painel-Parcial'):
+        contexto['parcial'] = True
         return render(request, 'agendamentos/chamados/painel_parcial.html', contexto)
     return render(request, 'agendamentos/chamados/painel_controle.html', contexto)
+
+
+@login_required
+def reservas_para_aprovacao(request):
+    """Reservas para aprovação: as do professor depois do prazo, que a Tecnologia Educacional ou o
+    administrador aprova ou recusa (a coordenação vê, sem os botões)"""
+    if not pode_ver_chamados(request.user):
+        raise PermissionDenied('As reservas para aprovação são da equipe de Tecnologia Educacional e da coordenação.')
+    pedidos_servico.expirar_vencidos()
+    return render(request, 'agendamentos/chamados/reservas_aprovacao.html', {
+        'pedidos': list(pedidos_servico.pendentes()),
+        'pode_aprovar': pedidos_servico.pode_aprovar(request.user),
+    })
+
+
+@login_required
+@require_POST
+def responder_pedido(request, pk):
+    """Aprovar ou recusar um pedido de reserva (Tecnologia Educacional e administrador)"""
+    if not pedidos_servico.pode_aprovar(request.user):
+        raise PermissionDenied('Só a equipe de Tecnologia Educacional responde os pedidos de reserva.')
+    pedido = Agendamento.objects.com_relacionados().filter(pk=pk, aguardando_aprovacao=True).first()
+    if pedido is None:
+        messages.info(request, 'Esse pedido já foi respondido (ou a aula já acabou).')
+        return redirect(_voltar_do_pedido(request))
+    if request.POST.get('acao') == 'aprovar':
+        pedidos_servico.aprovar(pedido, request.user)
+        messages.success(request, f'Reserva de {pedido.professor} aprovada.')
+    elif request.POST.get('acao') == 'recusar':
+        motivo = ' '.join(request.POST.get('motivo', '').split())[:300]
+        pedidos_servico.recusar(pedido, request.user, motivo)
+        messages.success(request, f'Pedido de {pedido.professor} recusado. O horário ficou livre.')
+    return redirect(_voltar_do_pedido(request))
+
+
+def _voltar_do_pedido(request):
+    """Respondido na Agenda, volta para a mesma Agenda; senão, para a página Reservas para aprovação"""
+    from django.utils.http import url_has_allowed_host_and_scheme
+    voltar = request.POST.get('voltar', '')
+    if voltar and url_has_allowed_host_and_scheme(voltar, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        return voltar
+    return reverse('reservas_para_aprovacao')
 
 
 @login_required
@@ -123,12 +171,25 @@ def api_chamados_novos(request):
     if not pode_ver_chamados(request.user):
         raise PermissionDenied('Só quem acompanha os chamados.')
     _verificar_atrasos_de_vez_em_quando()
+    _expirar_pedidos_de_vez_em_quando()
     desde = request.GET.get('desde', '')
     em_aberto = Chamado.objects.filter(situacao__in=Chamado.EM_ABERTO)
     novos = []
     if desde.isdigit():
         novos = [{'numero': c.pk, 'aviso': c.resumo_curto, 'urgente': c.impede_aula}
                  for c in em_aberto.filter(pk__gt=int(desde)).select_related('sala').order_by('pk')[:5]]
+    # Reservas para aprovação: contam no número do botão "Painel" e tocam o som, para quem responde
+    pedidos = {'pedidos': 0, 'maior_pedido': 0, 'pedidos_novos': []}
+    if pedidos_servico.pode_aprovar(request.user):
+        esperando = Agendamento.objects.filter(aguardando_aprovacao=True)
+        desde_pedido = request.GET.get('desde_pedido', '')
+        pedidos = {
+            'pedidos': esperando.count(),
+            'maior_pedido': esperando.aggregate(maior=Max('pk'))['maior'] or 0,
+            'pedidos_novos': [{'numero': p.pk, 'aviso': _aviso_do_pedido(p)} for p in (
+                esperando.filter(pk__gt=int(desde_pedido)).com_relacionados().order_by('pk')[:5]
+                if desde_pedido.isdigit() else [])],
+        }
     atrasados = [{'numero': c.pk, 'aviso': c.resumo_curto}
                  for c in Chamado.objects.filter(sla.filtro_atrasados()).select_related('sala').order_by('pk')[:10]]
     return JsonResponse({
@@ -136,7 +197,13 @@ def api_chamados_novos(request):
         'maior': Chamado.objects.aggregate(maior=Max('pk'))['maior'] or 0,
         'novos': novos,
         'atrasados': atrasados,
+        **pedidos,
     })
+
+
+def _aviso_do_pedido(pedido):
+    """Texto curto da notificação: 'Ana Ribeiro · Anfiteatro · 04/12 13:00'"""
+    return f'{pedido.professor} · {pedido.ambiente.nome} · {pedido.data:%d/%m} {pedido.horario.inicio:%H:%M}'
 
 
 def _verificar_atrasos_de_vez_em_quando():
@@ -149,6 +216,17 @@ def _verificar_atrasos_de_vez_em_quando():
     except Exception:  # noqa: BLE001 - o aviso de atraso não pode derrubar a consulta
         import logging
         logging.getLogger(__name__).exception('Falha ao verificar os chamados atrasados')
+
+
+def _expirar_pedidos_de_vez_em_quando():
+    """Pedido cuja aula acabou sai do número do menu sem esperar alguém abrir o Painel (no máximo a cada 2 minutos)"""
+    from django.core.cache import cache
+    try:
+        if cache.add('expirar-pedidos', 1, 120):
+            pedidos_servico.expirar_vencidos()
+    except Exception:  # noqa: BLE001 - não pode derrubar a consulta
+        import logging
+        logging.getLogger(__name__).exception('Falha ao tirar os pedidos de reserva vencidos')
 
 
 def _resumo():
@@ -177,7 +255,7 @@ def _pelo_prazo(chamados):
 
 
 def _contexto_da_lista(request, ver_todos):
-    chamados = Chamado.objects.select_related('sala', 'responsavel', 'aberto_por')
+    chamados = Chamado.objects.select_related('sala__segmento', 'responsavel', 'aberto_por')
     if not ver_todos:
         chamados = chamados.filter(aberto_por=request.user)
     filtro = request.GET.get('situacao', 'abertos')
@@ -189,6 +267,9 @@ def _contexto_da_lista(request, ver_todos):
     sala_filtro = request.GET.get('sala', '')
     if sala_filtro.isdigit():
         chamados = chamados.filter(sala_id=int(sala_filtro))
+    segmento_filtro = request.GET.get('segmento', '')
+    if segmento_filtro.isdigit():
+        chamados = chamados.filter(sala__segmento_id=int(segmento_filtro))
     tipo_filtro = request.GET.get('tipo', '')
     if tipo_filtro in dict(Chamado.TIPOS):
         chamados = chamados.filter(tipo=tipo_filtro)
@@ -198,11 +279,21 @@ def _contexto_da_lista(request, ver_todos):
         chamados = chamados.order_by('-aberto_em')
     pagina = Paginator(chamados, 50).get_page(request.GET.get('page'))
     salas = sorted(SalaDeAula.objects.all(), key=lambda s: ordem_natural(s.nome)) if ver_todos else []
+    # Só os segmentos que têm alguma sala (sem salas ligadas a segmento, o filtro não aparece)
+    segmentos = list(Segmento.objects.filter(salas__isnull=False).distinct()) if ver_todos else []
     return {
         'pagina': pagina, 'ver_todos': ver_todos, 'filtro': filtro,
         'filtros': [(chave, rotulo) for chave, (rotulo, _) in FILTROS_SITUACAO.items()],
-        'salas': salas, 'sala_filtro': sala_filtro, 'tipos': Chamado.TIPOS, 'tipo_filtro': tipo_filtro,
+        'salas': salas, 'sala_filtro': sala_filtro, 'tipos': _tipos_do_filtro(), 'tipo_filtro': tipo_filtro,
+        'segmentos': segmentos, 'segmento_filtro': segmento_filtro,
     }
+
+
+def _tipos_do_filtro():
+    """O filtro "Tipo": a lista atual e, se ainda houver chamado com algum tipo antigo (Computador, Som...), ele também"""
+    antigos = dict(Chamado.TIPOS_ANTIGOS)
+    usados = set(Chamado.objects.filter(tipo__in=antigos).values_list('tipo', flat=True).distinct())
+    return Chamado.TIPOS_ATUAIS + [(codigo, rotulo) for codigo, rotulo in Chamado.TIPOS_ANTIGOS if codigo in usados]
 
 
 def _mudar(chamado, autor, situacao, texto):
@@ -211,7 +302,7 @@ def _mudar(chamado, autor, situacao, texto):
 
 @login_required
 def detalhe_chamado(request, pk):
-    chamado = get_object_or_404(Chamado.objects.select_related('sala', 'responsavel', 'aberto_por'), pk=pk)
+    chamado = get_object_or_404(Chamado.objects.select_related('sala__segmento', 'responsavel', 'aberto_por'), pk=pk)
     if not _pode_ver(request.user, chamado):
         raise PermissionDenied('Você não pode ver este chamado.')
     atende = pode_atender_chamados(request.user)
@@ -267,7 +358,7 @@ def _atender(request, chamado, acao, texto):
             if not chamado.em_aberto:
                 return 'Este chamado já foi concluído.'
             if not texto:
-                return 'Conte o que foi feito.' if acao == 'resolver' else 'Informe o motivo.'
+                return 'Escreva a solução.' if acao == 'resolver' else 'Escreva o motivo de fechar sem resolver.'
             sla.descontar_pausa(chamado, agora)
             chamado.situacao = Chamado.RESOLVIDO if acao == 'resolver' else Chamado.FECHADO
             chamado.solucao, chamado.concluido_em = texto, agora
@@ -301,9 +392,13 @@ def excluir_chamado(request, pk):
     """Só o administrador: para chamados de brincadeira ou spam. Pode bloquear a rede junto."""
     chamado = get_object_or_404(Chamado.objects.select_related('sala'), pk=pk)
     if request.method == 'POST':
+        motivo = ' '.join(request.POST.get('motivo', '').split())[:300]
+        if not motivo:
+            messages.error(request, 'Diga o motivo de excluir o chamado.')
+            return redirect('detalhe_chamado', pk=chamado.pk)
         bloquear = request.POST.get('bloquear') == '1' and bool(chamado.rede)
         numero, sala = chamado.pk, chamado.sala.nome
-        detalhe = f'Chamado nº {numero} ({sala}) excluído'
+        detalhe = f'Chamado nº {numero} ({sala}) excluído. Motivo: {motivo}'
         with transaction.atomic():
             if bloquear:
                 RedeBloqueada.objects.get_or_create(rede=chamado.rede, defaults={
@@ -340,23 +435,26 @@ def lista_salas(request, pk=None):
         if form.is_valid():
             if editando:
                 form.save()
-                messages.success(request, f'Sala renomeada para {editando.nome}. O QR continua o mesmo.')
+                messages.success(request, f'{editando.nome}: salvo. O QR continua o mesmo.')
             else:
                 existentes = {nome.lower() for nome in SalaDeAula.objects.values_list('nome', flat=True)}
                 nomes = form.cleaned_data['nomes']
                 novas = [nome for nome in nomes if nome.lower() not in existentes]
+                segmento = form.cleaned_data.get('segmento')
                 for nome in novas:
-                    SalaDeAula.objects.create(nome=nome)
+                    SalaDeAula.objects.create(nome=nome, segmento=segmento)
                 texto = f'{plural(len(novas), "sala criada", "salas criadas")}.'
                 if len(nomes) > len(novas):
                     texto += f' {plural(len(nomes) - len(novas), "nome já existia", "nomes já existiam")}.'
                 messages.success(request, texto)
             return redirect('lista_salas')
         exibir_erros_formulario(request, form)
-    salas = SalaDeAula.objects.annotate(
+    salas = SalaDeAula.objects.select_related('segmento').annotate(
         abertos=Count('chamados', filter=Q(chamados__situacao__in=Chamado.EM_ABERTO)),
     )
-    salas = sorted(salas, key=lambda s: (not s.ativa, ordem_natural(s.nome)))
+    # Ativas primeiro, agrupadas pelo segmento (na ordem da escola; sem segmento no fim) e em ordem natural
+    salas = sorted(salas, key=lambda s: (not s.ativa, s.segmento is None, s.segmento.ordem if s.segmento else 0,
+                                         s.segmento.nome if s.segmento else '', ordem_natural(s.nome)))
     return render(request, 'agendamentos/chamados/salas.html', {
         'form': form, 'editando': editando, 'salas': salas,
         'redes': RedeBloqueada.objects.select_related('bloqueada_por'),

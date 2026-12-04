@@ -71,7 +71,7 @@ def avisar_conclusao(chamado):
     resolvido = chamado.situacao == Chamado.RESOLVIDO
     titulo = 'resolvido' if resolvido else 'fechado sem resolver'
     corpo = (f'Seu chamado nº {chamado.pk} ({chamado.sala.nome}, {chamado.get_tipo_display()}) foi {titulo}.\n\n'
-             f'{"O que foi feito" if resolvido else "Motivo"}: {chamado.solucao}\n')
+             f'{"Solução" if resolvido else "Motivo"}: {chamado.solucao}\n')
     endereco = link(reverse('detalhe_chamado', args=[chamado.pk]))
     if endereco:
         corpo += f'\nVer o chamado: {endereco}\n'

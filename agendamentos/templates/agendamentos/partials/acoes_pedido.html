@@ -1,0 +1,7 @@
+{# Aprovar ou recusar um pedido de reserva na Agenda (grade e clássica); depois volta para a mesma Agenda #}
+<form method="post" action="{% url 'responder_pedido' pedido.pk %}" class="acoes-pedido-agenda">
+   {% csrf_token %}
+   <input type="hidden" name="voltar" value="{{ request.get_full_path }}#pedido-{{ pedido.pk }}">
+   <button type="submit" name="acao" value="recusar" class="botao botao-pequeno botao-recusar" aria-label="Recusar o pedido de {{ pedido.professor }}, {{ pedido.horario.inicio|time:'H:i' }}"><span aria-hidden="true">✕</span> Recusar</button>
+   <button type="submit" name="acao" value="aprovar" class="botao botao-pequeno botao-aprovar" aria-label="Aprovar o pedido de {{ pedido.professor }}, {{ pedido.horario.inicio|time:'H:i' }}"><span aria-hidden="true">✓</span> Aprovar</button>
+</form>

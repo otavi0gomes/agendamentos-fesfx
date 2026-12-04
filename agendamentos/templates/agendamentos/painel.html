@@ -65,8 +65,6 @@
                   <div class="painel-indisponivel">Indisponível</div>
                {% elif linha.encerrado and linha.horario.pk != horario_agora %}
                   <div class="painel-vazio">—</div>
-               {% elif celula.guardado_ate %}
-                  <div class="painel-ocupado painel-guardado"><strong>Guardado</strong><span>fila até {{ celula.guardado_ate|time:"H:i" }}</span></div>
                {% else %}
                   <div class="painel-livre">Livre</div>
                {% endif %}

@@ -19,9 +19,9 @@ from ..dias import horario_passou
 from ..forms import AgendamentoForm
 from ..models import Agendamento, Ambiente, HistoricoReserva, Horario
 from ..permissoes import pode_alterar, pode_excluir
-from ..services import avisos, historico, lista_espera
+from ..services import avisos, historico
 from ..usuarios import nome_exibicao
-from ..ocupacao import guardados, ocupados as reservados
+from ..ocupacao import ocupados as reservados
 from ..utils import plural, requisicao_ajax
 
 from .comum import _voltar_seguro
@@ -69,7 +69,7 @@ def desfazer_exclusao(request):
         return redirect(_voltar_seguro(request, 'home'))
 
     agora = timezone.localtime()
-    restaurados, perdidos, na_fila = [], 0, 0
+    restaurados, perdidos = [], 0
     for item in guardado['itens']:
         dados = dict(item, data=datetime.strptime(item['data'], '%Y-%m-%d').date())
         for antigo in ('unidades', 'vaga'):  # guardados por versões com equipamentos
@@ -77,11 +77,6 @@ def desfazer_exclusao(request):
         ambiente = Ambiente.objects.filter(pk=dados['ambiente_id']).first()
         chave = (dados['data'], dados['ambiente_id'], dados['horario_id'])
         ocupado = ambiente is None or chave in reservados([chave[0]], [chave[1]], [chave[2]])
-        # Guardado para outra pessoa da lista de espera não é livre (a exclusão pode ter oferecido o horário)
-        oferta = None if ocupado else guardados([chave[0]], [chave[1]]).get(chave)
-        if oferta is not None and oferta.usuario_id != dados['usuario_id']:
-            ocupado = True
-            na_fila += 1
         horario = Horario.objects.filter(pk=dados['horario_id']).first()
         passou = horario is None or dados['data'] < agora.date() or (
             dados['data'] == agora.date() and horario_passou(horario, agora.time()))
@@ -94,10 +89,8 @@ def desfazer_exclusao(request):
         except IntegrityError:
             perdidos += 1  # alguém reservou o mesmo horário agora há pouco
 
-    motivos = 'o horário foi ocupado por outra pessoa' + (
-        ', está guardado para a lista de espera' if na_fila else '') + ' ou já passou'
+    motivos = 'o horário foi ocupado por outra pessoa ou já passou'
     if restaurados:
-        lista_espera.marcar_aceitas(restaurados)  # voltou num horário que estava guardado para o próprio dono
         historico.registrar(Agendamento.objects.com_relacionados().filter(pk__in=[a.pk for a in restaurados]),
                             HistoricoReserva.RESTAURADA, request.user, 'Exclusão desfeita')
         texto = 'Reserva restaurada.' if len(restaurados) == 1 else f'{len(restaurados)} reservas restauradas.'
@@ -148,6 +141,11 @@ def editar_agendamento(request, pk):
                 # O administrador passou a reserva para outro professor
                 salvo.usuario = novo_dono
                 salvo.professor = nome_exibicao(novo_dono)
+            virou_pedido = False
+            if lugar_antes != (salvo.data, salvo.ambiente_id, salvo.horario_id):
+                from ..prazo_reserva import precisa_aprovacao
+                virou_pedido = precisa_aprovacao(request.user, salvo.data, salvo.horario)
+                salvo.aguardando_aprovacao = virou_pedido
             motivo = _salvar_edicao(salvo)
             if motivo:
                 # Outra pessoa reservou esse horário enquanto a pessoa editava
@@ -156,11 +154,12 @@ def editar_agendamento(request, pk):
                     messages.error(request, motivo)
                 return _render_edicao(request, form, agendamento, resumo, voltar, parcial)
             salvo = Agendamento.objects.com_relacionados().get(pk=salvo.pk)
-            lista_espera.marcar_aceitas([salvo])
-            if lugar_antes != (salvo.data, salvo.ambiente_id, salvo.horario_id):
-                # A reserva mudou de lugar: o horário antigo ficou livre e vai para a lista de espera
-                from ..sinais import horario_liberou
-                horario_liberou(*lugar_antes, exceto_usuario_id=dono_antes.pk if dono_antes else None)
+            if virou_pedido:
+                from ..services.pedidos import avisar_novos
+
+                from .comum import MENSAGEM_PEDIDO
+                avisar_novos([salvo])
+                messages.info(request, MENSAGEM_PEDIDO)
             mudancas = historico.diferencas(retrato_antes, historico.retrato(salvo))
             transferida = novo_dono and novo_dono != dono_antes
             if mudancas or transferida:
@@ -171,7 +170,8 @@ def editar_agendamento(request, pk):
                 avisos.avisar_criacao(novo_dono, [salvo], request.user)
             else:
                 avisos.avisar_alteracao(salvo.usuario, antes, salvo, request.user)
-            messages.success(request, 'Reserva atualizada.')
+            if not virou_pedido:
+                messages.success(request, 'Reserva atualizada.')
             if parcial:
                 return JsonResponse({'ok': True})
             return redirect(voltar)
@@ -285,7 +285,7 @@ def _professores_para_lote():
 def acoes_em_lote(request):
     """Administrador: excluir várias reservas de uma vez ou passá-las para outro professor"""
     if not request.user.is_superuser:
-        raise PermissionDenied('Só o administrador faz ações em lote.')
+        raise PermissionDenied('Só a Tecnologia Educacional faz ações em lote.')
     ids = {int(n) for valor in request.POST.getlist('ids') for n in valor.split(',') if n.strip().isdigit()}
     reservas = list(Agendamento.objects.com_relacionados().filter(pk__in=ids))
     voltar = _voltar_seguro(request, 'home')

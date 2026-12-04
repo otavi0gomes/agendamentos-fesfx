@@ -163,7 +163,7 @@ class Configuracao(models.Model):
     reserva_max_dias = models.PositiveSmallIntegerField(
         'antecedência máxima (dias)', default=60,
         help_text='Até quantos dias à frente professores e coordenação podem reservar. 0 = sem limite. '
-                  'O administrador não tem limite.',
+                  'A Tecnologia Educacional não tem limite.',
     )
     horario_bloqueia_ao_iniciar = models.BooleanField(
         'bloquear o horário quando a aula começa', default=True,
@@ -195,19 +195,13 @@ class Configuracao(models.Model):
     )
     backup_por_email = models.BooleanField(
         'enviar o backup por e-mail', default=True,
-        help_text='Depois do backup diário, uma cópia compactada vai para o e-mail de cada administrador, '
+        help_text='Depois do backup diário, uma cópia compactada vai para o e-mail de cada conta da Tecnologia Educacional, '
                   'para ter o banco guardado fora do servidor. O arquivo traz todas as contas: guarde o e-mail com cuidado.',
     )
     confirmar_uso_no_login = models.BooleanField(
         'pedir a confirmação de uso ao entrar', default=True,
         help_text='Quem tem aulas dos últimos 14 dias sem check-in nem "Não utilizado" vê o card "Confirme o uso" ao entrar '
                   'e só segue depois de responder.',
-    )
-    prazo_lista_espera = models.PositiveSmallIntegerField(
-        'prazo da lista de espera (minutos)', default=60,
-        validators=[MinValueValidator(15), MaxValueValidator(240)],
-        help_text='Quando um horário libera, fica guardado esse tempo para o primeiro da fila '
-                  '(ou até a aula começar). De 15 a 240 minutos.',
     )
     ligar_computadores = models.BooleanField(
         'ligar os computadores antes da aula', default=False,
@@ -375,6 +369,9 @@ class Agendamento(models.Model):
     aula = models.CharField(max_length=100)
     # O que o professor vai precisar (projetor, programa instalado...): a equipe vê para deixar pronto
     observacao = models.CharField('observação', max_length=300, blank=True, default='')
+    # Pedido: o professor reservou depois do prazo (prazo_reserva.py) e a Tecnologia Educacional ou o
+    # administrador precisa aprovar no Painel de controle. Enquanto isso, o horário fica preso para ele.
+    aguardando_aprovacao = models.BooleanField('aguardando aprovação', default=False, db_index=True)
     recorrencia = models.CharField(
         max_length=10, choices=RECORRENCIA_CHOICES, default=NENHUMA, verbose_name='Recorrência'
     )
@@ -493,53 +490,6 @@ class HistoricoReserva(models.Model):
         return f'{timezone.localtime(self.quando):%d/%m/%Y %H:%M} · {self.get_acao_display()} · {self.reserva}'
 
 
-class InteresseHorario(models.Model):
-    """"Avise-me se liberar": o professor quer saber quando abrir um horário no turno cheio"""
-
-    usuario = models.ForeignKey(User, on_delete=models.CASCADE, related_name='interesses')
-    data = models.DateField()
-    ambiente = models.ForeignKey(Ambiente, on_delete=models.CASCADE, related_name='interesses')
-    turno = models.CharField(max_length=10, choices=Horario.TURNO_CHOICES)
-    criado_em = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        verbose_name = 'aviso de horário livre'
-        verbose_name_plural = 'avisos de horário livre'
-        constraints = [
-            models.UniqueConstraint(fields=['usuario', 'data', 'ambiente', 'turno'], name='interesse_unico'),
-        ]
-
-    def __str__(self):
-        return f'{self.usuario} — {self.ambiente} {self.data:%d/%m/%Y} ({self.get_turno_display()})'
-
-
-class OfertaHorario(models.Model):
-    """Lista de espera: um horário que liberou fica guardado por um tempo para o primeiro da fila"""
-
-    ABERTA = 'ABERTA'
-    ACEITA = 'ACEITA'
-    RECUSADA = 'RECUSADA'
-    EXPIRADA = 'EXPIRADA'
-    SITUACOES = [(ABERTA, 'Aguardando'), (ACEITA, 'Reservou'), (RECUSADA, 'Não precisou'), (EXPIRADA, 'Prazo acabou')]
-
-    usuario = models.ForeignKey(User, on_delete=models.CASCADE, related_name='ofertas')
-    data = models.DateField()
-    ambiente = models.ForeignKey(Ambiente, on_delete=models.CASCADE, related_name='ofertas')
-    horario = models.ForeignKey(Horario, on_delete=models.CASCADE, related_name='ofertas')
-    criada_em = models.DateTimeField(auto_now_add=True)
-    expira_em = models.DateTimeField()
-    situacao = models.CharField(max_length=10, choices=SITUACOES, default=ABERTA, db_index=True)
-
-    class Meta:
-        ordering = ['-criada_em']
-        verbose_name = 'oferta da lista de espera'
-        verbose_name_plural = 'ofertas da lista de espera'
-        indexes = [models.Index(fields=['data', 'ambiente', 'horario'], name='oferta_horario')]
-
-    def __str__(self):
-        return f'{self.usuario} — {self.ambiente} {self.data:%d/%m/%Y} {self.horario} ({self.get_situacao_display()})'
-
-
 class EventoSeguranca(models.Model):
     """Registro de segurança (Configurações → Segurança): entradas, falhas, bloqueios, backups etc.
     Guardado por 180 dias; a tarefa diária apaga o mais antigo."""
@@ -600,6 +550,8 @@ class SalaDeAula(models.Model):
     codigo = models.SlugField(max_length=20, unique=True, default=_codigo_da_sala,
                               help_text='Vai no endereço do QR; muda só ao gerar um novo QR')
     ativa = models.BooleanField(default=True, help_text='Sala desativada não recebe chamados')
+    # Segmento da sala (EF I, EF II, EM...): agrupa as salas e filtra os chamados no Painel. Opcional.
+    segmento = models.ForeignKey('Segmento', on_delete=models.SET_NULL, null=True, blank=True, related_name='salas')
     criada_em = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -642,15 +594,29 @@ class Chamado(models.Model):
     ]
     EM_ABERTO = (ABERTO, EM_ATENDIMENTO, AGUARDANDO)
 
-    TIPOS = [
-        ('computador', 'Computador'),
-        ('projetor', 'Projetor/TV'),
+    # Os equipamentos que o professor escolhe no formulário do QR (lista da equipe de Tecnologia Educacional)
+    # Os mais usados primeiro (Cabo HDMI, Notebook, Projetor, Internet e Lousa Digital)
+    TIPOS_ATUAIS = [
+        ('hdmi', 'Cabo HDMI'),
+        ('notebook', 'Notebook'),
+        ('projetor', 'Projetor'),
         ('internet', 'Internet'),
+        ('lousa', 'Lousa Digital'),
+        ('amplificador', 'Amplificador de Áudio'),
+        ('interface_audio', 'Interface de áudio'),
+        ('usb', 'Extensor USB'),
+        ('webcam', 'Webcam'),
+        ('software', 'Programas'),
+        ('outro', 'Outro'),
+    ]
+    # Tipos da primeira lista: não aparecem mais no formulário, mas os chamados antigos continuam com o nome certo
+    TIPOS_ANTIGOS = [
+        ('computador', 'Computador'),
         ('som', 'Som'),
         ('ar', 'Ar-condicionado'),
         ('mobilia', 'Mobília'),
-        ('outro', 'Outro'),
     ]
+    TIPOS = TIPOS_ATUAIS + TIPOS_ANTIGOS
     TAMANHO_DESCRICAO = 1000
 
     sala = models.ForeignKey(SalaDeAula, on_delete=models.PROTECT, related_name='chamados')
@@ -695,7 +661,6 @@ class Chamado(models.Model):
 
     def prazo_atual(self, agora=None):
         """O próximo prazo para mostrar no painel: {'texto', 'estado'} (ok, perto, atrasado, pausado) ou None"""
-        from django.utils.timesince import timesince
         if not self.em_aberto:
             return None
         if self.situacao == self.AGUARDANDO:
@@ -705,16 +670,49 @@ class Chamado(models.Model):
         alvo = self.prazo_assumir if assumir else self.prazo_resolver
         if alvo is None:
             return None
-        acao = 'Assumir' if assumir else 'Resolver'
+        return self._etiqueta_do_prazo('Assumir' if assumir else 'Resolver', alvo, agora)
+
+    @staticmethod
+    def _etiqueta_do_prazo(acao, alvo, agora):
+        """'Assumir até 09:00' (ok ou perto, a 30 min) ou 'Assumir: atrasado há 2 horas'; sem ação: 'Até 09:00'"""
+        from django.utils.timesince import timesince
         if agora > alvo:
-            return {'texto': f'{acao}: atrasado há {timesince(alvo, agora, depth=1)}', 'estado': 'atrasado'}
+            texto = f'atrasado há {timesince(alvo, agora, depth=1)}'
+            return {'texto': f'{acao}: {texto}' if acao else texto.capitalize(), 'estado': 'atrasado'}
         local = timezone.localtime(alvo)
         if local.date() == timezone.localdate():
             quando = f'{local:%H:%M}'
         else:
             quando = f'{DIAS_CURTOS[local.weekday()]} {local:%d/%m %H:%M}'
         estado = 'perto' if alvo - agora <= timedelta(minutes=30) else 'ok'
-        return {'texto': f'{acao} até {quando}', 'estado': estado}
+        return {'texto': f'{acao} até {quando}' if acao else f'Até {quando}', 'estado': estado}
+
+    def etiqueta_prazo(self, etapa, agora=None):
+        """A etiqueta de um prazo ('assumir' ou 'resolver') na tela do chamado, no lugar da data:
+        cumprido ou não, pausado, atrasado ou "Até 09:00". None quando não há o que mostrar."""
+        if etapa == 'assumir':
+            prazo, feito = self.prazo_assumir, self.assumido_em
+            rotulos = ('Assumido no prazo', 'Assumido fora do prazo')
+        else:
+            prazo, feito = self.prazo_resolver, self.concluido_em if self.situacao == self.RESOLVIDO else None
+            rotulos = ('Resolvido no prazo', 'Resolvido fora do prazo')
+        if prazo is None:
+            return None
+        if feito:
+            return {'texto': rotulos[0], 'estado': 'cumprido'} if feito <= prazo else {'texto': rotulos[1], 'estado': 'fora'}
+        if not self.em_aberto:
+            return None
+        if self.situacao == self.AGUARDANDO:
+            return {'texto': 'Pausado (aguardando)', 'estado': 'pausado'}
+        return self._etiqueta_do_prazo('', prazo, agora or timezone.now())
+
+    @property
+    def etiqueta_assumir(self):
+        return self.etiqueta_prazo('assumir')
+
+    @property
+    def etiqueta_resolver(self):
+        return self.etiqueta_prazo('resolver')
 
     def no_prazo(self, campo):
         """True/False se o prazo ('assumir' ou 'resolver') foi cumprido, ou None se ainda não se sabe"""
@@ -737,7 +735,7 @@ class Chamado(models.Model):
 
     @property
     def resumo_curto(self):
-        """Uma linha para a notificação, ex.: nº 12 · Sala 5 · Projetor/TV · impede a aula"""
+        """Uma linha para a notificação, ex.: nº 12 · Sala 5 · Projetor · impede a aula"""
         urgencia = ' · impede a aula' if self.impede_aula else ''
         return f'nº {self.pk} · {self.sala.nome} · {self.get_tipo_display()}{urgencia}'
 

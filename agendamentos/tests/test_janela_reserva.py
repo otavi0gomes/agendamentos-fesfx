@@ -86,13 +86,3 @@ class MotivoDoHorarioTest(BaseTestCase):
         self.assertEqual(self.motivos(self.professor)[chave], 'sua reserva')
         self.assertEqual(self.motivos(self.outro_professor)[chave], 'reservado')
         self.assertEqual(self.motivos(self.admin)[chave], 'reservado por Ana')
-
-    def test_horario_guardado_para_a_lista_de_espera(self):
-        from datetime import timedelta
-
-        from django.utils import timezone
-
-        from ..models import OfertaHorario
-        OfertaHorario.objects.create(usuario=self.outro_professor, data=self.daqui_5, ambiente=self.lab,
-                                     horario=self.manha_3, expira_em=timezone.now() + timedelta(hours=2))
-        self.assertEqual(self.motivos(self.professor)[str(self.manha_3.pk)], 'guardado para a lista de espera')

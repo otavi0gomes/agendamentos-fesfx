@@ -3,9 +3,8 @@ QR code da porta e a trava na gravação de equipamentos"""
 from datetime import timedelta
 
 from django.urls import reverse
-from django.utils import timezone
 
-from ..models import Agendamento, Ambiente, Configuracao, InteresseHorario, OfertaHorario
+from ..models import Agendamento, Ambiente, Configuracao
 from .base import BaseTestCase
 
 
@@ -14,23 +13,16 @@ def salvar_regras(**campos):
 
 
 class RegrasNasConfiguracoesTests(BaseTestCase):
-    def test_tela_salva_os_dois_campos(self):
+    def test_tela_salva_a_confirmacao_de_uso(self):
         self.entrar(self.admin)
         self.client.post(reverse('configuracoes'), {
             'reserva_max_dias': 60, 'horario_bloqueia_ao_iniciar': 'on', 'dias_fechados': ['6'],
-            'confirmar_uso_no_login': 'on', 'prazo_lista_espera': 30,
+            'confirmar_uso_no_login': 'on',
         })
         config = Configuracao.objects.get()
         self.assertTrue(config.confirmar_uso_no_login)
-        self.assertEqual(config.prazo_lista_espera, 30)
-        self.assertContains(self.client.get(reverse('configuracoes')), 'Prazo da lista de espera')
-
-    def test_prazo_fora_dos_limites(self):
-        self.entrar(self.admin)
-        resposta = self.client.post(reverse('configuracoes'), {
-            'reserva_max_dias': 60, 'dias_fechados': ['6'], 'prazo_lista_espera': 5})
-        self.assertEqual(resposta.status_code, 200)
-        self.assertFalse(Configuracao.objects.exists())
+        # A lista de espera saiu (0.89.9): o campo do prazo não aparece mais
+        self.assertNotContains(self.client.get(reverse('configuracoes')), 'lista de espera')
 
     def test_confirmacao_desligada_na_tela_nao_cobra(self):
         salvar_regras(confirmar_uso_no_login=False)
@@ -43,16 +35,6 @@ class RegrasNasConfiguracoesTests(BaseTestCase):
         self.criar_agendamento(data=self.hoje - timedelta(days=1))
         self.client.force_login(self.professor)
         self.assertContains(self.client.get(reverse('home')), 'data-obrigatorio')
-
-    def test_prazo_da_lista_de_espera_vem_da_tela(self):
-        salvar_regras(prazo_lista_espera=30)
-        reserva = self.criar_agendamento(usuario=self.admin, horario=self.manha_2)
-        InteresseHorario.objects.create(usuario=self.professor, data=self.daqui_5, ambiente=self.lab, turno='MATUTINO')
-        self.entrar(self.admin)
-        self.client.post(reverse('deletar_agendamento', args=[reserva.pk]))
-        oferta = OfertaHorario.objects.get()
-        self.assertAlmostEqual((oferta.expira_em - timezone.now()).total_seconds(), 30 * 60, delta=60)
-
 
 class NaoUsadasPorProfessorTests(BaseTestCase):
     def test_coordenacao_ve_quem_nao_usa_primeiro(self):

@@ -88,7 +88,7 @@ class AbrirPeloQrTest(ChamadosBase):
     def test_avisa_chamado_aberto_da_sala_sem_mostrar_quem_abriu(self):
         self.chamado(professor='Fulana Secreta', descricao='Texto reservado')
         html = self.client.get(self.endereco()).content.decode()
-        self.assertIn('1 chamado aberto de Projetor/TV', html)
+        self.assertIn('1 chamado aberto de Projetor', html)
         self.assertNotIn('Fulana Secreta', html)
         self.assertNotIn('Texto reservado', html)
         # Na outra sala, nenhum aviso
@@ -260,10 +260,14 @@ class AtenderTest(ChamadosBase):
         self.entrar(self.tecnico)
         self.assertEqual(self.client.post(reverse('excluir_chamado', args=[chamado.pk])).status_code, 403)
         self.entrar(self.admin)
+        # Sem motivo, não exclui
         self.client.post(reverse('excluir_chamado', args=[chamado.pk]), {'bloquear': '1'})
+        self.assertTrue(Chamado.objects.exists())
+        self.client.post(reverse('excluir_chamado', args=[chamado.pk]), {'bloquear': '1', 'motivo': 'Brincadeira'})
         self.assertFalse(Chamado.objects.exists())
         self.assertTrue(RedeBloqueada.objects.filter(rede=chamado.rede).exists())
         self.assertTrue(EventoSeguranca.objects.filter(tipo=EventoSeguranca.CHAMADO, detalhe__contains='rede bloqueada').exists())
+        self.assertTrue(EventoSeguranca.objects.filter(detalhe__contains='Motivo: Brincadeira').exists())
         self.client.post(reverse('desbloquear_rede', args=[RedeBloqueada.objects.get().pk]))
         self.assertFalse(RedeBloqueada.objects.exists())
 
