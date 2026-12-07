@@ -1,6 +1,8 @@
 """/saude/: diz, sem login, se o site e o banco estão no ar (para um monitor avisar quando cair).
 
-Não mostra nada de reservas nem de contas: só a situação, o banco e há quantas horas foi o último backup.
+Não mostra nada de reservas nem de contas: só a situação, o banco, há quantas horas foi o último backup e a versão
+que está rodando (a mesma que já vai no endereço do CSS; o scripts/atualizar_servidor.py confere por ela se o
+site recarregou de verdade).
 """
 
 import os
@@ -47,4 +49,5 @@ def saude(request):
         'banco': banco,
         'backup': backup,
         'horas_desde_o_backup': horas,
+        'versao': settings.VERSAO,
     }, status=200 if banco == 'ok' else 503)

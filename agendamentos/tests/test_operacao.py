@@ -2,6 +2,7 @@
 
 import json
 import logging
+import os
 import sqlite3
 import sys
 import tempfile
@@ -290,7 +291,8 @@ class AtualizarServidorTest(BaseTestCase):
             with zipfile.ZipFile(pacote, 'w') as z:
                 z.writestr('agendamentos/manage.py', '')
             linhas = []
-            with mock.patch.object(script, 'PROJETO', projeto):
+            sem_token = {k: v for k, v in os.environ.items() if k != 'API_TOKEN'}
+            with mock.patch.object(script, 'PROJETO', projeto), mock.patch.dict('os.environ', sem_token, clear=True):
                 codigo = script.main([str(pacote), '--simular', '--wsgi', str(Path(pasta) / 'site_wsgi.py')], saida=linhas.append)
         texto = '\n'.join(linhas)
         self.assertEqual(codigo, 0)
@@ -306,3 +308,89 @@ class AtualizarServidorTest(BaseTestCase):
             with mock.patch.object(script, 'PROJETO', Path(pasta)):
                 self.assertEqual(script.main(['pacote.zip', '--simular'], saida=linhas.append), 1)
             self.assertIn('Não achei o .env', '\n'.join(linhas))
+
+
+class _Resposta:
+    """Resposta falsa do urlopen (com o bloco with)"""
+    def __init__(self, corpo, status=200):
+        self.corpo, self.status = corpo, status
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *erro):
+        return False
+
+    def read(self):
+        return self.corpo.encode('utf-8')
+
+
+class ConferirVersaoPublicadaTest(BaseTestCase):
+    """07/12/2026: o toque no WSGI não recarregou e o site ficou na 0.89.14 depois de "publicar" a 0.89.15.
+    Agora o /saude/ informa a versão, o script recarrega pela API e confere se a versão nova está no ar."""
+
+    def test_saude_informa_a_versao(self):
+        self.assertEqual(self.client.get(reverse('saude')).json()['versao'], settings.VERSAO)
+
+    def test_versao_do_codigo_vem_do_settings(self):
+        script = _script_atualizar()
+        self.assertEqual(script.versao_do_codigo(), settings.VERSAO)
+
+    def conferir(self, respostas, recarregar=None):
+        script = _script_atualizar()
+        linhas = []
+        atualizacao = script.Atualizacao(saida=linhas.append)
+        fila = iter(respostas)
+        abrir = mock.patch.object(script.urllib.request, 'urlopen', side_effect=lambda *a, **k: next(fila))
+        with abrir, mock.patch.object(script.time, 'sleep'):
+            try:
+                atualizacao.conferir_site('https://exemplo.pythonanywhere.com', '0.90.0-beta',
+                                          recarregar_de_novo=recarregar, tentativas=6, espera=0)
+                erro = None
+            except script.Falha as falha:
+                erro = str(falha)
+        return '\n'.join(linhas), erro
+
+    def test_espera_a_versao_nova(self):
+        antiga = _Resposta('{"situacao": "ok"}')  # versão de antes do /saude/ informar a versão
+        nova = _Resposta('{"situacao": "ok", "versao": "0.90.0-beta"}')
+        texto, erro = self.conferir([antiga, antiga, nova])
+        self.assertIsNone(erro)
+        self.assertIn('Site no ar, na versão 0.90.0-beta.', texto)
+
+    def test_continua_na_antiga_recarrega_de_novo_e_para(self):
+        antiga = _Resposta('{"situacao": "ok", "versao": "0.89.16-alfa"}')
+        recarregou = mock.Mock()
+        texto, erro = self.conferir([antiga] * 6, recarregar=recarregou)
+        recarregou.assert_called_once()
+        self.assertIn('recarregando de novo', texto)
+        self.assertIn('ainda na versão 0.89.16-alfa (esperada 0.90.0-beta)', erro)
+        self.assertIn('Reload', erro)
+
+    def test_recarrega_pela_api_com_o_token_do_console(self):
+        script = _script_atualizar()
+        linhas, pedidos = [], []
+        atualizacao = script.Atualizacao(saida=linhas.append)
+        ambiente = {'API_TOKEN': 'token-de-teste', 'USER': 'escola', 'PYTHONANYWHERE_SITE': 'www.pythonanywhere.com'}
+        abrir = mock.patch.object(script.urllib.request, 'urlopen',
+                                  side_effect=lambda p, **k: pedidos.append(p) or _Resposta('{}'))
+        with mock.patch.dict('os.environ', ambiente), abrir:
+            atualizacao.recarregar('/nao/existe_wsgi.py', 'https://escola.pythonanywhere.com/')
+        self.assertEqual(len(pedidos), 1)
+        self.assertEqual(pedidos[0].get_method(), 'POST')
+        self.assertEqual(pedidos[0].full_url,
+                         'https://www.pythonanywhere.com/api/v0/user/escola/webapps/escola.pythonanywhere.com/reload/')
+        self.assertEqual(pedidos[0].get_header('Authorization'), 'Token token-de-teste')
+        self.assertNotIn('tocar', '\n'.join(linhas))
+
+    def test_sem_token_toca_o_wsgi(self):
+        import os
+        script = _script_atualizar()
+        linhas = []
+        with tempfile.TemporaryDirectory() as pasta:
+            wsgi = Path(pasta) / 'site_wsgi.py'
+            wsgi.write_text('', encoding='utf-8')
+            sem_token = {k: v for k, v in os.environ.items() if k != 'API_TOKEN'}
+            with mock.patch.dict('os.environ', sem_token, clear=True):
+                script.Atualizacao(saida=linhas.append).recarregar(str(wsgi), 'https://escola.pythonanywhere.com/')
+        self.assertIn(f'> tocar {wsgi}', '\n'.join(linhas))

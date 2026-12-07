@@ -11,16 +11,22 @@ Na ordem, e parando no primeiro erro:
 3. põe o código novo por cima (o .env, o banco e os backups não estão no pacote e ficam onde estão);
 4. instala as dependências (sem o mysqlclient, que o SQLite do servidor não usa);
 5. migrate, createcachetable e collectstatic;
-6. recarrega o site (toca o arquivo WSGI em /var/www, que é o "Reload" da aba Web);
-7. abre /saude/ do site e confere se ele respondeu.
+6. recarrega o site pela API do PythonAnywhere (o mesmo do botão "Reload" da aba Web; o console já traz o token
+   em API_TOKEN). Sem o token, toca o arquivo WSGI em /var/www;
+7. abre /saude/ do site e confere se ele responde **com a versão nova** (o toque no WSGI às vezes não recarrega:
+   em 07/12/2026 o site ficou na 0.89.14 depois de "publicar" a 0.89.15). Se continuar na antiga, recarrega de
+   novo; se nem assim, para e pede o Reload da aba Web.
 Se algo der errado depois do backup, o script mostra como voltar ao estado anterior.
 """
 import argparse
+import json
 import os
+import re
 import shlex
 import subprocess
 import sys
 import time
+import urllib.parse
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -110,8 +116,13 @@ class Atualizacao:
         self.manage('createcachetable')
         self.manage('collectstatic', '--noinput')
 
-    def recarregar(self, wsgi=None):
+    def recarregar(self, wsgi=None, endereco=''):
         self.passo('6. Recarregando o site')
+        self._recarregar(wsgi, endereco)
+
+    def _recarregar(self, wsgi=None, endereco=''):
+        if self._recarregar_pela_api(endereco):
+            return
         arquivo = Path(wsgi) if wsgi else next(iter(sorted(Path('/var/www').glob('*_wsgi.py'))), None)
         if arquivo is None:
             self.saida('Não achei o arquivo WSGI em /var/www: clique em Reload na aba Web.')
@@ -120,24 +131,56 @@ class Atualizacao:
         if not self.simular:
             arquivo.touch()
 
-    def conferir_site(self, endereco):
-        self.passo('7. Conferindo se o site voltou')
+    def _recarregar_pela_api(self, endereco):
+        """O "Reload" da aba Web pela API; devolve False quando não dá (sem token, sem endereço ou erro)"""
+        token = os.environ.get('API_TOKEN', '').strip()
+        usuario = os.environ.get('USER', '').strip()
+        dominio = urllib.parse.urlparse(endereco).hostname if endereco else ''
+        if not (token and usuario and dominio):
+            return False
+        host = os.environ.get('PYTHONANYWHERE_SITE', '').strip() or 'www.pythonanywhere.com'
+        self.saida(f'> recarregar {dominio} pela API do PythonAnywhere')
+        if self.simular:
+            return True
+        pedido = urllib.request.Request(f'https://{host}/api/v0/user/{usuario}/webapps/{dominio}/reload/',
+                                        data=b'', method='POST', headers={'Authorization': f'Token {token}'})
+        try:
+            # O endereço é sempre https://<host da API do PythonAnywhere>, montado acima
+            with urllib.request.urlopen(pedido, timeout=120):  # nosec B310
+                return True
+        except Exception as erro:  # noqa: BLE001 - sem a API, ainda dá para tocar o WSGI
+            self.saida(f'A API não recarregou ({erro}); vou tocar o arquivo WSGI.')
+            return False
+
+    def conferir_site(self, endereco, esperada='', recarregar_de_novo=None, tentativas=12, espera=5):
+        self.passo('7. Conferindo se o site voltou, na versão nova')
         if not endereco:
             self.saida('Sem SITE_URL no .env: abra o site e confira.')
             return
         url = endereco.rstrip('/') + '/saude/'
-        self.saida(f'> abrir {url}')
+        self.saida(f'> abrir {url}' + (f' (esperando a versão {esperada})' if esperada else ''))
         if self.simular:
             return
-        for tentativa in range(6):
+        rodando = None
+        for tentativa in range(tentativas):
             try:
-                with urllib.request.urlopen(url, timeout=15) as resposta:
+                with urllib.request.urlopen(url, timeout=15) as resposta:  # nosec B310 - o endereço do próprio site
                     if resposta.status == 200:
-                        self.saida('Site no ar.')
-                        return
+                        rodando = json.loads(resposta.read().decode('utf-8') or '{}').get('versao', '')
+                        if not esperada or rodando == esperada:
+                            self.saida(f'Site no ar, na versão {rodando or esperada or "publicada"}.')
+                            return
             except Exception:  # noqa: BLE001 - o site pode demorar alguns segundos para voltar
                 pass
-            time.sleep(5)
+            # Na metade das tentativas, ainda na versão antiga: recarrega mais uma vez
+            if rodando is not None and recarregar_de_novo and tentativa == tentativas // 2:
+                self.saida(f'O site ainda está na versão {rodando or "anterior"}: recarregando de novo.')
+                recarregar_de_novo()
+            time.sleep(espera)
+        if rodando is not None:
+            raise Falha(f'O site responde, mas ainda na versão {rodando or "anterior"} (esperada {esperada}): '
+                        'o recarregamento não pegou. Clique em "Reload" na aba Web e abra '
+                        f'{url} para conferir a versão.')
         raise Falha(f'{url} não respondeu. Veja o "error log" na aba Web.')
 
     def como_voltar(self):
@@ -145,6 +188,16 @@ class Atualizacao:
             return ''
         return (f'\nPara voltar ao estado anterior:\n  cp {self.backup} {PROJETO}/db.sqlite3\n'
                 '  (e descompacte o pacote da versão anterior ou "git checkout" da tag anterior), depois Reload.')
+
+
+def versao_do_codigo():
+    """A versão do código que acabou de ser posto: VERSAO em core/settings/base.py ('' se não achar)"""
+    try:
+        texto = (PROJETO / 'core' / 'settings' / 'base.py').read_text(encoding='utf-8')
+    except OSError:
+        return ''
+    achado = re.search(r"^VERSAO = '([^']+)'", texto, re.M)
+    return achado.group(1) if achado else ''
 
 
 def site_do_env():
@@ -174,8 +227,10 @@ def main(argumentos=None, saida=print):
         atualizacao.trazer_codigo(args.pacote, args.git)
         atualizacao.instalar_dependencias()
         atualizacao.preparar_banco_e_arquivos()
-        atualizacao.recarregar(args.wsgi)
-        atualizacao.conferir_site(site_do_env())
+        endereco = site_do_env()
+        atualizacao.recarregar(args.wsgi, endereco)
+        atualizacao.conferir_site(endereco, versao_do_codigo(),
+                                  recarregar_de_novo=lambda: atualizacao._recarregar(args.wsgi, endereco))
     except Falha as erro:
         saida(f'\nPAROU: {erro}{atualizacao.como_voltar()}')
         return 1

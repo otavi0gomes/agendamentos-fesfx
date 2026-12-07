@@ -226,7 +226,7 @@ cd ~/agendamentos && workon agendamentos
 python scripts/atualizar_servidor.py ~/agendamentos-vX.Y.Z.zip
 ```
 
-O script faz, na ordem, e para no primeiro erro: backup do banco e teste do backup (`testar_backup`), descompacta o código novo por cima (o `.env`, o banco e os backups ficam), instala as dependências, `migrate`, `createcachetable`, `collectstatic`, recarrega o site e confere se `/saude/` respondeu. Se algo der errado, ele mostra como voltar ao estado anterior. Para ver os passos sem mudar nada, acrescente `--simular`; pelo GitHub, use `--git vX.Y.Z` no lugar do `.zip`.
+O script faz, na ordem, e para no primeiro erro: backup do banco e teste do backup (`testar_backup`), descompacta o código novo por cima (o `.env`, o banco e os backups ficam), instala as dependências, `migrate`, `createcachetable`, `collectstatic`, recarrega o site (pela API do PythonAnywhere, com o token que o console já traz; sem ele, tocando o arquivo WSGI) e confere se `/saude/` responde **com a versão nova**. Se o site continuar na versão antiga, ele recarrega mais uma vez; se nem assim, para e pede para clicar em **Reload** na aba Web (em 07/12/2026 o toque no WSGI não recarregou e o site ficou numa versão antiga sem ninguém perceber). Se algo der errado, ele mostra como voltar ao estado anterior. Para ver os passos sem mudar nada, acrescente `--simular`; pelo GitHub, use `--git vX.Y.Z` no lugar do `.zip`.
 
 ### Atualizar à mão (se o script não puder ser usado)
 
@@ -289,10 +289,10 @@ cd ~/agendamentos && workon agendamentos && python -c "import sqlite3; o=sqlite3
 
 O arquivo `backup-antes-2.20.sqlite3` precisa aparecer na listagem, com tamanho maior que zero.
 
-**2. Código novo.** Na aba **Files**, envie `agendamentos-v0.89.16-alfa.zip` para a pasta `publicar`. Depois, no Bash:
+**2. Código novo.** Na aba **Files**, envie `agendamentos-v0.89.17-alfa.zip` para a pasta `publicar`. Depois, no Bash:
 
 ```bash
-cd ~ && unzip -o -q publicar/agendamentos-v0.89.16-alfa.zip
+cd ~ && unzip -o -q publicar/agendamentos-v0.89.17-alfa.zip
 ```
 
 O `-o` sobrescreve os arquivos do sistema; o `.env` e o `db.sqlite3` não estão no pacote e continuam como estão.
@@ -327,7 +327,7 @@ Devem aparecer **56 turmas ativas** e o mesmo número de reservas que havia ante
 cd ~/agendamentos && cp backup-antes-2.20.sqlite3 db.sqlite3 && cd ~ && unzip -o -q publicar/PACOTE-ANTERIOR.zip
 ```
 
-(Troque `PACOTE-ANTERIOR.zip` pelo nome do pacote que estava publicado antes, por exemplo `agendamentos-v0.89.16-alfa.zip`.)
+(Troque `PACOTE-ANTERIOR.zip` pelo nome do pacote que estava publicado antes, por exemplo `agendamentos-v0.89.17-alfa.zip`.)
 
 ### Tarefa de hora em hora: chamados atrasados
 
@@ -410,7 +410,7 @@ Quando o site dá erro, chega um e-mail com o que aconteceu (sem senhas nem dado
 
 ### Saber se o site caiu
 
-O endereço `https://SEUUSUARIO.pythonanywhere.com/saude/` responde sem login: `"situacao": "ok"` quando o site e o banco estão no ar, e há quantas horas foi o último backup. Para receber um aviso quando o site cair, cadastre esse endereço num monitor gratuito, por exemplo o **UptimeRobot** (monitor do tipo HTTP(s), a cada 5 minutos, aviso por e-mail). A página não mostra nenhum dado de reserva nem de conta.
+O endereço `https://SEUUSUARIO.pythonanywhere.com/saude/` responde sem login: `"situacao": "ok"` quando o site e o banco estão no ar, há quantas horas foi o último backup e a versão que está rodando (`"versao"`). Para receber um aviso quando o site cair, cadastre esse endereço num monitor gratuito, por exemplo o **UptimeRobot** (monitor do tipo HTTP(s), a cada 5 minutos, aviso por e-mail). A página não mostra nenhum dado de reserva nem de conta.
 
 ### Se o e-mail parar de funcionar
 

@@ -555,6 +555,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.89.17-alfa', '07/12/2026', 'Correção na publicação: o site passa a ser recarregado de verdade a cada versão nova, e a publicação confere se a versão nova entrou no ar.'),
     ('0.89.16-alfa', '07/12/2026', 'Página de entrar nova; relatório de chamados com gráficos, planilha e PDF; Registrar atendimento com equipamento em botões, atalhos de horário e "Você resolveu hoje"; Início da equipe com "Precisa de atenção" e as aulas de agora num carrossel; Painel de controle no celular; menu só com o logo.'),
     ('0.89.15-alfa', '07/12/2026', 'Correção: o professor que precisava escolher as turmas e confirmar o uso ao mesmo tempo ficava preso na tela das turmas.'),
     ('0.89.14-alfa', '04/12/2026', 'Registrar atendimento e relatório por tipo de incidente; Painel com abas Chamados e Reservas; troca do equipamento na ficha; "O que aconteceu" opcional; saíram ligar os computadores e os domínios do cadastro.'),

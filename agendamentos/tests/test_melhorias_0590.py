@@ -122,7 +122,8 @@ class SaudeTest(BaseTestCase):
         self.assertEqual(dados['situacao'], 'ok')
         self.assertEqual(dados['banco'], 'ok')
         self.assertEqual(dados['backup'], 'nenhum')
-        self.assertEqual(set(dados), {'situacao', 'banco', 'backup', 'horas_desde_o_backup'})
+        # Só isso: nada de reservas nem de contas (a versão entrou em 07/12/2026 para o script de atualização)
+        self.assertEqual(set(dados), {'situacao', 'banco', 'backup', 'horas_desde_o_backup', 'versao'})
         self.assertIn('no-cache', resposta['Cache-Control'])
 
     def test_backup_recente_e_atrasado(self):

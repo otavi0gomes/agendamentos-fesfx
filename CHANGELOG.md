@@ -17,6 +17,11 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.89.17-alfa] - 2026-12-07
+
+### Corrigido
+- **Publicação que não entrava no ar:** o `scripts/atualizar_servidor.py` recarregava o site só "tocando" o arquivo WSGI e conferia apenas se `/saude/` respondia. Em 07/12/2026 o toque não recarregou: a 0.89.15 nunca entrou no ar, e a 0.89.16 só entrou com o botão Reload da aba Web. Agora o script recarrega pela API do PythonAnywhere (o token já vem no console, em `API_TOKEN`; sem ele, toca o WSGI como antes), o `/saude/` informa a versão que está rodando e o script confere se é a versão nova; se não for, recarrega de novo e, se ainda assim não mudar, para e pede o Reload da aba Web.
+
 ## [0.89.16-alfa] - 2026-12-07
 
 ### Adicionado
