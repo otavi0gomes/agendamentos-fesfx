@@ -555,6 +555,102 @@ class RegistrarAtendimentoTest(ChamadosBase):
             self.assertEqual(self.client.get(reverse('registrar_atendimento')).status_code, 403)
 
 
+class TelaNovaDoRegistrarTest(ChamadosBase):
+    """Registrar atendimento (07/12/2026): equipamento em botões com ícone, atalhos de horário e Você resolveu hoje"""
+
+    dados = RegistrarAtendimentoTest.dados
+
+    def test_equipamento_em_botoes_com_icone_e_atalhos_de_horario(self):
+        self.entrar(self.tecnico)
+        html = self.client.get(reverse('registrar_atendimento')).content.decode()
+        self.assertEqual(html.count('type="radio" name="tipo"'), len(Chamado.TIPOS_ATUAIS))
+        self.assertIn('opcoes-equipamento', html)
+        self.assertIn('class="icone-chamado"', html)
+        for minutos in (0, 15, 30, 60):
+            self.assertIn(f'data-minutos="{minutos}"', html)
+        resposta = self.client.post(reverse('registrar_atendimento'), self.dados(tipo=''))
+        self.assertContains(resposta, 'Escolha o equipamento.')
+        self.assertFalse(Chamado.objects.exists())
+
+    def test_voce_resolveu_hoje(self):
+        self.entrar(self.tecnico)
+        self.assertContains(self.client.get(reverse('registrar_atendimento')), 'Nada ainda.')
+        self.client.post(reverse('registrar_atendimento'), self.dados(outro='1'))
+        ontem = (timezone.localtime() - timedelta(days=1)).strftime('%Y-%m-%dT%H:%M')
+        self.client.post(reverse('registrar_atendimento'), self.dados(quando=ontem, sala=self.sala6.pk))
+        # De outra pessoa não aparece
+        self.chamado(sala=self.sala6, situacao=Chamado.RESOLVIDO, responsavel=self.admin, concluido_em=timezone.now())
+        html = self.client.get(reverse('registrar_atendimento')).content.decode()
+        self.assertIn('Você resolveu hoje <span class="contador-titulo">1</span>', html)
+        self.assertEqual(html.count('Sala 5</strong>'), 1)
+        self.assertNotIn('Sala 6</strong>', html)
+
+
+class MelhoriasDoRegistrarTest(ChamadosBase):
+    """Registrar atendimento comparado ao AppSheet: sugestões, professores, QR da sala e "lançar outro" com a hora"""
+
+    def dados(self, **campos):
+        quando = timezone.localtime() - timedelta(hours=1)
+        dados = {'quando': quando.strftime('%Y-%m-%dT%H:%M'), 'sala': self.sala5.pk, 'professor': 'Paula Teste',
+                 'tipo': 'projetor', 'descricao': 'Não liga', 'solucao': 'Liguei pelo controle'}
+        dados.update(campos)
+        return dados
+
+    def test_sugestoes_de_problema_e_solucao_por_equipamento(self):
+        import json
+        self.entrar(self.tecnico)
+        pagina = self.client.get(reverse('registrar_atendimento'))
+        self.assertContains(pagina, 'data-sugestoes="problemas"')
+        self.assertContains(pagina, 'registrar-atendimento.js')
+        html = pagina.content.decode()
+        bruto = re.search(r'<script id="sugestoes-atendimento" type="application/json">(.*?)</script>', html, re.S).group(1)
+        sugestoes = json.loads(bruto)
+        self.assertIn('Não liga', sugestoes['problemas']['projetor'])
+        self.assertIn('Calibrei a lousa', sugestoes['solucoes']['lousa'])
+        self.assertIn('Orientei o professor', sugestoes['solucoes']['lousa'])  # vale para todos
+        # Todo equipamento do formulário tem a sua lista
+        for tipo, _ in Chamado.TIPOS_ATUAIS:
+            self.assertIn(tipo, sugestoes['problemas'])
+            self.assertIn(tipo, sugestoes['solucoes'])
+
+    def test_professor_com_sugestoes(self):
+        self.chamado(professor='Marta  Exemplo')
+        self.entrar(self.tecnico)
+        pagina = self.client.get(reverse('registrar_atendimento'))
+        self.assertContains(pagina, 'list="professores-sugeridos"')
+        self.assertContains(pagina, '<option value="Marta Exemplo">')
+        self.assertContains(pagina, f'<option value="{self.professor.first_name}')  # professor com conta
+
+    def test_lancar_outro_mantem_a_data_e_a_hora(self):
+        self.entrar(self.tecnico)
+        dados = self.dados(outro='1')
+        resposta = self.client.post(reverse('registrar_atendimento'), dados)
+        self.assertRedirects(resposta, f"{reverse('registrar_atendimento')}?quando={dados['quando']}")
+        self.assertContains(self.client.get(resposta['Location']), f'value="{dados["quando"]}"')
+        self.assertEqual(self.client.get(reverse('registrar_atendimento'), {'quando': 'xyz'}).status_code, 200)
+
+    def test_qr_da_sala_leva_a_equipe_ao_registrar_com_a_sala(self):
+        self.assertNotContains(self.client.get(self.endereco()), 'Registrar atendimento nesta sala')  # sem login
+        self.entrar(self.professor)
+        self.assertNotContains(self.client.get(self.endereco()), 'Registrar atendimento nesta sala')
+        self.entrar(self.tecnico)
+        pagina = self.client.get(self.endereco())
+        link = f"{reverse('registrar_atendimento')}?sala={self.sala5.pk}"
+        self.assertContains(pagina, link)
+        self.assertContains(self.client.get(link), f'<option value="{self.sala5.pk}" selected>')
+
+    def test_problemas_que_mais_se_repetem_no_relatorio(self):
+        self.chamado(descricao='Não liga.')
+        self.chamado(descricao='não  liga')
+        self.chamado(descricao='Sem imagem')
+        self.chamado(tipo='notebook', descricao='Não liga')
+        self.entrar(self.tecnico)
+        resposta = self.client.get(reverse('relatorio_chamados'))
+        self.assertEqual(resposta.context['chamados']['problemas_comuns'],
+                         [{'equipamento': 'Projetor', 'problema': 'Não liga', 'total': 2}])
+        self.assertContains(resposta, 'Problemas que mais se repetem')
+
+
 class RelatorioIncidentesTest(ChamadosBase):
     def test_tipo_de_incidente_por_segmento_e_atendente_so_para_o_administrador(self):
         from ..models import Segmento
@@ -576,3 +672,199 @@ class RelatorioIncidentesTest(ChamadosBase):
         self.assertIn('Tiago Técnico 0 2 0 0 2', texto)   # por atendente
         self.entrar(self.tecnico)
         self.assertNotIn('Sem classificar', self.client.get(reverse('relatorios')).content.decode())
+
+
+class RelatorioDeChamadosTest(ChamadosBase):
+    """Relatórios → Chamados: a página com gráficos, a planilha e o PDF, com os mesmos filtros"""
+
+    def setUp(self):
+        from ..models import Segmento
+        self.medio = Segmento.objects.create(nome='Infantil', nome_completo='Educação Infantil', cor='verde')
+        self.sala6.segmento = self.medio
+        self.sala6.save()
+        agora = timezone.now()
+        self.chamado(tipo='projetor', incidente='tecnico', responsavel=self.tecnico, situacao=Chamado.RESOLVIDO,
+                     concluido_em=agora + timedelta(minutes=40))
+        self.chamado(sala=self.sala6, tipo='hdmi', descricao='=HIPERLINK("x")', impede_aula=True)
+
+    def test_so_quem_ve_os_chamados(self):
+        for nome in ('relatorio_chamados', 'relatorio_chamados_planilha', 'relatorio_chamados_pdf'):
+            self.entrar(self.professor)
+            self.assertEqual(self.client.get(reverse(nome)).status_code, 403)
+            for usuario in (self.tecnico, self.coordenador, self.admin):
+                self.entrar(usuario)
+                self.assertEqual(self.client.get(reverse(nome)).status_code, 200)
+
+    def test_pagina_com_graficos_e_aba_em_relatorios(self):
+        self.entrar(self.tecnico)
+        resposta = self.client.get(reverse('relatorio_chamados'))
+        self.assertContains(resposta, 'id="grafico-equipamento"')
+        self.assertContains(resposta, 'id="graficos-chamados"')
+        self.assertContains(resposta, 'relatorio-chamados.js')
+        self.assertNotContains(resposta, 'id="grafico-incidente"')  # tipo de incidente: só o administrador
+        self.assertNotContains(resposta, 'name="incidente"')
+        graficos = resposta.context['chamados']['graficos']
+        self.assertEqual(sorted(graficos['equipamento']['rotulos']), ['Cabo HDMI', 'Projetor'])
+        self.assertEqual(graficos['segmento']['rotulos'], ['Educação Infantil', 'Sem segmento'])
+        self.assertEqual(graficos['segmento']['cores'], ['verde', 'cinza'])
+        self.assertEqual(graficos['tempo']['por'], 'dia')
+        self.assertEqual(sum(graficos['tempo']['valores']), 2)
+        self.assertContains(self.client.get(reverse('relatorios')), reverse('relatorio_chamados'))
+        self.entrar(self.professor)
+        self.assertNotContains(self.client.get(reverse('relatorios')), reverse('relatorio_chamados'))
+
+    def test_filtros(self):
+        self.entrar(self.admin)
+        resposta = self.client.get(reverse('relatorio_chamados'), {'segmento': self.medio.pk})
+        self.assertEqual(resposta.context['chamados']['total'], 1)
+        self.assertEqual(self.client.get(reverse('relatorio_chamados'), {'tipo': 'projetor'}).context['chamados']['total'], 1)
+        self.assertEqual(self.client.get(reverse('relatorio_chamados'), {'sala': self.sala5.pk}).context['chamados']['total'], 1)
+        self.assertEqual(self.client.get(reverse('relatorio_chamados'), {'incidente': 'tecnico'}).context['chamados']['total'], 1)
+        self.assertContains(self.client.get(reverse('relatorio_chamados')), 'id="grafico-incidente"')
+        # O mês passado não tem chamados
+        inicio = (timezone.localdate().replace(day=1) - timedelta(days=1)).replace(day=1)
+        vazio = self.client.get(reverse('relatorio_chamados'), {'data_inicio': inicio.isoformat()})
+        self.assertContains(vazio, 'Nenhum chamado para este filtro')
+        # O incidente é ignorado para quem não é administrador
+        self.entrar(self.tecnico)
+        self.assertEqual(self.client.get(reverse('relatorio_chamados'), {'incidente': 'usuario'}).context['chamados']['total'], 2)
+
+    def test_planilha(self):
+        self.entrar(self.admin)
+        resposta = self.client.get(reverse('relatorio_chamados_planilha'))
+        self.assertEqual(resposta['Content-Type'], 'text/csv; charset=utf-8')
+        linhas = resposta.content.decode('utf-8').lstrip('\ufeff').splitlines()
+        self.assertTrue(linhas[0].startswith('Nº;Aberto em;Sala;Segmento;Equipamento'))
+        self.assertTrue(linhas[0].endswith('Tipo de incidente'))
+        self.assertEqual(len(linhas), 3)
+        self.assertIn(';Projetor;Não;Paula Teste;Resolvido;Tiago Técnico;', linhas[1])
+        self.assertIn(';40 min;', linhas[1])
+        self.assertIn('Educação Infantil;Cabo HDMI;Sim', linhas[2])
+        self.assertIn("'=HIPERLINK", linhas[2])  # não vira fórmula no Excel
+        self.entrar(self.coordenador)
+        cabecalho = self.client.get(reverse('relatorio_chamados_planilha')).content.decode('utf-8').splitlines()[0]
+        self.assertNotIn('Tipo de incidente', cabecalho)
+
+    def test_pdf(self):
+        self.entrar(self.admin)
+        resposta = self.client.get(reverse('relatorio_chamados_pdf'), {'tipo': 'hdmi'})
+        self.assertEqual(resposta['Content-Type'], 'application/pdf')
+        self.assertTrue(resposta.content.startswith(b'%PDF'))
+        self.assertIn('attachment; filename="chamados-', resposta['Content-Disposition'])
+        vazio = self.client.get(reverse('relatorio_chamados_pdf'), {'data_inicio': '2020-01-01', 'data_fim': '2020-01-31'})
+        self.assertTrue(vazio.content.startswith(b'%PDF'))
+
+    def test_duracao_ate_concluir(self):
+        from ..services.relatorio_chamados import _duracao_ate_concluir
+        aberto = timezone.now()
+        for minutos, texto in ((45, '45 min'), (60, '1 h'), (130, '2 h 10'), (3 * 24 * 60, '3 dias')):
+            c = Chamado(aberto_em=aberto, concluido_em=aberto + timedelta(minutes=minutos))
+            self.assertEqual(_duracao_ate_concluir(c), texto)
+        self.assertEqual(_duracao_ate_concluir(Chamado(aberto_em=aberto)), '')
+
+
+class PainelNoCelularTest(ChamadosBase):
+    """Painel de controle no celular (07/12/2026): cada chamado vira um cartão (classes cc-*), com a data curta"""
+
+    def test_celulas_com_classe_e_data_curta(self):
+        self.chamado()
+        self.entrar(self.tecnico)
+        html = self.client.get(reverse('painel_controle')).content.decode()
+        for classe in ('cc-numero', 'cc-sala', 'cc-problema', 'cc-professor', 'cc-aberto', 'cc-situacao', 'cc-prazo'):
+            self.assertIn(f'class="{classe}"', html)
+        self.assertIn('<span class="texto-curto">', html)
+
+    def test_linha_de_botoes_nao_alarga_a_pagina(self):
+        from django.contrib.staticfiles import finders
+        with open(finders.find('agendamentos/css/08-celular-ajustes.css'), encoding='utf-8') as arquivo:
+            css = arquivo.read()
+        # minmax(0, 1fr): o texto longo de um botão quebra em vez de alargar a tela do celular
+        self.assertIn('.acoes-abas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }', css)
+        self.assertIn('.trocar-tipo select { min-width: 0;', css)
+
+
+class MarcaDoTopoTest(ChamadosBase):
+    def test_menu_so_com_o_logo(self):
+        """O topo mostra só o logo (o nome "Agendamentos" ao lado saiu em 07/12/2026)"""
+        self.entrar(self.professor)
+        html = self.client.get(reverse('home')).content.decode()
+        marca = html.split('class="marca"', 1)[1].split('</a>', 1)[0]
+        self.assertIn('alt="FESFX"', marca)
+        self.assertNotIn('Agendamentos', marca)
+
+    def test_pagina_publica_so_com_o_logo(self):
+        from ..models import Configuracao
+        Configuracao.objects.update(agenda_publica=True)
+        html = self.client.get(reverse('agenda_publica')).content.decode()
+        self.assertIn('class="marca"', html)
+        self.assertNotIn('<span>Agendamentos</span>', html)
+
+
+class InicioDaEquipeTest(ChamadosBase):
+    """Início da Tecnologia Educacional e do administrador: "Precisa de atenção" (só os números), no carrossel com as
+    aulas acontecendo agora, e o botão Registrar atendimento"""
+
+    def inicio(self, usuario, hora=None):
+        from datetime import datetime
+        from unittest import mock
+        self.entrar(usuario)
+        if hora is None:
+            return self.client.get(reverse('home')).content.decode()
+        momento = timezone.make_aware(datetime.combine(self.hoje, hora))
+        with mock.patch('django.utils.timezone.now', return_value=momento):
+            return self.client.get(reverse('home')).content.decode()
+
+    def test_equipe_ve_so_os_numeros(self):
+        self.chamado(impede_aula=True, descricao='Sem imagem nenhuma')
+        self.chamado(sala=self.sala6, tipo='notebook', situacao=Chamado.EM_ATENDIMENTO, responsavel=self.admin)
+        html = self.inicio(self.tecnico)
+        self.assertIn('Precisa de atenção', html)
+        self.assertIn('Chamados em aberto · 1 sem ninguém', html)
+        self.assertIn('Impede a aula', html)
+        for nome in ('registrar_atendimento', 'painel_controle', 'reservas_para_aprovacao'):
+            self.assertIn(f'href="{reverse(nome)}"', html)
+        # Só os números: sem a lista de chamados, o Assumir e o "Abrir o Painel"
+        self.assertNotIn('Sem imagem nenhuma', html)
+        self.assertNotIn('name="acao" value="assumir"', html)
+        self.assertNotIn('Abrir o Painel', html)
+        # Painel e Relatório de chamados não são atalhos do Início (o Painel já está no menu)
+        self.assertNotIn(f'href="{reverse("relatorio_chamados")}"', html)
+        self.assertNotIn('os problemas relatados pelo QR das salas ficam no', html)
+
+    def test_carrossel_com_as_aulas_de_agora(self):
+        from datetime import time
+        self.criar_agendamento(data=self.hoje, horario=self.manha_1, aula='Robótica')
+        html = self.inicio(self.admin, time(7, 20))
+        self.assertIn('data-carrossel ', html)
+        self.assertIn('aria-label="1 de 2"', html)
+        self.assertIn('aria-label="2 de 2"', html)
+        self.assertIn('data-carrossel-proximo', html)
+        self.assertIn('js/carrossel.js', html)
+        # A ordem: primeiro "Precisa de atenção", depois a aula de agora
+        self.assertLess(html.index('titulo-atencao'), html.index('class="cartao aula-agora'))
+        self.assertIn('Robótica', html)
+
+    def test_sem_aula_agora_so_o_cartao_sem_controles(self):
+        from datetime import time
+        html = self.inicio(self.tecnico, time(12, 0))
+        self.assertIn('data-carrossel ', html)
+        self.assertNotIn('data-carrossel-proximo', html)
+        self.assertNotIn('aria-label="1 de 2"', html)
+        self.assertNotIn('class="cartao aula-agora', html)
+
+    def test_tudo_em_dia_sem_chamados(self):
+        html = self.inicio(self.admin)
+        self.assertIn('Tudo em dia', html)
+        self.assertIn('Nenhum chamado em aberto e nenhuma reserva para aprovação.', html)
+        self.assertNotIn('painel-resumo', html)
+
+    def test_professor_e_coordenacao_sem_carrossel(self):
+        from datetime import time
+        self.chamado()
+        self.criar_agendamento(data=self.hoje, horario=self.manha_1, aula='Robótica')
+        for usuario in (self.professor, self.coordenador):
+            html = self.inicio(usuario, time(7, 20))
+            self.assertNotIn('titulo-atencao', html)
+            self.assertNotIn('data-carrossel', html)
+            self.assertNotIn(f'href="{reverse("registrar_atendimento")}"', html)
+            self.assertIn('class="cartao aula-agora', html)  # o aviso continua como antes

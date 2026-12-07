@@ -1,0 +1,25 @@
+{# Início da Tecnologia Educacional e do administrador: "Precisa de atenção", só os números (cada um leva ao Painel); fica no carrossel com as aulas de agora #}
+<section class="cartao atencao-equipe" aria-labelledby="titulo-atencao">
+   <h2 id="titulo-atencao" class="atencao-titulo">{% if equipe.tudo_em_dia %}Tudo em dia{% else %}Precisa de atenção{% endif %}</h2>
+   {% if equipe.tudo_em_dia %}
+   <p class="texto-suave atencao-tudo-em-dia">Nenhum chamado em aberto{% if equipe.pedidos is not None %} e nenhuma reserva para aprovação{% endif %}.</p>
+   {% else %}
+   <div class="painel-resumo">
+      <a class="painel-numero{% if equipe.sem_responsavel %} painel-numero-aberto{% endif %}" href="{% url 'painel_controle' %}">
+         <strong>{{ equipe.em_aberto }}</strong>
+         <span>Chamado{{ equipe.em_aberto|pluralize }} em aberto{% if equipe.sem_responsavel %} · {{ equipe.sem_responsavel }} sem ninguém{% endif %}</span>
+      </a>
+      <a class="painel-numero{% if equipe.impedem %} painel-numero-urgente{% endif %}" href="{% url 'painel_controle' %}">
+         <strong>{{ equipe.impedem }}</strong><span>Impede{{ equipe.impedem|pluralize:"m" }} a aula</span>
+      </a>
+      <a class="painel-numero{% if equipe.atrasados %} painel-numero-urgente{% endif %}" href="{% url 'painel_controle' %}">
+         <strong>{{ equipe.atrasados }}</strong><span>Atrasado{{ equipe.atrasados|pluralize }}</span>
+      </a>
+      {% if equipe.pedidos is not None %}
+      <a class="painel-numero{% if equipe.pedidos %} painel-numero-aberto{% endif %}" href="{% url 'reservas_para_aprovacao' %}">
+         <strong>{{ equipe.pedidos }}</strong><span>Reserva{{ equipe.pedidos|pluralize }} para aprovação</span>
+      </a>
+      {% endif %}
+   </div>
+   {% endif %}
+</section>

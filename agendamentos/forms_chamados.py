@@ -141,13 +141,16 @@ class RegistrarAtendimentoForm(forms.Form):
         widget=forms.DateTimeInput(attrs={'type': 'datetime-local'}, format='%Y-%m-%dT%H:%M'))
     sala = forms.ModelChoiceField(queryset=SalaDeAula.objects.none(), label='Sala', empty_label='Escolha a sala')
     professor = forms.CharField(label='Professor', max_length=100, error_messages={'required': 'Informe o professor.'},
-                                widget=forms.TextInput(attrs={'placeholder': 'Quem pediu o atendimento'}))
-    tipo = forms.ChoiceField(label='Equipamento', choices=Chamado.TIPOS_ATUAIS)
+                                widget=forms.TextInput(attrs={'placeholder': 'Quem pediu o atendimento',
+                                                              'list': 'professores-sugeridos', 'autocomplete': 'off'}))
+    # Botões com ícone, como no formulário do QR (07/12/2026): um toque escolhe e troca as sugestões
+    tipo = forms.ChoiceField(label='Equipamento', choices=Chamado.TIPOS_ATUAIS, widget=forms.RadioSelect,
+                             error_messages={'required': 'Escolha o equipamento.'})
     incidente = forms.ChoiceField(label='Tipo de incidente', choices=Chamado.INCIDENTES, widget=forms.RadioSelect)
-    descricao = forms.CharField(label='O que aconteceu (opcional)', required=False, max_length=Chamado.TAMANHO_DESCRICAO,
-                                widget=forms.Textarea(attrs={'rows': 2, 'placeholder': 'Ex.: a lousa não respondia ao toque'}))
+    descricao = forms.CharField(label='Problema (opcional)', required=False, max_length=Chamado.TAMANHO_DESCRICAO,
+                                widget=forms.Textarea(attrs={'rows': 2, 'placeholder': 'Toque numa sugestão ou escreva'}))
     solucao = forms.CharField(label='Solução', max_length=2000, error_messages={'required': 'Escreva a solução.'},
-                              widget=forms.Textarea(attrs={'rows': 2, 'placeholder': 'Ex.: calibrei a lousa'}))
+                              widget=forms.Textarea(attrs={'rows': 2, 'placeholder': 'Toque numa sugestão ou escreva'}))
 
     def __init__(self, *args, administrador=False, **kwargs):
         from django.utils import timezone
@@ -185,3 +188,29 @@ class RegistrarAtendimentoForm(forms.Form):
         if not texto:
             raise forms.ValidationError('Escreva a solução.')
         return texto
+
+
+class FiltroRelatorioChamadosForm(forms.Form):
+    """Relatórios → Chamados: período, segmento, sala e equipamento; o tipo de incidente só para o administrador"""
+    data_inicio = forms.DateField(required=False, label='De', widget=forms.DateInput(attrs={'type': 'date'}))
+    data_fim = forms.DateField(required=False, label='Até', widget=forms.DateInput(attrs={'type': 'date'}))
+    segmento = forms.ModelChoiceField(queryset=Segmento.objects.all(), required=False, label='Segmento',
+                                      empty_label='Todos os segmentos')
+    sala = forms.ModelChoiceField(queryset=SalaDeAula.objects.all(), required=False, label='Sala',
+                                  empty_label='Todas as salas')
+    tipo = forms.ChoiceField(choices=[('', 'Todos os equipamentos')] + Chamado.TIPOS, required=False, label='Equipamento')
+    incidente = forms.ChoiceField(choices=[('', 'Todos os incidentes')] + Chamado.INCIDENTES, required=False,
+                                  label='Tipo de incidente')
+
+    def __init__(self, *args, administrador=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not administrador:
+            del self.fields['incidente']
+        self.fields['segmento'].label_from_instance = lambda segmento: segmento.nome_completo or segmento.nome
+
+    def clean(self):
+        dados = super().clean()
+        inicio, fim = dados.get('data_inicio'), dados.get('data_fim')
+        if inicio and fim and inicio > fim:
+            raise forms.ValidationError('A data inicial deve ser anterior à final.')
+        return dados

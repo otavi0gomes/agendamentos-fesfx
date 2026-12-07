@@ -1,18 +1,60 @@
 {% extends 'agendamentos/base_acesso.html' %}
+{% load static %}
 
 {% block titulo %}Entrar{% endblock %}
 {% block cabecalho %}Sistema de Agendamentos{% endblock %}
-{% block subtitulo %}Entre para reservar ambientes{% endblock %}
+{% block subtitulo %}Fazer logon{% endblock %}
+{% block classe_acesso %} acesso-dividido{% endblock %}
+
+{# Computador: a metade azul com a marca e quantos horários ainda estão livres hoje #}
+{# Celular: vira a faixa azul do topo (só o logo, o nome e a frase), com o cartão subindo por cima #}
+{% block lateral %}
+<aside class="acesso-lateral" aria-label="Sobre o sistema">
+   <img src="{% static 'agendamentos/images/logo-fsfx-branco.png' %}" alt="FESFX" class="acesso-lateral-logo">
+   <div class="acesso-lateral-texto">
+      <h2>Sistema de Agendamentos</h2>
+      <p>Reserve espaços da Fundação Educacional São Francisco Xavier.</p>
+      <ul class="acesso-lateral-lista">
+         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Reserve laboratório, sala invertida e anfiteatro</li>
+         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Veja o que está livre antes de reservar</li>
+         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Chame a Tecnologia Educacional pelo QR da sala</li>
+      </ul>
+   </div>
+   {% if vitrine %}
+   <a class="acesso-lateral-hoje" href="{% url 'agenda_publica' %}">
+      <strong>{{ vitrine.livres_hoje }}</strong>
+      <span>horário{{ vitrine.livres_hoje|pluralize }} livre{{ vitrine.livres_hoje|pluralize }} hoje</span>
+      <span class="acesso-lateral-ver">Ver horários →</span>
+   </a>
+   {% endif %}
+</aside>
+{% endblock %}
 
 {% block conteudo %}
+{# No celular o título fica dentro do cartão (no computador, acima dele) #}
+<h2 class="titulo-cartao-login">Fazer logon</h2>
 <form method="post" class="formulario" novalidate>
    {% csrf_token %}
    {% include 'agendamentos/partials/campo.html' with campo=form.username %}
    {% include 'agendamentos/partials/campo.html' with campo=form.password %}
+   <p class="esqueci-senha"><a href="{% url 'senha_recuperar' %}">Esqueci minha senha</a></p>
    <button type="submit" class="botao botao-primario botao-largo">Entrar</button>
 </form>
+{% if vitrine.proximos %}
+{# Celular: o que ainda está livre hoje, logo abaixo do formulário (no computador fica a metade azul) #}
+<div class="livre-agora" aria-labelledby="titulo-livre-agora">
+   <div class="livre-agora-topo">
+      <h2 id="titulo-livre-agora">Livre hoje</h2>
+      <a href="{% url 'agenda_publica' %}">Ver todos →</a>
+   </div>
+   <ul>
+      {% for item in vitrine.proximos %}<li><span>{{ item.ambiente }}</span><strong>{{ item.horario.inicio|time:"H:i" }}</strong></li>{% endfor %}
+   </ul>
+</div>
+{% endif %}
 {% if agenda_publica_ativa %}
-{# Consultar os horários livres não exige conta #}
+{# Consultar os horários livres não exige conta (no celular com o "Livre hoje", o "Ver todos" já faz isso) #}
+<div class="acesso-publico{% if vitrine.proximos %} com-livre-hoje{% endif %}">
 <div class="divisor-ou" aria-hidden="true">ou</div>
 <a class="botao botao-secundario botao-largo botao-com-icone" href="{% url 'agenda_publica' %}">
    <svg class="icone" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
@@ -22,10 +64,10 @@
    <span>Ver horários</span>
 </a>
 <p class="campo-ajuda texto-centro">Veja o que está livre sem precisar entrar.</p>
+</div>
 {% endif %}
 {% endblock %}
 
 {% block links %}
-<a href="{% url 'senha_recuperar' %}">Esqueci minha senha</a>
-<span>Não tem conta? <a href="{% url 'registrar' %}">Registre-se</a></span>
+<p class="convite-registrar">Não tem conta? <a class="link-registrar" href="{% url 'registrar' %}">Registre-se <span aria-hidden="true">→</span></a></p>
 {% endblock %}

@@ -302,3 +302,32 @@ form.inline { display: inline; }
 .lista-minhas-turmas { list-style: none; margin: .5rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
 .lista-minhas-turmas li { display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .6rem;
    border: 1px solid var(--borda); border-radius: var(--raio-pequeno); font-weight: 600; }
+
+/* Início da equipe (Tecnologia Educacional e administrador): "Precisa de atenção" no carrossel com as aulas de agora */
+.acoes-inicio-equipe { align-items: center; }
+.atencao-titulo { margin: 0 0 .75rem; font-size: 1.1rem; }
+.atencao-tudo-em-dia { margin: 0; }
+.atencao-equipe .painel-resumo { margin-top: 0; }
+.atalhos-equipe-celular { display: grid; margin-bottom: 1rem; }
+.atalhos-equipe-celular .botao { width: 100%; justify-content: center; text-align: center; }
+
+/* Carrossel do Início (carrossel.js): desliza com o dedo, setas e bolinhas; troca sozinho, menos para quem pede menos movimento */
+.carrossel-inicio { margin-bottom: 1rem; }
+.carrossel-trilho { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; gap: 1rem; }
+.carrossel-trilho::-webkit-scrollbar { display: none; }
+@media (prefers-reduced-motion: reduce) { .carrossel-trilho { scroll-behavior: auto; } }
+.carrossel-slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; display: flex; }
+.carrossel-slide > .cartao { flex: 1; margin: 0; }
+.carrossel-controles { display: flex; align-items: center; justify-content: center; gap: .5rem; margin-top: .5rem; }
+.carrossel-controles .botao-icone { font-size: 1.2rem; line-height: 1; min-width: 2rem; }
+.carrossel-ponto { width: .65rem; height: .65rem; padding: 0; border: 0; border-radius: 999px; background: var(--borda); cursor: pointer; }
+.carrossel-ponto[aria-current="true"] { background: var(--cor-primaria); width: 1.5rem; }
+.carrossel-ponto:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+/* No carrossel (celular) há espaço: a lista das aulas de agora aparece, mais compacta, e o cartão começa pelo topo */
+.carrossel-slide .aula-agora { align-content: start; }
+@media (max-width: 640px) {
+   .carrossel-slide .aula-agora-todas .aula-agora-lista { display: grid; }
+   .carrossel-slide .aula-agora-lista li { display: grid; gap: .1rem; padding: .4rem 0; }
+   .carrossel-slide .aula-agora-lista li strong { min-width: 0; }
+   .carrossel-slide .aula-agora-lista li span { font-size: .85rem; }
+}

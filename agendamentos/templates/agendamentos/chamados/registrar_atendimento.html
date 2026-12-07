@@ -1,4 +1,5 @@
 {% extends 'agendamentos/base_app.html' %}
+{% load static %}
 
 {% block titulo %}Registrar atendimento{% endblock %}
 
@@ -11,16 +12,30 @@
    <div class="acoes"><a class="botao" href="{% url 'painel_controle' %}">← Painel de controle</a></div>
 </div>
 
+{# Na ordem do atendimento: onde e com quem, quando, o equipamento (botões com ícone), o problema e a solução; ao lado, o que a pessoa já resolveu hoje #}
+<div class="registrar-pagina">
 <form method="post" class="cartao formulario registrar-atendimento" novalidate>
    {% csrf_token %}
    <div class="registrar-linha">
-      {% include 'agendamentos/partials/campo.html' with campo=form.quando %}
       {% include 'agendamentos/partials/campo.html' with campo=form.sala %}
+      {% include 'agendamentos/partials/campo.html' with campo=form.professor %}
    </div>
    <div class="registrar-linha">
-      {% include 'agendamentos/partials/campo.html' with campo=form.professor %}
-      {% include 'agendamentos/partials/campo.html' with campo=form.tipo %}
+      {% include 'agendamentos/partials/campo.html' with campo=form.quando %}
+      <div class="atalhos-quando" data-quando-para="{{ form.quando.id_for_label }}" role="group" aria-label="Atalhos de horário">
+         <button type="button" class="sugestao" data-minutos="0">Agora</button>
+         <button type="button" class="sugestao" data-minutos="15">Há 15 min</button>
+         <button type="button" class="sugestao" data-minutos="30">Há 30 min</button>
+         <button type="button" class="sugestao" data-minutos="60">Há 1 h</button>
+      </div>
    </div>
+   <fieldset class="campo{% if form.tipo.errors %} com-erro{% endif %}">
+      <legend>{{ form.tipo.label }}</legend>
+      <div class="opcoes-chamado opcoes-equipamento">
+         {% for opcao in form.tipo %}<label class="opcao-chamado">{{ opcao.tag }} {% include 'agendamentos/partials/icone_chamado.html' with tipo=opcao.data.value %}<span>{{ opcao.choice_label }}</span></label>{% endfor %}
+      </div>
+      {% for erro in form.tipo.errors %}<span class="campo-erro">{{ erro }}</span>{% endfor %}
+   </fieldset>
    {% if form.incidente %}
    <fieldset class="campo{% if form.incidente.errors %} com-erro{% endif %}">
       <legend>{{ form.incidente.label }}</legend>
@@ -31,10 +46,39 @@
    </fieldset>
    {% endif %}
    {% include 'agendamentos/partials/campo.html' with campo=form.descricao %}
+   <div class="sugestoes-atendimento" data-sugestoes="problemas" data-campo="{{ form.descricao.id_for_label }}" aria-label="Problemas comuns deste equipamento" role="group"></div>
    {% include 'agendamentos/partials/campo.html' with campo=form.solucao %}
+   <div class="sugestoes-atendimento" data-sugestoes="solucoes" data-campo="{{ form.solucao.id_for_label }}" aria-label="Soluções comuns deste equipamento" role="group"></div>
    <div class="acoes">
       <button type="submit" class="botao botao-primario">Registrar</button>
       <button type="submit" name="outro" value="1" class="botao">Registrar e lançar outro</button>
    </div>
+   <datalist id="professores-sugeridos">{% for nome in professores_sugeridos %}<option value="{{ nome }}"></option>{% endfor %}</datalist>
 </form>
+
+<aside class="cartao registrar-hoje" aria-labelledby="titulo-resolvidos-hoje">
+   <h2 id="titulo-resolvidos-hoje">Você resolveu hoje{% if total_resolvidos_hoje %} <span class="contador-titulo">{{ total_resolvidos_hoje }}</span>{% endif %}</h2>
+   {% if resolvidos_hoje %}
+   <ul class="registrar-hoje-lista">
+      {% for chamado in resolvidos_hoje %}
+      <li>
+         <a href="{% url 'detalhe_chamado' chamado.pk %}">
+            {% include 'agendamentos/partials/icone_chamado.html' with tipo=chamado.tipo %}
+            <span><strong>{{ chamado.concluido_em|time:"H:i" }} · {{ chamado.sala.nome }}</strong>
+            <span class="texto-suave">{{ chamado.get_tipo_display }} · {{ chamado.professor }}</span></span>
+         </a>
+      </li>
+      {% endfor %}
+   </ul>
+   {% if total_resolvidos_hoje > resolvidos_hoje|length %}<p class="registrar-hoje-mais"><a href="{% url 'painel_controle' %}?situacao=resolvidos">Ver todos no Painel →</a></p>{% endif %}
+   {% else %}
+   <p class="texto-suave">Nada ainda. Cada atendimento registrado aparece aqui, para conferir.</p>
+   {% endif %}
+</aside>
+</div>
+{{ sugestoes|json_script:"sugestoes-atendimento" }}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'agendamentos/js/registrar-atendimento.js' %}?v={{ versao }}"></script>
 {% endblock %}

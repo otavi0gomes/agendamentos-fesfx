@@ -1,0 +1,163 @@
+{% extends 'agendamentos/base_app.html' %}
+{% load static %}
+
+{% block titulo %}Relatório de chamados{% endblock %}
+
+{% block conteudo %}
+<div class="cabecalho-pagina">
+   <div>
+      {% include 'agendamentos/partials/titulo_relatorios.html' with texto='Chamados das salas: quantos, onde, de quê e em quanto tempo foram resolvidos.' %}
+      {% include 'agendamentos/partials/abas_relatorios.html' with aba='chamados' %}
+   </div>
+   <div class="acoes">
+      <a class="botao" href="{% url 'relatorio_chamados_planilha' %}{% if query %}?{{ query }}{% endif %}" title="Um chamado por linha, para o Google Sheets ou o Excel"><span class="texto-largo">Exportar planilha</span><span class="texto-curto">Planilha</span></a>
+      <a class="botao" href="{% url 'relatorio_chamados_pdf' %}{% if query %}?{{ query }}{% endif %}"><span class="texto-largo">Exportar PDF</span><span class="texto-curto">PDF</span></a>
+   </div>
+</div>
+
+<section class="cartao">
+   <details class="filtros-celular" data-recolher-no-celular{% if request.GET %} data-filtro-ativo{% endif %} open>
+   <summary>Filtrar período, sala e equipamento</summary>
+   <form method="get" class="filtros filtros-relatorio" aria-label="Filtrar relatório de chamados">
+      {% include 'agendamentos/partials/campo.html' with campo=form.data_inicio %}
+      {% include 'agendamentos/partials/campo.html' with campo=form.data_fim %}
+      {% include 'agendamentos/partials/campo.html' with campo=form.segmento %}
+      {% include 'agendamentos/partials/campo.html' with campo=form.sala %}
+      {% include 'agendamentos/partials/campo.html' with campo=form.tipo %}
+      {% if form.incidente %}{% include 'agendamentos/partials/campo.html' with campo=form.incidente %}{% endif %}
+      <div class="acoes">
+         <button type="submit" class="botao botao-primario">Aplicar</button>
+         <a class="botao" href="{% url 'relatorio_chamados' %}">Limpar</a>
+      </div>
+   </form>
+   </details>
+   {% for erro in form.non_field_errors %}<p class="campo-erro mt">{{ erro }}</p>{% endfor %}
+   <p class="texto-suave mt">{{ chamados.descricao_filtro }}</p>
+</section>
+
+{% if chamados.total %}
+<section class="grade grade-4 mt" aria-label="Resumo">
+   <div class="cartao indicador"><span class="indicador-rotulo">Abertos</span><span class="indicador-valor">{{ chamados.total }}</span><span class="indicador-detalhe">{{ chamados.resolvidos }} resolvido{{ chamados.resolvidos|pluralize }}{% if chamados.fechados %} · {{ chamados.fechados }} fechado{{ chamados.fechados|pluralize }} sem resolver{% endif %}{% if chamados.em_aberto %} · {{ chamados.em_aberto }} em aberto{% endif %}</span></div>
+   <div class="cartao indicador"><span class="indicador-rotulo">Assumidos no prazo</span><span class="indicador-valor">{% if chamados.pct_assumir is not None %}{{ chamados.pct_assumir }}%{% else %}—{% endif %}</span><span class="indicador-detalhe">{{ chamados.assumidos_no_prazo }} de {{ chamados.assumidos_com_prazo }} · média de {{ chamados.media_assumir }}</span></div>
+   <div class="cartao indicador"><span class="indicador-rotulo">Resolvidos no prazo</span><span class="indicador-valor">{% if chamados.pct_resolver is not None %}{{ chamados.pct_resolver }}%{% else %}—{% endif %}</span><span class="indicador-detalhe">{{ chamados.resolvidos_no_prazo }} de {{ chamados.resolvidos_com_prazo }} · média de {{ chamados.media_resolver }}</span></div>
+   <div class="cartao indicador"><span class="indicador-rotulo">Salas</span><span class="indicador-valor">{{ chamados.por_sala|length }}</span><span class="indicador-detalhe">com chamado no período</span></div>
+</section>
+<p class="campo-ajuda">Os tempos e os prazos contam só o horário de aula.</p>
+
+<section class="cartao mt">
+   <h2>Chamados por {{ chamados.graficos.tempo.por }}</h2>
+   <div class="grafico"><canvas id="grafico-tempo" aria-label="Chamados abertos por {{ chamados.graficos.tempo.por }}" role="img"></canvas></div>
+</section>
+
+<section class="grade grade-2 mt">
+   <div class="cartao">
+      <h2>Por equipamento</h2>
+      <div class="grafico"><canvas id="grafico-equipamento" aria-label="Chamados por equipamento" role="img"></canvas></div>
+   </div>
+   <div class="cartao">
+      <h2>Por sala{% if chamados.por_sala|length > 10 %} <span class="texto-suave">(as 10 com mais chamados)</span>{% endif %}</h2>
+      <div class="grafico"><canvas id="grafico-sala" aria-label="Chamados por sala" role="img"></canvas></div>
+   </div>
+   <div class="cartao">
+      <h2>Por segmento</h2>
+      <div class="grafico"><canvas id="grafico-segmento" aria-label="Chamados por segmento" role="img"></canvas></div>
+   </div>
+   <div class="cartao">
+      <h2>Situação</h2>
+      <div class="grafico"><canvas id="grafico-situacao" aria-label="Chamados por situação" role="img"></canvas></div>
+   </div>
+   {% if chamados.graficos.atendente.valores %}
+   <div class="cartao">
+      <h2>Por atendente</h2>
+      <div class="grafico"><canvas id="grafico-atendente" aria-label="Chamados por atendente" role="img"></canvas></div>
+   </div>
+   {% endif %}
+   {% if chamados.administrador %}
+   <div class="cartao">
+      <h2>Tipo de incidente</h2>
+      <div class="grafico"><canvas id="grafico-incidente" aria-label="Chamados por tipo de incidente" role="img"></canvas></div>
+   </div>
+   {% endif %}
+</section>
+{{ chamados.graficos|json_script:"graficos-chamados" }}
+
+{% if chamados.problemas_comuns %}
+<section class="cartao mt" aria-labelledby="titulo-problemas-comuns">
+   <div class="cartao-titulo"><h2 id="titulo-problemas-comuns">Problemas que mais se repetem</h2><span class="texto-suave">o mesmo problema no mesmo equipamento, 2 vezes ou mais</span></div>
+   <div class="tabela-rolagem">
+      <table class="tabela">
+         <thead><tr><th scope="col">Equipamento</th><th scope="col">Problema</th><th scope="col">Vezes</th></tr></thead>
+         <tbody>
+            {% for item in chamados.problemas_comuns %}<tr><td>{{ item.equipamento }}</td><td>{{ item.problema }}</td><td><strong>{{ item.total }}</strong></td></tr>{% endfor %}
+         </tbody>
+      </table>
+   </div>
+</section>
+{% endif %}
+
+{% if chamados.administrador %}
+<section class="cartao mt" aria-labelledby="titulo-incidentes">
+   <div class="cartao-titulo"><h2 id="titulo-incidentes">Tipo de incidente</h2><span class="texto-suave">como a aba TOTAIS da planilha antiga</span></div>
+   <div class="grade grade-2">
+      {% for titulo, primeira, tabela in chamados.tabelas_incidente %}
+      <div class="tabela-rolagem">
+         <table class="tabela tabela-incidentes">
+            <caption class="texto-esquerda">{{ titulo }}</caption>
+            <thead><tr><th scope="col">{{ primeira }}</th>{% for coluna in tabela.colunas %}<th scope="col">{{ coluna }}</th>{% endfor %}<th scope="col">Total</th></tr></thead>
+            <tbody>
+               {% for linha in tabela.linhas %}
+               <tr><td>{{ linha.nome }}</td>{% for valor in linha.valores %}<td>{{ valor }}</td>{% endfor %}<td><strong>{{ linha.total }}</strong></td></tr>
+               {% empty %}
+               <tr><td colspan="6" class="texto-suave">Nenhum chamado com atendente no período.</td></tr>
+               {% endfor %}
+            </tbody>
+            {% if tabela.linhas %}<tfoot><tr><th scope="row">Total</th>{% for valor in tabela.totais %}<td><strong>{{ valor }}</strong></td>{% endfor %}<td><strong>{{ tabela.total }}</strong></td></tr></tfoot>{% endif %}
+         </table>
+      </div>
+      {% endfor %}
+   </div>
+</section>
+{% endif %}
+
+<section class="cartao mt" aria-labelledby="titulo-lista-chamados">
+   <div class="cartao-titulo"><h2 id="titulo-lista-chamados">Chamados</h2><span class="texto-suave">os mais recentes primeiro{% if lista_cortada %} · mostrando {{ lista|length }} de {{ chamados.total }}; a planilha tem todos{% endif %}</span></div>
+   <div class="tabela-rolagem">
+      <table class="tabela tabela-relatorio-chamados" data-ordenavel>
+         <thead><tr><th scope="col">Nº</th><th scope="col">Aberto em</th><th scope="col">Sala</th><th scope="col">Equipamento</th><th scope="col">Situação</th><th scope="col">Responsável</th><th scope="col">Tempo até concluir</th>{% if chamados.administrador %}<th scope="col">Incidente</th>{% endif %}</tr></thead>
+         <tbody>
+            {% for c in lista %}
+            <tr>
+               <td><a href="{% url 'detalhe_chamado' c.pk %}">{{ c.pk }}</a></td>
+               <td>{{ c.aberto_em|date:"d/m/Y H:i" }}</td>
+               <td>{{ c.sala.nome }}</td>
+               <td>{{ c.get_tipo_display }}{% if c.impede_aula %} <span class="etiqueta etiqueta-aviso">impede a aula</span>{% endif %}</td>
+               <td>{{ c.get_situacao_display }}</td>
+               <td>{{ c.nome_responsavel|default:"—" }}</td>
+               <td>{{ c.tempo_ate_concluir|default:"—" }}</td>
+               {% if chamados.administrador %}<td>{{ c.get_incidente_display|default:"—" }}</td>{% endif %}
+            </tr>
+            {% endfor %}
+         </tbody>
+      </table>
+   </div>
+</section>
+{% else %}
+<section class="cartao mt">
+   <div class="vazio">
+      <div class="vazio-icone" aria-hidden="true">🛠️</div>
+      <h3>Nenhum chamado para este filtro</h3>
+      <p>Ajuste o período, a sala ou o equipamento.</p>
+      <a class="botao" href="{% url 'relatorio_chamados' %}">Ver o mês atual</a>
+   </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if chamados.total %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"
+        integrity="sha512-CQBWl4fJHWbryGE+Pc7UAxWMUMNMWzWxF4SQo9CgkJIN1kx6djDQZjh3Y8SZ1d+6I+1zze6Z7kHXO7q3UyZAWw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="{% static 'agendamentos/js/relatorio-chamados.js' %}?v={{ versao }}"></script>
+{% endif %}
+{% endblock %}

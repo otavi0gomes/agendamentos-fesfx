@@ -18,7 +18,8 @@ from django.utils import timezone
 from ..dias import motivo_fechado, proximo_dia_aberto
 from ..forms import AgendamentoForm
 from ..models import Agendamento, Ambiente, Horario, Segmento
-from ..permissoes import pode_agendar, pode_alterar, pode_ver_todos
+from ..permissoes import pode_agendar, pode_alterar, pode_atender_chamados, pode_ver_todos
+from ..services import inicio_equipe
 from ..usuarios import primeiro_nome, saudacao
 
 from .comum import _aplicar_filtros, _criar, _escopo, _id_da_url, _parse_data
@@ -274,6 +275,8 @@ def home_agendamento(request):
         'aulas_agora': aulas_agora,
         # Celular: a próxima aula da própria pessoa, logo no topo (a que já está acontecendo fica no "Agora")
         'minha_proxima': _minha_proxima(request.user),
+        # Tecnologia Educacional e administrador: "Precisa de atenção", os chamados em aberto e os atalhos
+        'equipe': inicio_equipe.montar(request.user) if pode_atender_chamados(request.user) else None,
     }
     return render(request, 'agendamentos/home.html', contexto)
 

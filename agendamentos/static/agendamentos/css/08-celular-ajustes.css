@@ -199,8 +199,9 @@
    .barra-abas-acoes { flex-direction: column; align-items: stretch; }
    .barra-abas-acoes > .seletor { align-self: flex-start; }
    /* Celular: o botão principal na linha inteira, em cima; os outros dois lado a lado */
-   .acoes-abas { display: grid; grid-template-columns: 1fr 1fr; }
-   .acoes-abas .botao { width: 100%; justify-content: center; }
+   .acoes-abas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+   /* minmax(0, ...) e texto que quebra: "Ativar som e notificação" não alarga mais a página */
+   .acoes-abas .botao { width: 100%; min-width: 0; justify-content: center; text-align: center; white-space: normal; font-size: .85rem; padding: .5rem .6rem; }
    .acoes-abas .botao-primario { grid-column: 1 / -1; order: -1; }
    /* Busca na linha inteira; ano e segmento lado a lado; "Mostrar" e o botão Filtrar lado a lado */
    .filtros-turmas { grid-template-columns: 1fr 1fr; }
@@ -406,8 +407,31 @@
 .opcao-incidente-manutencao.ativo { border-color: var(--cor-sucesso); background: var(--cor-sucesso); }
 .trocar-tipo { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35rem; vertical-align: middle; }
 .trocar-tipo select { width: auto; min-width: 11rem; padding-top: .3rem; padding-bottom: .3rem; }
+/* Celular: a lista encolhe para caber ao lado do rótulo (antes alargava a tela do chamado) */
+@media (max-width: 640px) { .trocar-tipo { display: flex; max-width: 100%; } .trocar-tipo select { min-width: 0; flex: 1 1 8rem; } }
 /* Registrar atendimento (Painel): dois campos por linha no computador */
-.registrar-atendimento { max-width: 760px; }
+/* Registrar atendimento: o formulário e, ao lado (embaixo no celular), o que a pessoa já resolveu hoje */
+.registrar-pagina { display: grid; grid-template-columns: minmax(0, 760px) minmax(240px, 340px); gap: 1rem; align-items: start; }
+@media (max-width: 1000px) { .registrar-pagina { grid-template-columns: minmax(0, 1fr); } }
+.registrar-atendimento { min-width: 0; }
+.opcoes-equipamento { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 760px) { .opcoes-equipamento { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .opcoes-equipamento { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.opcoes-equipamento .opcao-chamado span { font-size: .9rem; line-height: 1.2; }
+.atalhos-quando { display: flex; flex-wrap: wrap; align-content: end; gap: .4rem; padding-bottom: 1rem; }
+@media (max-width: 640px) {
+   .atalhos-quando { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: -.35rem; }
+   .atalhos-quando .sugestao { padding: .5rem .25rem; text-align: center; white-space: nowrap; font-size: .85rem; }
+}
+.registrar-hoje h2 { font-size: 1.05rem; margin: 0 0 .75rem; display: flex; align-items: center; gap: .4rem; }
+.registrar-hoje > p { margin: 0; }
+.registrar-hoje-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.registrar-hoje-lista a { display: flex; align-items: center; gap: .6rem; padding: .45rem .55rem; border-radius: var(--raio); color: inherit; text-decoration: none; }
+.registrar-hoje-lista a:hover, .registrar-hoje-lista a:focus-visible { background: var(--superficie-2); }
+.registrar-hoje-lista .icone-chamado { flex: none; color: var(--cor-primaria); }
+.registrar-hoje-lista a > span { display: grid; min-width: 0; }
+.registrar-hoje-lista .texto-suave { font-size: .85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.registrar-hoje-mais { margin: .6rem 0 0; font-size: .9rem; }
 .registrar-linha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem; }
 @media (max-width: 640px) { .registrar-linha { grid-template-columns: 1fr; } }
 .opcoes-incidente { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -424,3 +448,137 @@
 @media (prefers-reduced-motion: reduce) { .botao-destaque, .botao-destaque:hover { transition: none; transform: none; } }
 .icone-qr { flex: none; width: 1.15rem; height: 1.15rem; }
 @media (max-width: 640px) { .acoes-abas .botao-destaque { grid-column: 1 / -1; } }
+
+/* Página de entrar. Computador: tela dividida (metade azul com a marca e os livres de hoje; o formulário à direita).
+   Celular: o formulário e, abaixo, "Livre hoje" com os próximos horários livres */
+.acesso-lateral { display: none; }
+.livre-agora { margin-top: 1rem; padding-top: .85rem; border-top: 1px solid var(--borda); }
+.livre-agora h2 { margin: 0 0 .5rem; font-size: .8rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--texto-suave); }
+.livre-agora ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.livre-agora li { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .45rem .7rem;
+   border-radius: var(--raio-pequeno); background: var(--cor-sucesso-suave); color: var(--cor-sucesso); font-size: .9rem; }
+.livre-agora li strong { font-variant-numeric: tabular-nums; }
+@media (min-width: 900px) {
+   .livre-agora { display: none; }
+   .acesso.acesso-dividido { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 0; align-items: stretch; }
+   .acesso-dividido .acesso-lateral { display: flex; flex-direction: column; justify-content: space-between; gap: 2rem;
+      padding: 3rem clamp(2rem, 5vw, 4.5rem); color: #fff; background: #0b5cad; }
+   .acesso-dividido .acesso-caixa { align-self: center; justify-self: center; padding: 2rem 1rem; }
+   /* A marca e o título já estão na metade azul: à direita fica só "Entre para reservar ambientes", como título */
+   .acesso-dividido .acesso-marca img, .acesso-dividido .acesso-marca h1 { display: none; }
+   .acesso-dividido .acesso-marca { text-align: left; }
+   .acesso-dividido .acesso-marca p { font-size: 1.35rem; font-weight: 600; color: var(--cor-primaria); }
+   .acesso-lateral-logo { height: 3.25rem; width: auto; align-self: flex-start; }
+   .acesso-lateral-texto h2 { margin: 0 0 .5rem; font-size: clamp(1.8rem, 2.6vw, 2.4rem); line-height: 1.15; color: #fff; }
+   .acesso-lateral-texto p { margin: 0; max-width: 28rem; font-size: 1.05rem; line-height: 1.5; color: #d6e6f7; }
+   .acesso-lateral-hoje { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .1rem 1rem; max-width: 26rem;
+      padding: 1rem 1.25rem; border-radius: 12px; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .22); color: #fff; text-decoration: none; }
+   .acesso-lateral-hoje strong { grid-row: span 2; font-size: 2.6rem; line-height: 1; font-variant-numeric: tabular-nums; }
+   .acesso-lateral-hoje span { font-size: 1rem; }
+   .acesso-lateral-ver { font-size: .9rem !important; font-weight: 600; color: #b5d4f4; }
+   .acesso-lateral-hoje:hover { background: rgba(255, 255, 255, .18); }
+   .acesso-lateral-hoje:hover .acesso-lateral-ver { text-decoration: underline; }
+}
+
+/* Página de entrar: acabamento (ícones nos campos, cartão mais arejado, "Entrar" com presença;
+   no computador, a metade azul lisa com três frases do que dá para fazer) */
+.acesso #id_username, .acesso #id_password { padding-left: 2.6rem; background-repeat: no-repeat; background-position: .85rem center; background-size: 1.15rem; }
+.acesso #id_username { background-image: url('../images/icone-email.svg'); }
+.acesso #id_password { background-image: url('../images/icone-senha.svg'); }
+.acesso .acesso-caixa > .cartao { padding: 1.5rem; border-radius: 14px; box-shadow: 0 12px 32px rgba(16, 38, 70, .08); }
+.acesso form .botao-primario.botao-largo { padding-top: .75rem; padding-bottom: .75rem; font-weight: 600; letter-spacing: .01em;
+   box-shadow: 0 4px 12px rgba(11, 92, 173, .25); }
+.acesso form .botao-primario.botao-largo:hover { box-shadow: 0 6px 16px rgba(11, 92, 173, .32); }
+.acesso-lateral-lista { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: .65rem; }
+.acesso-lateral-lista li { display: flex; align-items: center; gap: .65rem; font-size: 1rem; color: #e6f1fb; }
+.acesso-lateral-lista svg { flex: none; width: 1.5rem; height: 1.5rem; padding: .3rem; border-radius: 50%; background: rgba(255, 255, 255, .14);
+   fill: none; stroke: #ffffff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+@media (min-width: 900px) {
+   .acesso-dividido .acesso-caixa { width: min(400px, 100%); }
+}
+
+/* Página de entrar no celular: faixa azul no topo (logo, nome e frase) com o cartão subindo por cima, como um aplicativo;
+   campos com letra de 16px (o iPhone não dá zoom ao tocar) e "Entrar" alto, fácil de tocar */
+.titulo-cartao-login { margin: 0 0 1rem; font-size: 1.2rem; color: var(--cor-primaria); }
+.acesso #id_username, .acesso #id_password { font-size: 16px; min-height: 2.9rem; }
+.acesso form .botao-primario.botao-largo { min-height: 3rem; font-size: 1rem; }
+.livre-agora-topo { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; margin-bottom: .5rem; }
+.livre-agora-topo h2 { margin: 0 !important; }
+.livre-agora-topo a { font-size: .85rem; font-weight: 600; text-decoration: none; }
+@media (max-width: 899px) {
+   .acesso.acesso-dividido { display: block; min-height: 100vh; padding: 0 0 1.5rem; }
+   .acesso-dividido .acesso-lateral { display: block; padding: 1.75rem 1.25rem 4.5rem; text-align: center; color: #fff;
+      background: #0b5cad; border-radius: 0 0 28px 28px; }
+   .acesso-dividido .acesso-lateral-logo { height: 2.4rem; width: auto; }
+   .acesso-dividido .acesso-lateral-texto h2 { margin: 1rem 0 .3rem; font-size: 1.45rem; line-height: 1.2; color: #fff; }
+   .acesso-dividido .acesso-lateral-texto p { margin: 0 auto; max-width: 22rem; font-size: .95rem; line-height: 1.45; color: #d6e6f7; }
+   .acesso-dividido .acesso-lateral-lista, .acesso-dividido .acesso-lateral-hoje { display: none; }
+   .acesso-dividido .acesso-marca { display: none; }
+   .acesso-dividido .acesso-caixa { position: relative; width: auto; max-width: 440px; margin: -3rem auto 0; padding: 0 1rem; }
+   .acesso-dividido .acesso-caixa > .cartao { padding: 1.35rem 1.25rem; }
+   .acesso-publico.com-livre-hoje { display: none; }
+   .acesso-dividido .acesso-links { margin-top: 1.25rem; gap: .6rem; }
+}
+@media (min-width: 900px) { .titulo-cartao-login { display: none; } }
+/* Página de entrar: "Esqueci minha senha" logo abaixo do campo senha, à direita */
+.esqueci-senha { margin: -.35rem 0 .25rem; text-align: right; font-size: .85rem; }
+.esqueci-senha a { font-weight: 500; text-decoration: none; }
+.esqueci-senha a:hover { text-decoration: underline; }
+/* Página de entrar: "Não tem conta? Registre-se" com o link em formato de botão leve, em pílula */
+.convite-registrar { margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem;
+   font-size: .9rem; color: var(--texto-suave); }
+.link-registrar { display: inline-flex; align-items: center; gap: .35rem; padding: .4rem .95rem; border-radius: 999px;
+   border: 1px solid var(--borda); background: var(--superficie); color: var(--cor-primaria); font-weight: 600; text-decoration: none;
+   transition: border-color .15s ease, background .15s ease; }
+.link-registrar:hover { border-color: var(--cor-primaria); background: var(--cor-primaria-suave); text-decoration: none; }
+.link-registrar span { transition: transform .15s ease; }
+.link-registrar:hover span { transform: translateX(2px); }
+@media (prefers-reduced-motion: reduce) { .link-registrar, .link-registrar span { transition: none; } }
+
+/* Registrar atendimento: sugestões de problema e de solução (um toque acrescenta a frase no campo) */
+.sugestoes-atendimento { display: flex; flex-wrap: wrap; gap: .4rem; margin: -.35rem 0 1rem; }
+.sugestoes-atendimento[hidden] { display: none; }
+.sugestao {
+   border: 1px solid var(--borda); background: var(--superficie); color: var(--texto);
+   border-radius: 999px; padding: .35rem .8rem; font: inherit; font-size: .85rem; cursor: pointer;
+   transition: background-color .15s, border-color .15s, color .15s;
+}
+.sugestao:hover, .sugestao:focus-visible { border-color: var(--cor-primaria); color: var(--cor-primaria); }
+.sugestao:active { background: var(--cor-primaria); color: #fff; }
+@media (max-width: 640px) { .sugestao { padding: .5rem .9rem; font-size: .9rem; } }
+.registrar-pelo-qr { display: block; margin-bottom: 1rem; }
+.registrar-pelo-qr a { font-weight: 600; }
+
+/* Painel de controle no celular: os 6 números em 3 colunas compactas; até 900px, cada chamado num cartão
+   (sala e nº; o problema; professor e quando, em letra menor; situação e prazo) */
+@media (max-width: 640px) {
+   .painel-resumo[data-abertos] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+   .painel-resumo[data-abertos] .painel-numero { padding: .5rem .6rem; }
+   .painel-resumo[data-abertos] .painel-numero strong { font-size: 1.35rem; }
+   .painel-resumo[data-abertos] .painel-numero span { font-size: .72rem; line-height: 1.25; }
+}
+/* Até 900px (celular e tablet) cada chamado vira um cartão; acima, a tabela de sempre */
+@media (max-width: 900px) {
+   .tabela-chamados.tabela-empilhada { min-width: 0; }
+   .tabela-chamados.tabela-empilhada thead { display: none; }
+   .tabela-chamados.tabela-empilhada, .tabela-chamados.tabela-empilhada tbody, .tabela-chamados.tabela-empilhada td { display: block; width: auto; border: 0; }
+   .tabela-chamados.tabela-empilhada tbody tr { border-bottom: 1px solid var(--borda); }
+   .tabela-chamados.tabela-empilhada tbody tr:hover { background: none; }
+   /* Linhas independentes (flex): cada par se ajusta sozinho, sem uma coluna larga espremendo a outra */
+   .tabela-chamados.tabela-empilhada tr { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; padding: .8rem .15rem; position: relative; }
+   .tabela-chamados.tabela-empilhada td[data-rotulo] { padding: 0; }
+   .tabela-chamados.tabela-empilhada td[data-rotulo]::before { content: none; }
+   /* O cartão inteiro abre o chamado (o link do nº cobre a linha) */
+   .tabela-chamados .cc-numero a::after { content: ""; position: absolute; inset: 0; }
+   .tabela-chamados .cc-sala { order: 1; flex: 1 1 0; min-width: 0; font-weight: 600; }
+   .tabela-chamados .cc-numero { order: 2; font-size: .85rem; }
+   .tabela-chamados .cc-problema { order: 3; flex: 1 1 100%; }
+   .tabela-chamados .cc-problema .campo-ajuda { margin: .1rem 0 0; }
+   .tabela-chamados .cc-professor { order: 4; flex: 1 1 0; min-width: 0; font-size: .82rem; color: var(--texto-suave); }
+   .tabela-chamados .cc-aberto { order: 5; font-size: .82rem; color: var(--texto-suave); white-space: nowrap; }
+   .tabela-chamados .cc-situacao { order: 6; flex: 1 1 auto; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; }
+   .tabela-chamados .cc-situacao .campo-ajuda { margin: 0; }
+   .tabela-chamados .cc-prazo { order: 7; margin-left: auto; }
+   /* Quebra de linha depois de "professor e quando": situação e prazo sempre na linha de baixo */
+   .tabela-chamados.tabela-empilhada tr::after { content: ""; order: 5; flex-basis: 100%; height: 0; }
+}

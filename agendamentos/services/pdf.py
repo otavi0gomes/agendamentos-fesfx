@@ -95,6 +95,140 @@ def gerar_pdf_agendamentos(agendamentos, usuario, descricao_filtro, incluir_prof
     return buffer.getvalue()
 
 
+def _estilo_tabela(primeira_coluna_negrito=False):
+    estilo = [
+        ('BACKGROUND', (0, 0), (-1, 0), AZUL),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, -1), 8.5),
+        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, AZUL_CLARO]),
+        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#c5d3e3')),
+        ('TOPPADDING', (0, 0), (-1, -1), 4),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+    ]
+    if primeira_coluna_negrito:
+        estilo.append(('FONTNAME', (0, -1), (-1, -1), 'Helvetica-Bold'))
+    return TableStyle(estilo)
+
+
+def gerar_pdf_chamados(dados, usuario):
+    """Relatório dos chamados das salas (A4 paisagem): o resumo, os totais e a lista, com o filtro da página"""
+    from reportlab.platypus import KeepTogether
+
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(
+        buffer, pagesize=landscape(A4),
+        leftMargin=1.5 * cm, rightMargin=1.5 * cm, topMargin=1.2 * cm, bottomMargin=1.2 * cm,
+        title='Relatório de Chamados',
+    )
+    estilos = getSampleStyleSheet()
+    titulo = ParagraphStyle('Titulo', parent=estilos['Heading1'], fontSize=16, textColor=AZUL, alignment=TA_CENTER)
+    subtitulo = ParagraphStyle('Subtitulo', parent=estilos['Heading2'], fontSize=12, textColor=AZUL, spaceBefore=10)
+    celula = ParagraphStyle('Celula', parent=estilos['Normal'], fontSize=8.5, leading=10.5)
+    administrador = dados.get('administrador')
+
+    elementos = []
+    logo = _logo()
+    if logo:
+        elementos.append(logo)
+    elementos.append(Paragraph('Relatório de Chamados', titulo))
+    elementos.append(Paragraph(
+        f'<b>Usuário:</b> {escape(nome_exibicao(usuario))} &nbsp;&nbsp; '
+        f'<b>Filtro:</b> {escape(dados.get("descricao_filtro", ""))} &nbsp;&nbsp; '
+        f'<b>Gerado em:</b> {timezone.localtime():%d/%m/%Y %H:%M}',
+        estilos['Normal'],
+    ))
+    elementos.append(Spacer(1, 0.3 * cm))
+
+    if not dados['total']:
+        elementos.append(Paragraph('<b>Nenhum chamado aberto para este filtro.</b>', estilos['Normal']))
+        doc.build(elementos)
+        return buffer.getvalue()
+
+    def porcentagem(valor):
+        return f'{valor}%' if valor is not None else '—'
+
+    resumo = Table([
+        ['Abertos', 'Resolvidos', 'Fechados sem resolver', 'Em aberto', 'Assumidos no prazo', 'Resolvidos no prazo',
+         'Média para assumir', 'Média para resolver'],
+        [dados['total'], dados['resolvidos'], dados['fechados'], dados['em_aberto'],
+         f'{porcentagem(dados["pct_assumir"])} ({dados["assumidos_no_prazo"]} de {dados["assumidos_com_prazo"]})',
+         f'{porcentagem(dados["pct_resolver"])} ({dados["resolvidos_no_prazo"]} de {dados["resolvidos_com_prazo"]})',
+         dados['media_assumir'], dados['media_resolver']],
+    ], hAlign='LEFT')
+    resumo.setStyle(_estilo_tabela())
+    elementos.append(resumo)
+    elementos.append(Paragraph('Os tempos e os prazos contam só o horário de aula.', celula))
+
+    # Totais lado a lado: por equipamento e por sala
+    def tabela_total(titulo_coluna, linhas):
+        tabela = Table([[titulo_coluna, 'Chamados', 'Resolvidos', 'Fora do prazo']] +
+                       [[Paragraph(escape(linha['nome']), celula), linha['total'], linha['resolvidos'],
+                         linha['fora_do_prazo']] for linha in linhas],
+                       colWidths=[5.6 * cm, 2 * cm, 2 * cm, 2.3 * cm], repeatRows=1)
+        tabela.setStyle(_estilo_tabela())
+        return tabela
+
+    lado_a_lado = Table([[tabela_total('Equipamento', dados['por_tipo']), tabela_total('Sala', dados['por_sala'])]],
+                        colWidths=[12.8 * cm, 12.8 * cm], hAlign='LEFT')
+    lado_a_lado.setStyle(TableStyle([('VALIGN', (0, 0), (-1, -1), 'TOP'), ('LEFTPADDING', (0, 0), (-1, -1), 0)]))
+    elementos.append(Paragraph('Por equipamento e por sala', subtitulo))
+    elementos.append(lado_a_lado)
+
+    if dados.get('problemas_comuns'):
+        problemas = Table([['Equipamento', 'Problema', 'Vezes']] +
+                          [[item['equipamento'], Paragraph(escape(item['problema']), celula), item['total']]
+                           for item in dados['problemas_comuns']],
+                          colWidths=[5 * cm, 15 * cm, 2 * cm], repeatRows=1, hAlign='LEFT')
+        problemas.setStyle(_estilo_tabela())
+        elementos.append(KeepTogether([Paragraph('Problemas que mais se repetem', subtitulo), problemas]))
+
+    # Tipo de incidente (só o administrador classifica), como a aba TOTAIS da planilha antiga
+    if administrador:
+        partes = []
+        for titulo_tabela, primeira, tabela in (('Por segmento', 'Segmento', dados['incidente_por_segmento']),
+                                                ('Por atendente', 'Atendente', dados['incidente_por_atendente'])):
+            if not tabela['linhas']:
+                continue
+            linhas = [[primeira] + tabela['colunas'] + ['Total']]
+            linhas += [[Paragraph(escape(linha['nome']), celula)] + linha['valores'] + [linha['total']]
+                       for linha in tabela['linhas']]
+            linhas.append(['Total'] + tabela['totais'] + [tabela['total']])
+            corpo = Table(linhas, repeatRows=1)
+            corpo.setStyle(_estilo_tabela(primeira_coluna_negrito=True))
+            partes.append(KeepTogether([Paragraph(f'Tipo de incidente · {titulo_tabela.lower()}', subtitulo), corpo]))
+        elementos.extend(partes)
+
+    # A lista dos chamados
+    elementos.append(Paragraph('Chamados', subtitulo))
+    cabecalho = ['Nº', 'Aberto em', 'Sala', 'Equipamento', 'Professor', 'Situação', 'Responsável', 'Tempo']
+    larguras = [1.2, 2.6, 3.4, 3.2, 4.2, 3, 4, 2]
+    if administrador:
+        cabecalho.append('Incidente')
+        larguras.append(2.2)
+    linhas = [cabecalho]
+    for c in dados['chamados']:
+        linha = [
+            c.pk, f'{timezone.localtime(c.aberto_em):%d/%m/%Y %H:%M}', Paragraph(escape(c.sala.nome), celula),
+            Paragraph(escape(c.get_tipo_display()), celula), Paragraph(escape(c.professor), celula),
+            Paragraph(escape(c.get_situacao_display()), celula),
+            Paragraph(escape(c.nome_responsavel or '—'), celula),
+            c.tempo_ate_concluir or '—',
+        ]
+        if administrador:
+            linha.append(c.get_incidente_display() or '—')
+        linhas.append(linha)
+    lista = Table(linhas, colWidths=[n * cm for n in larguras], repeatRows=1, hAlign='LEFT')
+    lista.setStyle(_estilo_tabela())
+    elementos.append(lista)
+    elementos.append(Spacer(1, 0.3 * cm))
+    elementos.append(Paragraph(f'Total: {plural(dados["total"], "chamado")}', estilos['Normal']))
+
+    doc.build(elementos)
+    return buffer.getvalue()
+
+
 # ----- Adesivos para chamar a Tecnologia Educacional (Configurações → Salas de aula → placas) -----
 # 2 por folha A4 em retrato, 19 x 13 cm cada, com a linha de corte. O mesmo desenho da tela (placas.html),
 # feito aqui para abrir no leitor de PDF do navegador antes de imprimir.

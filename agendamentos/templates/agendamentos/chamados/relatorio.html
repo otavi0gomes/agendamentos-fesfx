@@ -2,7 +2,7 @@
 <section class="cartao mt" aria-labelledby="titulo-relatorio-chamados">
    <div class="cartao-titulo">
       <h2 id="titulo-relatorio-chamados">Chamados das salas</h2>
-      <span class="texto-suave">{{ chamados.inicio|date:"d/m/Y" }} a {{ chamados.fim|date:"d/m/Y" }}</span>
+      <span class="texto-suave">{{ chamados.inicio|date:"d/m/Y" }} a {{ chamados.fim|date:"d/m/Y" }} · <a href="{% url 'relatorio_chamados' %}?data_inicio={{ chamados.inicio|date:"Y-m-d" }}&amp;data_fim={{ chamados.fim|date:"Y-m-d" }}">Relatório completo, com gráficos →</a></span>
    </div>
    {% if chamados.total %}
    <div class="painel-resumo">

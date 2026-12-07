@@ -757,7 +757,7 @@ class InscricaoPush(models.Model):
     """Um aparelho (navegador) que recebe as notificações push dos chamados, mesmo com o sistema fechado"""
 
     usuario = models.ForeignKey(User, on_delete=models.CASCADE, related_name='inscricoes_push')
-    endpoint = models.URLField(max_length=1000, unique=True)
+    endpoint = models.URLField(max_length=700, unique=True)  # MySQL utf8mb4: campo único cabe no índice até 768
     p256dh = models.CharField(max_length=200)
     auth = models.CharField(max_length=100)
     navegador = models.CharField(max_length=200, blank=True)

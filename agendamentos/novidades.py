@@ -7,6 +7,29 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-12-07-pagina-de-entrar',
+        'titulo': 'Página de entrar nova',
+        'data': '07/12/2026',
+        'itens': [
+            ('todos', 'Antes de entrar, você já vê o que está livre hoje: no computador, quantos horários ainda estão livres; no celular, os próximos horários livres.'),
+        ],
+    },
+    {
+        'id': '2026-12-07-relatorio-de-chamados',
+        'titulo': 'Relatório de chamados',
+        'data': '07/12/2026',
+        'itens': [
+            ('coordenacao', 'Em Relatórios, a nova aba Chamados mostra os chamados das salas em gráficos (por dia, equipamento, sala, segmento, situação e atendente), com filtros de período, segmento, sala e equipamento.'),
+            ('coordenacao', 'Os botões "Exportar planilha" e "Exportar PDF" baixam o relatório com os mesmos filtros: a planilha traz um chamado por linha.'),
+            ('coordenacao', 'Registrar atendimento ficou mais rápido: sugestões de problema e de solução para cada equipamento (um toque preenche), o professor é sugerido ao digitar e "Registrar e lançar outro" mantém a data e a hora.'),
+            ('coordenacao', 'Quem é da Tecnologia Educacional e lê o QR da sala vê "Registrar atendimento nesta sala", com a sala já escolhida.'),
+            ('coordenacao', 'Para quem atende os chamados, o Início abre com um carrossel: "Precisa de atenção" (chamados em aberto, os que impedem a aula, os atrasados e as reservas para aprovação) e as aulas acontecendo agora.'),
+            ('coordenacao', 'No Início também fica o botão Registrar atendimento.'),
+            ('coordenacao', 'O Painel de controle ficou melhor no celular: cada chamado num cartão curto, que abre com um toque, e nada mais sai cortado da tela.'),
+            ('coordenacao', 'Registrar atendimento ganhou tela nova: o equipamento se escolhe em botões com ícone, há atalhos de horário (Agora, Há 15 min, Há 30 min, Há 1 h) e, ao lado, "Você resolveu hoje" mostra o que já entrou.'),
+        ],
+    },
+    {
         'id': '2026-12-04-registrar-atendimento',
         'titulo': 'Registrar atendimento e relatório por incidente',
         'data': '04/12/2026',
@@ -532,6 +555,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.89.16-alfa', '07/12/2026', 'Página de entrar nova; relatório de chamados com gráficos, planilha e PDF; Registrar atendimento com equipamento em botões, atalhos de horário e "Você resolveu hoje"; Início da equipe com "Precisa de atenção" e as aulas de agora num carrossel; Painel de controle no celular; menu só com o logo.'),
     ('0.89.15-alfa', '07/12/2026', 'Correção: o professor que precisava escolher as turmas e confirmar o uso ao mesmo tempo ficava preso na tela das turmas.'),
     ('0.89.14-alfa', '04/12/2026', 'Registrar atendimento e relatório por tipo de incidente; Painel com abas Chamados e Reservas; troca do equipamento na ficha; "O que aconteceu" opcional; saíram ligar os computadores e os domínios do cadastro.'),
     ('0.89.13-alfa', '04/12/2026', 'Tipo de incidente nos chamados (Usuário, Técnico, Manutenção), marcado na ficha do chamado; adesivo com título em iniciais maiúsculas e sala em azul.'),

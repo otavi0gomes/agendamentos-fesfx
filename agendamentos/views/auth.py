@@ -42,6 +42,12 @@ def _concluir_login(request, usuario, destino):
     return redirect(_destino_seguro(request, destino))
 
 
+def _contexto_login(form):
+    """A página de entrar: o formulário e a vitrine dos horários livres de hoje (views/publico.py)"""
+    from .publico import vitrine_do_login
+    return {'form': form, 'vitrine': vitrine_do_login()}
+
+
 def fazer_login(request):
     if request.user.is_authenticated:
         return redirect('home')
@@ -64,17 +70,17 @@ def fazer_login(request):
                 return _concluir_login(request, usuario, destino)
             if not usuario.email:
                 messages.error(request, 'Sua conta não tem e-mail cadastrado para receber o código. Fale com a coordenação.')
-                return render(request, 'agendamentos/auth/login.html', {'form': form})
+                return render(request, 'agendamentos/auth/login.html', _contexto_login(form))
 
             # Senha certa: falta o código enviado por e-mail. Até lá a pessoa não está logada.
             try:
                 mfa.enviar_codigo(usuario, respeitar_espera=False)
             except mfa.LimiteDeCodigos:
                 messages.error(request, 'Muitos códigos pedidos na última hora. Aguarde um pouco e tente de novo.')
-                return render(request, 'agendamentos/auth/login.html', {'form': form})
+                return render(request, 'agendamentos/auth/login.html', _contexto_login(form))
             except mfa.FalhaNoEnvio:
                 messages.error(request, MSG_FALHA_EMAIL)
-                return render(request, 'agendamentos/auth/login.html', {'form': form})
+                return render(request, 'agendamentos/auth/login.html', _contexto_login(form))
             request.session[SESSAO_MFA] = {
                 'usuario': usuario.pk,
                 'destino': destino,
@@ -89,7 +95,7 @@ def fazer_login(request):
             seguranca.registrar(request, EventoSeguranca.FALHA, alvo=username)
             exibir_erros_formulario(request, form)
 
-    return render(request, 'agendamentos/auth/login.html', {'form': form})
+    return render(request, 'agendamentos/auth/login.html', _contexto_login(form))
 
 
 def _usuario_pendente(request):

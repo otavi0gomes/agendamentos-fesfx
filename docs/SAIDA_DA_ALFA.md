@@ -26,7 +26,7 @@ Nada de funções novas nem mudanças de tela. Só entram:
 - **textos** que confundem;
 - o que impede alguém de usar o sistema (acessibilidade, celular).
 
-**Exceção (01/12/2026, decidida pelo administrador):** os **chamados das salas de aula** (QR em cada sala, para a equipe de Tecnologia Educacional) entram durante o congelamento, na 0.87.0-alfa. São telas novas, que não mudam as de reserva. Na mesma exceção entraram o Painel de controle (0.88.0-alfa) e os prazos dos chamados (0.89.0-alfa). Também por pedido do administrador, entrou a escolha das turmas pelo professor no primeiro acesso (0.89.4-alfa).
+**Exceção (01/12/2026, decidida pelo administrador):** os **chamados das salas de aula** (QR em cada sala, para a equipe de Tecnologia Educacional) entram durante o congelamento, na 0.87.0-alfa. São telas novas, que não mudam as de reserva. Na mesma exceção entraram o Painel de controle (0.88.0-alfa) e os prazos dos chamados (0.89.0-alfa). Também por pedido do administrador, entrou a escolha das turmas pelo professor no primeiro acesso (0.89.4-alfa). Em 07/12/2026, ainda na mesma exceção, entraram o relatório de chamados e o Início da Tecnologia Educacional e do administrador ("Precisa de atenção", 0.89.16-alfa), que só muda a tela de quem atende os chamados.
 
 Pedidos novos vão para uma lista ("Depois da beta", no fim deste arquivo), sem implementar. Cada correção continua com teste e entrada no `CHANGELOG.md`, como sempre.
 

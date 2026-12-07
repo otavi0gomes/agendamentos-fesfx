@@ -143,6 +143,19 @@ def filtro_atrasados(agora=None):
             & (Q(assumido_em__isnull=True, prazo_assumir__lt=agora) | Q(prazo_resolver__lt=agora)))
 
 
+def ordenar_pelo_prazo(chamados):
+    """Em aberto: o prazo que vence primeiro (assumir, enquanto ninguém assumiu; depois, resolver).
+    Os que estão em "Aguardando" vão para o fim; sem prazo, o que impede a aula e o mais antigo antes."""
+    from django.db.models import Case, F, IntegerField, Value, When
+
+    from ..models import Chamado
+    return chamados.annotate(
+        vencimento=Case(When(assumido_em__isnull=True, prazo_assumir__isnull=False, then=F('prazo_assumir')),
+                        default=F('prazo_resolver')),
+        pausado=Case(When(situacao=Chamado.AGUARDANDO, then=Value(1)), default=Value(0), output_field=IntegerField()),
+    ).order_by('pausado', F('vencimento').asc(nulls_last=True), '-impede_aula', 'aberto_em')
+
+
 # ----- Relatório (Relatórios → Chamados das salas) -----
 
 def _porcentagem(parte, total):
@@ -159,16 +172,16 @@ def _duracao(minutos):
     return f'{horas} h {resto:02d}' if resto else f'{horas} h'
 
 
-def relatorio(inicio, fim):
-    """Os números dos chamados abertos entre as duas datas (inclusive)"""
+def relatorio(inicio, fim, filtrar=None):
+    """Os números dos chamados abertos entre as duas datas (inclusive); filtrar(queryset) restringe (sala, tipo...)"""
     from collections import Counter
 
     from ..models import Chamado, ordem_natural
     fuso = timezone.get_current_timezone()
     de = timezone.make_aware(datetime.combine(inicio, datetime.min.time()), fuso)
     ate = timezone.make_aware(datetime.combine(fim + timedelta(days=1), datetime.min.time()), fuso)
-    chamados = list(Chamado.objects.filter(aberto_em__gte=de, aberto_em__lt=ate)
-                    .select_related('sala__segmento', 'responsavel'))
+    consulta = Chamado.objects.filter(aberto_em__gte=de, aberto_em__lt=ate).select_related('sala__segmento', 'responsavel')
+    chamados = list(filtrar(consulta) if filtrar else consulta)
     calendario = Calendario(de)
 
     resolvidos = [c for c in chamados if c.situacao == Chamado.RESOLVIDO]
@@ -210,6 +223,7 @@ def relatorio(inicio, fim):
         # Como a aba TOTAIS da planilha antiga: tipo de incidente por segmento e por atendente
         'incidente_por_segmento': _cruzar(chamados, lambda c: c.sala.segmento.nome if c.sala.segmento else 'Sem segmento'),
         'incidente_por_atendente': _cruzar(chamados, lambda c: _nome_atendente(c.responsavel), so_com_responsavel=True),
+        'chamados': chamados,
     }
 
 

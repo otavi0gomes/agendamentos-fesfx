@@ -22,7 +22,7 @@ class Migration(migrations.Migration):
             name='InscricaoPush',
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('endpoint', models.URLField(max_length=1000, unique=True)),
+                ('endpoint', models.URLField(max_length=700, unique=True)),
                 ('p256dh', models.CharField(max_length=200)),
                 ('auth', models.CharField(max_length=100)),
                 ('navegador', models.CharField(blank=True, max_length=200)),

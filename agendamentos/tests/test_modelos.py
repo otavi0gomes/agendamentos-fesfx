@@ -55,3 +55,18 @@ class PassadosFuturosTest(BaseTestCase):
         futuros = set(Agendamento.objects.futuros(agora))
         self.assertEqual(passados, {ontem, terminou})
         self.assertEqual(futuros, {futuro, nao_terminou})
+
+
+class CompativelComMySQLTest(BaseTestCase):
+    def test_campo_de_texto_unico_cabe_no_indice_do_mysql(self):
+        """No MySQL (utf8mb4, 4 bytes por letra) o índice aceita até 3072 bytes: campo único de texto vai até 768"""
+        from django.apps import apps
+        from django.db import models
+
+        grandes = [
+            f'{modelo.__name__}.{campo.name} ({campo.max_length})'
+            for modelo in apps.get_app_config('agendamentos').get_models()
+            for campo in modelo._meta.get_fields()
+            if isinstance(campo, models.CharField) and campo.unique and (campo.max_length or 0) > 768
+        ]
+        self.assertEqual(grandes, [])

@@ -10,6 +10,7 @@
    <h1>{{ sala.nome }}</h1>
    <p title="O chamado vai para a equipe de Tecnologia Educacional">Relate o problema</p>
 </div>
+{% if pode_atender_chamados %}<p class="mensagem mensagem-info registrar-pelo-qr">É da equipe? <a href="{% url 'registrar_atendimento' %}?sala={{ sala.pk }}">Registrar atendimento nesta sala →</a></p>{% endif %}
 {% if recusa %}<p class="mensagem mensagem-error" role="alert">{{ recusa }}</p>{% endif %}
 {% if em_aberto %}
 <p class="mensagem mensagem-info chamado-ja-aberto">

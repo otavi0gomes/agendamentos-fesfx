@@ -184,3 +184,36 @@ def manifesto(request):
     }, json_dumps_params={'ensure_ascii': False})
     resposta['Content-Type'] = 'application/manifest+json'
     return resposta
+
+
+# ----- Vitrine da página de entrar: quantos horários livres hoje e os próximos livres -----
+
+LIVRES_NA_VITRINE = 3
+
+
+def vitrine_do_login(agora=None):
+    """O que a página de entrar mostra de hoje: {'livres_hoje', 'proximos': [{'ambiente', 'horario'}]}.
+    Só com a página pública de horários ligada (é a mesma informação que ela mostra sem login);
+    desligada, ou num dia sem aula, devolve None. Fica guardada 30 segundos (todos veem igual)."""
+    from ..models import Ambiente
+    if not regras().agenda_publica:
+        return None
+    agora = timezone.localtime(agora)
+    chave = f'vitrine-login:{agora:%Y%m%d%H%M}'
+    guardado = cache.get(chave)
+    if guardado is not None:
+        return guardado or None
+    hoje = agora.date()
+    ambientes = list(Ambiente.objects.filter(ativo=True).order_by('nome'))
+    vitrine = {}
+    if ambientes and not motivo_fechado(hoje, dias_sem_aula(hoje, hoje)):
+        bloqueados = {a for (d, a) in ambientes_bloqueados(hoje, hoje) if d == hoje}
+        bloquear = regras().horario_bloqueia_ao_iniciar
+        horarios = [h for h in horarios_em_uso() if not horario_passou(h, agora.time(), bloquear)]
+        ocupados = set(Agendamento.objects.filter(data=hoje).values_list('ambiente_id', 'horario_id'))
+        livres = [(h, a) for h in sorted(horarios, key=lambda h: h.inicio) for a in ambientes
+                  if a.pk not in bloqueados and (a.pk, h.pk) not in ocupados]
+        vitrine = {'livres_hoje': len(livres),
+                   'proximos': [{'ambiente': a.nome, 'horario': h} for h, a in livres[:LIVRES_NA_VITRINE]]}
+    cache.set(chave, vitrine, SEGUNDOS_GUARDADOS)
+    return vitrine or None

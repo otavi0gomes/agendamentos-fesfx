@@ -1,0 +1,17 @@
+{# Aviso: aula acontecendo agora (todas, para a coordenação e o administrador; as próprias, para o professor). Sem aula, nada aparece. #}
+<section class="cartao aula-agora{% if pode_ver_todos %} aula-agora-todas{% endif %}" aria-labelledby="titulo-aula-agora">
+   <div class="aula-agora-topo">
+      <span class="aula-agora-selo">Agora</span>
+      <h2 id="titulo-aula-agora" class="aula-agora-titulo">{% if pode_ver_todos %}{% if aulas_agora|length == 1 %}Aula <span class="texto-largo">acontecendo </span>agora{% else %}{{ aulas_agora|length }} aulas <span class="texto-largo">acontecendo </span>agora{% endif %}{% else %}Sua aula agora{% endif %}</h2>
+      <a class="botao botao-pequeno aula-agora-agenda" href="{% url 'disponibilidade' %}" title="Ver na Agenda"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17M9 9.5V20M15 9.5V20"/></svg>Agenda</a>
+   </div>
+   <ul class="aula-agora-lista">
+      {% for a in aulas_agora %}
+      <li>
+         <strong>{{ a.ambiente.nome }}</strong>
+         <span>{{ a.horario.inicio|time:"H:i" }}–{{ a.horario.fim|time:"H:i" }} · Turma {{ a.turma }} · {{ a.aula }}{% if pode_ver_todos %} · {{ a.professor }}{% endif %}</span>
+         <span class="texto-suave">termina em {{ a.faltam_minutos }} min</span>
+      </li>
+      {% endfor %}
+   </ul>
+</section>

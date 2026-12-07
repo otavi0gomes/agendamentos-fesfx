@@ -8,20 +8,20 @@
       <tbody>
          {% for chamado in pagina.object_list %}
          <tr data-chamado="{{ chamado.pk }}" data-aviso="{{ chamado.resumo_curto }}">
-            <td><a href="{% url 'detalhe_chamado' chamado.pk %}">nº {{ chamado.pk }}</a></td>
-            <td>{{ chamado.sala.nome }}{% if chamado.sala.segmento %} <span class="etiqueta etiqueta-cor-{{ chamado.sala.segmento.cor }}">{{ chamado.sala.segmento.nome }}</span>{% endif %}</td>
-            <td>
+            <td class="cc-numero"><a href="{% url 'detalhe_chamado' chamado.pk %}">nº {{ chamado.pk }}</a></td>
+            <td class="cc-sala">{{ chamado.sala.nome }}{% if chamado.sala.segmento %} <span class="etiqueta etiqueta-cor-{{ chamado.sala.segmento.cor }}">{{ chamado.sala.segmento.nome }}</span>{% endif %}</td>
+            <td class="cc-problema">
                <strong>{{ chamado.get_tipo_display }}</strong>{% if chamado.impede_aula %} <span class="etiqueta etiqueta-aviso">impede a aula</span>{% endif %}
                {% if chamado.descricao %}<div class="campo-ajuda">{{ chamado.descricao|truncatechars:90 }}</div>{% endif %}
             </td>
-            <td>{{ chamado.professor }}{% if not chamado.aberto_por_id %} <span class="texto-suave">(sem login)</span>{% endif %}</td>
-            <td>{{ chamado.aberto_em|date:"d/m/Y H:i" }}</td>
-            <td>
+            <td class="cc-professor">{{ chamado.professor }}{% if not chamado.aberto_por_id %} <span class="texto-suave">(sem login)</span>{% endif %}</td>
+            <td class="cc-aberto"><span class="texto-largo">{{ chamado.aberto_em|date:"d/m/Y H:i" }}</span><span class="texto-curto">{{ chamado.aberto_em|date:"d/m H:i" }}</span></td>
+            <td class="cc-situacao">
                {% include 'agendamentos/chamados/situacao.html' %}
                {% if chamado.responsavel and chamado.em_aberto %}<div class="campo-ajuda">{{ chamado.responsavel.get_full_name|default:chamado.responsavel.email }}</div>{% endif %}
             </td>
             {% if ver_todos %}
-            <td>
+            <td class="cc-prazo">
                {% with prazo=chamado.prazo_atual %}
                {% if prazo %}<span class="prazo prazo-{{ prazo.estado }}">{{ prazo.texto }}</span>
                {% elif chamado.no_prazo_resolver is False %}<span class="prazo prazo-fora">Resolvido fora do prazo</span>

@@ -5,6 +5,7 @@ from . import views
 from .views import push as push_views
 from .views import turmas_professor
 from .views import avisos, chamados, configuracoes, dias, novidades, painel, publico, repetir, saude, turmas, usuarios, ver_como
+from .views import relatorio_chamados
 from .views import agenda as agenda_views
 from .views import historico as historico_views
 from .views.auth import RecuperarSenhaView
@@ -25,6 +26,9 @@ urlpatterns = [
     path('historico/', views.historico_agendamentos, name='historico'),
     path('relatorios/', views.relatorios, name='relatorios'),
     path('exportar-pdf/', views.exportar_pdf, name='exportar_pdf'),
+    path('relatorios/chamados/', relatorio_chamados.relatorio_chamados_pagina, name='relatorio_chamados'),
+    path('relatorios/chamados/planilha/', relatorio_chamados.relatorio_chamados_planilha, name='relatorio_chamados_planilha'),
+    path('relatorios/chamados/pdf/', relatorio_chamados.relatorio_chamados_pdf, name='relatorio_chamados_pdf'),
     path('exportar-csv/', views.exportar_csv, name='exportar_csv'),
     path('agendamento/<int:pk>/editar/', views.editar_agendamento, name='editar_agendamento'),
     path('agendamento/<int:pk>/deletar/', views.deletar_agendamento, name='deletar_agendamento'),

@@ -17,6 +17,28 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.89.16-alfa] - 2026-12-07
+
+### Adicionado
+- **Relatório de chamados** (Relatórios → aba **Chamados**; equipe, coordenação e administrador): filtros de período, segmento, sala e equipamento (o tipo de incidente só para o administrador); resumo com prazos e tempos médios; gráficos por dia (ou por mês), por equipamento, por sala, por segmento, por situação, por atendente e por tipo de incidente (administrador); a lista dos chamados com o tempo até concluir. **Exportar planilha** (um chamado por linha) e **Exportar PDF** (resumo, totais e lista) com os mesmos filtros. A seção "Chamados das salas" da visão geral leva ao relatório completo.
+- **Registrar atendimento mais rápido** (comparado ao formulário do AppSheet): sugestões de problema e de solução por equipamento (um toque acrescenta a frase); o campo Professor sugere os professores e os nomes já usados; quem é da equipe vê "Registrar atendimento nesta sala" ao ler o QR da sala, com a sala já escolhida; "Registrar e lançar outro" mantém a data e a hora. O campo "O que aconteceu" virou "Problema".
+- **Problemas que mais se repetem** no relatório de chamados (página e PDF).
+- **Registrar atendimento com tela nova:** campos na ordem do atendimento (sala e professor, quando, equipamento, problema e solução); o equipamento em botões com ícone, como no formulário do QR; atalhos de horário (Agora, Há 15 min, Há 30 min, Há 1 h); e, ao lado do formulário (embaixo no celular), **"Você resolveu hoje"** com os chamados concluídos pela pessoa no dia, para conferir o que já entrou.
+- **Início da Tecnologia Educacional e do administrador:** um **carrossel** com o cartão **Precisa de atenção**, só com os números (chamados em aberto e quantos sem ninguém, os que impedem a aula, os atrasados e as reservas para aprovação, cada um levando ao Painel; sem nada pendente, "Tudo em dia"), e as **aulas acontecendo agora**. Desliza com o dedo, tem setas e bolinhas e troca sozinho a cada 8 segundos (para com o mouse, o dedo ou o foco em cima; sem troca sozinha para quem pede menos movimento). O botão **Registrar atendimento** fica ao lado do "Nova reserva" (no celular, abaixo do carrossel). Substitui o aviso que mandava a equipe ao Painel. A ordenação dos chamados pelo prazo passou para `services/sla.py` (`ordenar_pelo_prazo`).
+
+### Alterado
+- **Página de entrar nova.** No computador, a tela se divide: a metade azul com o logo em branco, "Sistema de Agendamentos", "Reserve espaços da Fundação Educacional São Francisco Xavier" e **quantos horários ainda estão livres hoje** (leva à página pública de horários); o formulário fica à direita. No celular, o formulário e, logo abaixo, **"Livre hoje"** com os três próximos horários livres (ambiente e hora). Os números só aparecem com a página pública de horários ligada (é a mesma informação dela) e ficam guardados 30 segundos.
+- **Página de entrar com acabamento:** o título do formulário virou "Fazer logon" (em azul no computador); ícones de e-mail e cadeado dentro dos campos; cartão mais arejado e "Entrar" com sombra. No computador, a metade azul (lisa) ganhou três frases do que dá para fazer (reservar, ver o que está livre e chamar a Tecnologia Educacional pelo QR).
+- **Página de entrar no celular com cara de aplicativo:** faixa azul no topo (logo branco, "Sistema de Agendamentos" e a frase da Fundação) com o cartão subindo por cima; "Fazer logon" dentro do cartão; campos com letra de 16px (o iPhone não dá zoom ao tocar) e "Entrar" mais alto. O "Livre hoje" ganhou "Ver todos →", e saíram o "ou", o botão "Ver horários" e a frase de ajuda, que repetiam a mesma coisa.
+- **"Esqueci minha senha"** fica logo abaixo do campo senha, à direita (saiu de baixo do cartão).
+- **Menu do topo só com o logo:** saiu o nome "Agendamentos" ao lado do logo da FESFX (o logo continua levando ao Início); o mesmo na página pública de horários.
+- **Django 6.0.9 → 6.0.11** (correções da mesma série). Ao publicar, o `pip install -r requirements.txt` instala a versão nova.
+- **"Registre-se"** virou um botão leve em pílula, ao lado de "Não tem conta?", com uma setinha.
+
+### Corrigido
+- **Painel de controle no celular:** a página ficava mais larga que a tela (os botões "Ativar som e notificação" e "Salas de aula e QR" e a barra de baixo saíam cortados); agora os botões quebram o texto. Os 6 números ficam em 3 colunas compactas, e cada chamado vira um cartão de 4 linhas (sala e nº; o problema; professor e quando, com a data curta; situação e prazo), que abre o chamado com um toque. No tablet (até 900px) também em cartões; no computador, a tabela de sempre. Na tela do chamado, a lista "Tipo de problema" também alargava a página no celular.
+- **Migração 0042 no MySQL:** o endereço de notificação push (único) tinha até 1000 caracteres, mais do que cabe no índice do MySQL com utf8mb4 (768), e a migração parava com "Specified key was too long". O limite agora é 700 (os endereços reais têm de 200 a 300). No SQLite nada muda. Um teste confere que nenhum campo único de texto passa de 768.
+
 ## [0.89.15-alfa] - 2026-12-07
 
 Rodada na produção simulada: atualização da 0.89.12 para a 0.89.14 pelo `scripts/atualizar_servidor.py` (backup, migrações 0047 a 0049, `/saude/`) e varredura das páginas como administrador, Tecnologia Educacional e professor, no computador e no celular. Nenhum erro 500 nem de JavaScript.

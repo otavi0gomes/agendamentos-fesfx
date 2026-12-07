@@ -126,8 +126,9 @@ def registrar_atendimento(request):
     informado, sem avisos por e-mail ou push. Equipe de Tecnologia Educacional e administrador."""
     if not pode_atender_chamados(request.user):
         raise PermissionDenied('Só a equipe de Tecnologia Educacional registra atendimentos.')
+    from ..sugestoes_chamados import professores_sugeridos, sugestoes
     administrador = request.user.is_superuser
-    form = RegistrarAtendimentoForm(request.POST or None, administrador=administrador)
+    form = RegistrarAtendimentoForm(request.POST or None, administrador=administrador, initial=_inicial_registrar(request))
     if request.method == 'POST' and form.is_valid():
         dados, eu = form.cleaned_data, request.user
         quando = dados['quando']
@@ -144,9 +145,41 @@ def registrar_atendimento(request):
             chamado.historico.update(quando=quando)  # o histórico também no horário do atendimento
         messages.success(request, f'Atendimento registrado: chamado nº {chamado.pk} ({dados["sala"].nome}, resolvido).')
         if request.POST.get('outro'):
-            return redirect('registrar_atendimento')
+            # O próximo já vem com a mesma data e hora (quem lança vários do mesmo período de uma vez)
+            return redirect(f"{reverse('registrar_atendimento')}?quando={timezone.localtime(quando):%Y-%m-%dT%H:%M}")
         return redirect('detalhe_chamado', pk=chamado.pk)
-    return render(request, 'agendamentos/chamados/registrar_atendimento.html', {'form': form})
+    return render(request, 'agendamentos/chamados/registrar_atendimento.html', {
+        'form': form, 'sugestoes': sugestoes(), 'professores_sugeridos': professores_sugeridos(),
+        **_resolvidos_hoje(request.user),
+    })
+
+
+def _resolvidos_hoje(usuario, limite=10):
+    """Ao lado do Registrar atendimento: os chamados que a pessoa concluiu hoje (os lançados aqui e os do QR),
+    para conferir o que já entrou. Intervalo de horário, e não __date, para não depender do fuso no MySQL."""
+    from datetime import datetime, time, timedelta
+    inicio = timezone.make_aware(datetime.combine(timezone.localdate(), time.min))
+    hoje = Chamado.objects.filter(
+        responsavel=usuario, situacao__in=(Chamado.RESOLVIDO, Chamado.FECHADO),
+        concluido_em__gte=inicio, concluido_em__lt=inicio + timedelta(days=1))
+    return {
+        'resolvidos_hoje': list(hoje.select_related('sala').order_by('-concluido_em')[:limite]),
+        'total_resolvidos_hoje': hoje.count(),
+    }
+
+
+def _inicial_registrar(request):
+    """Sala (vindo do QR da sala) e data e hora (vindo do "Registrar e lançar outro") pelo endereço"""
+    from datetime import datetime
+    inicial = {}
+    sala = request.GET.get('sala', '')
+    if sala.isdigit():
+        inicial['sala'] = SalaDeAula.objects.filter(pk=int(sala), ativa=True).values_list('pk', flat=True).first()
+    try:
+        inicial['quando'] = timezone.make_aware(datetime.strptime(request.GET.get('quando', ''), '%Y-%m-%dT%H:%M'))
+    except ValueError:
+        pass
+    return {chave: valor for chave, valor in inicial.items() if valor}
 
 
 @login_required
@@ -272,17 +305,6 @@ def _resumo():
     }
 
 
-def _pelo_prazo(chamados):
-    """Em aberto: o prazo que vence primeiro (assumir, enquanto ninguém assumiu; depois, resolver).
-    Os que estão em "Aguardando" vão para o fim; sem prazo, o que impede a aula e o mais antigo antes."""
-    from django.db.models import Case, F, IntegerField, Value, When
-    return chamados.annotate(
-        vencimento=Case(When(assumido_em__isnull=True, prazo_assumir__isnull=False, then=F('prazo_assumir')),
-                        default=F('prazo_resolver')),
-        pausado=Case(When(situacao=Chamado.AGUARDANDO, then=Value(1)), default=Value(0), output_field=IntegerField()),
-    ).order_by('pausado', F('vencimento').asc(nulls_last=True), '-impede_aula', 'aberto_em')
-
-
 def _contexto_da_lista(request, ver_todos):
     chamados = Chamado.objects.select_related('sala__segmento', 'responsavel', 'aberto_por')
     if not ver_todos:
@@ -307,7 +329,7 @@ def _contexto_da_lista(request, ver_todos):
     if incidente_filtro in dict(Chamado.INCIDENTES):
         chamados = chamados.filter(incidente=incidente_filtro)
     if filtro == 'abertos':
-        chamados = _pelo_prazo(chamados)
+        chamados = sla.ordenar_pelo_prazo(chamados)
     else:
         chamados = chamados.order_by('-aberto_em')
     pagina = Paginator(chamados, 50).get_page(request.GET.get('page'))

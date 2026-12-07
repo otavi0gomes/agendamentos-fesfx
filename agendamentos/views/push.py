@@ -37,7 +37,7 @@ def inscrever(request):
     dados = _dados(request)
     endpoint = str(dados.get('endpoint') or '')
     chaves = dados.get('keys') or {}
-    if not endpoint.startswith('https://') or not chaves.get('p256dh') or not chaves.get('auth') or len(endpoint) > 1000:
+    if not endpoint.startswith('https://') or not chaves.get('p256dh') or not chaves.get('auth') or len(endpoint) > InscricaoPush._meta.get_field('endpoint').max_length:
         return JsonResponse({'erro': 'Inscrição inválida.'}, status=400)
     InscricaoPush.objects.update_or_create(endpoint=endpoint, defaults={
         'usuario': request.user, 'p256dh': str(chaves['p256dh'])[:200], 'auth': str(chaves['auth'])[:100],

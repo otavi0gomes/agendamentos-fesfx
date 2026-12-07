@@ -259,3 +259,32 @@ class AgendaPublicaAtalhosDoCelularTest(BaseTestCase):
         self.assertContains(resposta, 'data-filtro-turno=""')
         self.assertContains(resposta, 'data-compartilhar')
         self.assertContains(resposta, 'js/publico.js')
+
+
+class VitrineDoLoginTest(BaseTestCase):
+    """Página de entrar: no computador, quantos horários livres hoje; no celular, os próximos livres"""
+
+    def setUp(self):
+        from django.core.cache import cache
+        cache.clear()
+
+    def test_mostra_os_livres_de_hoje(self):
+        from ..config import horarios_em_uso
+        from ..models import Ambiente
+        # Relógio dos testes: quarta-feira, 06:30 (nenhum horário começou)
+        total = Ambiente.objects.filter(ativo=True).count() * horarios_em_uso().count()
+        self.criar_agendamento(data=self.hoje, horario=self.manha_1, ambiente=self.lab)
+        html = self.client.get(reverse('login')).content.decode()
+        self.assertIn('acesso-lateral', html)
+        self.assertIn(f'<strong>{total - 1}</strong>', html)
+        self.assertIn('horários livres hoje', html)
+        self.assertIn('Livre hoje', html)
+        self.assertEqual(html.count('<li><span>'), 3)  # os três próximos
+        self.assertIn('07:00', html)
+
+    def test_sem_a_pagina_publica_nao_mostra_os_horarios(self):
+        with override_settings(AGENDA_PUBLICA=False):
+            html = self.client.get(reverse('login')).content.decode()
+        self.assertNotIn('horários livres hoje', html)
+        self.assertNotIn('Livre hoje', html)
+        self.assertIn('name="username"', html)  # o formulário continua
