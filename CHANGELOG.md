@@ -17,6 +17,13 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.89.15-alfa] - 2026-12-07
+
+Rodada na produção simulada: atualização da 0.89.12 para a 0.89.14 pelo `scripts/atualizar_servidor.py` (backup, migrações 0047 a 0049, `/saude/`) e varredura das páginas como administrador, Tecnologia Educacional e professor, no computador e no celular. Nenhum erro 500 nem de JavaScript.
+
+### Corrigido
+- **Professor preso no primeiro acesso:** quem ainda não tinha escolhido as turmas **e** tinha aulas para confirmar o uso não conseguia salvar as turmas ("Antes de continuar, faça o check-in…"), e o card "Confirme o uso" não aparece na tela das turmas; só restava sair. Agora as turmas são salvas primeiro e o card aparece logo depois.
+
 ## [0.89.14-alfa] - 2026-12-04
 
 ### Adicionado

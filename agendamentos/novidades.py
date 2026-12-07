@@ -532,6 +532,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.89.15-alfa', '07/12/2026', 'Correção: o professor que precisava escolher as turmas e confirmar o uso ao mesmo tempo ficava preso na tela das turmas.'),
     ('0.89.14-alfa', '04/12/2026', 'Registrar atendimento e relatório por tipo de incidente; Painel com abas Chamados e Reservas; troca do equipamento na ficha; "O que aconteceu" opcional; saíram ligar os computadores e os domínios do cadastro.'),
     ('0.89.13-alfa', '04/12/2026', 'Tipo de incidente nos chamados (Usuário, Técnico, Manutenção), marcado na ficha do chamado; adesivo com título em iniciais maiúsculas e sala em azul.'),
     ('0.89.12-alfa', '04/12/2026', 'Adesivo da Tecnologia Educacional com títulos em Poppins (também no PDF) e ícones 2D dos equipamentos.'),

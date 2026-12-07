@@ -19,8 +19,9 @@ from .utils import requisicao_ajax
 
 CHAVE = 'confirmar_uso'
 DIAS = 14
-# O que funciona enquanto há aulas para confirmar (o resto só pode ser visto)
-LIBERADOS = {'confirmar_uso', 'marcar_uso', 'logout', 'parar_ver_como', 'manifesto'}
+# O que funciona enquanto há aulas para confirmar (o resto só pode ser visto). As turmas do primeiro
+# acesso vêm antes: aquela tela não mostra o card, e sem elas o professor ficaria preso entre as duas.
+LIBERADOS = {'confirmar_uso', 'marcar_uso', 'logout', 'parar_ver_como', 'manifesto', 'escolher_turmas'}
 METODOS_DE_LEITURA = {'GET', 'HEAD', 'OPTIONS'}
 
 

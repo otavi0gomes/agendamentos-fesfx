@@ -1,5 +1,7 @@
 """Turmas no primeiro acesso e "Minhas turmas" em Meu perfil (docs/REGRAS.md, Contas e acesso, 14)"""
 
+from datetime import timedelta
+
 from django.test import override_settings
 from django.urls import reverse
 
@@ -51,6 +53,17 @@ class TurmasNoPrimeiroAcessoTest(BaseTestCase):
         self.assertIn('data-contagem-turmas', html)
         self.assertIn('js/turmas_professor.js', html)
         self.assertNotIn(' style="', html)
+
+    @override_settings(CONFIRMAR_USO_NO_LOGIN=True)
+    def test_com_aulas_para_confirmar_escolhe_as_turmas_e_depois_ve_o_card(self):
+        # Antes, a tela das turmas mandava confirmar o uso, e o card não aparecia nela: o professor ficava preso
+        self.criar_agendamento(data=self.hoje - timedelta(days=1))
+        self.client.force_login(self.professor)
+        self.assertTrue(self.client.session.get('confirmar_uso'))
+        resposta = self.client.post(self.escolher(), {'turmas': [self.turma_ef2.pk]})
+        self.assertRedirects(resposta, reverse('home'), fetch_redirect_response=False)
+        self.assertEqual(list(self.professor.perfil.turmas.all()), [self.turma_ef2])
+        self.assertContains(self.client.get(reverse('home')), 'data-obrigatorio')
 
     def test_turma_de_fora_da_lista_e_ignorada(self):
         antiga = Turma.objects.create(nome='9Z', segmento=self.ef2, ano=self.hoje.year - 1)
