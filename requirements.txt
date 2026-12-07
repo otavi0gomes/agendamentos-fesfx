@@ -4,7 +4,7 @@ mysqlclient==2.3.0
 python-dotenv==1.2.4
 reportlab==5.0.1
 whitenoise==6.12.0
-django-anymail[brevo,mailgun]==15.2
+django-anymail[brevo,mailgun]==15.3
 segno==1.6.6
 # Notificação push dos chamados (chega com o sistema fechado); traz cryptography, py-vapid e http-ece
 pywebpush==2.0.3
