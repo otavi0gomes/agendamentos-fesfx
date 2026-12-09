@@ -1,0 +1,80 @@
+{% extends 'agendamentos/base_app.html' %}
+
+{% block titulo %}Resumo do mês{% endblock %}
+
+{% block conteudo %}
+{# Relatórios → Resumo do mês (coordenação e administrador): os números para a direção, numa página que também se imprime ou salva em PDF #}
+<div class="cabecalho-pagina">
+   <div>
+      {% include 'agendamentos/partials/titulo_relatorios.html' with texto='Os números do mês para a direção, comparados com o mês anterior.' %}
+      {% include 'agendamentos/partials/abas_relatorios.html' with aba='resumo' %}
+   </div>
+   <div class="acoes nao-imprimir">
+      <form method="get" class="resumo-escolher-mes" aria-label="Escolher o mês">
+         <label class="sr-only" for="resumo-mes">Mês</label>
+         <select id="resumo-mes" name="mes">
+            {% for valor, nome in meses %}<option value="{{ valor }}"{% if valor == resumo.mes|date:'Y-m' %} selected{% endif %}>{{ nome }}</option>{% endfor %}
+         </select>
+         <button type="submit" class="botao">Ver</button>
+      </form>
+      <button type="button" class="botao botao-primario" data-imprimir title="Imprima ou escolha &quot;Salvar como PDF&quot; na janela de impressão">Imprimir ou salvar PDF</button>
+   </div>
+</div>
+
+<section class="cartao resumo-capa" aria-labelledby="titulo-resumo">
+   <h2 id="titulo-resumo">Resumo de {{ resumo.nome_mes }}</h2>
+   <p class="texto-suave">{{ resumo.inicio|date:"d/m/Y" }} a {{ resumo.fim|date:"d/m/Y" }}{% if resumo.em_andamento %} · mês em andamento: os números vão até hoje{% endif %} · comparado com {{ resumo.nome_mes_anterior }}</p>
+</section>
+
+<section class="grade grade-3 mt resumo-blocos" aria-label="Números do mês">
+   <div class="cartao resumo-bloco">
+      <h3>Reservas</h3>
+      <div class="resumo-numero"><strong>{{ resumo.atual.reservas }}</strong><span>aulas reservadas</span>{% include 'agendamentos/partials/resumo_diferenca.html' with d=resumo.diferencas.reservas %}</div>
+      <div class="resumo-numero"><strong>{{ resumo.atual.professores }}</strong><span>professores usaram</span>{% include 'agendamentos/partials/resumo_diferenca.html' with d=resumo.diferencas.professores %}</div>
+      <div class="resumo-numero"><strong>{{ resumo.atual.turmas }}</strong><span>turmas atendidas</span></div>
+   </div>
+   <div class="cartao resumo-bloco">
+      <h3>Uso das aulas</h3>
+      <div class="resumo-numero"><strong>{% if resumo.atual.taxa_uso is not None %}{{ resumo.atual.taxa_uso }}%{% else %}—{% endif %}</strong><span>das aulas respondidas tiveram check-in</span>{% include 'agendamentos/partials/resumo_diferenca.html' with d=resumo.diferencas.taxa_uso sufixo=' pontos' %}</div>
+      <div class="resumo-numero"><strong>{{ resumo.atual.usadas }}</strong><span>com check-in · {{ resumo.atual.nao_usadas }} não utilizadas</span></div>
+      <div class="resumo-numero"><strong>{{ resumo.atual.sem_resposta }}</strong><span>ainda sem resposta</span></div>
+   </div>
+   <div class="cartao resumo-bloco">
+      <h3>Chamados das salas</h3>
+      <div class="resumo-numero"><strong>{{ resumo.atual.chamados }}</strong><span>chamados · {{ resumo.atual.chamados_resolvidos }} resolvidos{% if resumo.atual.chamados_em_aberto %} · {{ resumo.atual.chamados_em_aberto }} em aberto{% endif %}</span>{% include 'agendamentos/partials/resumo_diferenca.html' with d=resumo.diferencas.chamados %}</div>
+      <div class="resumo-numero"><strong>{% if resumo.atual.pct_resolver is not None %}{{ resumo.atual.pct_resolver }}%{% else %}—{% endif %}</strong><span>resolvidos dentro do prazo</span>{% include 'agendamentos/partials/resumo_diferenca.html' with d=resumo.diferencas.pct_resolver sufixo=' pontos' %}</div>
+      <div class="resumo-numero"><strong>{{ resumo.atual.media_resolver|default:"—" }}</strong><span>tempo médio para resolver · assumidos em {{ resumo.atual.media_assumir|default:"—" }}</span></div>
+   </div>
+</section>
+
+<section class="cartao mt" aria-labelledby="titulo-ocupacao-resumo">
+   <div class="cartao-titulo">
+      <h2 id="titulo-ocupacao-resumo">Ocupação dos ambientes</h2>
+      <span class="texto-suave">parte dos horários de aula que foi reservada{% if resumo.atual.ocupacao_media is not None %} · média de {{ resumo.atual.ocupacao_media }}%{% endif %}</span>
+   </div>
+   <div class="barra-lista">
+      {% for ambiente in resumo.atual.ambientes %}
+      <div class="barra-item">
+         <span>{{ ambiente.nome }}</span>
+         <div class="barra-trilho"><div class="barra-preenchida" data-largura="{{ ambiente.porcentagem }}"></div></div>
+         <span class="texto-suave">{{ ambiente.porcentagem }}%</span>
+      </div>
+      {% empty %}
+      <p class="texto-suave">Nenhum ambiente ativo.</p>
+      {% endfor %}
+   </div>
+</section>
+
+<section class="cartao mt" aria-labelledby="titulo-destaques">
+   <h2 id="titulo-destaques">Destaques</h2>
+   <ul class="resumo-destaques">
+      {% with ambiente=resumo.atual.ambientes.0 %}{% if ambiente %}<li><strong>{{ ambiente.nome }}</strong> foi o ambiente mais disputado: {{ ambiente.porcentagem }}% dos horários reservados.</li>{% endif %}{% endwith %}
+      {% if resumo.atual.taxa_uso is not None %}<li>De cada 10 aulas respondidas, <strong>{% widthratio resumo.atual.taxa_uso 10 1 %}</strong> tiveram check-in.</li>{% endif %}
+      {% if resumo.atual.equipamento_mais %}<li>O equipamento com mais chamados foi <strong>{{ resumo.atual.equipamento_mais.nome }}</strong> ({{ resumo.atual.equipamento_mais.total }}).</li>{% endif %}
+      {% if resumo.atual.pct_assumir is not None %}<li>A Tecnologia Educacional assumiu <strong>{{ resumo.atual.pct_assumir }}%</strong> dos chamados dentro do prazo.</li>{% endif %}
+      {% if not resumo.atual.reservas and not resumo.atual.chamados %}<li>Nenhuma reserva nem chamado neste mês.</li>{% endif %}
+   </ul>
+</section>
+
+<p class="texto-suave mt resumo-rodape">Agenda FESFX · gerado em {{ gerado_em|date:"d/m/Y \à\s H:i" }} por {{ user.get_full_name|default:user.email }}</p>
+{% endblock %}

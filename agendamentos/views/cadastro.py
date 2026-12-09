@@ -43,7 +43,7 @@ def _avisar_dono_do_email(request, email):
     # Em segundo plano: a resposta demora o mesmo que um cadastro novo, sem revelar que o e-mail existe
     enviar_depois(
         'Tentativa de cadastro com o seu e-mail',
-        'Olá!\n\nAlguém tentou criar uma conta no Sistema de Agendamentos FESFX com este e-mail, '
+        'Olá!\n\nAlguém tentou criar uma conta no Agenda FESFX com este e-mail, '
         'que já está cadastrado.\n\n'
         f'Se foi você, entre normalmente: {request.build_absolute_uri(reverse("login"))}\n'
         f'Se esqueceu a senha: {request.build_absolute_uri(reverse("senha_recuperar"))}\n\n'
@@ -236,7 +236,7 @@ def confirmar_troca_email(request):
             if antigo:
                 send_mail(
                     'Seu e-mail foi alterado',
-                    f'O e-mail da sua conta no Sistema de Agendamentos FESFX foi trocado para {usuario.email}.\n'
+                    f'O e-mail da sua conta no Agenda FESFX foi trocado para {usuario.email}.\n'
                     'Se não foi você, fale com a coordenação imediatamente.\n',
                     None, [antigo], fail_silently=True,
                 )

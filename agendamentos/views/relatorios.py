@@ -289,3 +289,23 @@ def exportar_csv(request):
             a.get_segmento_extenso(), a.aula, a.professor, a.observacao,
         )])
     return resposta
+
+
+@login_required
+def resumo_do_mes(request):
+    """Relatórios → Resumo do mês (coordenação e administrador): os números para a direção, com o mês anterior"""
+    from django.core.exceptions import PermissionDenied
+
+    from ..permissoes import pode_ver_todos
+    from ..services import resumo_mes
+    if not pode_ver_todos(request.user):
+        raise PermissionDenied('O resumo do mês é da coordenação e do administrador.')
+    mes = resumo_mes.mes_do_texto(request.GET.get('mes'))
+    if mes and mes > timezone.localdate():
+        mes = None
+    return render(request, 'agendamentos/resumo_mes.html', {
+        'resumo': resumo_mes.montar(mes),
+        'meses': resumo_mes.meses_para_escolher(),
+        'gerado_em': timezone.localtime(),
+    })
+

@@ -9,8 +9,8 @@ from django.templatetags.static import static
 from django.middleware.csp import get_nonce
 from django.urls import include, path, reverse
 
-admin.site.site_header = 'Agendamentos FESFX'
-admin.site.site_title = 'Agendamentos FESFX'
+admin.site.site_header = 'Agenda FESFX'
+admin.site.site_title = 'Agenda FESFX'
 admin.site.index_title = 'Administração'
 # Só o administrador entra no painel. A coordenação tem is_staff (é como o papel é marcado),
 # mas não tem permissão para nada lá dentro: sem isto, ela abria um painel vazio.

@@ -2,7 +2,7 @@
 
 <img src="agendamentos/static/agendamentos/images/icone-192.png" alt="FESFX" width="96">
 
-# Sistema de Agendamentos FESFX
+# Agenda FESFX
 
 **Reserva de ambientes da escola** (Laboratório de Informática, Sala Invertida, Anfiteatro e outros que forem cadastrados) por data, turno e horário de aula.
 

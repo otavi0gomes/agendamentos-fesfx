@@ -1,0 +1,78 @@
+{% extends 'agendamentos/base.html' %}
+{% load static %}
+
+{% block titulo %}Privacidade{% endblock %}
+
+{% block corpo %}
+{# Privacidade e uso dos dados (LGPD), sem login: o que o sistema guarda, quem vê, por quanto tempo e como pedir correção ou exclusão #}
+<header class="topo">
+   <div class="topo-conteudo">
+      <a class="marca" href="{% url 'home' %}" title="Ir para o Início"><img src="{% static 'agendamentos/images/logo fsfx.png' %}" alt="FESFX"></a>
+      <div class="usuario">
+         {% if user.is_authenticated %}<a class="botao botao-pequeno" href="{% url 'home' %}">Voltar ao Início</a>{% else %}<a class="botao botao-primario botao-pequeno" href="{% url 'login' %}">Entrar</a>{% endif %}
+      </div>
+   </div>
+</header>
+
+<main class="pagina pagina-publica pagina-privacidade texto-legal" id="conteudo">
+   <h1>Privacidade e uso dos dados</h1>
+   <p class="texto-suave">Como a Agenda FESFX trata os seus dados, conforme a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018). Atualizado em {{ atualizado|date:"d/m/Y" }}.</p>
+
+   <section aria-labelledby="p-quem">
+      <h2 id="p-quem">Quem cuida dos dados</h2>
+      <p>A <strong>Fundação Educacional São Francisco Xavier</strong> é a responsável pelos dados da Agenda FESFX. O sistema serve só para a escola: reservar os ambientes, confirmar o uso e chamar a Tecnologia Educacional. Os dados não são vendidos nem usados para propaganda.</p>
+   </section>
+
+   <section aria-labelledby="p-o-que">
+      <h2 id="p-o-que">O que o sistema guarda</h2>
+      <ul>
+         <li><strong>Sua conta:</strong> nome, sobrenome e e-mail. A senha é guardada de um jeito que ninguém consegue ler, nem a escola.</li>
+         <li><strong>Suas reservas:</strong> data, horário, ambiente, turma, aula e a observação que você escrever, e se a aula foi usada ("Fazer check-in" ou "Não utilizado").</li>
+         <li><strong>Histórico das reservas:</strong> quem criou, alterou ou cancelou cada reserva e quando.</li>
+         <li><strong>Chamados das salas:</strong> o nome que você digitou, a sala, o equipamento, a descrição e o andamento. Sem login, guardamos só uma marca embaralhada da rede (nunca o endereço de internet aberto), para evitar abuso.</li>
+         <li><strong>Notificações:</strong> se você ativar as notificações dos chamados, o endereço que o navegador fornece para recebê-las.</li>
+         <li><strong>Registro de segurança:</strong> entradas no sistema, senhas e códigos errados e alterações de conta, com data, hora e endereço de internet, para proteger as contas.</li>
+         <li><strong>No seu navegador:</strong> o cookie da sessão (para manter você conectado) e as suas preferências de aparência, como o modo escuro. Não usamos cookies de propaganda nem de rastreamento.</li>
+      </ul>
+   </section>
+
+   <section aria-labelledby="p-quem-ve">
+      <h2 id="p-quem-ve">Quem vê o quê</h2>
+      <ul>
+         <li><strong>Professores:</strong> as próprias reservas; das reservas dos colegas, só se o horário está livre ou ocupado.</li>
+         <li><strong>Coordenação:</strong> todas as reservas, com turma e professor, os relatórios e os chamados.</li>
+         <li><strong>Tecnologia Educacional:</strong> os chamados das salas e as reservas que esperam aprovação.</li>
+         <li><strong>Administrador do sistema:</strong> tudo, para manter o sistema funcionando.</li>
+         <li><strong>Sem login:</strong> a página de horários mostra só se cada horário está livre, sem nomes.</li>
+      </ul>
+   </section>
+
+   <section aria-labelledby="p-tempo">
+      <h2 id="p-tempo">Por quanto tempo</h2>
+      <ul>
+         <li><strong>Reservas e chamados:</strong> enquanto forem úteis para a organização da escola e para os relatórios.</li>
+         <li><strong>Registro de segurança:</strong> {{ dias_seguranca }} dias; depois disso é apagado automaticamente.</li>
+         <li><strong>Cópias de segurança (backup):</strong> uma por dia, guardando as {{ copias_backup }} mais recentes.</li>
+         <li><strong>Sessão:</strong> termina ao fechar o navegador ou depois de {{ horas_sessao }} horas.</li>
+      </ul>
+   </section>
+
+   <section aria-labelledby="p-direitos">
+      <h2 id="p-direitos">Seus direitos</h2>
+      <p>Você pode, a qualquer momento:</p>
+      <ul>
+         <li><strong>ver e corrigir</strong> seu nome e e-mail em <a href="{% url 'perfil' %}">Meu perfil</a>;</li>
+         <li><strong>saber</strong> quais dados seus o sistema tem;</li>
+         <li><strong>pedir a exclusão</strong> da sua conta. As reservas que já aconteceram podem continuar nos relatórios da escola, sem o seu nome.</li>
+      </ul>
+      <p>Para isso, fale com a <strong>coordenação</strong> ou com a <strong>Tecnologia Educacional</strong> da escola.</p>
+   </section>
+
+   <section aria-labelledby="p-seguranca">
+      <h2 id="p-seguranca">Segurança</h2>
+      <p>O site usa conexão segura (HTTPS), pede um código por e-mail para entrar, bloqueia a conta depois de várias senhas erradas e faz cópia de segurança todos os dias.</p>
+   </section>
+</main>
+
+<footer class="rodape">Agenda FESFX</footer>
+{% endblock %}

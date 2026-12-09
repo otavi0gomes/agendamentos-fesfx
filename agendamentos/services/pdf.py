@@ -34,7 +34,7 @@ def gerar_pdf_agendamentos(agendamentos, usuario, descricao_filtro, incluir_prof
     doc = SimpleDocTemplate(
         buffer, pagesize=landscape(A4),
         leftMargin=1.5 * cm, rightMargin=1.5 * cm, topMargin=1.2 * cm, bottomMargin=1.2 * cm,
-        title='Relatório de Agendamentos',
+        title='Relatório de reservas',
     )
     estilos = getSampleStyleSheet()
     titulo = ParagraphStyle('Titulo', parent=estilos['Heading1'], fontSize=16, textColor=AZUL, alignment=TA_CENTER)
@@ -44,7 +44,7 @@ def gerar_pdf_agendamentos(agendamentos, usuario, descricao_filtro, incluir_prof
     logo = _logo()
     if logo:
         elementos.append(logo)
-    elementos.append(Paragraph('Relatório de Agendamentos', titulo))
+    elementos.append(Paragraph('Relatório de reservas', titulo))
     elementos.append(Paragraph(
         f'<b>Usuário:</b> {escape(nome_exibicao(usuario))} &nbsp;&nbsp; '
         f'<b>Filtro:</b> {escape(descricao_filtro)} &nbsp;&nbsp; '

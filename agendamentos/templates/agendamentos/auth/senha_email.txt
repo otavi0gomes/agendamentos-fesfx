@@ -1,6 +1,6 @@
 {% autoescape off %}Olá{% if user.first_name %}, {{ user.first_name }}{% endif %}!
 
-Recebemos um pedido para criar uma nova senha no Sistema de Agendamentos FESFX
+Recebemos um pedido para criar uma nova senha no Agenda FESFX
 para a conta {{ user.email }}.
 
 Para escolher a nova senha, acesse:

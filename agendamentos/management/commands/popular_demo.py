@@ -4,6 +4,8 @@
     python manage.py popular_demo --quantidade 120 outro total
     python manage.py popular_demo --ocupacao 70    completa o mês atual até 70% dos horários de aula
     python manage.py popular_demo --realista       o mês atual como numa escola de verdade (veja PERFIL)
+    python manage.py popular_demo --apresentacao   para apresentar: ~4 meses de reservas realistas, as respostas de
+                                                   uso das aulas passadas e chamados das salas com atendimento
     python manage.py popular_demo --limpar         apaga tudo o que este comando criou
 
 Usa as turmas ativas do ano, os horários em uso (sem a noite, se estiver desligada) e só os
@@ -27,7 +29,7 @@ from django.utils import timezone
 
 from ...config import horarios_em_uso
 from ...dias import ambientes_bloqueados, dias_sem_aula, esta_fechado
-from ...models import Agendamento, Ambiente, Horario, Turma
+from ...models import Agendamento, Ambiente, Chamado, HistoricoChamado, Horario, SalaDeAula, Turma
 
 PREFIXO = 'demo_'
 
@@ -53,6 +55,14 @@ AULAS = [
     'Palestra convidada', 'Ensaio da apresentação', 'Simulado online', 'Avaliação', 'Feira de ciências',
     'Educação financeira', 'Geografia - mapas digitais', 'Leitura e interpretação', 'Física - simulações',
 ]
+
+
+# --apresentacao: chamados marcados com esta "rede" (para o --limpar achar) e a equipe de Tecnologia Educacional
+REDE_DEMO = 'demonstracao'
+EQUIPE_TE = [('demo_te_rafael', 'Rafael', 'Costa'), ('demo_te_paula', 'Paula', 'Antunes')]
+# Equipamentos mais e menos frequentes nos chamados
+PESOS_EQUIPAMENTO = {'projetor': 9, 'hdmi': 8, 'notebook': 7, 'internet': 6, 'lousa': 4, 'amplificador': 3,
+                     'software': 3, 'webcam': 1, 'usb': 1, 'interface_audio': 1, 'outro': 1}
 
 
 # --realista: chance de cada horário estar reservado, como numa escola de verdade
@@ -83,6 +93,8 @@ class Command(BaseCommand):
         parser.add_argument('--semente', type=int, help='Semente do sorteio, para repetir os mesmos dados')
         parser.add_argument('--realista', action='store_true',
                             help='Enche o mês atual com o perfil de uma escola de verdade (laboratório mais usado)')
+        parser.add_argument('--apresentacao', action='store_true',
+                            help='Para apresentar: ~4 meses de reservas, respostas de uso e chamados das salas')
         parser.add_argument('--ocupacao', type=int, metavar='PORCENTAGEM',
                             help='Completa o mês atual até essa ocupação em cada ambiente e turno (conta de Relatórios)')
 
@@ -92,6 +104,9 @@ class Command(BaseCommand):
             return
         if opcoes['realista']:
             self.mes_realista(random.Random(opcoes['semente']))
+            return
+        if opcoes['apresentacao']:
+            self.apresentacao(random.Random(opcoes['semente'] if opcoes['semente'] is not None else 2026))
             return
         if opcoes['ocupacao'] is not None:
             self.completar_mes(opcoes['ocupacao'], random.Random(opcoes['semente']))
@@ -104,13 +119,15 @@ class Command(BaseCommand):
         self.popular(opcoes['quantidade'], random.Random(opcoes['semente']))
 
     def limpar(self):
+        # Chamados de demonstração (marcados na rede) saem junto
+        chamados, _ = Chamado.objects.filter(rede=REDE_DEMO).delete()
         usuarios = User.objects.filter(username__startswith=PREFIXO)
         # Excluir uma conta não apaga mais as reservas dela, então as de demonstração saem antes
         reservas, _ = Agendamento.objects.filter(usuario__in=usuarios).delete()
         total = usuarios.count()
         usuarios.delete()
         self.stdout.write(self.style.SUCCESS(
-            f'Removidos {total} professores de demonstração e {reservas} agendamentos.'
+            f'Removidos {total} professores de demonstração e {reservas} agendamentos (e {chamados} registros de chamados).'
         ))
 
     def professores(self, grupo):
@@ -281,3 +298,158 @@ class Command(BaseCommand):
             f'({passados} já passados, {criados - passados} futuros, {series} séries semanais).'
         ))
         self.stdout.write('Para remover: python manage.py popular_demo --limpar')
+
+    # ----- --apresentacao -----
+
+    @transaction.atomic
+    def apresentacao(self, sorteio):
+        """Para apresentar o sistema: reservas de ~4 meses (perfil de escola de verdade), as respostas de uso das aulas
+        que já passaram e chamados das salas com atendimento, prazos e alguns em aberto"""
+        if User.objects.filter(username__startswith=PREFIXO).exists():
+            self.stdout.write(self.style.WARNING('Já existem dados de demonstração: rodando --limpar antes.'))
+            self.limpar()
+        hoje = timezone.localdate()
+        inicio = (hoje.replace(day=1) - timedelta(days=95)).replace(day=1)
+        fim = hoje + timedelta(days=21)
+        professores = self.professores(Group.objects.get(name=settings.GRUPO_PROFESSORES))
+        reservas = self._reservas_realistas(inicio, fim, professores, sorteio)
+        respostas = self._respostas_de_uso(professores, sorteio)
+        chamados = self._chamados(inicio, professores, sorteio)
+        self.stdout.write(self.style.SUCCESS(
+            f'Apresentação pronta: {reservas} reservas de {inicio:%d/%m/%Y} a {fim:%d/%m/%Y}, '
+            f'{respostas} respostas de uso e {chamados} chamados das salas.'))
+        self.stdout.write('Para remover: python manage.py popular_demo --limpar')
+
+    def _reservas_realistas(self, inicio, fim, professores, sorteio):
+        hoje = timezone.localdate()
+        pesos = [len(professores) - n for n in range(len(professores))]
+        turmas_do_ano = {}
+        horarios = list(horarios_em_uso())
+        sem_aula = dias_sem_aula(inicio, fim)
+        dias = [inicio + timedelta(days=n) for n in range((fim - inicio).days + 1)]
+        dias = [d for d in dias if not esta_fechado(d, sem_aula)]
+        bloqueados = ambientes_bloqueados(inicio, fim)
+        ocupados = set(Agendamento.objects.filter(data__gte=inicio, data__lte=fim)
+                       .values_list('data', 'ambiente_id', 'horario_id'))
+        novas = []
+        for ambiente in Ambiente.objects.filter(ativo=True):
+            base = PERFIL['ambiente'].get(ambiente.codigo, 0.3)
+            aulas = AULAS_POR_AMBIENTE.get(ambiente.codigo, AULAS) + ['Atividade', 'Edify Play', 'Avaliar']
+            for data in dias:
+                if (data, ambiente.pk) in bloqueados:
+                    continue
+                turmas = turmas_do_ano.setdefault(data.year, list(Turma.objects.filter(ativo=True, ano=data.year))
+                                                  or list(Turma.objects.filter(ativo=True)))
+                if not turmas:
+                    continue
+                fator = PERFIL['dia_semana'][data.weekday()] * (PERFIL['longe'] if data > hoje + timedelta(days=7) else 1)
+                for horario in horarios:
+                    if (data, ambiente.pk, horario.pk) in ocupados:
+                        continue
+                    if sorteio.random() < min(0.97, base * PERFIL['turno'].get(horario.turno, 1) * fator):
+                        professor = sorteio.choices(professores, weights=pesos)[0]
+                        novas.append(Agendamento(
+                            usuario=professor, professor=professor.get_full_name(), data=data, ambiente=ambiente,
+                            horario=horario, turma=sorteio.choice(turmas), aula=sorteio.choice(aulas)))
+        Agendamento.objects.bulk_create(novas, batch_size=300)
+        return len(novas)
+
+    def _respostas_de_uso(self, professores, sorteio):
+        """Aulas que já terminaram: a maioria com check-in, algumas "Não utilizado"; as dos últimos dias, mais sem resposta"""
+        hoje = timezone.localdate()
+        mudadas = []
+        for reserva in Agendamento.objects.filter(usuario__in=professores).passados().filter(uso=''):
+            sem_resposta = 0.45 if (hoje - reserva.data).days <= 3 else 0.10
+            sorte = sorteio.random()
+            if sorte < sem_resposta:
+                continue
+            reserva.uso = Agendamento.NAO_USOU if sorte < sem_resposta + 0.09 else Agendamento.USOU
+            mudadas.append(reserva)
+        Agendamento.objects.bulk_update(mudadas, ['uso'], batch_size=300)
+        return len(mudadas)
+
+    def _equipe(self):
+        grupo = Group.objects.get(name=settings.GRUPO_TECNOLOGIA)
+        equipe = []
+        for username, nome, sobrenome in EQUIPE_TE:
+            email = f'{username}@exemplo.invalid'
+            usuario, criado = User.objects.get_or_create(
+                username=email, defaults={'first_name': nome, 'last_name': sobrenome, 'email': email})
+            if criado:
+                usuario.set_unusable_password()
+                usuario.save()
+                usuario.groups.add(grupo)
+            equipe.append(usuario)
+        return equipe
+
+    def _salas(self):
+        salas = list(SalaDeAula.objects.filter(ativa=True))
+        if not salas:
+            salas = [SalaDeAula.objects.create(nome=f'Sala {n}') for n in range(1, 13)]
+        return salas
+
+    def _chamados(self, inicio, professores, sorteio):
+        """Chamados das salas ao longo do período: quase todos resolvidos (com quem atendeu e quanto tempo levou),
+        alguns em aberto hoje, um deles impedindo a aula"""
+        from datetime import datetime, time
+
+        from ...services import sla
+        from ...sugestoes_chamados import PROBLEMAS, SOLUCOES, SOLUCOES_GERAIS
+        equipe = self._equipe()
+        salas = self._salas()
+        agora = timezone.now()
+        hoje = timezone.localdate()
+        tipos = list(PESOS_EQUIPAMENTO)
+        pesos = list(PESOS_EQUIPAMENTO.values())
+        dias = [inicio + timedelta(days=n) for n in range((hoje - inicio).days + 1)]
+        dias = [d for d in dias if d.weekday() < 5]
+        criados = 0
+
+        def criar(aberto_em, tipo, impede, situacao, responsavel=None, minutos_assumir=0, minutos_resolver=0):
+            professor = sorteio.choice(professores)
+            chamado = Chamado(
+                sala=sorteio.choice(salas), tipo=tipo, impede_aula=impede, professor=professor.get_full_name(),
+                aberto_por=professor, rede=REDE_DEMO, situacao=situacao,
+                descricao=sorteio.choice(PROBLEMAS.get(tipo) or ['Não funciona']))
+            sla.definir_prazos(chamado, agora=aberto_em)
+            if responsavel:
+                chamado.responsavel = responsavel
+                chamado.assumido_em = aberto_em + timedelta(minutes=minutos_assumir)
+            if situacao == Chamado.RESOLVIDO:
+                chamado.concluido_em = aberto_em + timedelta(minutes=minutos_resolver)
+                chamado.solucao = sorteio.choice((SOLUCOES.get(tipo) or []) + SOLUCOES_GERAIS)
+                chamado.incidente = sorteio.choices([c for c, _ in Chamado.INCIDENTES], weights=[5, 4, 1])[0]
+            chamado.save()
+            Chamado.objects.filter(pk=chamado.pk).update(aberto_em=aberto_em)
+            historico = [HistoricoChamado(chamado=chamado, autor=professor, situacao=Chamado.ABERTO, texto='Chamado aberto pelo QR da sala.')]
+            if responsavel:
+                historico.append(HistoricoChamado(chamado=chamado, autor=responsavel, situacao=Chamado.EM_ATENDIMENTO,
+                                                  texto=f'Assumido por {responsavel.get_full_name()}.'))
+            if situacao == Chamado.RESOLVIDO:
+                historico.append(HistoricoChamado(chamado=chamado, autor=responsavel, situacao=Chamado.RESOLVIDO, texto=chamado.solucao))
+            HistoricoChamado.objects.bulk_create(historico)
+            quandos = [aberto_em, chamado.assumido_em or aberto_em, chamado.concluido_em or aberto_em]
+            for item, quando in zip(HistoricoChamado.objects.filter(chamado=chamado).order_by('pk'), quandos):
+                HistoricoChamado.objects.filter(pk=item.pk).update(quando=quando)
+            return chamado
+
+        # Resolvidos, espalhados pelo período (mais no começo da manhã e da tarde, quando as aulas começam)
+        for data in dias:
+            for _ in range(sorteio.choices([0, 1, 2], weights=[4, 4, 2])[0]):
+                hora = sorteio.choice([7, 7, 8, 9, 10, 13, 13, 14, 15, 16])
+                aberto_em = timezone.make_aware(datetime.combine(data, time(hora, sorteio.randint(0, 50))))
+                if aberto_em > agora - timedelta(hours=3):
+                    continue
+                impede = sorteio.random() < 0.25
+                assumir = sorteio.randint(2, 12) if impede else sorteio.randint(5, 45)
+                criar(aberto_em, sorteio.choices(tipos, weights=pesos)[0], impede, Chamado.RESOLVIDO,
+                      sorteio.choice(equipe), assumir, assumir + sorteio.randint(5, 70))
+                criados += 1
+        # Em aberto agora: dois esperando alguém (um impede a aula) e um em atendimento
+        for minutos, tipo, impede, situacao in ((25, 'projetor', True, Chamado.ABERTO), (70, 'internet', False, Chamado.ABERTO),
+                                                (40, 'hdmi', False, Chamado.EM_ATENDIMENTO)):
+            responsavel = equipe[0] if situacao == Chamado.EM_ATENDIMENTO else None
+            criar(agora - timedelta(minutes=minutos), tipo, impede, situacao, responsavel, 10)
+            criados += 1
+        return criados
+

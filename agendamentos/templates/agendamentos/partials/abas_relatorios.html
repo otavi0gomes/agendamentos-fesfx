@@ -1,6 +1,7 @@
 {# Abas de Relatórios: visão geral, Histórico e, para quem vê os chamados, Chamados. Uso: include com aba #}
 <nav class="seletor seletor-abas mt" aria-label="Relatórios">
    <a class="seletor-opcao{% if aba == 'geral' %} ativo{% endif %}" href="{% url 'relatorios' %}{% if request.GET.todos %}?todos={{ request.GET.todos }}{% endif %}"{% if aba == 'geral' %} aria-current="page"{% endif %}>Visão geral</a>
+   {% if pode_ver_todos %}<a class="seletor-opcao{% if aba == 'resumo' %} ativo{% endif %}" href="{% url 'resumo_do_mes' %}"{% if aba == 'resumo' %} aria-current="page"{% endif %}>Resumo do mês</a>{% endif %}
    <a class="seletor-opcao{% if aba == 'historico' %} ativo{% endif %}" href="{% url 'historico' %}{% if request.GET.todos %}?todos={{ request.GET.todos }}{% endif %}"{% if aba == 'historico' %} aria-current="page"{% endif %}>Histórico</a>
    {% if pode_ver_chamados %}<a class="seletor-opcao{% if aba == 'chamados' %} ativo{% endif %}" href="{% url 'relatorio_chamados' %}"{% if aba == 'chamados' %} aria-current="page"{% endif %}>Chamados</a>{% endif %}
 </nav>

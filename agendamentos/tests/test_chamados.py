@@ -804,8 +804,9 @@ class TelasDeAcessoNoLayoutDoLoginTest(ChamadosBase):
             self.assertIn(f'<h2 class="titulo-cartao-login">{titulo}</h2>', html)
             convite = html.split('class="acesso-convite"', 1)[1].split('</p>', 1)[0]
             self.assertIn(f'href="{reverse(link)}"', convite)
-            # O link fica dentro do cartão, não solto embaixo dele
-            self.assertIn('<div class="acesso-links"></div>', html)
+            # O link fica dentro do cartão; embaixo dele, só a Privacidade (no criar conta) ou nada
+            embaixo = html.split('<div class="acesso-links">', 1)[1].split('</div>', 1)[0]
+            self.assertNotIn('acesso-convite', embaixo)
 
 
 class MarcaDoTopoTest(ChamadosBase):

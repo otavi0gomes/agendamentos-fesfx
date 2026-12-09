@@ -557,15 +557,48 @@ class NomesDasPaginasTest(BaseTestCase):
     def test_reservas_e_agenda_no_menu_e_nos_titulos(self):
         self.entrar(self.professor)
         reservas = self.client.get(reverse('home'))
-        self.assertContains(reservas, '<title>Início · FESFX</title>', html=False)
+        self.assertContains(reservas, '<title>Início · Agenda FESFX</title>', html=False)
         self.assertContains(reservas, f'<h1>Olá, {self.professor.first_name or self.professor.email.split("@")[0]}! Bom dia.</h1>')
         self.assertContains(reservas, 'Minhas próximas reservas')
         self.assertContains(reservas, '>Início</a>')
         self.assertContains(reservas, '>Reservas</a>')
         lista = self.client.get(reverse('reservas'))
-        self.assertContains(lista, '<title>Reservas · FESFX</title>', html=False)
+        self.assertContains(lista, '<title>Reservas · Agenda FESFX</title>', html=False)
         self.assertContains(lista, '<h1>Reservas</h1>')
         self.assertContains(reservas, '>Agenda</a>')
         self.assertNotContains(reservas, '>Disponibilidade</a>')
         agenda = self.client.get(reverse('disponibilidade'))
         self.assertContains(agenda, '<h1>Agenda</h1>')
+
+
+class PaginaDePrivacidadeTest(BaseTestCase):
+    """09/12/2026: página de privacidade (LGPD), sem login, com os números da configuração"""
+
+    def test_sem_login_e_com_o_que_e_guardado(self):
+        from ..models import EventoSeguranca
+        resposta = self.client.get(reverse('privacidade'))
+        self.assertEqual(resposta.status_code, 200)
+        html = resposta.content.decode()
+        self.assertIn('Privacidade e uso dos dados', html)
+        self.assertIn('LGPD', html)
+        self.assertIn('Fundação Educacional São Francisco Xavier', html)
+        self.assertIn(f'{EventoSeguranca.DIAS_GUARDADOS} dias', html)
+        self.assertIn('Seus direitos', html)
+
+    def test_link_embaixo_do_cartao_no_login_e_no_cadastro(self):
+        for nome in ('login', 'registrar'):
+            html = self.client.get(reverse(nome)).content.decode()
+            embaixo = html.split('<div class="acesso-links">', 1)[1].split('</div>', 1)[0]
+            self.assertIn(f'href="{reverse("privacidade")}"', embaixo)
+
+    def test_pagina_em_texto_simples_sem_cartoes(self):
+        html = self.client.get(reverse('privacidade')).content.decode()
+        conteudo = html.split('id="conteudo"', 1)[1].split('</main>', 1)[0]
+        self.assertNotIn('cartao', conteudo)
+
+    def test_links_no_login_no_cadastro_e_no_rodape(self):
+        link = f'href="{reverse("privacidade")}"'
+        self.assertIn(link, self.client.get(reverse('login')).content.decode())
+        self.assertIn(link, self.client.get(reverse('registrar')).content.decode())
+        self.entrar(self.professor)
+        self.assertIn(link, self.client.get(reverse('home')).content.decode())

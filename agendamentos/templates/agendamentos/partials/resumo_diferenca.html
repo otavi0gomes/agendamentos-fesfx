@@ -1,0 +1,2 @@
+{# Resumo do mês: a diferença para o mês anterior ("8 a mais que em novembro"). Uso: include com d=resumo.diferencas.x e sufixo opcional #}
+{% if d %}<span class="resumo-diferenca resumo-{{ d.sentido }}">{% if d.sentido == 'sobe' %}▲ {{ d.numero }}{{ sufixo }} a mais que em {{ resumo.nome_mes_anterior }}{% elif d.sentido == 'desce' %}▼ {{ d.numero }}{{ sufixo }} a menos que em {{ resumo.nome_mes_anterior }}{% else %}= igual a {{ resumo.nome_mes_anterior }}{% endif %}</span>{% endif %}

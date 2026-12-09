@@ -595,3 +595,14 @@
 
 /* Reserva aberta a partir de um horário: só o turno dele; este link mostra os outros */
 .chips-outros-turnos { margin-top: .35rem; font-size: .85rem; }
+
+/* Privacidade: link discreto nas telas de acesso e o texto da página /privacidade/ */
+.acesso-privacidade { font-size: .8rem; color: var(--texto-suave); text-decoration: underline; }
+/* Texto corrido, sem cartões: só títulos e parágrafos numa coluna de leitura */
+.pagina-privacidade { max-width: 720px; }
+.texto-legal h1 { margin: 0 0 .35rem; font-size: 1.6rem; }
+.texto-legal h2 { font-size: 1.05rem; margin: 1.75rem 0 .5rem; }
+.texto-legal p, .texto-legal li { line-height: 1.65; }
+.texto-legal p { margin: 0 0 .6rem; }
+.texto-legal ul { margin: 0 0 .6rem; padding-left: 1.2rem; }
+.texto-legal li { margin-bottom: .3rem; }

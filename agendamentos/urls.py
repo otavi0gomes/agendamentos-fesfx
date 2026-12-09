@@ -6,6 +6,7 @@ from .views import push as push_views
 from .views import turmas_professor
 from .views import avisos, chamados, configuracoes, dias, novidades, painel, publico, repetir, saude, turmas, usuarios, ver_como
 from .views import relatorio_chamados
+from .views.relatorios import resumo_do_mes
 from .views import agenda as agenda_views
 from .views import historico as historico_views
 from .views.auth import RecuperarSenhaView
@@ -18,6 +19,7 @@ urlpatterns = [
     path('agenda-publica/', publico.agenda_publica, name='agenda_publica'),
     path('manifest.json', publico.manifesto, name='manifesto'),
     path('saude/', saude.saude, name='saude'),
+    path('privacidade/', publico.privacidade, name='privacidade'),
     path('reservas/repetir-semana/', repetir.repetir_semana, name='repetir_semana'),
     path('disponibilidade/', views.disponibilidade, name='disponibilidade'),
     path('painel/', painel.painel, name='painel'),
@@ -26,6 +28,7 @@ urlpatterns = [
     path('historico/', views.historico_agendamentos, name='historico'),
     path('relatorios/', views.relatorios, name='relatorios'),
     path('exportar-pdf/', views.exportar_pdf, name='exportar_pdf'),
+    path('relatorios/resumo-do-mes/', resumo_do_mes, name='resumo_do_mes'),
     path('relatorios/chamados/', relatorio_chamados.relatorio_chamados_pagina, name='relatorio_chamados'),
     path('relatorios/chamados/planilha/', relatorio_chamados.relatorio_chamados_planilha, name='relatorio_chamados_planilha'),
     path('relatorios/chamados/pdf/', relatorio_chamados.relatorio_chamados_pdf, name='relatorio_chamados_pdf'),

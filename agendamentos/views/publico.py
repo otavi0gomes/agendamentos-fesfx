@@ -171,8 +171,8 @@ def manifesto(request):
     icones = [{'src': static(f'agendamentos/images/icone-{t}.png'), 'sizes': f'{t}x{t}', 'type': 'image/png',
                'purpose': 'any maskable'} for t in (192, 512)]
     resposta = JsonResponse({
-        'name': 'Agendamentos FESFX',
-        'short_name': 'Agendamentos',
+        'name': 'Agenda FESFX',
+        'short_name': 'Agenda FESFX',
         'description': 'Reserva de laboratório, sala invertida e anfiteatro',
         'lang': 'pt-BR',
         'start_url': '/',
@@ -217,3 +217,23 @@ def vitrine_do_login(agora=None):
                    'proximos': [{'ambiente': a.nome, 'horario': h} for h, a in livres[:LIVRES_NA_VITRINE]]}
     cache.set(chave, vitrine, SEGUNDOS_GUARDADOS)
     return vitrine or None
+
+
+# Data da última revisão do texto de privacidade (mude junto com o texto)
+PRIVACIDADE_ATUALIZADA = (2026, 12, 9)
+
+
+def privacidade(request):
+    """Privacidade e uso dos dados (LGPD), sem login: os números vêm da configuração, para o texto não mentir"""
+    import os
+    from datetime import date
+
+    from django.conf import settings
+
+    from ..models import EventoSeguranca
+    return render(request, 'agendamentos/privacidade.html', {
+        'atualizado': date(*PRIVACIDADE_ATUALIZADA),
+        'dias_seguranca': EventoSeguranca.DIAS_GUARDADOS,
+        'copias_backup': int(os.environ.get('BACKUP_MANTER') or 7),
+        'horas_sessao': settings.SESSION_COOKIE_AGE // 3600,
+    })

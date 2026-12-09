@@ -7,7 +7,7 @@
 
 ## O que é
 
-Sistema de Agendamentos FESFX: reserva de ambientes da escola (laboratório, sala invertida, anfiteatro) por data e horário de aula. Django 6, Python 3.13+. Telas principais: **Início** (endereço `/`), **Reservas** (`/reservas/`, a lista com busca e filtros), **Agenda** (`/disponibilidade/`: a grade do dia e, no seletor Dia · Semana · Mês, o antigo Calendário), Histórico e Relatórios; cada uma tem seu arquivo em `agendamentos/views/`. O administrador tem também Usuários e grupos, Turmas e segmentos, Dias sem aula, Configurações e Alterações de reservas.
+Agenda FESFX: reserva de ambientes da escola (laboratório, sala invertida, anfiteatro) por data e horário de aula. Django 6, Python 3.13+. Telas principais: **Início** (endereço `/`), **Reservas** (`/reservas/`, a lista com busca e filtros), **Agenda** (`/disponibilidade/`: a grade do dia e, no seletor Dia · Semana · Mês, o antigo Calendário), Histórico e Relatórios; cada uma tem seu arquivo em `agendamentos/views/`. O administrador tem também Usuários e grupos, Turmas e segmentos, Dias sem aula, Configurações e Alterações de reservas.
 
 Código no GitHub (público): https://github.com/otavi0gomes/agendamentos-fesfx. Ao começar, `git pull`; ao terminar, commit e `git push`. Guia de instalação (passo a passo explicado e problemas comuns): `docs/INSTALACAO.md`; dia a dia em outro computador: `docs/TRABALHAR_EM_CASA.md`.
 
@@ -18,7 +18,7 @@ Leia antes de mudar regras: `docs/REGRAS.md` (regras de negócio, com perguntas 
 - Configurações em `core/settings/`: `dev` (padrão do `manage.py`), `prod` (publicação) e `test` (testes, SQLite em memória).
 - Segredos e banco ficam no `.env`, que **não vai para o git** (modelo: `.env.example`). Na escola o banco local é MySQL; em casa, use SQLite (`DB_ENGINE=django.db.backends.sqlite3`, `DB_NAME=db.sqlite3`).
 - Em desenvolvimento os e-mails (inclusive o código de acesso) aparecem no terminal do servidor e em `emails_dev/`.
-- Dados de exemplo: `python manage.py popular_demo` (e `--limpar` para remover).
+- Dados de exemplo: `python manage.py popular_demo` (e `--limpar` para remover). Para apresentar: `python scripts/demonstracao.py preparar` (site de demonstração com banco próprio; roteiro em `docs/APRESENTACAO.md`).
 
 ## Comandos
 

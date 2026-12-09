@@ -494,7 +494,7 @@ def main(argv=None):
         raise SystemExit('Este assistente roda no console Bash do PythonAnywhere.')
 
     usuario = os.environ.get('USER') or getpass.getuser()
-    print('Assistente de instalação do Sistema de Agendamentos no PythonAnywhere')
+    print('Assistente de instalação do Agenda FESFX no PythonAnywhere')
     print(f'Usuário: {usuario}   Projeto: {pasta}')
     host = HOSTS_API[escolher('Região da conta:', {'1': 'EUA (www.pythonanywhere.com)', '2': 'Europa (eu.pythonanywhere.com)'})]
 

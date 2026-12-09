@@ -16,7 +16,7 @@ from .utils import requisicao_ajax
 
 CHAVE = 'escolher_turmas'
 # O que funciona enquanto a pessoa não escolhe as turmas
-LIBERADOS = {'escolher_turmas', 'logout', 'parar_ver_como', 'manifesto', 'saude'}
+LIBERADOS = {'escolher_turmas', 'logout', 'parar_ver_como', 'manifesto', 'saude', 'privacidade'}
 
 
 def turmas_disponiveis():

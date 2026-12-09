@@ -172,3 +172,69 @@ class SecaoDeGraficosDosRelatoriosTest(BaseTestCase):
             self.assertIn(f'data-salvar-grafico="grafico-{canvas}"', html)
         self.assertEqual(html.count('data-salvar-grafico='), 7)
         self.assertIn('js/salvar-grafico.js', html)
+
+
+class ResumoDoMesTest(BaseTestCase):
+    """09/12/2026: Relatórios → Resumo do mês, para a direção (coordenação e administrador)"""
+
+    def test_so_coordenacao_e_administrador(self):
+        self.entrar(self.professor)
+        self.assertEqual(self.client.get(reverse('resumo_do_mes')).status_code, 403)
+        self.entrar(self.coordenador)
+        self.assertEqual(self.client.get(reverse('resumo_do_mes')).status_code, 200)
+
+    def test_numeros_do_mes_e_comparacao_com_o_anterior(self):
+        from ..models import Agendamento
+        from ..services import resumo_mes
+        mes = self.hoje.replace(day=1)
+        anterior = resumo_mes.mes_anterior(mes)
+        dia_anterior = anterior + timedelta(days=9)
+        passada = self.criar_agendamento(data=self.hoje - timedelta(days=0), horario=self.manha_1)
+        Agendamento.objects.filter(pk=passada.pk).update(uso=Agendamento.USOU)
+        self.criar_agendamento(data=self.hoje, horario=self.tarde_1, ambiente=self.sala)
+        Agendamento.objects.create(usuario=self.professor, professor='Ana', data=dia_anterior, ambiente=self.lab,
+                                   horario=self.manha_2, turma=self.turma_ef2, aula='Robótica')
+        dados = resumo_mes.montar(mes)
+        self.assertEqual(dados['atual']['reservas'], 2)
+        self.assertEqual(dados['anterior']['reservas'], 1)
+        self.assertEqual(dados['diferencas']['reservas'], {'valor': '+1', 'numero': 1, 'sentido': 'sobe'})
+        self.assertEqual(dados['atual']['professores'], 1)
+
+    def test_pagina_com_o_mes_escolhido_e_aba(self):
+        from ..services import resumo_mes
+        anterior = resumo_mes.mes_anterior(self.hoje.replace(day=1))
+        self.entrar(self.coordenador)
+        resposta = self.client.get(reverse('resumo_do_mes') + f'?mes={anterior:%Y-%m}')
+        self.assertEqual(resposta.context['resumo']['mes'], anterior)
+        html = resposta.content.decode()
+        self.assertIn('Resumo de ', html)
+        self.assertIn('data-imprimir', html)
+        self.assertIn(f'href="{reverse("resumo_do_mes")}"', self.client.get(reverse('relatorios')).content.decode())
+        # Mês inválido ou futuro volta para o atual
+        futuro = self.client.get(reverse('resumo_do_mes') + '?mes=2099-01')
+        self.assertEqual(futuro.context['resumo']['mes'], self.hoje.replace(day=1))
+
+
+class DadosDeApresentacaoTest(BaseTestCase):
+    """09/12/2026: popular_demo --apresentacao (site de demonstração): reservas de meses, uso respondido e chamados"""
+
+    def test_cria_reservas_uso_e_chamados_e_o_limpar_apaga(self):
+        from io import StringIO
+
+        from django.contrib.auth.models import User
+        from django.core.management import call_command
+
+        from ..models import Agendamento, Chamado
+        call_command('popular_demo', '--apresentacao', '--semente', '7', stdout=StringIO())
+        demo = Agendamento.objects.filter(usuario__username__startswith='demo_')
+        self.assertGreater(demo.count(), 100)
+        self.assertTrue(demo.filter(uso=Agendamento.USOU).exists())
+        self.assertTrue(demo.filter(uso=Agendamento.NAO_USOU).exists())
+        chamados = Chamado.objects.filter(rede='demonstracao')
+        self.assertTrue(chamados.filter(situacao=Chamado.RESOLVIDO).exclude(responsavel=None).exists())
+        self.assertEqual(chamados.filter(situacao__in=Chamado.EM_ABERTO).count(), 3)
+        self.assertTrue(User.objects.filter(username__startswith='demo_te_').exists())
+        call_command('popular_demo', '--limpar', stdout=StringIO())
+        self.assertFalse(Agendamento.objects.filter(usuario__username__startswith='demo_').exists())
+        self.assertFalse(Chamado.objects.filter(rede='demonstracao').exists())
+        self.assertFalse(User.objects.filter(username__startswith='demo_').exists())

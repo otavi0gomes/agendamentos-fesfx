@@ -356,3 +356,24 @@ form.inline { display: inline; }
 .grafico-largo { grid-column: 1 / -1; }
 .grafico-largo .grafico { height: 240px; }
 @media (max-width: 760px) { .graficos-grade { grid-template-columns: minmax(0, 1fr); } }
+
+/* Relatórios → Resumo do mês: três blocos (reservas, uso, chamados) com o número grande e a diferença para o mês anterior */
+.resumo-escolher-mes { display: flex; gap: .4rem; align-items: center; }
+.resumo-capa h2 { margin: 0 0 .25rem; font-size: 1.35rem; }
+.resumo-capa p { margin: 0; }
+.resumo-blocos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 900px) { .resumo-blocos { grid-template-columns: minmax(0, 1fr); } }
+.resumo-bloco h3 { margin: 0 0 .75rem; font-size: 1rem; color: var(--cor-primaria); }
+.resumo-numero { display: grid; gap: .1rem; padding: .6rem 0; border-top: 1px solid var(--borda); }
+.resumo-numero:first-of-type { border-top: 0; padding-top: 0; }
+.resumo-numero strong { font-size: 1.9rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.resumo-numero span { font-size: .88rem; color: var(--texto-suave); }
+.resumo-numero .resumo-diferenca { font-size: .8rem; font-weight: 600; }
+.resumo-sobe { color: var(--cor-sucesso); }
+.resumo-desce { color: var(--cor-perigo); }
+.resumo-destaques { margin: .25rem 0 0; padding-left: 1.2rem; display: grid; gap: .4rem; line-height: 1.5; }
+.resumo-rodape { font-size: .8rem; }
+@media print {
+   .resumo-blocos { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+   .seletor-abas { display: none !important; }
+}

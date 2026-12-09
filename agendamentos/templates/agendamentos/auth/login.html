@@ -2,7 +2,7 @@
 {% load static %}
 
 {% block titulo %}Entrar{% endblock %}
-{% block cabecalho %}Sistema de Agendamentos{% endblock %}
+{% block cabecalho %}Agenda FESFX{% endblock %}
 {% block subtitulo %}Fazer logon{% endblock %}
 {% block classe_acesso %} acesso-dividido{% endblock %}
 
@@ -52,4 +52,4 @@
 {% endif %}
 {% endblock %}
 
-
+{% block links %}<a class="acesso-privacidade" href="{% url 'privacidade' %}">Privacidade e uso dos dados</a>{% endblock %}

@@ -23,3 +23,5 @@
 </form>
 <p class="acesso-convite">Já tem conta? <a href="{% url 'login' %}">Entrar</a></p>
 {% endblock %}
+
+{% block links %}<a class="acesso-privacidade" href="{% url 'privacidade' %}">Privacidade e uso dos dados</a>{% endblock %}

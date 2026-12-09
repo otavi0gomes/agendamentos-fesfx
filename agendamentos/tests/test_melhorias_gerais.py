@@ -338,7 +338,7 @@ class MelhoriasDeInterfaceTests(BaseTestCase):
         self.entrar(self.professor)
         # A pendência fica no card "Confirme o uso" e no sininho, não também no título da aba
         resposta = self.client.get(reverse('home'))
-        self.assertContains(resposta, '<title>Início · FESFX</title>', html=False)
+        self.assertContains(resposta, '<title>Início · Agenda FESFX</title>', html=False)
         self.assertContains(resposta, 'Confirme o uso')
 
     def test_tela_vazia_oferece_o_proximo_passo(self):
@@ -407,7 +407,7 @@ class ContagemDoSininhoTests(BaseTestCase):
         self.entrar(self.professor)
         inicio = self.client.get(reverse('home'))
         # O título da aba não leva número; o card mostra 3 aulas, quantas são ao todo e o "em todas"
-        self.assertContains(inicio, '<title>Início · FESFX</title>', html=False)
+        self.assertContains(inicio, '<title>Início · Agenda FESFX</title>', html=False)
         self.assertEqual(len(inicio.context['confirmar_uso']), 3)
         self.assertEqual(inicio.context['confirmar_uso_total'], 4)
         self.assertContains(inicio, 'Ver todas (4)')
@@ -558,7 +558,7 @@ class NovidadesTests(BaseTestCase):
     def test_nome_do_sistema_e_fesfx(self):
         self.entrar(self.professor)
         resposta = self.client.get(reverse('home'))
-        self.assertContains(resposta, 'Sistema de Agendamentos · FESFX')
+        self.assertContains(resposta, 'Agenda FESFX · ')
         self.assertNotContains(resposta, 'CSFX')
 
     def test_precisa_entrar(self):

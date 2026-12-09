@@ -17,6 +17,15 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.89.19-alfa] - 2026-12-09
+
+### Adicionado
+- **Nome novo: Agenda FESFX.** Em todas as telas, títulos das abas ("Início · Agenda FESFX"), e-mails, ícone do celular, placas do QR, administração e documentação (no lugar de "Sistema de Agendamentos FESFX"). O PDF de reservas passa a se chamar "Relatório de reservas".
+- **Privacidade e uso dos dados (LGPD):** página `/privacidade/`, sem login, com quem cuida dos dados, o que é guardado, quem vê, por quanto tempo, os direitos e a segurança (os números vêm da configuração). Link discreto embaixo do cartão de entrar e de criar a conta, no rodapé e na página pública; a página é texto simples, sem cartões.
+- **Relatórios → Resumo do mês** (coordenação e administrador): reservas, uso das aulas, chamados e ocupação do mês, com a diferença para o mês anterior, destaques em frases e "Imprimir ou salvar PDF". `services/resumo_mes.py`.
+- **Site de demonstração** (`scripts/demonstracao.py`): o sistema com um banco separado (`demonstracao.sqlite3`), a faixa "DEMONSTRAÇÃO", entrada sem código e e-mails só em arquivo; `preparar` gera os dados com o novo `popular_demo --apresentacao` (cerca de 4 meses de reservas no perfil de escola de verdade, respostas de uso e chamados das salas com atendimento e prazos). O `--limpar` apaga também esses chamados e a equipe de exemplo.
+- **Roteiro da apresentação** (`docs/APRESENTACAO.md`, 10 minutos, como uma história) e **resumo de uma página** (`docs/RESUMO_UMA_PAGINA.md`).
+
 ## [0.89.18-alfa] - 2026-12-09
 
 ### Adicionado

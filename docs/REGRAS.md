@@ -1,4 +1,4 @@
-# Regras do Sistema de Agendamentos
+# Regras do Agenda FESFX
 
 **Rascunho para a coordenação revisar.** Este documento descreve, em linguagem da escola, como o sistema funciona hoje (versão 0.89, atualizado em 07/12/2026). Toda regra nova deve entrar aqui **antes** de entrar no sistema. As perguntas que ainda precisam de decisão estão no fim, em "Para decidir".
 
@@ -345,6 +345,20 @@ Retirado em 04/12/2026: a lista de computadores de cada ambiente, a opção em C
 2. A conta usa todas as reservas do período (o filtro De/Até; sem filtro, o mês atual). Ficam de fora os dias sem aula e os dias em que o ambiente esteve bloqueado.
 3. **Gráficos** (08/12/2026): logo abaixo dos números do topo, uma seção só de gráficos das reservas do filtro: **ao longo do tempo** (por dia em períodos de até 45 dias; mais que isso, por mês, os últimos 24 meses; sem filtro, da primeira à última reserva), **uso das aulas que aconteceram** (check-in, não utilizadas, sem resposta), **por turno**, **por horário de aula** (cada barra com a cor do turno), **por ambiente**, **por segmento**, **por dia da semana** e **por turma** (as 12 com mais reservas). Cada gráfico tem **Download** (PNG com o título e o período). Para o professor, os mesmos gráficos com as reservas dele.
 4. **Mapa de uso:** uma tabela com os horários nas linhas e os dias da semana nas colunas, com a parte reservada de cada um (somando os ambientes, ou só o ambiente do filtro). A cor fica mais forte quanto mais cheio. Embaixo, a lista dos horários que **não tiveram nenhuma reserva** no período.
+
+### Resumo do mês (Relatórios)
+
+1. A coordenação e o administrador veem, em **Relatórios → Resumo do mês** (09/12/2026), os números do mês para a direção, cada um com a diferença para o mês anterior ("8 a mais que em novembro"):
+   - **Reservas:** aulas reservadas, professores que usaram, turmas atendidas;
+   - **Uso das aulas:** parte das aulas respondidas que teve check-in, quantas com check-in, não utilizadas e sem resposta (só das aulas que já começaram);
+   - **Chamados das salas:** quantos, resolvidos e em aberto, a parte resolvida dentro do prazo e o tempo médio para assumir e para resolver;
+   - **Ocupação dos ambientes** (a mesma conta de "Ocupação") e **Destaques** em frases curtas (o ambiente mais disputado, o equipamento com mais chamados...).
+2. Dá para escolher um dos últimos 12 meses; o mês em andamento conta até hoje. **Imprimir ou salvar PDF** usa a janela de impressão do navegador.
+
+### Privacidade (LGPD)
+
+1. A página **Privacidade e uso dos dados** (`/privacidade/`, sem login; 09/12/2026) explica quem cuida dos dados (a Fundação), o que o sistema guarda, quem vê o quê, por quanto tempo, os direitos de cada pessoa (ver, corrigir, saber e pedir a exclusão, falando com a coordenação ou a Tecnologia Educacional) e as medidas de segurança. Os números (dias do registro de segurança, cópias de backup, horas da sessão) vêm da configuração.
+2. O link aparece na página de entrar, ao criar a conta, no rodapé do sistema e na página pública de horários. A página abre também para quem ainda precisa escolher as turmas ou confirmar o uso.
 
 ### Chamados das salas de aula
 

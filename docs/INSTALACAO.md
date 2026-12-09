@@ -1,6 +1,6 @@
 # Guia de instalação
 
-Este guia instala o Sistema de Agendamentos FESFX do zero, explicando **o que** cada passo faz e **por que** ele é necessário. Ele serve para quem vai desenvolver o sistema, para quem vai instalá-lo num computador da escola e como ponto de partida para quem vai publicá-lo na internet.
+Este guia instala o Agenda FESFX do zero, explicando **o que** cada passo faz e **por que** ele é necessário. Ele serve para quem vai desenvolver o sistema, para quem vai instalá-lo num computador da escola e como ponto de partida para quem vai publicá-lo na internet.
 
 Ao final você terá o sistema rodando em `http://127.0.0.1:8000`, com um administrador, dados de exemplo e os testes passando.
 

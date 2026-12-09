@@ -7,6 +7,16 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-12-09-agenda-fesfx',
+        'titulo': 'Agenda FESFX',
+        'data': '09/12/2026',
+        'itens': [
+            ('todos', 'O sistema agora se chama Agenda FESFX.'),
+            ('todos', 'Nova página Privacidade (no rodapé): o que o sistema guarda, quem vê e por quanto tempo, conforme a LGPD.'),
+            ('coordenacao', 'Em Relatórios, a aba Resumo do mês junta os números do mês (reservas, uso, chamados e ocupação), comparados com o mês anterior, prontos para imprimir.'),
+        ],
+    },
+    {
         'id': '2026-12-08-telas-de-acesso',
         'titulo': 'Criar conta e recuperar senha com o visual novo',
         'data': '08/12/2026',
@@ -568,6 +578,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.89.19-alfa', '09/12/2026', 'Novo nome: Agenda FESFX; página de Privacidade e uso dos dados; Resumo do mês nos Relatórios, com a diferença para o mês anterior e opção de imprimir; site de demonstração para apresentar o sistema.'),
     ('0.89.18-alfa', '09/12/2026', 'Criar conta e recuperar senha no visual da página de entrar; Relatórios com a seção Gráficos e Download de cada gráfico; carrossel do Início com as reservas; sugestões para a aula; depois das 18h30 a reserva sugere o dia seguinte; reserva aberta por um horário mostra só o turno dele.'),
     ('0.89.17-alfa', '07/12/2026', 'Correção na publicação: o site passa a ser recarregado de verdade a cada versão nova, e a publicação confere se a versão nova entrou no ar.'),
     ('0.89.16-alfa', '07/12/2026', 'Página de entrar nova; relatório de chamados com gráficos, planilha e PDF; Registrar atendimento com equipamento em botões, atalhos de horário e "Você resolveu hoje"; Início da equipe com "Precisa de atenção" e as aulas de agora num carrossel; Painel de controle no celular; menu só com o logo.'),
