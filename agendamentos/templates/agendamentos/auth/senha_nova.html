@@ -2,8 +2,12 @@
 
 {% block titulo %}Nova senha{% endblock %}
 {% block cabecalho %}Nova senha{% endblock %}
+{% block subtitulo %}Nova senha{% endblock %}
+{% block classe_acesso %} acesso-dividido{% endblock %}
+{% block lateral %}{% include 'agendamentos/partials/acesso_lateral.html' %}{% endblock %}
 
 {% block conteudo %}
+<h2 class="titulo-cartao-login">Nova senha</h2>
 {% if validlink %}
 <form method="post" class="formulario" novalidate>
    {% csrf_token %}
@@ -15,4 +19,5 @@
 <p>Este link é inválido ou já foi usado.</p>
 <a class="botao botao-primario botao-largo" href="{% url 'senha_recuperar' %}">Pedir um novo link</a>
 {% endif %}
+<p class="acesso-convite"><a href="{% url 'login' %}">Voltar para o login</a></p>
 {% endblock %}

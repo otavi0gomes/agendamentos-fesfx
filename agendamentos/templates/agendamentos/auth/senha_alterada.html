@@ -2,8 +2,12 @@
 
 {% block titulo %}Senha alterada{% endblock %}
 {% block cabecalho %}Senha alterada{% endblock %}
+{% block subtitulo %}Senha alterada{% endblock %}
+{% block classe_acesso %} acesso-dividido{% endblock %}
+{% block lateral %}{% include 'agendamentos/partials/acesso_lateral.html' %}{% endblock %}
 
 {% block conteudo %}
+<h2 class="titulo-cartao-login">Senha alterada</h2>
 <p>Sua nova senha foi salva.</p>
 <a class="botao botao-primario botao-largo" href="{% url 'login' %}">Entrar</a>
 {% endblock %}

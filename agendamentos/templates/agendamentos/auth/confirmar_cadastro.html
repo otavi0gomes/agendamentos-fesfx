@@ -3,9 +3,13 @@
 
 {% block titulo %}Confirme seu e-mail{% endblock %}
 {% block cabecalho %}Confirme seu e-mail{% endblock %}
-{% block subtitulo %}Enviamos um código de 6 dígitos para <strong>{{ email_mascarado }}</strong>{% endblock %}
+{% block subtitulo %}Confirme seu e-mail{% endblock %}
+{% block classe_acesso %} acesso-dividido{% endblock %}
+{% block lateral %}{% include 'agendamentos/partials/acesso_lateral.html' %}{% endblock %}
 
 {% block conteudo %}
+<h2 class="titulo-cartao-login">Confirme seu e-mail</h2>
+<p class="acesso-explicacao">Enviamos um código de 6 dígitos para <strong>{{ email_mascarado }}</strong>.</p>
 <form method="post" class="formulario" novalidate>
    {% csrf_token %}
    <div class="campo">
@@ -23,10 +27,7 @@
       Reenviar código{% if espera_reenvio %} (<span data-contagem>{{ espera_reenvio }}</span>s){% endif %}
    </button>
 </form>
-{% endblock %}
-
-{% block links %}
-<span>E-mail errado? <a href="{% url 'registrar' %}">Faça o cadastro de novo</a></span>
+<p class="acesso-convite">E-mail errado? <a href="{% url 'registrar' %}">Faça o cadastro de novo</a></p>
 {% endblock %}
 
 {% block scripts %}

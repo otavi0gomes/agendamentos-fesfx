@@ -23,18 +23,19 @@
 </div>
 
 {% if equipe %}
-{# Tecnologia Educacional e administrador: "Precisa de atenção" (só os números) e as aulas acontecendo agora, num carrossel (carrossel.js) #}
-<section class="carrossel-inicio" data-carrossel aria-roledescription="carrossel" aria-label="Precisa de atenção e aulas acontecendo agora">
+{# Tecnologia Educacional e administrador: um carrossel (carrossel.js) com "Precisa de atenção", as aulas de agora e os números das reservas #}
+<section class="carrossel-inicio" data-carrossel aria-roledescription="carrossel" aria-label="Precisa de atenção, aulas de agora e reservas">
    <div class="carrossel-trilho" data-carrossel-trilho>
-      <div class="carrossel-slide" role="group" aria-roledescription="slide"{% if aulas_agora %} aria-label="1 de 2"{% endif %}>{% include 'agendamentos/partials/inicio_equipe.html' %}</div>
-      {% if aulas_agora %}<div class="carrossel-slide" role="group" aria-roledescription="slide" aria-label="2 de 2">{% include 'agendamentos/partials/aula_agora.html' %}</div>{% endif %}
+      {% for chave, rotulo in carrossel %}
+      <div class="carrossel-slide" role="group" aria-roledescription="slide"{% if carrossel|length > 1 %} aria-label="{{ forloop.counter }} de {{ carrossel|length }}"{% endif %}>
+         {% if chave == 'atencao' %}{% include 'agendamentos/partials/inicio_equipe.html' %}{% elif chave == 'aulas' %}{% include 'agendamentos/partials/aula_agora.html' %}{% else %}{% include 'agendamentos/partials/resumo_no_carrossel.html' %}{% endif %}
+      </div>
+      {% endfor %}
    </div>
-   {% if aulas_agora %}
+   {% if carrossel|length > 1 %}
+   {# Só as bolinhas, por cima da borda de baixo do cartão (não ocupam linha); trocar também é deslizar com o dedo #}
    <div class="carrossel-controles">
-      <button type="button" class="botao botao-icone botao-pequeno" data-carrossel-anterior aria-label="Anterior">‹</button>
-      <button type="button" class="carrossel-ponto" data-carrossel-ir="0" aria-label="Precisa de atenção" aria-current="true"></button>
-      <button type="button" class="carrossel-ponto" data-carrossel-ir="1" aria-label="Aulas acontecendo agora"></button>
-      <button type="button" class="botao botao-icone botao-pequeno" data-carrossel-proximo aria-label="Próximo">›</button>
+      {% for chave, rotulo in carrossel %}<button type="button" class="carrossel-ponto" data-carrossel-ir="{{ forloop.counter0 }}" aria-label="{{ rotulo }}"{% if forloop.first %} aria-current="true"{% endif %}></button>{% endfor %}
    </div>
    {% endif %}
 </section>
@@ -99,7 +100,8 @@
 {% endif %}
 
 {# Números: clicar abre a página Reservas já filtrada (ou a próxima aula). Sem nenhuma reserva, não aparecem (seriam só zeros). #}
-{% if mostrar_numeros %}
+{# Para a equipe, estes números ficam no carrossel do topo #}
+{% if mostrar_numeros and not equipe %}
 <section class="grade grade-4 mt{% if ver_todos %} so-computador{% endif %}" aria-label="Resumo">
    <a class="cartao indicador indicador-link so-computador" href="{{ endereco_semana }}" title="Ver as reservas dos próximos 7 dias">
       <span class="indicador-rotulo">Próximos 7 dias</span>

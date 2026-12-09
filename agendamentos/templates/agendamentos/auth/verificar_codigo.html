@@ -3,9 +3,13 @@
 
 {% block titulo %}Código de acesso{% endblock %}
 {% block cabecalho %}Confirme que é você{% endblock %}
-{% block subtitulo %}Enviamos um código de 6 dígitos para <strong>{{ email_mascarado }}</strong>{% endblock %}
+{% block subtitulo %}Confirme que é você{% endblock %}
+{% block classe_acesso %} acesso-dividido{% endblock %}
+{% block lateral %}{% include 'agendamentos/partials/acesso_lateral.html' %}{% endblock %}
 
 {% block conteudo %}
+<h2 class="titulo-cartao-login">Confirme que é você</h2>
+<p class="acesso-explicacao">Enviamos um código de 6 dígitos para <strong>{{ email_mascarado }}</strong>.</p>
 <form method="post" class="formulario" novalidate>
    {% csrf_token %}
    <div class="campo">
@@ -27,10 +31,7 @@
       Reenviar código{% if espera_reenvio %} (<span data-contagem>{{ espera_reenvio }}</span>s){% endif %}
    </button>
 </form>
-{% endblock %}
-
-{% block links %}
-<form method="post" action="{% url 'cancelar_verificacao' %}">
+<form method="post" action="{% url 'cancelar_verificacao' %}" class="acesso-convite">
    {% csrf_token %}
    <button type="submit" class="botao botao-texto">Voltar para o login</button>
 </form>

@@ -420,8 +420,9 @@
 .opcoes-equipamento .opcao-chamado span { font-size: .9rem; line-height: 1.2; }
 .atalhos-quando { display: flex; flex-wrap: wrap; align-content: end; gap: .4rem; padding-bottom: 1rem; }
 @media (max-width: 640px) {
-   .atalhos-quando { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: -.35rem; }
-   .atalhos-quando .sugestao { padding: .5rem .25rem; text-align: center; white-space: nowrap; font-size: .85rem; }
+   /* Celular: os quatro do mesmo tamanho, numa linha, com um respiro abaixo do campo (antes encostavam nele) */
+   .atalhos-quando { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; margin-top: .45rem; padding-bottom: 1.1rem; }
+   .atalhos-quando .sugestao { min-height: 2.4rem; padding: .35rem .15rem; text-align: center; white-space: nowrap; font-size: .8rem; }
 }
 .registrar-hoje h2 { font-size: 1.05rem; margin: 0 0 .75rem; display: flex; align-items: center; gap: .4rem; }
 .registrar-hoje > p { margin: 0; }
@@ -433,7 +434,7 @@
 .registrar-hoje-lista .texto-suave { font-size: .85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .registrar-hoje-mais { margin: .6rem 0 0; font-size: .9rem; }
 .registrar-linha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem; }
-@media (max-width: 640px) { .registrar-linha { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .registrar-linha { grid-template-columns: 1fr; row-gap: .35rem; } }
 .opcoes-incidente { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .opcoes-incidente .opcao-chamado { justify-content: center; }
 /* Painel: botão de som e notificação ligado (verde claro, sem competir com o "+ Registrar atendimento") */
@@ -469,6 +470,8 @@
    .acesso-dividido .acesso-marca { text-align: left; }
    .acesso-dividido .acesso-marca p { font-size: 1.35rem; font-weight: 600; color: var(--cor-primaria); }
    .acesso-lateral-logo { height: 3.25rem; width: auto; align-self: flex-start; }
+   /* Título e frase no meio da altura (sem os livres de hoje, nas telas de criar conta e senha, iam parar no rodapé) */
+   .acesso-dividido .acesso-lateral-texto { margin-block: auto; }
    .acesso-lateral-texto h2 { margin: 0 0 .5rem; font-size: clamp(1.8rem, 2.6vw, 2.4rem); line-height: 1.15; color: #fff; }
    .acesso-lateral-texto p { margin: 0; max-width: 28rem; font-size: 1.05rem; line-height: 1.5; color: #d6e6f7; }
    .acesso-lateral-hoje { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .1rem 1rem; max-width: 26rem;
@@ -524,16 +527,19 @@
 .esqueci-senha { margin: -.35rem 0 .25rem; text-align: right; font-size: .85rem; }
 .esqueci-senha a { font-weight: 500; text-decoration: none; }
 .esqueci-senha a:hover { text-decoration: underline; }
-/* Página de entrar: "Não tem conta? Registre-se" com o link em formato de botão leve, em pílula */
-.convite-registrar { margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem;
-   font-size: .9rem; color: var(--texto-suave); }
-.link-registrar { display: inline-flex; align-items: center; gap: .35rem; padding: .4rem .95rem; border-radius: 999px;
-   border: 1px solid var(--borda); background: var(--superficie); color: var(--cor-primaria); font-weight: 600; text-decoration: none;
-   transition: border-color .15s ease, background .15s ease; }
-.link-registrar:hover { border-color: var(--cor-primaria); background: var(--cor-primaria-suave); text-decoration: none; }
-.link-registrar span { transition: transform .15s ease; }
-.link-registrar:hover span { transform: translateX(2px); }
-@media (prefers-reduced-motion: reduce) { .link-registrar, .link-registrar span { transition: none; } }
+/* Telas de acesso: links de texto simples dentro do cartão, logo abaixo do botão ("Não tem conta? Registre-se",
+   "Já tem conta? Entrar", "Voltar para o login") */
+.convite-registrar, .acesso-convite { margin: .9rem 0 0; text-align: center; font-size: .9rem; color: var(--texto-suave); }
+.convite-registrar a, .acesso-convite a, .acesso-convite .botao-texto { font-weight: 600; color: var(--cor-primaria); text-decoration: none; }
+.convite-registrar a:hover, .convite-registrar a:focus-visible, .acesso-convite a:hover, .acesso-convite a:focus-visible { text-decoration: underline; }
+/* Criar conta, senha e código: a explicação logo abaixo do título, no cartão */
+.acesso-explicacao { margin: -.4rem 0 1rem; font-size: .9rem; color: var(--texto-suave); }
+/* Os mesmos ícones e o mesmo tamanho dos campos da página de entrar */
+.acesso #id_email, .acesso #id_password1, .acesso #id_password2, .acesso #id_new_password1, .acesso #id_new_password2 {
+   padding-left: 2.6rem; background-repeat: no-repeat; background-position: .85rem center; background-size: 1.15rem; }
+.acesso #id_email { background-image: url('../images/icone-email.svg'); }
+.acesso #id_password1, .acesso #id_password2, .acesso #id_new_password1, .acesso #id_new_password2 { background-image: url('../images/icone-senha.svg'); }
+.acesso-dividido input:not([type=checkbox]):not([type=hidden]) { font-size: 16px; min-height: 2.9rem; }
 
 /* Registrar atendimento: sugestões de problema e de solução (um toque acrescenta a frase no campo) */
 .sugestoes-atendimento { display: flex; flex-wrap: wrap; gap: .4rem; margin: -.35rem 0 1rem; }
@@ -582,3 +588,10 @@
    /* Quebra de linha depois de "professor e quando": situação e prazo sempre na linha de baixo */
    .tabela-chamados.tabela-empilhada tr::after { content: ""; order: 5; flex-basis: 100%; height: 0; }
 }
+
+/* Nova reserva: sugestões para a aula logo abaixo do campo (o mesmo desenho das sugestões do Registrar atendimento) */
+.campo-com-sugestoes { min-width: 0; }
+.sugestoes-aula { display: flex; flex-wrap: wrap; gap: .4rem; margin: .45rem 0 .75rem; }
+
+/* Reserva aberta a partir de um horário: só o turno dele; este link mostra os outros */
+.chips-outros-turnos { margin-top: .35rem; font-size: .85rem; }

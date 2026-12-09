@@ -136,7 +136,14 @@
          if (!chips) return;
          var marcados = selects().map(function (s) { return s.value; }).filter(Boolean);
          chips.innerHTML = '';
+         // Aberta a partir de um horário escolhido (card Hoje, Agenda): só o turno dele, para caber na tela
+         var soTurno = form.dataset.soTurno || '';
+         var escondidos = 0;
          grupos.forEach(function (grupo) {
+            if (soTurno && grupo.codigo !== soTurno) {
+               escondidos += grupo.horarios.filter(function (item) { return !encerrado(item); }).length;
+               return;
+            }
             // Os horários que já passaram não aparecem (só ocupavam espaço riscados); o já escolhido continua
             var visiveis = grupo.horarios.filter(function (item) {
                return !encerrado(item) || marcados.indexOf(String(item.id)) !== -1;
@@ -175,7 +182,27 @@
             });
             chips.appendChild(linha);
          });
+         if (soTurno && escondidos) {
+            var outros = document.createElement('button');
+            outros.type = 'button';
+            outros.className = 'link-pilula chips-outros-turnos';
+            outros.textContent = 'Mostrar os outros turnos';
+            outros.addEventListener('click', function () {
+               delete form.dataset.soTurno;
+               desenharChips();
+            });
+            chips.appendChild(outros);
+         }
       }
+      // Pelo botão "Nova reserva" (sem horário escolhido), todos os turnos de novo
+      document.querySelectorAll('[data-abrir-modal="modal-novo"]').forEach(function (botao) {
+         botao.addEventListener('click', function () {
+            if (form.dataset.soTurno && form.closest('#modal-novo')) {
+               delete form.dataset.soTurno;
+               desenharChips();
+            }
+         });
+      });
       function mostrarMotivo(texto) {
          if (!linhaMotivo) return;
          linhaMotivo.textContent = texto ? texto.charAt(0).toUpperCase() + texto.slice(1) + '.' : '';
@@ -649,6 +676,18 @@
       desenharHorarios();
       buscarOcupados();
    }
+
+   // Sugestões para a aula (Atividade, Edify Play, Avaliar): um toque preenche o campo "Aula" do mesmo formulário.
+   // Pelo documento, para valer também na janela de edição, que chega depois.
+   document.addEventListener('click', function (evento) {
+      var botao = evento.target.closest('[data-sugestao-aula]');
+      if (!botao) return;
+      var campo = botao.closest('form') && botao.closest('form').querySelector('[name=aula]');
+      if (!campo) return;
+      campo.value = botao.getAttribute('data-sugestao-aula');
+      campo.dispatchEvent(new Event('input', { bubbles: true }));
+      campo.focus();
+   });
 
    document.querySelectorAll('form[data-form-agendamento]').forEach(iniciar);
    // Formulários que chegam depois (janela de edição na página Reservas)

@@ -1,0 +1,21 @@
+{# Metade azul das telas de acesso (entrar, criar conta, senha): marca, frase e o que dá para fazer; com a vitrine, os livres de hoje #}
+{% load static %}
+<aside class="acesso-lateral" aria-label="Sobre o sistema">
+   <img src="{% static 'agendamentos/images/logo-fsfx-branco.png' %}" alt="FESFX" class="acesso-lateral-logo">
+   <div class="acesso-lateral-texto">
+      <h2>Sistema de Agendamentos</h2>
+      <p>Reserve espaços da Fundação Educacional São Francisco Xavier.</p>
+      <ul class="acesso-lateral-lista">
+         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Reserve laboratório, sala invertida e anfiteatro</li>
+         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Veja o que está livre antes de reservar</li>
+         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Chame a Tecnologia Educacional pelo QR da sala</li>
+      </ul>
+   </div>
+   {% if vitrine %}
+   <a class="acesso-lateral-hoje" href="{% url 'agenda_publica' %}">
+      <strong>{{ vitrine.livres_hoje }}</strong>
+      <span>horário{{ vitrine.livres_hoje|pluralize }} livre{{ vitrine.livres_hoje|pluralize }} hoje</span>
+      <span class="acesso-lateral-ver">Ver horários →</span>
+   </a>
+   {% endif %}
+</aside>

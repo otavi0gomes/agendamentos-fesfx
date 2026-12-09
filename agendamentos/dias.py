@@ -66,6 +66,21 @@ def proximo_dia_aberto(data):
     return data
 
 
+# A partir desta hora, a nova reserva já sugere o próximo dia de aula (09/12/2026)
+HORA_SUGERIR_PROXIMO_DIA = (18, 30)
+
+
+def data_sugerida_para_reservar(agora=None):
+    """A data que a janela de nova reserva já traz: hoje (ou o próximo dia aberto); a partir das 18h30,
+    o próximo dia de aula, porque quase sempre a reserva é para amanhã"""
+    from django.utils import timezone
+    agora = timezone.localtime(agora)
+    hoje = agora.date()
+    if (agora.hour, agora.minute) >= HORA_SUGERIR_PROXIMO_DIA:
+        return proximo_dia_aberto(hoje + timedelta(days=1))
+    return proximo_dia_aberto(hoje)
+
+
 # Com a reserva aceita durante a aula, ela fecha quando falta isto para a aula terminar
 MINUTOS_ANTES_DO_FIM = 15
 

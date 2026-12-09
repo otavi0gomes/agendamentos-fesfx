@@ -318,10 +318,14 @@ form.inline { display: inline; }
 @media (prefers-reduced-motion: reduce) { .carrossel-trilho { scroll-behavior: auto; } }
 .carrossel-slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; display: flex; }
 .carrossel-slide > .cartao { flex: 1; margin: 0; }
-.carrossel-controles { display: flex; align-items: center; justify-content: center; gap: .5rem; margin-top: .5rem; }
-.carrossel-controles .botao-icone { font-size: 1.2rem; line-height: 1; min-width: 2rem; }
-.carrossel-ponto { width: .65rem; height: .65rem; padding: 0; border: 0; border-radius: 999px; background: var(--borda); cursor: pointer; }
-.carrossel-ponto[aria-current="true"] { background: var(--cor-primaria); width: 1.5rem; }
+/* As bolinhas ficam por cima da borda de baixo do cartão: o cartão ganha um pouco de espaço embaixo, e a página não ganha linha */
+.carrossel-inicio { position: relative; }
+.carrossel-inicio:has(.carrossel-controles) .carrossel-slide > .cartao { padding-bottom: 1.85rem; }
+.carrossel-controles { position: absolute; left: 0; right: 0; bottom: .6rem; display: flex; justify-content: center; gap: .4rem; pointer-events: none; }
+.carrossel-ponto { pointer-events: auto; width: .5rem; height: .5rem; padding: 0; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--texto-suave) 40%, transparent); cursor: pointer;
+   transition: width .2s ease, background-color .2s ease; }
+.carrossel-ponto[aria-current="true"] { background: var(--cor-primaria); width: 1.25rem; }
+@media (prefers-reduced-motion: reduce) { .carrossel-ponto { transition: none; } }
 .carrossel-ponto:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
 /* No carrossel (celular) há espaço: a lista das aulas de agora aparece, mais compacta, e o cartão começa pelo topo */
 .carrossel-slide .aula-agora { align-content: start; }
@@ -331,3 +335,24 @@ form.inline { display: inline; }
    .carrossel-slide .aula-agora-lista li strong { min-width: 0; }
    .carrossel-slide .aula-agora-lista li span { font-size: .85rem; }
 }
+/* Carrossel: os números das reservas em 3 colunas (2 no celular, com a próxima aula na linha inteira) */
+.painel-resumo-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.painel-numero-proxima strong { font-size: 1.35rem; }
+.painel-numero-proxima .contagem-aula { align-self: flex-start; margin-top: .25rem; }
+@media (max-width: 640px) {
+   .painel-resumo-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+   .painel-resumo-3 .painel-numero-proxima { grid-column: 1 / -1; }
+}
+
+/* Relatórios: a seção Gráficos (2 colunas no computador; a linha do tempo e os horários na largura toda) */
+.graficos-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.grafico-bloco { min-width: 0; padding: .85rem 1rem 1rem; border: 1px solid var(--borda); border-radius: var(--raio); background: var(--superficie-2); }
+.grafico-bloco h3 { margin: 0 0 .6rem; font-size: .95rem; }
+.grafico-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; margin-bottom: .6rem; }
+.grafico-topo h3 { margin: 0; }
+.botao-salvar-grafico { flex: none; display: inline-flex; align-items: center; gap: .3rem; font-size: .8rem; padding: .25rem .6rem; }
+.icone-download { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.grafico-bloco h3 .texto-suave { font-weight: 400; }
+.grafico-largo { grid-column: 1 / -1; }
+.grafico-largo .grafico { height: 240px; }
+@media (max-width: 760px) { .graficos-grade { grid-template-columns: minmax(0, 1fr); } }

@@ -1,5 +1,5 @@
 // Carrossel do Início (Tecnologia Educacional e administrador): "Precisa de atenção" e as aulas acontecendo agora.
-// Desliza com o dedo (scroll-snap do CSS); as setas e as bolinhas trocam o slide. Troca sozinho a cada 8 segundos,
+// Desliza com o dedo (scroll-snap do CSS); as bolinhas (e ← → no teclado) trocam o slide. Troca sozinho a cada 8 segundos,
 // parando enquanto o mouse, o dedo ou o foco do teclado estão nele; quem pede menos movimento no sistema não tem troca sozinha.
 (function () {
    'use strict';
@@ -46,8 +46,21 @@
          esperaMarcar = setTimeout(marcar, 60);
       }, { passive: true });
 
-      carrossel.querySelector('[data-carrossel-anterior]').addEventListener('click', function () { ir(atual() - 1); agendar(); });
-      carrossel.querySelector('[data-carrossel-proximo]').addEventListener('click', function () { ir(atual() + 1); agendar(); });
+      // Setas (se houver; no Início saíram em 08/12/2026) e, no teclado, ← e → com o foco numa bolinha
+      var anterior = carrossel.querySelector('[data-carrossel-anterior]');
+      var proximo = carrossel.querySelector('[data-carrossel-proximo]');
+      if (anterior) anterior.addEventListener('click', function () { ir(atual() - 1); agendar(); });
+      if (proximo) proximo.addEventListener('click', function () { ir(atual() + 1); agendar(); });
+      carrossel.addEventListener('keydown', function (evento) {
+         if (!evento.target.matches('[data-carrossel-ir]')) return;
+         if (evento.key === 'ArrowLeft' || evento.key === 'ArrowRight') {
+            evento.preventDefault();
+            var destino = (atual() + (evento.key === 'ArrowRight' ? 1 : -1) + slides.length) % slides.length;
+            ir(destino);
+            pontos[destino].focus();
+            agendar();
+         }
+      });
       pontos.forEach(function (ponto) {
          ponto.addEventListener('click', function () { ir(Number(ponto.getAttribute('data-carrossel-ir'))); agendar(); });
       });

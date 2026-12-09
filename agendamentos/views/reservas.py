@@ -15,7 +15,7 @@ from django.shortcuts import render
 from django.urls import reverse
 from django.utils import timezone
 
-from ..dias import motivo_fechado, proximo_dia_aberto
+from ..dias import data_sugerida_para_reservar, motivo_fechado
 from ..forms import AgendamentoForm
 from ..models import Agendamento, Ambiente, Horario, Segmento
 from ..permissoes import pode_agendar, pode_alterar, pode_atender_chamados, pode_ver_todos
@@ -154,9 +154,9 @@ def _formulario_nova(request, destino):
     ?repetir=<id> abre com a mesma reserva na próxima semana; ?novo=1 (Agenda, card Hoje) já com
     data, ambiente e horário escolhidos.
     """
-    # A nova reserva já começa hoje (ou no próximo dia aberto, se hoje for domingo)
+    # A nova reserva já começa hoje (ou no próximo dia aberto, se hoje for domingo); depois das 18h30, no próximo dia de aula
     form = AgendamentoForm(request.POST or None, usuario=request.user,
-                           initial={'data': proximo_dia_aberto(timezone.localdate())})
+                           initial={'data': data_sugerida_para_reservar()})
     abrir_modal = False
     if request.method == 'POST':
         resposta = _criar(request, form, destino=destino)
@@ -173,7 +173,7 @@ def _formulario_nova(request, destino):
             messages.info(request, 'Reserva repetida para a próxima semana. Confira a data e confirme.')
     elif request.GET.get('novo') == '1':
         # Atalho vindo da grade de disponibilidade, já com data/ambiente/horário escolhidos
-        inicial = {'data': _parse_data(request.GET.get('data')) or timezone.localdate()}
+        inicial = {'data': _parse_data(request.GET.get('data')) or data_sugerida_para_reservar()}
         horario = Horario.objects.filter(pk=_id_da_url(request.GET.get('horario'))).first()
         if horario:
             inicial['horario'] = horario
@@ -181,6 +181,8 @@ def _formulario_nova(request, destino):
         if ambiente:
             inicial['ambiente'] = ambiente
         form = AgendamentoForm(initial=inicial, usuario=request.user)
+        # Veio de um horário escolhido (card Hoje, Agenda): os horários mostram só aquele turno (09/12/2026)
+        form.so_turno = horario.turno if horario else ''
         abrir_modal = pode_agendar(request.user)
     return form, abrir_modal, None
 
@@ -250,7 +252,8 @@ def home_agendamento(request):
         return resposta
     base, ver_todos = _escopo(request)
     futuros = base.futuros()
-    proximas = _pagina_da_lista(request, futuros, por_pagina=PROXIMAS_NO_INICIO, numero=1)
+    # A lista começa no próximo horário: a aula que já está acontecendo fica no aviso "Agora" e em "Próxima aula"
+    proximas = _pagina_da_lista(request, base.nao_comecaram(), por_pagina=PROXIMAS_NO_INICIO, numero=1)
     proxima = futuros.first()
     numeros = _numeros(request, base, ver_todos)
     aulas_agora = _aulas_agora(request.user)
@@ -278,6 +281,13 @@ def home_agendamento(request):
         # Tecnologia Educacional e administrador: "Precisa de atenção", os chamados em aberto e os atalhos
         'equipe': inicio_equipe.montar(request.user) if pode_atender_chamados(request.user) else None,
     }
+    if contexto['equipe']:
+        # O carrossel do topo: o que precisa de atenção, as aulas de agora (se houver) e os números das reservas
+        contexto['carrossel'] = [('atencao', 'Precisa de atenção')]
+        if aulas_agora:
+            contexto['carrossel'].append(('aulas', 'Aulas acontecendo agora'))
+        if contexto['mostrar_numeros']:
+            contexto['carrossel'].append(('resumo', 'Reservas'))
     return render(request, 'agendamentos/home.html', contexto)
 
 

@@ -318,6 +318,11 @@ class AgendamentoQuerySet(models.QuerySet):
         agora = self._agora(agora)
         return self.filter(Q(data__gt=agora.date()) | Q(data=agora.date(), horario__fim__gt=agora.time()))
 
+    def nao_comecaram(self, agora=None):
+        """Agendamentos cuja aula ainda não começou (sem as que estão acontecendo agora)"""
+        agora = self._agora(agora)
+        return self.filter(Q(data__gt=agora.date()) | Q(data=agora.date(), horario__inicio__gt=agora.time()))
+
     def com_relacionados(self):
         return self.select_related('ambiente', 'horario', 'usuario', 'turma__segmento')
 

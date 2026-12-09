@@ -17,6 +17,21 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.89.18-alfa] - 2026-12-09
+
+### Adicionado
+- **Depois das 18h30, a nova reserva já sugere o dia seguinte:** a janela (e o "+" do celular) vem com o próximo dia de aula a partir das 18h30; antes disso, hoje. `dias.data_sugerida_para_reservar()`; a hora fica em `HORA_SUGERIR_PROXIMO_DIA`.
+- **Sugestões para a aula na nova reserva:** logo abaixo do campo "Aula", os botões **Atividade**, **Edify Play** e **Avaliar**; um toque preenche o campo (dá para trocar o texto depois). Também ao editar uma reserva. Lista em `AgendamentoForm.SUGESTOES_AULA`.
+- **Relatórios com a seção "Gráficos":** logo abaixo dos números do topo, todos os gráficos juntos, cada um num bloco: reservas ao longo do tempo (por dia ou por mês), uso das aulas que aconteceram (check-in, não utilizadas, sem resposta), por turno, por horário de aula (com a cor do turno), por ambiente, por segmento, por dia da semana e por turma. Os três primeiros e o de horário são novos; os outros saíram do fim da página. Cada gráfico tem o botão **Download**, que baixa um PNG com fundo, o título do gráfico e, embaixo, o total de reservas e o período do filtro (`salvar-grafico.js`). A linha do tempo virou `services/graficos.py` (`linha_do_tempo`), usada também no relatório de chamados.
+
+### Alterado
+- **Reserva aberta por um horário mostra só o turno dele:** clicando num horário do card Hoje ou da Agenda, a janela de reserva mostra só os horários daquele turno (marcou de manhã, a tarde some), com o link "Mostrar os outros turnos". Pelo "Nova reserva" e pelo "+" do celular, todos os turnos, como antes.
+- **Registrar atendimento no celular:** os atalhos de "Quando foi" (Agora, Há 15 min, Há 30 min, Há 1 h) ganharam um respiro abaixo do campo (antes encostavam nele), ficam do mesmo tamanho numa linha; Sala e Professor ficaram um pouco mais afastados.
+- **"Próximas reservas" do Início começa no próximo horário:** a aula que já está acontecendo saiu da lista (continua no aviso "Agora" e em "Próxima aula"). A página Reservas não muda. Novo filtro `nao_comecaram()` nas reservas.
+- **Carrossel do Início com os números das reservas:** para a Tecnologia Educacional e o administrador, "Próximos 7 dias", "Futuras" (ou "Este mês") e "Próxima aula" viraram o terceiro cartão do carrossel ("Reservas"), no visual do "Precisa de atenção", e saíram da faixa abaixo do card Hoje. Saíram as setas laterais: ficam só as bolinhas, por cima da borda de baixo do cartão (sem ocupar linha da página), e ← → no teclado.
+- **Telas de acesso no mesmo layout da página de entrar:** criar conta, confirmar o e-mail, recuperar a senha, e-mail enviado, nova senha, senha alterada e o código de acesso agora têm a metade azul no computador e a faixa azul com o cartão por cima no celular, o título no cartão, a explicação logo abaixo dele, os ícones nos campos de e-mail e senha e os links de texto dentro do cartão ("Já tem conta? Entrar", "Voltar para o login"). A metade azul virou `partials/acesso_lateral.html`, usada por todas.
+- **"Registre-se" mais simples:** na página de entrar, "Não tem conta? Registre-se" virou um link de texto, dentro do cartão e logo abaixo do botão Entrar (saíram a pílula com borda e a seta, que ficavam soltas embaixo do cartão).
+
 ## [0.89.17-alfa] - 2026-12-07
 
 ### Corrigido

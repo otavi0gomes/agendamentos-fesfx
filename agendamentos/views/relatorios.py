@@ -11,6 +11,7 @@ from ..dias import ambientes_bloqueados, dias_sem_aula, esta_fechado
 from ..forms import FiltroPeriodoForm
 from ..utils import celula_csv_segura
 from ..models import Agendamento, Ambiente, Horario
+from ..services.graficos import linha_do_tempo
 from ..services.pdf import gerar_pdf_agendamentos
 from .comum import _escopo
 
@@ -147,9 +148,12 @@ def relatorios(request):
         .annotate(total=Count('id')).order_by('turma__segmento__ordem')
     por_turma = agendamentos.values('turma__nome', 'turma__ano').annotate(total=Count('id')).order_by('-total', 'turma__nome')
 
+    datas = list(agendamentos.values_list('data', flat=True))
     por_dia = [0] * 7
-    for data in agendamentos.values_list('data', flat=True):
+    for data in datas:
         por_dia[data.weekday()] += 1
+    dados_filtro = form.cleaned_data if form.is_valid() else {}
+    por_horario = agendamentos.values('horario__inicio', 'horario__turno').annotate(total=Count('id')).order_by('horario__inicio')
 
     graficos = {
         'turno': {
@@ -161,6 +165,14 @@ def relatorios(request):
             'valores': [item['total'] for item in por_ambiente],
         },
         'dia_semana': {'rotulos': DIAS_SEMANA[:6], 'valores': por_dia[:6]},
+        # Ao longo do tempo: no período do filtro ou, sem ele, da primeira à última reserva (por dia ou por mês)
+        'tempo': linha_do_tempo(datas, dados_filtro.get('data_inicio'), dados_filtro.get('data_fim')),
+        # Por horário de aula (07:00, 07:50...), com o turno para a cor
+        'horario': {
+            'rotulos': [f"{item['horario__inicio']:%H:%M}" for item in por_horario],
+            'valores': [item['total'] for item in por_horario],
+            'turnos': [item['horario__turno'] for item in por_horario],
+        },
         'segmento': {
             # Por extenso nos relatórios ("Ensino Fundamental 1" em vez de "EF I")
             'rotulos': [item['turma__segmento__nome_completo'] or item['turma__segmento__nome'] for item in por_segmento],
@@ -180,6 +192,8 @@ def relatorios(request):
     uso['taxa'] = round(100 * uso['usadas'] / respondidas) if respondidas else None
     # Em linguagem simples: "de cada 10 respondidas, 7 tiveram check-in"
     uso['taxa_em_10'] = round(10 * uso['usadas'] / respondidas) if respondidas else None
+    graficos['uso'] = {'rotulos': ['Com check-in', 'Não utilizadas', 'Sem resposta'],
+                       'valores': [uso['usadas'], uso['nao_usadas'], uso['sem_resposta']]}
 
     return render(request, 'agendamentos/relatorios.html', {
         'form': form,

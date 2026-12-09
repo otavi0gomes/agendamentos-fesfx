@@ -133,3 +133,42 @@ class HistoricoDentroDeRelatoriosTest(BaseTestCase):
             self.assertIn('class="titulo-com-dica"', html, nome)
             self.assertIn(f'role="tooltip" id="dica-relatorios">{texto}</span>', html, nome)
             self.assertNotIn(f'<p class="mt">{texto[:20]}', html, nome)
+
+
+class SecaoDeGraficosDosRelatoriosTest(BaseTestCase):
+    """08/12/2026: Relatórios com a seção "Gráficos" logo abaixo dos números (tempo, uso, horário, ambiente...)"""
+
+    def test_linha_do_tempo_por_dia_e_por_mes(self):
+        from datetime import date
+
+        from ..services.graficos import linha_do_tempo
+        por_dia = linha_do_tempo([date(2026, 3, 2), date(2026, 3, 2), date(2026, 3, 4)], date(2026, 3, 1), date(2026, 3, 5))
+        self.assertEqual(por_dia['por'], 'dia')
+        self.assertEqual(por_dia['rotulos'], ['01/03', '02/03', '03/03', '04/03', '05/03'])
+        self.assertEqual(por_dia['valores'], [0, 2, 0, 1, 0])
+        por_mes = linha_do_tempo([date(2026, 1, 10), date(2026, 3, 5), date(2026, 3, 20)])
+        self.assertEqual(por_mes['por'], 'mês')
+        self.assertEqual(por_mes['rotulos'], ['jan/26', 'fev/26', 'mar/26'])
+        self.assertEqual(por_mes['valores'], [1, 0, 2])
+        self.assertEqual(linha_do_tempo([])['valores'], [])
+
+    def test_secao_graficos_com_os_dados(self):
+        self.criar_agendamento(data=self.amanha, horario=self.manha_1)
+        self.criar_agendamento(data=self.amanha, horario=self.tarde_1, ambiente=self.lab)
+        self.entrar(self.coordenador)
+        resposta = self.client.get(reverse('relatorios') + '?todos=1')
+        html = resposta.content.decode()
+        self.assertIn('id="titulo-graficos"', html)
+        for canvas in ('tempo', 'uso', 'turno', 'horario', 'ambiente', 'segmento', 'dia'):
+            self.assertIn(f'id="grafico-{canvas}"', html)
+        # A seção vem antes de "Aulas que aconteceram"
+        self.assertLess(html.index('id="titulo-graficos"'), html.index('id="titulo-uso"'))
+        graficos = resposta.context['graficos']
+        self.assertEqual(sum(graficos['tempo']['valores']), 2)
+        self.assertEqual(graficos['horario']['rotulos'], ['07:00', '13:00'])
+        self.assertEqual(graficos['uso']['rotulos'], ['Com check-in', 'Não utilizadas', 'Sem resposta'])
+        # "Download" em cada gráfico desenhado (o "Por turma" é uma lista de barras, sem botão)
+        for canvas in ('tempo', 'uso', 'turno', 'horario', 'ambiente', 'segmento', 'dia'):
+            self.assertIn(f'data-salvar-grafico="grafico-{canvas}"', html)
+        self.assertEqual(html.count('data-salvar-grafico='), 7)
+        self.assertIn('js/salvar-grafico.js', html)

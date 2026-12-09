@@ -197,6 +197,8 @@ class ProfessorChoiceField(CampoEmMemoria):
 
 
 class AgendamentoForm(forms.ModelForm):
+   # Botões abaixo do campo "Aula": um toque preenche o campo (dá para escrever outra coisa). 09/12/2026
+   SUGESTOES_AULA = ('Atividade', 'Edify Play', 'Avaliar')
    # O turno não é escolhido: vem do horário (cada horário pertence a um turno no banco)
    horario = HorarioChoiceField(queryset=Horario.objects.none(), label='Horário')
    # Horários a mais no mesmo dia e ambiente (botão "+ Adicionar horário"; só na criação)

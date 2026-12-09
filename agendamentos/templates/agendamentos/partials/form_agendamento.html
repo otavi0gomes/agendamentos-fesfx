@@ -109,7 +109,13 @@
       {{ form.turma }}
       {% for erro in form.turma.errors %}<span class="campo-erro">{{ erro }}</span>{% endfor %}
    </div>
-   {% include 'agendamentos/partials/campo.html' with campo=form.aula %}
+   <div class="campo-com-sugestoes">
+      {% include 'agendamentos/partials/campo.html' with campo=form.aula %}
+      {# Sugestões para a aula: um toque preenche o campo (agendamento_form.js) #}
+      <div class="sugestoes-aula" role="group" aria-label="Sugestões para a aula">
+         {% for sugestao in form.SUGESTOES_AULA %}<button type="button" class="sugestao" data-sugestao-aula="{{ sugestao }}">{{ sugestao }}</button>{% endfor %}
+      </div>
+   </div>
    </div>
    {% include 'agendamentos/partials/campo.html' with campo=form.observacao largo=True %}
 

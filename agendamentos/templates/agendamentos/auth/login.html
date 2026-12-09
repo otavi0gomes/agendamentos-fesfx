@@ -9,25 +9,7 @@
 {# Computador: a metade azul com a marca e quantos horários ainda estão livres hoje #}
 {# Celular: vira a faixa azul do topo (só o logo, o nome e a frase), com o cartão subindo por cima #}
 {% block lateral %}
-<aside class="acesso-lateral" aria-label="Sobre o sistema">
-   <img src="{% static 'agendamentos/images/logo-fsfx-branco.png' %}" alt="FESFX" class="acesso-lateral-logo">
-   <div class="acesso-lateral-texto">
-      <h2>Sistema de Agendamentos</h2>
-      <p>Reserve espaços da Fundação Educacional São Francisco Xavier.</p>
-      <ul class="acesso-lateral-lista">
-         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Reserve laboratório, sala invertida e anfiteatro</li>
-         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Veja o que está livre antes de reservar</li>
-         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Chame a Tecnologia Educacional pelo QR da sala</li>
-      </ul>
-   </div>
-   {% if vitrine %}
-   <a class="acesso-lateral-hoje" href="{% url 'agenda_publica' %}">
-      <strong>{{ vitrine.livres_hoje }}</strong>
-      <span>horário{{ vitrine.livres_hoje|pluralize }} livre{{ vitrine.livres_hoje|pluralize }} hoje</span>
-      <span class="acesso-lateral-ver">Ver horários →</span>
-   </a>
-   {% endif %}
-</aside>
+{% include 'agendamentos/partials/acesso_lateral.html' %}
 {% endblock %}
 
 {% block conteudo %}
@@ -40,6 +22,8 @@
    <p class="esqueci-senha"><a href="{% url 'senha_recuperar' %}">Esqueci minha senha</a></p>
    <button type="submit" class="botao botao-primario botao-largo">Entrar</button>
 </form>
+{# Logo abaixo do Entrar, dentro do cartão: um link simples, onde quem ainda não tem conta procura #}
+<p class="convite-registrar">Não tem conta? <a href="{% url 'registrar' %}">Registre-se</a></p>
 {% if vitrine.proximos %}
 {# Celular: o que ainda está livre hoje, logo abaixo do formulário (no computador fica a metade azul) #}
 <div class="livre-agora" aria-labelledby="titulo-livre-agora">
@@ -68,6 +52,4 @@
 {% endif %}
 {% endblock %}
 
-{% block links %}
-<p class="convite-registrar">Não tem conta? <a class="link-registrar" href="{% url 'registrar' %}">Registre-se <span aria-hidden="true">→</span></a></p>
-{% endblock %}
+

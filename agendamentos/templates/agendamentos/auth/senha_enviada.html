@@ -2,10 +2,13 @@
 
 {% block titulo %}Verifique seu e-mail{% endblock %}
 {% block cabecalho %}Verifique seu e-mail{% endblock %}
+{% block subtitulo %}Verifique seu e-mail{% endblock %}
+{% block classe_acesso %} acesso-dividido{% endblock %}
+{% block lateral %}{% include 'agendamentos/partials/acesso_lateral.html' %}{% endblock %}
 
 {% block conteudo %}
+<h2 class="titulo-cartao-login">Verifique seu e-mail</h2>
 <p>Se existir uma conta com o e-mail informado, você vai receber em instantes um link para criar uma nova senha.</p>
 <p class="texto-suave">Não chegou? Confira a caixa de spam ou peça ajuda à coordenação.</p>
+<p class="acesso-convite"><a href="{% url 'login' %}">Voltar para o login</a></p>
 {% endblock %}
-
-{% block links %}<a href="{% url 'login' %}">Voltar para o login</a>{% endblock %}

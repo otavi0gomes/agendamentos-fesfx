@@ -1,0 +1,28 @@
+{# Início da equipe: os números das reservas (próximos 7 dias, futuras ou este mês, próxima aula) como um cartão do carrossel, no visual do "Precisa de atenção" #}
+<section class="cartao atencao-equipe" aria-labelledby="titulo-resumo-reservas">
+   <h2 id="titulo-resumo-reservas" class="atencao-titulo">Reservas</h2>
+   <div class="painel-resumo painel-resumo-3">
+      <a class="painel-numero" href="{{ endereco_semana }}" title="Ver as reservas dos próximos 7 dias">
+         <strong>{{ total_semana }}</strong><span>Nos próximos 7 dias, incluindo hoje</span>
+      </a>
+      {% if ver_todos %}
+      <a class="painel-numero" href="{{ endereco_todas }}" title="Ver todas as próximas reservas">
+         <strong>{{ total_futuros }}</strong><span>Futuras, no total</span>
+      </a>
+      {% else %}
+      <a class="painel-numero" href="{{ endereco_mes }}" title="Ver as suas reservas deste mês">
+         <strong>{{ total_mes }}</strong><span>Este mês{% if mais_usado_mes %} · {{ mais_usado_mes.n }} no {{ mais_usado_mes.ambiente__nome }}{% endif %}</span>
+      </a>
+      {% endif %}
+      {% if proxima %}
+      <a class="painel-numero painel-numero-proxima" href="{% if proxima_editavel %}{% url 'editar_agendamento' proxima.pk %}{% else %}{% url 'disponibilidade' %}?data={{ proxima.data|date:'Y-m-d' }}{% endif %}"
+         {% if proxima_editavel %}data-editar-na-pagina{% endif %} title="{% if proxima_editavel %}Abrir esta reserva{% else %}Ver na Agenda{% endif %}">
+         <strong>{% if proxima.eh_hoje %}Hoje{% elif proxima.eh_amanha %}Amanhã{% else %}{{ proxima.data|date:"d/m" }}{% endif %} · {{ proxima.horario.inicio|time:"H:i" }}</strong>
+         <span>Próxima aula · {{ proxima.ambiente.nome }} · {{ proxima.turma }}</span>
+         {% if proxima.eh_hoje %}<span class="contagem-aula" data-contagem data-inicio="{{ proxima.inicio|date:'c' }}" data-fim="{{ proxima.fim|date:'c' }}" aria-live="polite"></span>{% endif %}
+      </a>
+      {% else %}
+      <div class="painel-numero"><strong>—</strong><span>Próxima aula: nenhuma reserva futura</span></div>
+      {% endif %}
+   </div>
+</section>

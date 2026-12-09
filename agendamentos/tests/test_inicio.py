@@ -111,8 +111,8 @@ class CartoesDoInicioNoCelularTest(BaseTestCase):
 
     def test_futuras_e_proxima_aula_marcados_so_para_computador(self):
         self.criar_agendamento(data=self.amanha)
-        self.entrar(self.admin)
-        html = self.client.get(reverse('home')).content.decode()
+        self.entrar(self.coordenador)  # o administrador vê estes números no carrossel do topo
+        html = self.client.get(reverse('home') + '?todos=1').content.decode()
         self.assertRegex(html, r'class="cartao indicador indicador-link so-computador"[^>]*title="Ver todas as próximas reservas"')
         self.assertIn('indicador-link so-computador" href="', html)
         resumo = html.split('aria-label="Resumo"', 1)[1].split('</section>', 1)[0]
@@ -126,3 +126,97 @@ class CartoesDoInicioNoCelularTest(BaseTestCase):
         html = self.client.get(reverse('home')).content.decode()
         self.assertIn('<section class="grade grade-4 mt" aria-label="Resumo">', html)
         self.assertRegex(html, r'class="cartao indicador indicador-link" href="[^"]*" title="Ver as suas reservas deste mês"')
+
+
+class ListaDoInicioComecaNoProximoHorarioTest(BaseTestCase):
+    """08/12/2026: "Próximas reservas" do Início não mostra a aula que já está acontecendo, só as próximas"""
+
+    def test_aula_em_andamento_fica_fora_da_lista(self):
+        from datetime import datetime, time
+        from unittest import mock
+
+        from django.utils import timezone
+        agora = self.criar_agendamento(data=self.hoje, horario=self.manha_1, aula='Aula de agora')
+        depois = self.criar_agendamento(data=self.hoje, horario=self.manha_3, aula='Aula de depois')
+        self.entrar(self.coordenador)
+        momento = timezone.make_aware(datetime.combine(self.hoje, time(7, 20)))
+        with mock.patch('django.utils.timezone.now', return_value=momento):
+            resposta = self.client.get(reverse('home') + '?todos=1')
+        lista = [a.pk for a in resposta.context['agendamentos']]
+        self.assertNotIn(agora.pk, lista)
+        self.assertIn(depois.pk, lista)
+        # A de agora continua em "Próxima aula" (com "Agora") e no aviso do topo
+        self.assertEqual(resposta.context['proxima'].pk, agora.pk)
+
+
+
+class SugestoesParaAulaTest(BaseTestCase):
+    """09/12/2026: na nova reserva, sugestões abaixo do campo Aula (Atividade, Edify Play, Avaliar)"""
+
+    def test_sugestoes_na_janela_de_nova_reserva(self):
+        from ..forms import AgendamentoForm
+        self.assertEqual(AgendamentoForm.SUGESTOES_AULA, ('Atividade', 'Edify Play', 'Avaliar'))
+        self.entrar(self.professor)
+        html = self.client.get(reverse('home')).content.decode()
+        for sugestao in AgendamentoForm.SUGESTOES_AULA:
+            self.assertIn(f'data-sugestao-aula="{sugestao}">{sugestao}</button>', html)
+        # Logo depois do campo Aula
+        self.assertLess(html.index('name="aula"'), html.index('data-sugestao-aula="Atividade"'))
+
+    def test_reserva_com_a_sugestao_continua_texto_livre(self):
+        self.entrar(self.professor)
+        reserva = self.criar_agendamento(data=self.amanha, aula='Edify Play')
+        self.assertEqual(reserva.aula, 'Edify Play')
+
+
+class DataSugeridaDepoisDas1830Test(BaseTestCase):
+    """09/12/2026: a partir das 18h30, a nova reserva já sugere o próximo dia de aula"""
+
+    def momento(self, data, hora, minuto):
+        from datetime import datetime, time
+
+        from django.utils import timezone
+        return timezone.make_aware(datetime.combine(data, time(hora, minuto)))
+
+    def test_ate_18h29_hoje_e_a_partir_das_18h30_o_proximo_dia_de_aula(self):
+        from datetime import date
+
+        from ..dias import data_sugerida_para_reservar
+        quarta = date(2026, 12, 9)
+        self.assertEqual(data_sugerida_para_reservar(self.momento(quarta, 18, 29)), quarta)
+        self.assertEqual(data_sugerida_para_reservar(self.momento(quarta, 18, 30)), date(2026, 12, 10))
+        # Sexta à noite: pula o fim de semana (sábado só se a escola abrir aos sábados)
+        sexta = date(2026, 12, 11)
+        depois = data_sugerida_para_reservar(self.momento(sexta, 19, 0))
+        self.assertGreater(depois, sexta)
+        self.assertNotEqual(depois.weekday(), 6)
+
+    def test_janela_de_nova_reserva_ja_vem_com_a_data_sugerida(self):
+        from unittest import mock
+
+        from ..dias import data_sugerida_para_reservar
+        # Só a hora da sugestão vai para as 19h (adiantar o relógio todo expiraria a sessão do teste)
+        esperada = data_sugerida_para_reservar(self.momento(self.hoje, 19, 0))
+        self.assertGreater(esperada, self.hoje)
+        self.entrar(self.coordenador)
+        with mock.patch('agendamentos.views.reservas.data_sugerida_para_reservar', return_value=esperada):
+            resposta = self.client.get(reverse('home'))
+            atalho = self.client.get(reverse('home') + '?novo=1')
+        self.assertEqual(resposta.context['form'].initial['data'], esperada)
+        self.assertEqual(atalho.context['form'].initial['data'], esperada)
+
+
+class SoOTurnoDoHorarioEscolhidoTest(BaseTestCase):
+    """09/12/2026: a reserva aberta a partir de um horário (card Hoje, Agenda) mostra só o turno dele;
+    pelo "Nova reserva" (sem horário), todos os turnos"""
+
+    def test_com_horario_escolhido_marca_o_turno(self):
+        self.entrar(self.professor)
+        url = reverse('home') + f'?novo=1&data={self.amanha:%Y-%m-%d}&horario={self.tarde_1.pk}&ambiente={self.lab.pk}'
+        html = self.client.get(url).content.decode()
+        self.assertIn(f'data-so-turno="{self.tarde_1.turno}"', html)
+
+    def test_nova_reserva_sem_horario_mostra_todos(self):
+        self.entrar(self.professor)
+        for url in (reverse('home'), reverse('home') + '?novo=1'):
+            self.assertNotIn('data-so-turno', self.client.get(url).content.decode())

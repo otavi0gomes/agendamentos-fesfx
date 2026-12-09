@@ -42,6 +42,92 @@
    <div class="cartao indicador"><span class="indicador-rotulo">Ambientes</span><span class="indicador-valor">{{ total_ambientes }}</span><span class="indicador-detalhe">diferentes utilizados</span></div>
 </section>
 
+{# Gráficos das reservas do filtro, todos juntos logo abaixo dos números (08/12/2026) #}
+{% if total %}
+<section class="cartao mt secao-graficos" aria-labelledby="titulo-graficos">
+   <div class="cartao-titulo">
+      <h2 id="titulo-graficos">Gráficos</h2>
+      <span class="texto-suave" data-periodo-graficos>Relatório de reservas · {{ total }} reserva{{ total|pluralize }}{% if form.is_valid and form.cleaned_data.data_inicio %} · de {{ form.cleaned_data.data_inicio|date:"d/m/Y" }}{% endif %}{% if form.is_valid and form.cleaned_data.data_fim %} até {{ form.cleaned_data.data_fim|date:"d/m/Y" }}{% endif %}</span>
+   </div>
+   <div class="graficos-grade">
+      <div class="grafico-bloco grafico-largo">
+         <div class="grafico-topo">
+            <h3>Reservas ao longo do tempo <span class="texto-suave">· por {{ graficos.tempo.por }}</span></h3>
+            <button type="button" class="botao botao-pequeno botao-salvar-grafico" data-salvar-grafico="grafico-tempo" data-arquivo="reservas-ao-longo-do-tempo" title="Baixar este gráfico como imagem (PNG)"><svg class="icone-download" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg><span>Download</span></button>
+         </div>
+         <div class="grafico"><canvas id="grafico-tempo" aria-label="Reservas por {{ graficos.tempo.por }}" role="img"></canvas></div>
+      </div>
+      <div class="grafico-bloco">
+         <div class="grafico-topo">
+            <h3>Uso das aulas que aconteceram</h3>
+            <button type="button" class="botao botao-pequeno botao-salvar-grafico" data-salvar-grafico="grafico-uso" data-arquivo="uso-das-aulas" title="Baixar este gráfico como imagem (PNG)"><svg class="icone-download" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg><span>Download</span></button>
+         </div>
+         <div class="grafico"><canvas id="grafico-uso" aria-label="Aulas com check-in, não utilizadas e sem resposta" role="img"></canvas></div>
+      </div>
+      <div class="grafico-bloco">
+         <div class="grafico-topo">
+            <h3>Por turno</h3>
+            <button type="button" class="botao botao-pequeno botao-salvar-grafico" data-salvar-grafico="grafico-turno" data-arquivo="reservas-por-turno" title="Baixar este gráfico como imagem (PNG)"><svg class="icone-download" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg><span>Download</span></button>
+         </div>
+         <div class="grafico"><canvas id="grafico-turno" aria-label="Reservas por turno" role="img"></canvas></div>
+      </div>
+      <div class="grafico-bloco grafico-largo">
+         <div class="grafico-topo">
+            <h3>Por horário de aula</h3>
+            <button type="button" class="botao botao-pequeno botao-salvar-grafico" data-salvar-grafico="grafico-horario" data-arquivo="reservas-por-horario" title="Baixar este gráfico como imagem (PNG)"><svg class="icone-download" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg><span>Download</span></button>
+         </div>
+         <div class="grafico"><canvas id="grafico-horario" aria-label="Reservas por horário de aula" role="img"></canvas></div>
+      </div>
+      <div class="grafico-bloco">
+         <div class="grafico-topo">
+            <h3>Por ambiente</h3>
+            <button type="button" class="botao botao-pequeno botao-salvar-grafico" data-salvar-grafico="grafico-ambiente" data-arquivo="reservas-por-ambiente" title="Baixar este gráfico como imagem (PNG)"><svg class="icone-download" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg><span>Download</span></button>
+         </div>
+         <div class="grafico"><canvas id="grafico-ambiente" aria-label="Reservas por ambiente" role="img"></canvas></div>
+      </div>
+      <div class="grafico-bloco">
+         <div class="grafico-topo">
+            <h3>Por segmento</h3>
+            <button type="button" class="botao botao-pequeno botao-salvar-grafico" data-salvar-grafico="grafico-segmento" data-arquivo="reservas-por-segmento" title="Baixar este gráfico como imagem (PNG)"><svg class="icone-download" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg><span>Download</span></button>
+         </div>
+         <div class="grafico"><canvas id="grafico-segmento" aria-label="Reservas por segmento" role="img"></canvas></div>
+      </div>
+      <div class="grafico-bloco">
+         <div class="grafico-topo">
+            <h3>Por dia da semana</h3>
+            <button type="button" class="botao botao-pequeno botao-salvar-grafico" data-salvar-grafico="grafico-dia" data-arquivo="reservas-por-dia-da-semana" title="Baixar este gráfico como imagem (PNG)"><svg class="icone-download" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg><span>Download</span></button>
+         </div>
+         <div class="grafico"><canvas id="grafico-dia" aria-label="Reservas por dia da semana" role="img"></canvas></div>
+      </div>
+      <div class="grafico-bloco">
+         <h3>Por turma</h3>
+         {% with maior=por_turma.0.total %}
+         <div class="barra-lista">
+            {% for item in por_turma|slice:":12" %}
+            <div class="barra-item">
+               <span>{{ item.turma__nome }}{% if item.turma__ano != ano_atual %} ({{ item.turma__ano }}){% endif %}</span>
+               <div class="barra-trilho"><div class="barra-preenchida" data-largura="{% widthratio item.total maior 100 %}"></div></div>
+               <span class="texto-suave">{{ item.total }}</span>
+            </div>
+            {% endfor %}
+         </div>
+         {% if por_turma|length > 12 %}<p class="texto-suave mt">Mostrando as 12 turmas com mais reservas.</p>{% endif %}
+         {% endwith %}
+      </div>
+   </div>
+</section>
+{{ graficos|json_script:"graficos-dados" }}
+{% else %}
+<section class="cartao mt">
+   <div class="vazio">
+      <div class="vazio-icone" aria-hidden="true">📊</div>
+      <h3>Sem reservas para este filtro</h3>
+      <p>Ajuste o período ou o ambiente.</p>
+      <a class="botao" href="{% url 'relatorios' %}">Ver o mês atual</a>
+   </div>
+</section>
+{% endif %}
+
 {# Usei / Não usei (das aulas que já começaram) #}
 <section class="cartao mt" aria-labelledby="titulo-uso">
    <div class="cartao-titulo">
@@ -152,51 +238,6 @@
 </section>
 {% endif %}
 
-{% if total %}
-<section class="grade grade-2 mt">
-   <div class="cartao">
-      <h2>Por ambiente</h2>
-      <div class="grafico"><canvas id="grafico-ambiente" aria-label="Reservas por ambiente" role="img"></canvas></div>
-   </div>
-   <div class="cartao">
-      <h2>Por turno</h2>
-      <div class="grafico"><canvas id="grafico-turno" aria-label="Reservas por turno" role="img"></canvas></div>
-   </div>
-   <div class="cartao">
-      <h2>Por segmento</h2>
-      <div class="grafico"><canvas id="grafico-segmento" aria-label="Reservas por segmento" role="img"></canvas></div>
-   </div>
-   <div class="cartao">
-      <h2>Por dia da semana</h2>
-      <div class="grafico"><canvas id="grafico-dia" aria-label="Reservas por dia da semana" role="img"></canvas></div>
-   </div>
-   <div class="cartao">
-      <h2>Por turma</h2>
-      {% with maior=por_turma.0.total %}
-      <div class="barra-lista">
-         {% for item in por_turma|slice:":12" %}
-         <div class="barra-item">
-            <span>{{ item.turma__nome }}{% if item.turma__ano != ano_atual %} ({{ item.turma__ano }}){% endif %}</span>
-            <div class="barra-trilho"><div class="barra-preenchida" data-largura="{% widthratio item.total maior 100 %}"></div></div>
-            <span class="texto-suave">{{ item.total }}</span>
-         </div>
-         {% endfor %}
-      </div>
-      {% if por_turma|length > 12 %}<p class="texto-suave mt">Mostrando as 12 turmas com mais reservas.</p>{% endif %}
-      {% endwith %}
-   </div>
-</section>
-{{ graficos|json_script:"graficos-dados" }}
-{% else %}
-<section class="cartao mt">
-   <div class="vazio">
-      <div class="vazio-icone" aria-hidden="true">📊</div>
-      <h3>Sem reservas para este filtro</h3>
-      <p>Ajuste o período ou o ambiente.</p>
-      <a class="botao" href="{% url 'relatorios' %}">Ver o mês atual</a>
-   </div>
-</section>
-{% endif %}
 {% if chamados %}{% include 'agendamentos/chamados/relatorio.html' %}{% endif %}
 {% endblock %}
 
@@ -206,5 +247,6 @@
         integrity="sha512-CQBWl4fJHWbryGE+Pc7UAxWMUMNMWzWxF4SQo9CgkJIN1kx6djDQZjh3Y8SZ1d+6I+1zze6Z7kHXO7q3UyZAWw=="
         crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="{% static 'agendamentos/js/relatorios.js' %}?v={{ versao }}"></script>
+<script src="{% static 'agendamentos/js/salvar-grafico.js' %}?v={{ versao }}"></script>
 {% endif %}
 {% endblock %}

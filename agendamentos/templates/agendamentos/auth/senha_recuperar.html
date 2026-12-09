@@ -2,14 +2,18 @@
 
 {% block titulo %}Recuperar senha{% endblock %}
 {% block cabecalho %}Recuperar senha{% endblock %}
-{% block subtitulo %}Enviaremos um link para criar uma nova senha{% endblock %}
+{% block subtitulo %}Recuperar senha{% endblock %}
+{# O mesmo layout da página de entrar: metade azul no computador, faixa azul com o cartão por cima no celular #}
+{% block classe_acesso %} acesso-dividido{% endblock %}
+{% block lateral %}{% include 'agendamentos/partials/acesso_lateral.html' %}{% endblock %}
 
 {% block conteudo %}
+<h2 class="titulo-cartao-login">Recuperar senha</h2>
+<p class="acesso-explicacao">Enviaremos um link para criar uma nova senha.</p>
 <form method="post" class="formulario" novalidate>
    {% csrf_token %}
    {% include 'agendamentos/partials/campo.html' with campo=form.email %}
    <button type="submit" class="botao botao-primario botao-largo">Enviar link</button>
 </form>
+<p class="acesso-convite"><a href="{% url 'login' %}">Voltar para o login</a></p>
 {% endblock %}
-
-{% block links %}<a href="{% url 'login' %}">Voltar para o login</a>{% endblock %}

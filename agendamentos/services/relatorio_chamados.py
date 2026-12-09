@@ -9,8 +9,7 @@ from django.utils import timezone
 from ..models import Chamado, ordem_natural
 from ..usuarios import nome_exibicao
 from . import sla
-
-MESES = ('jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez')
+from .graficos import linha_do_tempo
 SALAS_NO_GRAFICO = 10
 
 
@@ -58,18 +57,7 @@ def _contar(chamados, chave, ordenar_por_nome=False):
 
 def _graficos(chamados, inicio, fim, administrador):
     # Linha do tempo: por dia até 45 dias; mais que isso, por mês
-    if (fim - inicio).days <= 45:
-        dias = [inicio + timedelta(days=n) for n in range((fim - inicio).days + 1)]
-        por_dia = Counter(timezone.localtime(c.aberto_em).date() for c in chamados)
-        tempo = {'rotulos': [f'{d:%d/%m}' for d in dias], 'valores': [por_dia[d] for d in dias], 'por': 'dia'}
-    else:
-        meses, mes = [], inicio.replace(day=1)
-        while mes <= fim:
-            meses.append(mes)
-            mes = (mes.replace(day=28) + timedelta(days=4)).replace(day=1)
-        por_mes = Counter(timezone.localtime(c.aberto_em).date().replace(day=1) for c in chamados)
-        tempo = {'rotulos': [f'{MESES[m.month - 1]}/{m:%y}' for m in meses], 'valores': [por_mes[m] for m in meses],
-                 'por': 'mês'}
+    tempo = linha_do_tempo((timezone.localtime(c.aberto_em).date() for c in chamados), inicio, fim)
     salas = _contar(chamados, lambda c: c.sala.nome)
     graficos = {
         'tempo': tempo,

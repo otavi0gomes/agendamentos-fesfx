@@ -783,6 +783,31 @@ class PainelNoCelularTest(ChamadosBase):
         self.assertIn('.trocar-tipo select { min-width: 0;', css)
 
 
+class RegistreSeNoLoginTest(ChamadosBase):
+    def test_link_simples_logo_abaixo_do_entrar(self):
+        """08/12/2026: "Não tem conta? Registre-se" virou link simples, dentro do cartão, logo abaixo do Entrar"""
+        html = self.client.get(reverse('login')).content.decode()
+        convite = f'<p class="convite-registrar">Não tem conta? <a href="{reverse('registrar')}">Registre-se</a></p>'
+        self.assertIn(convite, html)
+        self.assertLess(html.index('>Entrar</button>'), html.index(convite))
+        self.assertNotIn('link-registrar', html)
+
+
+class TelasDeAcessoNoLayoutDoLoginTest(ChamadosBase):
+    def test_criar_conta_e_senha_com_a_metade_azul_e_links_no_cartao(self):
+        """08/12/2026: criar conta e recuperar senha no mesmo layout da página de entrar"""
+        for nome, titulo, link in (('registrar', 'Criar conta', 'login'), ('senha_recuperar', 'Recuperar senha', 'login'),
+                                   ('senha_enviada', 'Verifique seu e-mail', 'login')):
+            html = self.client.get(reverse(nome)).content.decode()
+            self.assertIn('class="acesso acesso-dividido"', html)
+            self.assertIn('class="acesso-lateral"', html)
+            self.assertIn(f'<h2 class="titulo-cartao-login">{titulo}</h2>', html)
+            convite = html.split('class="acesso-convite"', 1)[1].split('</p>', 1)[0]
+            self.assertIn(f'href="{reverse(link)}"', convite)
+            # O link fica dentro do cartão, não solto embaixo dele
+            self.assertIn('<div class="acesso-links"></div>', html)
+
+
 class MarcaDoTopoTest(ChamadosBase):
     def test_menu_so_com_o_logo(self):
         """O topo mostra só o logo (o nome "Agendamentos" ao lado saiu em 07/12/2026)"""
@@ -836,20 +861,24 @@ class InicioDaEquipeTest(ChamadosBase):
         self.criar_agendamento(data=self.hoje, horario=self.manha_1, aula='Robótica')
         html = self.inicio(self.admin, time(7, 20))
         self.assertIn('data-carrossel ', html)
-        self.assertIn('aria-label="1 de 2"', html)
-        self.assertIn('aria-label="2 de 2"', html)
-        self.assertIn('data-carrossel-proximo', html)
+        # Três cartões: "Precisa de atenção", a aula de agora e os números das reservas
+        for n in (1, 2, 3):
+            self.assertIn(f'aria-label="{n} de 3"', html)
+        self.assertEqual(html.count('data-carrossel-ir='), 3)
+        self.assertNotIn('data-carrossel-proximo', html)  # sem as setas laterais (08/12/2026)
         self.assertIn('js/carrossel.js', html)
-        # A ordem: primeiro "Precisa de atenção", depois a aula de agora
         self.assertLess(html.index('titulo-atencao'), html.index('class="cartao aula-agora'))
+        self.assertLess(html.index('class="cartao aula-agora'), html.index('titulo-resumo-reservas'))
         self.assertIn('Robótica', html)
+        # Os números saem da faixa de baixo (estão no carrossel)
+        self.assertNotIn('aria-label="Resumo"', html)
 
     def test_sem_aula_agora_so_o_cartao_sem_controles(self):
         from datetime import time
         html = self.inicio(self.tecnico, time(12, 0))
         self.assertIn('data-carrossel ', html)
-        self.assertNotIn('data-carrossel-proximo', html)
-        self.assertNotIn('aria-label="1 de 2"', html)
+        self.assertNotIn('data-carrossel-ir=', html)
+        self.assertNotIn(' de 1"', html)
         self.assertNotIn('class="cartao aula-agora', html)
 
     def test_tudo_em_dia_sem_chamados(self):
