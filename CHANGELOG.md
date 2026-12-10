@@ -17,6 +17,20 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.89.20-alfa] - 2026-12-10
+
+### Alterado
+- Registrar atendimento: sai o parágrafo de explicação abaixo do título, e o botão "← Painel de controle" vira só uma seta ao lado do título.
+- Registrar atendimento: os equipamentos menos usados (de "Interface de áudio" para baixo) ficam atrás de "Mostrar mais"; se um deles já estiver escolhido, aparecem todos.
+- **Registrar atendimento pela turma:** no lugar da sala, a equipe escolhe a turma (campo "Turma/Sala"), numa lista com busca em que a sala de cada turma aparece em cinza; o chamado vai para a sala da turma. **Segmento** ao lado, na mesma linha (também no celular), filtra as turmas. Turma sem sala abre o campo Sala; vindo do QR da sala, a sala já vem escolhida; sem turmas no ano, fica o campo Sala como antes. O chamado guarda a turma escolhida.
+- **Turmas e segmentos:** campo **Sala** em cada turma (opcional, só salas ativas), coluna Sala na lista e cópia da sala ao copiar as turmas para o ano seguinte. Migração `0050_sala_da_turma` (só acrescenta o campo).
+- **Salas de aula com o mesmo nome em segmentos diferentes** (cada prédio tem a sua numeração): o nome da sala passa a ser único só dentro do segmento (migração `0051_sala_unica_por_segmento`). Na tela de salas, nas placas e no QR aparece só o nome ("Sala 5"); nas listas suspensas, nos relatórios, nos e-mails e nas notificações, o nome vai com o segmento ("Sala 5 · EF I"), para não juntar nem confundir salas diferentes. As listas de salas ficam por segmento e em ordem natural.
+- **Relatórios → Chamados das salas:** no lugar do gráfico "Por sala" (as 10 salas com mais chamados, todos os segmentos juntos), um gráfico de salas para cada segmento ("Salas · EF I", "Salas · EF II"...), com as barras na cor do segmento e só o nome da sala; em cada um, as 10 com mais chamados. Sem segmento vem por último.
+- **Relatórios → Chamados das salas:** botão **Download** em cada gráfico, como na seção Gráficos de Relatórios: baixa o gráfico em PNG, com o título em cima e o período do filtro embaixo (ex.: `chamados-por-sala-ef-ii.png`). O botão virou um pedaço reaproveitável (`partials/botao_download_grafico.html`).
+- **Turma no chamado:** o chamado guarda a turma (migração `0052_turma_do_chamado`): a escolhida no Registrar atendimento ou, pelo QR, a única turma ativa da sala no ano (com mais de uma ou nenhuma, fica sem). Coluna **Turma** na lista do relatório de chamados, na planilha, no PDF e na ficha do chamado; sem turma gravada, aparecem as turmas da sala naquele ano ("9 / 10"). Os chamados antigos ficam sem turma gravada.
+- **Nova reserva:** as sugestões da aula (Atividade, Edify Play, Avaliar) saem dos botões e vão para o próprio campo Aula: o placeholder mostra quais são ("Ex.: Atividade, Edify Play, Avaliar") e, enquanto a pessoa digita, o resto da sugestão aparece em cinza dentro do campo ("Av" → "Avaliar"); **Tab** (ou a seta para a direita no fim do texto) completa, Esc dispensa. Sem diferenciar acento e maiúscula.
+- Demonstração: cria as 42 salas da escola (`SALAS_DA_ESCOLA` em `popular_demo.py`): Salas 1 a 17 do EF I, 2 a 14 do EF II e 16 a 21, 23, 24 e 28 a 31 do EM. Cada turma do ano ganha uma sala do seu segmento.
+
 ## [0.89.19-alfa] - 2026-12-09
 
 ### Adicionado

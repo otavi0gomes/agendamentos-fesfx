@@ -109,6 +109,8 @@ class Turma(models.Model):
     ano = models.PositiveSmallIntegerField('ano letivo', default=ano_atual)
     segmento = models.ForeignKey(Segmento, on_delete=models.PROTECT, related_name='turmas')
     ativo = models.BooleanField(default=True, help_text='Turmas inativas não aparecem para novas reservas')
+    # Sala de aula da turma (opcional): no Registrar atendimento, escolher a turma manda o chamado para esta sala
+    sala = models.ForeignKey('SalaDeAula', on_delete=models.SET_NULL, null=True, blank=True, related_name='turmas')
 
     class Meta:
         ordering = ['ano', 'segmento__ordem', 'nome']
@@ -524,7 +526,8 @@ def _codigo_da_sala():
 class SalaDeAula(models.Model):
     """Sala de aula (Sala 1, Sala 2...) para os chamados. Não é reservável: não é um Ambiente."""
 
-    nome = models.CharField(max_length=60, unique=True)
+    # O nome se repete entre segmentos (cada prédio tem a sua numeração: Sala 5 do EF I e Sala 5 do EF II)
+    nome = models.CharField(max_length=60)
     codigo = models.SlugField(max_length=20, unique=True, default=_codigo_da_sala,
                               help_text='Vai no endereço do QR; muda só ao gerar um novo QR')
     ativa = models.BooleanField(default=True, help_text='Sala desativada não recebe chamados')
@@ -534,11 +537,17 @@ class SalaDeAula(models.Model):
 
     class Meta:
         ordering = ['nome']
+        constraints = [models.UniqueConstraint(fields=['nome', 'segmento'], name='sala_unica_por_segmento')]
         verbose_name = 'sala de aula'
         verbose_name_plural = 'salas de aula'
 
     def __str__(self):
         return self.nome
+
+    @property
+    def nome_com_segmento(self):
+        """Para listas e textos fora da tela de salas, onde "Sala 5" sozinha seria ambígua"""
+        return f'{self.nome} · {self.segmento.nome}' if self.segmento_id else self.nome
 
     def novo_codigo(self):
         """Troca o código: a placa antiga para de funcionar"""
@@ -553,6 +562,25 @@ def ordem_natural(texto):
     """Chave para ordenar 'Sala 2' antes de 'Sala 10'"""
     import re
     return [int(parte) if parte.isdigit() else parte.lower() for parte in re.split(r'(\d+)', texto)]
+
+
+def turma_unica_da_sala(sala, ano=None):
+    """Para o chamado pelo QR: a turma da sala, se houver só uma ativa no ano letivo (manhã e tarde na mesma sala,
+    ou nenhuma: None, porque não dá para saber qual estava lá)"""
+    turmas = list(Turma.objects.filter(sala=sala, ano=ano or ano_atual(), ativo=True)[:2])
+    return turmas[0] if len(turmas) == 1 else None
+
+
+def turmas_das_salas(salas_e_anos):
+    """{(sala_id, ano): "71 / 72"}: as turmas ativas de cada sala no ano, para o chamado sem turma gravada"""
+    pares = set(salas_e_anos)
+    if not pares:
+        return {}
+    nomes = {}
+    consulta = Turma.objects.filter(ativo=True, sala_id__in={s for s, _ in pares}, ano__in={a for _, a in pares})
+    for turma in sorted(consulta, key=lambda t: ordem_natural(t.nome)):
+        nomes.setdefault((turma.sala_id, turma.ano), []).append(turma.nome)
+    return {par: ' / '.join(nomes.get(par, [])) for par in pares}
 
 
 class Chamado(models.Model):
@@ -598,6 +626,9 @@ class Chamado(models.Model):
     TAMANHO_DESCRICAO = 1000
 
     sala = models.ForeignKey(SalaDeAula, on_delete=models.PROTECT, related_name='chamados')
+    # Turma da sala na hora do chamado (10/12/2026): a escolhida no Registrar atendimento ou, pelo QR, a única turma
+    # da sala no ano; vazia quando a sala tem mais de uma turma ou nenhuma (o relatório mostra as turmas da sala)
+    turma = models.ForeignKey('Turma', on_delete=models.SET_NULL, null=True, blank=True, related_name='chamados')
     tipo = models.CharField(max_length=20, choices=TIPOS)
     descricao = models.TextField('o que aconteceu', max_length=TAMANHO_DESCRICAO, blank=True)  # opcional (04/12/2026)
     impede_aula = models.BooleanField('impede a aula', default=False)
@@ -725,7 +756,7 @@ class Chamado(models.Model):
     def resumo_curto(self):
         """Uma linha para a notificação, ex.: nº 12 · Sala 5 · Projetor · impede a aula"""
         urgencia = ' · impede a aula' if self.impede_aula else ''
-        return f'nº {self.pk} · {self.sala.nome} · {self.get_tipo_display()}{urgencia}'
+        return f'nº {self.pk} · {self.sala.nome_com_segmento} · {self.get_tipo_display()}{urgencia}'
 
 
 class HistoricoChamado(models.Model):

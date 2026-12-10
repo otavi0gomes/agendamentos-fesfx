@@ -7,6 +7,19 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-12-10-registrar-por-turma',
+        'titulo': 'Registrar atendimento pela turma',
+        'data': '10/12/2026',
+        'itens': [
+            ('coordenacao', 'Em Registrar atendimento, escolha a turma em vez da sala: a lista mostra, em cinza, a sala de cada turma, e o chamado vai para ela. O Segmento, ao lado, filtra as turmas.'),
+            ('coordenacao', 'Os equipamentos menos usados ficam em "Mostrar mais", e a seta ← ao lado do título volta ao Painel de controle.'),
+            ('coordenacao', 'Em Relatórios → Chamados, cada segmento tem o seu gráfico de salas, e todo gráfico tem o botão Download para baixar a imagem.'),
+            ('todos', 'Ao reservar, comece a digitar a aula: a sugestão (Atividade, Edify Play ou Avaliar) aparece em cinza no próprio campo, e a tecla Tab completa.'),
+            ('coordenacao', 'O relatório de chamados (página, planilha e PDF) e a ficha do chamado mostram também a turma.'),
+            ('administrador', 'Em Turmas e segmentos, cada turma tem agora o campo Sala. Ele vai junto ao copiar as turmas para o ano seguinte.'),
+        ],
+    },
+    {
         'id': '2026-12-09-agenda-fesfx',
         'titulo': 'Agenda FESFX',
         'data': '09/12/2026',
@@ -578,6 +591,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.89.20-alfa', '10/12/2026', 'Registrar atendimento pela turma, com a sala em cinza; turma no chamado e no relatório; salas com o mesmo número em segmentos diferentes; gráficos de salas por segmento com Download; sugestões da aula dentro do campo, com Tab para completar.'),
     ('0.89.19-alfa', '09/12/2026', 'Novo nome: Agenda FESFX; página de Privacidade e uso dos dados; Resumo do mês nos Relatórios, com a diferença para o mês anterior e opção de imprimir; site de demonstração para apresentar o sistema.'),
     ('0.89.18-alfa', '09/12/2026', 'Criar conta e recuperar senha no visual da página de entrar; Relatórios com a seção Gráficos e Download de cada gráfico; carrossel do Início com as reservas; sugestões para a aula; depois das 18h30 a reserva sugere o dia seguinte; reserva aberta por um horário mostra só o turno dele.'),
     ('0.89.17-alfa', '07/12/2026', 'Correção na publicação: o site passa a ser recarregado de verdade a cada versão nova, e a publicação confere se a versão nova entrou no ar.'),

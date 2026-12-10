@@ -202,15 +202,16 @@ def gerar_pdf_chamados(dados, usuario):
 
     # A lista dos chamados
     elementos.append(Paragraph('Chamados', subtitulo))
-    cabecalho = ['Nº', 'Aberto em', 'Sala', 'Equipamento', 'Professor', 'Situação', 'Responsável', 'Tempo']
-    larguras = [1.2, 2.6, 3.4, 3.2, 4.2, 3, 4, 2]
+    cabecalho = ['Nº', 'Aberto em', 'Sala', 'Turma', 'Equipamento', 'Professor', 'Situação', 'Responsável', 'Tempo']
+    larguras = [1.2, 2.6, 3.2, 2.2, 3, 3.6, 3, 3.6, 2]  # com o Incidente: 26,6 cm de 26,7 úteis
     if administrador:
         cabecalho.append('Incidente')
         larguras.append(2.2)
     linhas = [cabecalho]
     for c in dados['chamados']:
         linha = [
-            c.pk, f'{timezone.localtime(c.aberto_em):%d/%m/%Y %H:%M}', Paragraph(escape(c.sala.nome), celula),
+            c.pk, f'{timezone.localtime(c.aberto_em):%d/%m/%Y %H:%M}', Paragraph(escape(c.sala.nome_com_segmento), celula),
+            Paragraph(escape(c.nome_turma or '—'), celula),
             Paragraph(escape(c.get_tipo_display()), celula), Paragraph(escape(c.professor), celula),
             Paragraph(escape(c.get_situacao_display()), celula),
             Paragraph(escape(c.nome_responsavel or '—'), celula),

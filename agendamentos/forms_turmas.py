@@ -4,6 +4,7 @@ from datetime import timedelta
 
 from django import forms
 from django.conf import settings
+from django.db.models import Q
 from django.utils.text import slugify
 
 from django.utils import timezone
@@ -52,15 +53,27 @@ class TurmaForm(forms.ModelForm):
 
     class Meta:
         model = Turma
-        fields = ('nome', 'segmento', 'ano', 'ativo')
-        labels = {'nome': 'Nome da turma', 'segmento': 'Segmento', 'ano': 'Ano letivo',
+        fields = ('nome', 'segmento', 'sala', 'ano', 'ativo')
+        labels = {'nome': 'Nome da turma', 'segmento': 'Segmento', 'sala': 'Sala', 'ano': 'Ano letivo',
                   'ativo': 'Ativa (aparece na nova reserva)'}
-        help_texts = {'nome': 'Como aparece nas reservas, ex.: 7º B ou 2º EM A.', 'ativo': ''}
+        help_texts = {'nome': 'Como aparece nas reservas, ex.: 7º B ou 2º EM A.', 'ativo': '',
+                      'sala': 'Opcional. No Registrar atendimento, escolher a turma manda o chamado para esta sala.'}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['segmento'].queryset = _segmentos_ativos(self.instance.segmento_id if self.instance.pk else None)
         self.fields['segmento'].empty_label = None
+        # Sala: as salas de aula ativas, em ordem natural (Sala 2 antes de Sala 10), e a atual mesmo se desativada
+        from .models import SalaDeAula, ordem_natural
+        salas = SalaDeAula.objects.filter(ativa=True)
+        if self.instance.pk and self.instance.sala_id:
+            salas = SalaDeAula.objects.filter(Q(ativa=True) | Q(pk=self.instance.sala_id))
+        # Primeiro as do segmento da turma; o segmento vai ao lado do nome (Sala 5 existe no EF I e no EF II)
+        do_segmento = self.instance.segmento_id if self.instance.pk else self.initial.get('segmento')
+        salas = sorted(salas.select_related('segmento'), key=lambda s: (
+            str(s.segmento_id) != str(do_segmento), s.segmento.ordem if s.segmento else 99, ordem_natural(s.nome)))
+        self.fields['sala'].queryset = SalaDeAula.objects.filter(pk__in=[s.pk for s in salas])
+        self.fields['sala'].choices = [('', 'Sem sala')] + [(s.pk, s.nome_com_segmento) for s in salas]
         self.fields['ano'].widget = forms.Select(choices=[(a, a) for a in _anos_letivos()])
         self.fields['nome'].widget.attrs.update({'autofocus': True, 'autocomplete': 'off'})
         self.fields['professores'].queryset = _professores()

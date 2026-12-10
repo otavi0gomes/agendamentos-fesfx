@@ -1,4 +1,5 @@
 """Páginas Início (/) e Reservas (/reservas/): docs/REGRAS.md, "Página Início" e "Página Reservas" """
+import re
 from datetime import timedelta
 
 from django.urls import reverse
@@ -158,10 +159,13 @@ class SugestoesParaAulaTest(BaseTestCase):
         self.assertEqual(AgendamentoForm.SUGESTOES_AULA, ('Atividade', 'Edify Play', 'Avaliar'))
         self.entrar(self.professor)
         html = self.client.get(reverse('home')).content.decode()
-        for sugestao in AgendamentoForm.SUGESTOES_AULA:
-            self.assertIn(f'data-sugestao-aula="{sugestao}">{sugestao}</button>', html)
-        # Logo depois do campo Aula
-        self.assertLess(html.index('name="aula"'), html.index('data-sugestao-aula="Atividade"'))
+        # 10/12/2026: no placeholder do campo Aula e, ao digitar, completadas em cinza no próprio campo (Tab aceita,
+        # agendamento_form.js); saíram os botões
+        campo = re.search(r'<input[^>]*name="aula"[^>]*>', html).group(0)
+        self.assertIn('placeholder="Ex.: Atividade, Edify Play, Avaliar"', campo)
+        self.assertIn('data-completar="Atividade|Edify Play|Avaliar"', campo)
+        self.assertIn('autocomplete="off"', campo)
+        self.assertNotIn('data-sugestao-aula', html)
 
     def test_reserva_com_a_sugestao_continua_texto_livre(self):
         self.entrar(self.professor)

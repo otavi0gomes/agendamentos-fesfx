@@ -118,7 +118,7 @@ class TurmasDisposicaoTest(BaseTestCase):
         self.assertIn('+ Novo segmento', segmentos.split('class="barra-abas-acoes"')[1].split('<section')[0])
         css = css_completo()
         self.assertIn('.filtros-turmas { grid-template-columns: minmax(12rem, 2fr) repeat(3, minmax(8rem, 1fr)) auto; align-items: end; }', css)
-        self.assertIn('grid-template-areas: "nome seg sit" "fut tot tot" "acoes acoes acoes";', css)
+        self.assertIn('grid-template-areas: "nome seg sit" "sala fut tot" "acoes acoes acoes";', css)  # 10/12/2026: a sala da turma na segunda linha
 
 
 class AdministracaoDisposicaoTest(BaseTestCase):

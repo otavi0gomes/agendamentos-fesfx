@@ -25,7 +25,7 @@ def lista_turmas(request):
     ano = request.GET.get('ano', str(atual))
     ano = int(ano) if ano.isdigit() else atual
 
-    turmas = Turma.objects.select_related('segmento').annotate(
+    turmas = Turma.objects.select_related('segmento', 'sala').annotate(
         total_reservas=Count('agendamentos'),
         reservas_futuras=Count('agendamentos', filter=Q(agendamentos__data__gte=timezone.localdate())),
     ).order_by('segmento__ordem', 'nome')
@@ -97,7 +97,7 @@ def copiar_turmas(request):
     destino = origem + 1
     existentes = set(Turma.objects.filter(ano=destino).values_list('nome', flat=True))
     antigas = [t for t in Turma.objects.filter(ano=origem, ativo=True) if t.nome not in existentes]
-    novas = [Turma(nome=t.nome, ano=destino, segmento_id=t.segmento_id) for t in antigas]
+    novas = [Turma(nome=t.nome, ano=destino, segmento_id=t.segmento_id, sala_id=t.sala_id) for t in antigas]
     Turma.objects.bulk_create(novas)
     # Quem estava ligado à turma antiga fica ligado à nova do mesmo nome
     # (busca de novo: no MySQL o bulk_create não devolve os números das turmas criadas)

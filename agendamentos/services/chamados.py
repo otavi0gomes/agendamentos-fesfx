@@ -43,7 +43,7 @@ def equipe():
 def _descrever(chamado):
     urgencia = ' (impede a aula)' if chamado.impede_aula else ''
     quem = chamado.professor + ('' if chamado.aberto_por_id else ' (sem login)')
-    return (f'Sala: {chamado.sala.nome}\n'
+    return (f'Sala: {chamado.sala.nome_com_segmento}\n'
             f'Tipo: {chamado.get_tipo_display()}{urgencia}\n'
             f'Professor: {quem}\n'
             f'Aberto em: {timezone.localtime(chamado.aberto_em):%d/%m/%Y %H:%M}\n'
@@ -56,7 +56,7 @@ def avisar_novo(chamado):
     endereco = link(reverse('detalhe_chamado', args=[chamado.pk]))
     corpo = _descrever(chamado) + (f'\nAbrir o chamado: {endereco}\n' if endereco else '')
     urgente = 'URGENTE · ' if chamado.impede_aula else ''
-    enviar_depois(f'{urgente}Chamado nº {chamado.pk} · {chamado.sala.nome} · {chamado.get_tipo_display()}',
+    enviar_depois(f'{urgente}Chamado nº {chamado.pk} · {chamado.sala.nome_com_segmento} · {chamado.get_tipo_display()}',
                   corpo, destinos)
     avisar_novo_por_push(chamado)
 
@@ -69,7 +69,7 @@ def avisar_conclusao(chamado):
     from ..models import Chamado
     resolvido = chamado.situacao == Chamado.RESOLVIDO
     titulo = 'resolvido' if resolvido else 'fechado sem resolver'
-    corpo = (f'Seu chamado nº {chamado.pk} ({chamado.sala.nome}, {chamado.get_tipo_display()}) foi {titulo}.\n\n'
+    corpo = (f'Seu chamado nº {chamado.pk} ({chamado.sala.nome_com_segmento}, {chamado.get_tipo_display()}) foi {titulo}.\n\n'
              f'{"Solução" if resolvido else "Motivo"}: {chamado.solucao}\n')
     endereco = link(reverse('detalhe_chamado', args=[chamado.pk]))
     if endereco:
@@ -88,7 +88,7 @@ def quem_acompanha():
 def avisar_novo_por_push(chamado):
     from . import push
     urgente = ' · impede a aula' if chamado.impede_aula else ''
-    push.enviar(quem_acompanha(), 'Chamado novo', f'nº {chamado.pk} · {chamado.sala.nome} · '
+    push.enviar(quem_acompanha(), 'Chamado novo', f'nº {chamado.pk} · {chamado.sala.nome_com_segmento} · '
                 f'{chamado.get_tipo_display()}{urgente}', reverse('detalhe_chamado', args=[chamado.pk]),
                 f'chamado-{chamado.pk}')
 

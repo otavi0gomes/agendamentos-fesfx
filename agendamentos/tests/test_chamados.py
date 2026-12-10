@@ -572,6 +572,140 @@ class TelaNovaDoRegistrarTest(ChamadosBase):
         self.assertContains(resposta, 'Escolha o equipamento.')
         self.assertFalse(Chamado.objects.exists())
 
+    def test_cabecalho_so_com_titulo_e_seta_de_voltar(self):
+        """10/12/2026: sem o parágrafo de explicação; o botão "← Painel de controle" virou só a seta"""
+        self.entrar(self.tecnico)
+        html = self.client.get(reverse('registrar_atendimento')).content.decode()
+        self.assertIn(f'class="voltar-seta" href="{reverse("painel_controle")}" aria-label="Voltar ao Painel de controle"', html)
+        self.assertNotIn('← Painel de controle', html)
+        self.assertNotIn('Ninguém recebe aviso', html)
+
+    def test_equipamentos_menos_usados_atras_de_mostrar_mais(self):
+        """10/12/2026: de "Interface de áudio" para baixo ficam escondidos até tocar em "Mostrar mais";
+        se um deles voltou escolhido (erro no formulário), já aparecem todos"""
+        self.entrar(self.tecnico)
+        html = self.client.get(reverse('registrar_atendimento')).content.decode()
+        self.assertIn('data-mostrar-equipamentos', html)
+        extras = len(Chamado.TIPOS_ATUAIS) - 6
+        self.assertEqual(html.count('data-equipamento-extra hidden'), extras)
+        self.assertLess(html.index('Amplificador de Áudio'), html.index('data-equipamento-extra hidden'))
+        resposta = self.client.post(reverse('registrar_atendimento'), self.dados(tipo='webcam', solucao='  '))
+        html = resposta.content.decode()
+        self.assertNotIn('data-equipamento-extra hidden', html)
+        self.assertNotIn('data-mostrar-equipamentos', html)
+
+    def _turmas(self):
+        """Duas turmas do ano: a 71 na Sala 6 e a 72 sem sala"""
+        from ..models import Segmento, Turma, ano_atual
+        Turma.objects.all().delete()
+        segmento = Segmento.objects.order_by('ordem').first()
+        com_sala = Turma.objects.create(nome='71', ano=ano_atual(), segmento=segmento, sala=self.sala6)
+        sem_sala = Turma.objects.create(nome='72', ano=ano_atual(), segmento=segmento)
+        Turma.objects.create(nome='73', ano=ano_atual() - 1, segmento=segmento, sala=self.sala5)  # de outro ano
+        return segmento, com_sala, sem_sala
+
+    def test_turma_no_lugar_da_sala_com_a_sala_em_cinza(self):
+        """10/12/2026: Segmento e Turma na mesma linha; a lista leva a sala de cada turma; o campo Sala fica escondido"""
+        segmento, com_sala, sem_sala = self._turmas()
+        self.entrar(self.tecnico)
+        html = self.client.get(reverse('registrar_atendimento')).content.decode()
+        linha = html[html.index('registrar-linha-sempre-dupla'):html.index('id="id_professor"')]
+        self.assertIn('id="id_segmento"', linha)
+        self.assertIn('id="id_turma"', linha)
+        self.assertIn('data-combo-turma-chamado', linha)
+        self.assertIn('>Turma/Sala</label>', linha)
+        self.assertIn('<div data-sala-avulsa hidden>', html)
+        self.assertIn(f'<option value="{com_sala.pk}">71 · Sala 6</option>', html)
+        self.assertIn(f'<option value="{sem_sala.pk}">72 · sem sala</option>', html)
+        self.assertNotIn('>73 ·', html)
+        self.assertIn('"nome": "71", "segmento": "%d", "grupo": "%s", "sala": "Sala 6"' % (segmento.pk, segmento.nome), html)
+
+    def test_turma_manda_o_chamado_para_a_sala_dela(self):
+        _, com_sala, sem_sala = self._turmas()
+        self.entrar(self.tecnico)
+        dados = self.dados(turma=com_sala.pk)
+        del dados['sala']
+        self.client.post(reverse('registrar_atendimento'), dados)
+        self.assertEqual(Chamado.objects.get().sala, self.sala6)
+        # Turma sem sala: pede a sala e abre o campo; com a sala escolhida, registra
+        dados = self.dados(turma=sem_sala.pk)
+        del dados['sala']
+        resposta = self.client.post(reverse('registrar_atendimento'), dados)
+        self.assertContains(resposta, 'A turma 72 não tem sala cadastrada: escolha a sala.')
+        self.assertContains(resposta, '<div data-sala-avulsa>')
+        self.client.post(reverse('registrar_atendimento'), self.dados(turma=sem_sala.pk, sala=self.sala5.pk))
+        self.assertEqual(Chamado.objects.order_by('-pk').first().sala, self.sala5)
+        # Nem turma nem sala
+        dados = self.dados()
+        del dados['sala']
+        self.assertContains(self.client.post(reverse('registrar_atendimento'), dados), 'Escolha a turma.')
+        self.assertEqual(Chamado.objects.count(), 2)
+
+    def test_pelo_qr_a_sala_vem_escolhida_e_aparece(self):
+        self._turmas()
+        self.entrar(self.tecnico)
+        html = self.client.get(reverse('registrar_atendimento') + f'?sala={self.sala5.pk}').content.decode()
+        self.assertIn('<div data-sala-avulsa>', html)
+        self.assertIn(f'<option value="{self.sala5.pk}" selected>', html)
+
+    def test_sem_turmas_no_ano_fica_so_a_sala(self):
+        from ..models import Turma
+        Turma.objects.all().delete()
+        self.entrar(self.tecnico)
+        html = self.client.get(reverse('registrar_atendimento')).content.decode()
+        self.assertNotIn('id="id_turma"', html)
+        self.assertNotIn('id="id_segmento"', html)
+        self.assertIn('id="id_sala"', html)
+        dados = self.dados()
+        del dados['sala']
+        resposta = self.client.post(reverse('registrar_atendimento'), dados)
+        self.assertFalse(Chamado.objects.exists())
+        self.assertEqual(resposta.status_code, 200)
+
+    def test_salas_da_escola_por_segmento(self):
+        """10/12/2026: 42 salas; o mesmo nome existe em mais de um segmento (cada prédio tem a sua numeração) e o
+        segmento fica ligado à sala, fora do nome. Rodar de novo não duplica. Nas listas, o segmento vai ao lado."""
+        from collections import Counter
+
+        from ..management.commands.popular_demo import criar_salas_da_escola
+        from ..models import Segmento
+        SalaDeAula.objects.all().delete()
+        criar_salas_da_escola()
+        criar_salas_da_escola()
+        contagem = Counter(SalaDeAula.objects.values_list('segmento__nome', flat=True))
+        self.assertEqual(contagem, {'EF I': 17, 'EF II': 13, 'EM': 12})
+        self.assertEqual(set(SalaDeAula.objects.filter(nome='Sala 5').values_list('segmento__nome', flat=True)),
+                         {'EF I', 'EF II'})
+        self.assertFalse(SalaDeAula.objects.filter(nome__contains=' · ').exists())
+        self.assertFalse(SalaDeAula.objects.filter(nome='Sala 22').exists())
+        from ..forms_chamados import RegistrarAtendimentoForm
+        rotulos = [r for _, r in RegistrarAtendimentoForm().fields['sala'].choices]
+        self.assertIn('Sala 5 · EF I', rotulos)
+        self.assertIn('Sala 5 · EF II', rotulos)
+        # Tela de salas: só o nome; mesmo nome no mesmo segmento não pode, em outro pode
+        self.entrar(self.admin)
+        html = self.client.get(reverse('lista_salas')).content.decode()
+        self.assertNotIn('Sala 5 · EF I', html)
+        ef1, em = Segmento.objects.get(nome='EF I'), Segmento.objects.get(nome='EM')
+        sala = SalaDeAula.objects.get(nome='Sala 5', segmento=ef1)
+        resposta = self.client.post(reverse('editar_sala', args=[sala.pk]), {'nome': 'sala 6', 'segmento': ef1.pk})
+        self.assertContains(resposta, 'Já existe uma sala com esse nome neste segmento.')
+        self.client.post(reverse('editar_sala', args=[sala.pk]), {'nome': 'Sala 25', 'segmento': em.pk})
+        sala.refresh_from_db()
+        self.assertEqual((sala.nome, sala.segmento), ('Sala 25', em))
+        # Em lote: o nome que já existe em outro segmento é criado neste
+        self.client.post(reverse('lista_salas'), {'nomes': 'Sala 1', 'segmento': em.pk})
+        self.assertTrue(SalaDeAula.objects.filter(nome='Sala 1', segmento=em).exists())
+
+    def test_registrar_guarda_a_turma(self):
+        """10/12/2026: o chamado guarda a turma escolhida no Registrar atendimento"""
+        _, com_sala, _ = self._turmas()
+        self.entrar(self.tecnico)
+        dados = self.dados(turma=com_sala.pk)
+        del dados['sala']
+        self.client.post(reverse('registrar_atendimento'), dados)
+        self.assertEqual(Chamado.objects.get().turma, com_sala)
+
     def test_voce_resolveu_hoje(self):
         self.entrar(self.tecnico)
         self.assertContains(self.client.get(reverse('registrar_atendimento')), 'Nada ainda.')
@@ -695,6 +829,47 @@ class RelatorioDeChamadosTest(ChamadosBase):
                 self.entrar(usuario)
                 self.assertEqual(self.client.get(reverse(nome)).status_code, 200)
 
+    def test_um_grafico_de_salas_para_cada_segmento(self):
+        """10/12/2026: a Sala 5 do EF I e a do EF II são salas diferentes; cada segmento tem o seu gráfico de salas,
+        só com o nome da sala, na ordem dos segmentos e sem segmento no fim"""
+        from ..models import Segmento
+        ef1, ef2 = Segmento.objects.get(nome='EF I'), Segmento.objects.get(nome='EF II')
+        self.sala5.segmento = ef1
+        self.sala5.save()
+        outra5 = SalaDeAula.objects.create(nome='Sala 5', segmento=ef2)
+        sem = SalaDeAula.objects.create(nome='Depósito')
+        self.chamado(sala=outra5)
+        self.chamado(sala=outra5)
+        self.chamado(sala=sem)
+        self.entrar(self.tecnico)
+        resposta = self.client.get(reverse('relatorio_chamados'))
+        grupos = resposta.context['chamados']['graficos']['salas_por_segmento']
+        ordem = sorted([ef1, ef2, self.medio], key=lambda s: (s.ordem, s.nome))
+        self.assertEqual([g['segmento'] for g in grupos], [s.nome for s in ordem] + ['Sem segmento'])
+        por_nome = {g['segmento']: g for g in grupos}
+        self.assertEqual((por_nome[ef1.nome]['rotulos'], por_nome[ef1.nome]['valores']), (['Sala 5'], [1]))
+        self.assertEqual((por_nome[ef2.nome]['rotulos'], por_nome[ef2.nome]['valores']), (['Sala 5'], [2]))
+        self.assertEqual(por_nome['Sem segmento']['cor'], 'cinza')
+        for g in grupos:
+            self.assertContains(resposta, f'id="{g["id"]}"')
+        self.assertNotContains(resposta, 'id="grafico-sala"')
+
+    def test_download_em_cada_grafico(self):
+        """10/12/2026: o botão Download (PNG) em cada gráfico, como na seção Gráficos de Relatórios"""
+        self.entrar(self.admin)
+        resposta = self.client.get(reverse('relatorio_chamados'))
+        html = resposta.content.decode()
+        graficos = resposta.context['chamados']['graficos']
+        ids = ['grafico-tempo', 'grafico-equipamento', 'grafico-segmento', 'grafico-situacao', 'grafico-atendente',
+               'grafico-incidente'] + [g['id'] for g in graficos['salas_por_segmento']]
+        for id_grafico in ids:
+            self.assertIn(f'id="{id_grafico}"', html)
+            self.assertIn(f'data-salvar-grafico="{id_grafico}"', html)
+        self.assertEqual(html.count('data-salvar-grafico='), len(ids))
+        self.assertIn('data-arquivo="chamados-por-sala-infantil"', html)
+        self.assertIn('salvar-grafico.js', html)
+        self.assertIn('data-periodo-graficos', html)
+
     def test_pagina_com_graficos_e_aba_em_relatorios(self):
         self.entrar(self.tecnico)
         resposta = self.client.get(reverse('relatorio_chamados'))
@@ -729,17 +904,41 @@ class RelatorioDeChamadosTest(ChamadosBase):
         self.entrar(self.tecnico)
         self.assertEqual(self.client.get(reverse('relatorio_chamados'), {'incidente': 'usuario'}).context['chamados']['total'], 2)
 
+    def test_turma_na_pagina_planilha_pdf_e_ficha(self):
+        """10/12/2026: a turma gravada; sem ela, pelo QR, a única turma da sala; com várias, "71 / 72" no relatório"""
+        from ..models import Turma, ano_atual
+        Turma.objects.all().delete()
+        segmento = self.sala6.segmento
+        t71 = Turma.objects.create(nome='71', ano=ano_atual(), segmento=segmento, sala=self.sala5)
+        Turma.objects.create(nome='9', ano=ano_atual(), segmento=segmento, sala=self.sala6)
+        Turma.objects.create(nome='10', ano=ano_atual(), segmento=segmento, sala=self.sala6)
+        Chamado.objects.all().delete()
+        self.enviar()
+        self.enviar(sala=self.sala6, tipo='hdmi')
+        pelo_qr5 = Chamado.objects.get(sala=self.sala5)
+        pelo_qr6 = Chamado.objects.get(sala=self.sala6)
+        self.assertEqual(pelo_qr5.turma, t71)       # a sala tem uma turma só
+        self.assertIsNone(pelo_qr6.turma)            # duas turmas na mesma sala: não dá para saber
+        self.entrar(self.admin)
+        lista = {c.pk: c.nome_turma for c in self.client.get(reverse('relatorio_chamados')).context['chamados']['chamados']}
+        self.assertEqual(lista, {pelo_qr5.pk: '71', pelo_qr6.pk: '9 / 10'})
+        self.assertContains(self.client.get(reverse('relatorio_chamados')), '<th scope="col">Turma</th>')
+        planilha = self.client.get(reverse('relatorio_chamados_planilha')).content.decode('utf-8')
+        self.assertIn(';9 / 10;Cabo HDMI;', planilha)
+        self.assertEqual(self.client.get(reverse('relatorio_chamados_pdf')).status_code, 200)
+        self.assertContains(self.client.get(reverse('detalhe_chamado', args=[pelo_qr6.pk])), '<dt>Turma</dt><dd>9 / 10</dd>')
+
     def test_planilha(self):
         self.entrar(self.admin)
         resposta = self.client.get(reverse('relatorio_chamados_planilha'))
         self.assertEqual(resposta['Content-Type'], 'text/csv; charset=utf-8')
         linhas = resposta.content.decode('utf-8').lstrip('\ufeff').splitlines()
-        self.assertTrue(linhas[0].startswith('Nº;Aberto em;Sala;Segmento;Equipamento'))
+        self.assertTrue(linhas[0].startswith('Nº;Aberto em;Sala;Segmento;Turma;Equipamento'))
         self.assertTrue(linhas[0].endswith('Tipo de incidente'))
         self.assertEqual(len(linhas), 3)
         self.assertIn(';Projetor;Não;Paula Teste;Resolvido;Tiago Técnico;', linhas[1])
         self.assertIn(';40 min;', linhas[1])
-        self.assertIn('Educação Infantil;Cabo HDMI;Sim', linhas[2])
+        self.assertIn('Educação Infantil;;Cabo HDMI;Sim', linhas[2])
         self.assertIn("'=HIPERLINK", linhas[2])  # não vira fórmula no Excel
         self.entrar(self.coordenador)
         cabecalho = self.client.get(reverse('relatorio_chamados_planilha')).content.decode('utf-8').splitlines()[0]

@@ -44,41 +44,68 @@
 </section>
 <p class="campo-ajuda">Os tempos e os prazos contam só o horário de aula.</p>
 
-<section class="cartao mt">
-   <h2>Chamados por {{ chamados.graficos.tempo.por }}</h2>
+{# O rodapé de cada imagem baixada (salvar-grafico.js) #}
+<span hidden data-periodo-graficos>Chamados das salas · {{ chamados.descricao_filtro }}</span>
+<section class="cartao mt grafico-bloco-cartao">
+   <div class="grafico-topo">
+      <h2>Chamados por {{ chamados.graficos.tempo.por }}</h2>
+      {% include 'agendamentos/partials/botao_download_grafico.html' with grafico="grafico-tempo" arquivo="chamados-ao-longo-do-tempo" %}
+   </div>
    <div class="grafico"><canvas id="grafico-tempo" aria-label="Chamados abertos por {{ chamados.graficos.tempo.por }}" role="img"></canvas></div>
 </section>
 
 <section class="grade grade-2 mt">
-   <div class="cartao">
-      <h2>Por equipamento</h2>
+   <div class="cartao grafico-bloco-cartao">
+      <div class="grafico-topo">
+         <h2>Por equipamento</h2>
+         {% include 'agendamentos/partials/botao_download_grafico.html' with grafico="grafico-equipamento" arquivo="chamados-por-equipamento" %}
+      </div>
       <div class="grafico"><canvas id="grafico-equipamento" aria-label="Chamados por equipamento" role="img"></canvas></div>
    </div>
-   <div class="cartao">
-      <h2>Por sala{% if chamados.por_sala|length > 10 %} <span class="texto-suave">(as 10 com mais chamados)</span>{% endif %}</h2>
-      <div class="grafico"><canvas id="grafico-sala" aria-label="Chamados por sala" role="img"></canvas></div>
+   {# Um gráfico de salas por segmento: a Sala 5 do EF I e a do EF II são salas diferentes (cada prédio tem a sua numeração) #}
+   {% for grupo in chamados.graficos.salas_por_segmento %}
+   <div class="cartao grafico-bloco-cartao">
+      <div class="grafico-topo">
+         <h2>Salas · <span class="etiqueta etiqueta-cor-{{ grupo.cor }}">{{ grupo.segmento }}</span>{% if grupo.salas > grupo.rotulos|length %} <span class="texto-suave">(as {{ grupo.rotulos|length }} com mais chamados)</span>{% endif %}</h2>
+         {% include 'agendamentos/partials/botao_download_grafico.html' with grafico=grupo.id arquivo="chamados-por-sala-"|add:grupo.arquivo %}
+      </div>
+      <div class="grafico"><canvas id="{{ grupo.id }}" aria-label="Chamados por sala do {{ grupo.segmento }}" role="img"></canvas></div>
    </div>
-   <div class="cartao">
-      <h2>Por segmento</h2>
+   {% endfor %}
+   <div class="cartao grafico-bloco-cartao">
+      <div class="grafico-topo">
+         <h2>Por segmento</h2>
+         {% include 'agendamentos/partials/botao_download_grafico.html' with grafico="grafico-segmento" arquivo="chamados-por-segmento" %}
+      </div>
       <div class="grafico"><canvas id="grafico-segmento" aria-label="Chamados por segmento" role="img"></canvas></div>
    </div>
-   <div class="cartao">
-      <h2>Situação</h2>
+   <div class="cartao grafico-bloco-cartao">
+      <div class="grafico-topo">
+         <h2>Situação</h2>
+         {% include 'agendamentos/partials/botao_download_grafico.html' with grafico="grafico-situacao" arquivo="chamados-por-situacao" %}
+      </div>
       <div class="grafico"><canvas id="grafico-situacao" aria-label="Chamados por situação" role="img"></canvas></div>
    </div>
    {% if chamados.graficos.atendente.valores %}
-   <div class="cartao">
-      <h2>Por atendente</h2>
+   <div class="cartao grafico-bloco-cartao">
+      <div class="grafico-topo">
+         <h2>Por atendente</h2>
+         {% include 'agendamentos/partials/botao_download_grafico.html' with grafico="grafico-atendente" arquivo="chamados-por-atendente" %}
+      </div>
       <div class="grafico"><canvas id="grafico-atendente" aria-label="Chamados por atendente" role="img"></canvas></div>
    </div>
    {% endif %}
    {% if chamados.administrador %}
-   <div class="cartao">
-      <h2>Tipo de incidente</h2>
+   <div class="cartao grafico-bloco-cartao">
+      <div class="grafico-topo">
+         <h2>Tipo de incidente</h2>
+         {% include 'agendamentos/partials/botao_download_grafico.html' with grafico="grafico-incidente" arquivo="chamados-por-tipo-de-incidente" %}
+      </div>
       <div class="grafico"><canvas id="grafico-incidente" aria-label="Chamados por tipo de incidente" role="img"></canvas></div>
    </div>
    {% endif %}
 </section>
+
 {{ chamados.graficos|json_script:"graficos-chamados" }}
 
 {% if chamados.problemas_comuns %}
@@ -123,13 +150,14 @@
    <div class="cartao-titulo"><h2 id="titulo-lista-chamados">Chamados</h2><span class="texto-suave">os mais recentes primeiro{% if lista_cortada %} · mostrando {{ lista|length }} de {{ chamados.total }}; a planilha tem todos{% endif %}</span></div>
    <div class="tabela-rolagem">
       <table class="tabela tabela-relatorio-chamados" data-ordenavel>
-         <thead><tr><th scope="col">Nº</th><th scope="col">Aberto em</th><th scope="col">Sala</th><th scope="col">Equipamento</th><th scope="col">Situação</th><th scope="col">Responsável</th><th scope="col">Tempo até concluir</th>{% if chamados.administrador %}<th scope="col">Incidente</th>{% endif %}</tr></thead>
+         <thead><tr><th scope="col">Nº</th><th scope="col">Aberto em</th><th scope="col">Sala</th><th scope="col">Turma</th><th scope="col">Equipamento</th><th scope="col">Situação</th><th scope="col">Responsável</th><th scope="col">Tempo até concluir</th>{% if chamados.administrador %}<th scope="col">Incidente</th>{% endif %}</tr></thead>
          <tbody>
             {% for c in lista %}
             <tr>
                <td><a href="{% url 'detalhe_chamado' c.pk %}">{{ c.pk }}</a></td>
                <td>{{ c.aberto_em|date:"d/m/Y H:i" }}</td>
-               <td>{{ c.sala.nome }}</td>
+               <td>{{ c.sala.nome_com_segmento }}</td>
+               <td>{{ c.nome_turma|default:"—" }}</td>
                <td>{{ c.get_tipo_display }}{% if c.impede_aula %} <span class="etiqueta etiqueta-aviso">impede a aula</span>{% endif %}</td>
                <td>{{ c.get_situacao_display }}</td>
                <td>{{ c.nome_responsavel|default:"—" }}</td>
@@ -159,5 +187,6 @@
         integrity="sha512-CQBWl4fJHWbryGE+Pc7UAxWMUMNMWzWxF4SQo9CgkJIN1kx6djDQZjh3Y8SZ1d+6I+1zze6Z7kHXO7q3UyZAWw=="
         crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="{% static 'agendamentos/js/relatorio-chamados.js' %}?v={{ versao }}"></script>
+<script src="{% static 'agendamentos/js/salvar-grafico.js' %}?v={{ versao }}"></script>
 {% endif %}
 {% endblock %}

@@ -29,7 +29,7 @@ from django.utils import timezone
 
 from ...config import horarios_em_uso
 from ...dias import ambientes_bloqueados, dias_sem_aula, esta_fechado
-from ...models import Agendamento, Ambiente, Chamado, HistoricoChamado, Horario, SalaDeAula, Turma
+from ...models import Agendamento, Ambiente, Chamado, HistoricoChamado, Horario, SalaDeAula, Segmento, Turma
 
 PREFIXO = 'demo_'
 
@@ -82,6 +82,29 @@ AULAS_POR_AMBIENTE = {
     'ANFIT': ['Palestra convidada', 'Ensaio da apresentação', 'História - documentário', 'Feira de ciências',
               'Apresentação de trabalhos'],
 }
+
+
+# Salas de aula da escola por segmento (10/12/2026): cada prédio tem a sua numeração, por isso o mesmo nome
+# aparece em mais de um segmento ("Sala 5" do EF I e "Sala 5" do EF II); o segmento fica ligado à sala
+SALAS_DA_ESCOLA = {
+    'EF I': list(range(1, 18)),
+    'EF II': list(range(2, 15)),
+    'EM': list(range(16, 22)) + [23, 24] + list(range(28, 32)),
+}
+
+
+def criar_salas_da_escola():
+    """Cria (ou acerta o segmento de) cada sala de SALAS_DA_ESCOLA; pode rodar de novo sem duplicar"""
+    salas = []
+    for nome_segmento, numeros in SALAS_DA_ESCOLA.items():
+        segmento = Segmento.objects.filter(nome=nome_segmento).first()
+        for numero in numeros:
+            sala, _ = SalaDeAula.objects.get_or_create(nome=f'Sala {numero}', segmento=segmento)
+            if not sala.ativa:
+                sala.ativa = True
+                sala.save(update_fields=['ativa'])
+            salas.append(sala)
+    return salas
 
 
 class Command(BaseCommand):
@@ -385,8 +408,24 @@ class Command(BaseCommand):
     def _salas(self):
         salas = list(SalaDeAula.objects.filter(ativa=True))
         if not salas:
-            salas = [SalaDeAula.objects.create(nome=f'Sala {n}') for n in range(1, 13)]
+            salas = criar_salas_da_escola()
         return salas
+
+    def _salas_das_turmas(self, salas):
+        """Cada turma do ano sem sala ganha uma sala do mesmo segmento (em rodízio), para o Registrar atendimento
+        mostrar a sala ao lado da turma"""
+        from ...models import ano_atual, ordem_natural
+        por_segmento = {}
+        for sala in sorted(salas, key=lambda s: ordem_natural(s.nome)):
+            por_segmento.setdefault(sala.segmento_id, []).append(sala)
+        turmas = sorted(Turma.objects.filter(ano=ano_atual(), sala__isnull=True), key=lambda t: ordem_natural(t.nome))
+        contagem = {}
+        for turma in turmas:
+            opcoes = por_segmento.get(turma.segmento_id) or salas
+            n = contagem.get(turma.segmento_id, 0)
+            turma.sala = opcoes[n % len(opcoes)]
+            contagem[turma.segmento_id] = n + 1
+        Turma.objects.bulk_update(turmas, ['sala'])
 
     def _chamados(self, inicio, professores, sorteio):
         """Chamados das salas ao longo do período: quase todos resolvidos (com quem atendeu e quanto tempo levou),
@@ -397,6 +436,7 @@ class Command(BaseCommand):
         from ...sugestoes_chamados import PROBLEMAS, SOLUCOES, SOLUCOES_GERAIS
         equipe = self._equipe()
         salas = self._salas()
+        self._salas_das_turmas(salas)
         agora = timezone.now()
         hoje = timezone.localdate()
         tipos = list(PESOS_EQUIPAMENTO)

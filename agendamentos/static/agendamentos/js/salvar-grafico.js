@@ -1,4 +1,4 @@
-// "Download" em cada gráfico (Relatórios): baixa o gráfico em PNG, com fundo (o desenho original é
+// "Download" em cada gráfico (Relatórios e Relatórios → Chamados): baixa o gráfico em PNG, com fundo (o desenho original é
 // transparente), o título do bloco em cima e o período do filtro embaixo, no tema que estiver na tela.
 (function () {
    'use strict';
@@ -10,8 +10,9 @@
    function salvar(botao) {
       var canvas = document.getElementById(botao.getAttribute('data-salvar-grafico'));
       if (!canvas) return;
-      var bloco = botao.closest('.grafico-bloco');
-      var titulo = bloco && bloco.querySelector('h3') ? bloco.querySelector('h3').textContent.replace(/\s+/g, ' ').trim() : '';
+      var bloco = botao.closest('.grafico-bloco, .grafico-bloco-cartao');
+      var cabecalho = bloco && bloco.querySelector('h3, h2');
+      var titulo = cabecalho ? cabecalho.textContent.replace(/\s+/g, ' ').trim() : '';
       var rodape = (document.querySelector('[data-periodo-graficos]') || {}).textContent || '';
       var escala = window.devicePixelRatio || 1;
       var margem = 24 * escala, alturaTitulo = titulo ? 34 * escala : 0, alturaRodape = rodape ? 26 * escala : 0;

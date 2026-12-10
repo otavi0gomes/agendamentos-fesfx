@@ -5,21 +5,40 @@
 
 {% block conteudo %}
 <div class="cabecalho-pagina">
-   <div>
+   <div class="titulo-com-voltar">
+      <a class="voltar-seta" href="{% url 'painel_controle' %}" aria-label="Voltar ao Painel de controle" title="Voltar ao Painel de controle">←</a>
       <h1>Registrar atendimento</h1>
-      <p>Atendimento presencial que já foi feito: o chamado entra no sistema resolvido, com o horário em que aconteceu. Ninguém recebe aviso.</p>
    </div>
-   <div class="acoes"><a class="botao" href="{% url 'painel_controle' %}">← Painel de controle</a></div>
 </div>
 
 {# Na ordem do atendimento: onde e com quem, quando, o equipamento (botões com ícone), o problema e a solução; ao lado, o que a pessoa já resolveu hoje #}
 <div class="registrar-pagina">
 <form method="post" class="cartao formulario registrar-atendimento" novalidate>
    {% csrf_token %}
-   <div class="registrar-linha">
-      {% include 'agendamentos/partials/campo.html' with campo=form.sala %}
-      {% include 'agendamentos/partials/campo.html' with campo=form.professor %}
+   {% if form.turma %}
+   {# Segmento e Turma na mesma linha; a lista de turmas mostra a sala de cada uma em cinza (registrar-atendimento.js) #}
+   <div class="registrar-linha registrar-linha-sempre-dupla">
+      {% include 'agendamentos/partials/campo.html' with campo=form.segmento %}
+      <div class="campo{% if form.turma.errors %} com-erro{% endif %}">
+         <label for="{{ form.turma.id_for_label }}">{{ form.turma.label }}</label>
+         <div class="combo-turma" data-combo-turma-chamado hidden>
+            <input type="text" role="combobox" id="{{ form.turma.id_for_label }}-busca" class="combo-entrada"
+                   aria-autocomplete="list" aria-expanded="false" aria-controls="{{ form.turma.id_for_label }}-lista"
+                   autocomplete="off" enterkeyhint="done" placeholder="Digite ou escolha">
+            <ul role="listbox" id="{{ form.turma.id_for_label }}-lista" class="combo-lista" aria-label="Turmas" hidden></ul>
+         </div>
+         {{ form.turma }}
+         {% for erro in form.turma.errors %}<span class="campo-erro">{{ erro }}</span>{% endfor %}
+      </div>
    </div>
+   {{ form.turmas_da_lista|json_script:'turmas-do-registrar' }}
+   <div data-sala-avulsa{% if not form.mostrar_sala %} hidden{% endif %}>
+      {% include 'agendamentos/partials/campo.html' with campo=form.sala %}
+   </div>
+   {% else %}
+   {% include 'agendamentos/partials/campo.html' with campo=form.sala %}
+   {% endif %}
+   {% include 'agendamentos/partials/campo.html' with campo=form.professor %}
    <div class="registrar-linha">
       {% include 'agendamentos/partials/campo.html' with campo=form.quando %}
       <div class="atalhos-quando" data-quando-para="{{ form.quando.id_for_label }}" role="group" aria-label="Atalhos de horário">
@@ -32,8 +51,9 @@
    <fieldset class="campo{% if form.tipo.errors %} com-erro{% endif %}">
       <legend>{{ form.tipo.label }}</legend>
       <div class="opcoes-chamado opcoes-equipamento">
-         {% for opcao in form.tipo %}<label class="opcao-chamado">{{ opcao.tag }} {% include 'agendamentos/partials/icone_chamado.html' with tipo=opcao.data.value %}<span>{{ opcao.choice_label }}</span></label>{% endfor %}
+         {% for opcao in form.tipo %}<label class="opcao-chamado"{% if forloop.counter > equipamentos_a_vista %} data-equipamento-extra{% if not mostrar_todos_equipamentos %} hidden{% endif %}{% endif %}>{{ opcao.tag }} {% include 'agendamentos/partials/icone_chamado.html' with tipo=opcao.data.value %}<span>{{ opcao.choice_label }}</span></label>{% endfor %}
       </div>
+      {% if not mostrar_todos_equipamentos %}<button type="button" class="link-mostrar-mais" data-mostrar-equipamentos aria-expanded="false">Mostrar mais</button>{% endif %}
       {% for erro in form.tipo.errors %}<span class="campo-erro">{{ erro }}</span>{% endfor %}
    </fieldset>
    {% if form.incidente %}
@@ -64,7 +84,7 @@
       <li>
          <a href="{% url 'detalhe_chamado' chamado.pk %}">
             {% include 'agendamentos/partials/icone_chamado.html' with tipo=chamado.tipo %}
-            <span><strong>{{ chamado.concluido_em|time:"H:i" }} · {{ chamado.sala.nome }}</strong>
+            <span><strong>{{ chamado.concluido_em|time:"H:i" }} · {{ chamado.sala.nome_com_segmento }}</strong>
             <span class="texto-suave">{{ chamado.get_tipo_display }} · {{ chamado.professor }}</span></span>
          </a>
       </li>

@@ -40,7 +40,7 @@
          <label for="sala">Sala</label>
          <select id="sala" name="sala">
             <option value="">Todas</option>
-            {% for sala in salas %}<option value="{{ sala.pk }}"{% if sala_filtro == sala.pk|stringformat:'d' %} selected{% endif %}>{{ sala.nome }}</option>{% endfor %}
+            {% for sala in salas %}<option value="{{ sala.pk }}"{% if sala_filtro == sala.pk|stringformat:'d' %} selected{% endif %}>{{ sala.nome_com_segmento }}</option>{% endfor %}
          </select>
       </div>
       {% if segmentos %}

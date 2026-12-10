@@ -11,7 +11,7 @@
 
 <form method="post" class="cartao">
    {% csrf_token %}
-   <p>Excluir o chamado da <strong>{{ chamado.sala.nome }}</strong> ({{ chamado.get_tipo_display }}, aberto por {{ chamado.professor }}{% if not chamado.aberto_por_id %}, sem login{% endif %})? Use só para chamados de brincadeira ou spam: a exclusão não pode ser desfeita e fica no registro de segurança.</p>
+   <p>Excluir o chamado da <strong>{{ chamado.sala.nome_com_segmento }}</strong> ({{ chamado.get_tipo_display }}, aberto por {{ chamado.professor }}{% if not chamado.aberto_por_id %}, sem login{% endif %})? Use só para chamados de brincadeira ou spam: a exclusão não pode ser desfeita e fica no registro de segurança.</p>
    <div class="campo mt">
       <label for="motivo-exclusao">Motivo</label>
       <textarea id="motivo-exclusao" name="motivo" rows="2" maxlength="300" required></textarea>

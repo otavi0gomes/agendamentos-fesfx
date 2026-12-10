@@ -17,6 +17,7 @@
    <div class="formulario">
       {% include 'agendamentos/partials/campo.html' with campo=form.nome %}
       {% include 'agendamentos/partials/campo.html' with campo=form.segmento %}
+      {% include 'agendamentos/partials/campo.html' with campo=form.sala %}
       {% include 'agendamentos/partials/campo.html' with campo=form.ano %}
       <div class="campo">
          <label class="caixa-selecao">{{ form.ativo }} {{ form.ativo.label }}</label>

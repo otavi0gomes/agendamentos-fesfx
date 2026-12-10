@@ -63,6 +63,7 @@
             <tr>
                <th scope="col">Turma</th>
                <th scope="col">Segmento</th>
+               <th scope="col">Sala</th>
                <th scope="col">Situação</th>
                <th scope="col">Reservas futuras</th>
                <th scope="col">Reservas no total</th>
@@ -72,11 +73,12 @@
          <tbody>
             {% for t in pagina.object_list %}
             {% ifchanged t.segmento_id %}
-            <tr class="linha-grupo"><th colspan="6" scope="colgroup">{{ t.segmento.nome }} · {{ t.ano }}</th></tr>
+            <tr class="linha-grupo"><th colspan="7" scope="colgroup">{{ t.segmento.nome }} · {{ t.ano }}</th></tr>
             {% endifchanged %}
             <tr id="turma-{{ t.pk }}"{% if t.pk == destaque %} class="linha-destaque"{% endif %}>
                <td class="tt-nome"><a href="{% url 'editar_turma' t.pk %}">{{ t.nome }}</a></td>
                <td class="tt-seg"><span class="etiqueta etiqueta-cor-{{ t.segmento.cor }}">{{ t.segmento.nome }}</span></td>
+               <td class="tt-sala">{% if t.sala %}{{ t.sala.nome }}{% else %}<span class="texto-suave">—</span>{% endif %}</td>
                <td class="tt-sit"><span class="situacao situacao-{{ t.ativo|yesno:'ativo,desativado' }}">{{ t.ativo|yesno:'Ativa,Inativa' }}</span></td>
                <td class="tt-fut">{{ t.reservas_futuras }}</td>
                <td class="tt-tot">{{ t.total_reservas }}</td>

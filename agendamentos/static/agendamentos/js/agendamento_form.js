@@ -677,17 +677,93 @@
       buscarOcupados();
    }
 
-   // Sugestões para a aula (Atividade, Edify Play, Avaliar): um toque preenche o campo "Aula" do mesmo formulário.
-   // Pelo documento, para valer também na janela de edição, que chega depois.
-   document.addEventListener('click', function (evento) {
-      var botao = evento.target.closest('[data-sugestao-aula]');
-      if (!botao) return;
-      var campo = botao.closest('form') && botao.closest('form').querySelector('[name=aula]');
-      if (!campo) return;
-      campo.value = botao.getAttribute('data-sugestao-aula');
+   // Sugestões para a aula (Atividade, Edify Play, Avaliar), 10/12/2026: o placeholder mostra quais são e, enquanto
+   // a pessoa digita, o resto da sugestão aparece em cinza dentro do próprio campo ("Av" → "Av|aliar"); Tab (ou a
+   // seta para a direita no fim do texto) completa. Sem diferenciar acento e maiúscula. Pelo documento, para valer
+   // também na janela de edição, que chega depois. As sugestões vêm no atributo data-completar do campo.
+   function semAcento(texto) {
+      return String(texto).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+   }
+   function sugestaoPara(campo) {
+      var texto = semAcento(campo.value);
+      if (!texto.trim()) return '';
+      var lista = (campo.getAttribute('data-completar') || '').split('|');
+      for (var i = 0; i < lista.length; i++) {
+         var sugestao = semAcento(lista[i]);
+         if (sugestao.length > texto.length && sugestao.indexOf(texto) === 0) return lista[i];
+      }
+      return '';
+   }
+   // O "fantasma" fica por cima do campo, com a mesma fonte e o mesmo espaçamento: o que já foi digitado vai
+   // transparente (aparece o do campo) e só o resto da sugestão aparece, em cinza
+   function fantasmaDe(campo) {
+      var fantasma = campo.parentNode.querySelector('.completar-fantasma');
+      if (fantasma) return fantasma;
+      var embrulho = document.createElement('span');
+      embrulho.className = 'campo-completar';
+      campo.parentNode.insertBefore(embrulho, campo);
+      embrulho.appendChild(campo);
+      fantasma = document.createElement('span');
+      fantasma.className = 'completar-fantasma';
+      fantasma.setAttribute('aria-hidden', 'true');
+      embrulho.appendChild(fantasma);
+      return fantasma;
+   }
+   function atualizarFantasma(campo) {
+      var sugestao = sugestaoPara(campo);
+      var fantasma = campo.parentNode.querySelector('.completar-fantasma');
+      if (!sugestao) {
+         if (fantasma) fantasma.hidden = true;
+         campo.removeAttribute('data-sugestao');
+         return;
+      }
+      fantasma = fantasmaDe(campo);
+      var estilo = getComputedStyle(campo);
+      ['fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'paddingLeft', 'borderLeftWidth']
+         .forEach(function (p) { fantasma.style[p] = estilo[p]; });
+      fantasma.textContent = '';
+      var digitado = document.createElement('span');
+      digitado.className = 'completar-digitado';
+      digitado.textContent = campo.value;
+      fantasma.appendChild(digitado);
+      fantasma.appendChild(document.createTextNode(sugestao.slice(campo.value.length)));
+      fantasma.hidden = false;
+      campo.setAttribute('data-sugestao', sugestao);
+   }
+   function completar(campo) {
+      var sugestao = campo.getAttribute('data-sugestao');
+      if (!sugestao) return false;
+      campo.value = sugestao;
       campo.dispatchEvent(new Event('input', { bubbles: true }));
-      campo.focus();
+      return true;
+   }
+   document.addEventListener('input', function (evento) {
+      if (evento.target.matches && evento.target.matches('input[data-completar]')) atualizarFantasma(evento.target);
    });
+   document.addEventListener('keydown', function (evento) {
+      var campo = evento.target;
+      if (!campo.matches || !campo.matches('input[data-completar]') || !campo.getAttribute('data-sugestao')) return;
+      var noFim = campo.selectionStart === campo.value.length && campo.selectionEnd === campo.value.length;
+      if ((evento.key === 'Tab' && !evento.shiftKey) || (evento.key === 'ArrowRight' && noFim)) {
+         if (completar(campo)) evento.preventDefault();
+      } else if (evento.key === 'Escape') {
+         var fantasma = campo.parentNode.querySelector('.completar-fantasma');
+         if (fantasma) fantasma.hidden = true;
+         campo.removeAttribute('data-sugestao');
+      }
+   });
+   document.addEventListener('focusout', function (evento) {
+      var campo = evento.target;
+      if (!campo.matches || !campo.matches('input[data-completar]')) return;
+      var fantasma = campo.parentNode.querySelector('.completar-fantasma');
+      if (fantasma) fantasma.hidden = true;
+      campo.removeAttribute('data-sugestao');
+   });
+   // Cancelar e "Nova reserva" limpam o formulário (form.reset): o cinza some junto
+   document.addEventListener('reset', function (evento) {
+      var campo = evento.target.querySelector && evento.target.querySelector('input[data-completar]');
+      if (campo) setTimeout(function () { atualizarFantasma(campo); }, 0);
+   }, true);
 
    document.querySelectorAll('form[data-form-agendamento]').forEach(iniciar);
    // Formulários que chegam depois (janela de edição na página Reservas)

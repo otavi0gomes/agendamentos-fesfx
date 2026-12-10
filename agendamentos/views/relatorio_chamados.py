@@ -37,7 +37,7 @@ def _filtrar(request):
     if filtro.get('segmento'):
         partes.append(filtro['segmento'].nome_completo or filtro['segmento'].nome)
     if filtro.get('sala'):
-        partes.append(filtro['sala'].nome)
+        partes.append(filtro['sala'].nome_com_segmento)
     if filtro.get('tipo'):
         partes.append(dict(Chamado.TIPOS).get(filtro['tipo'], ''))
     if filtro.get('incidente'):
@@ -74,7 +74,7 @@ def relatorio_chamados_planilha(request):
                                        f'-a-{dados["fim"]:%Y-%m-%d}.csv"')
     resposta.write('\ufeff')  # o Excel reconhece os acentos
     escritor = csv.writer(resposta, delimiter=';')
-    cabecalho = ['Nº', 'Aberto em', 'Sala', 'Segmento', 'Equipamento', 'Impede a aula', 'Professor', 'Situação',
+    cabecalho = ['Nº', 'Aberto em', 'Sala', 'Segmento', 'Turma', 'Equipamento', 'Impede a aula', 'Professor', 'Situação',
                  'Responsável', 'Assumido em', 'Concluído em', 'Tempo até concluir', 'O que aconteceu', 'O que foi feito']
     if administrador:
         cabecalho.append('Tipo de incidente')
@@ -82,8 +82,8 @@ def relatorio_chamados_planilha(request):
     for c in dados['chamados']:
         segmento = c.sala.segmento
         linha = [
-            c.pk, _data_hora(c.aberto_em), c.sala.nome, (segmento.nome_completo or segmento.nome) if segmento else '',
-            c.get_tipo_display(), 'Sim' if c.impede_aula else 'Não', c.professor, c.get_situacao_display(),
+            c.pk, _data_hora(c.aberto_em), c.sala.nome_com_segmento, (segmento.nome_completo or segmento.nome) if segmento else '',
+            c.nome_turma, c.get_tipo_display(), 'Sim' if c.impede_aula else 'Não', c.professor, c.get_situacao_display(),
             c.nome_responsavel, _data_hora(c.assumido_em), _data_hora(c.concluido_em),
             c.tempo_ate_concluir, c.descricao, c.solucao,
         ]

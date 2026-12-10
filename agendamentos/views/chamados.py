@@ -19,7 +19,7 @@ from django.utils.safestring import mark_safe
 from django.views.decorators.http import require_POST
 
 from ..forms_chamados import ChamadoForm, NovasSalasForm, RegistrarAtendimentoForm, SalaForm
-from ..models import Agendamento, Chamado, EventoSeguranca, HistoricoChamado, RedeBloqueada, SalaDeAula, Segmento, ordem_natural
+from ..models import Agendamento, Chamado, EventoSeguranca, HistoricoChamado, RedeBloqueada, SalaDeAula, Segmento, ordem_natural, turma_unica_da_sala, turmas_das_salas
 from ..permissoes import pode_atender_chamados, pode_ver_chamados
 from ..services import chamados as servico
 from ..services import pedidos as pedidos_servico
@@ -63,6 +63,7 @@ def abrir_chamado(request, codigo):
             with transaction.atomic():
                 chamado = form.save(commit=False)
                 chamado.sala = sala
+                chamado.turma = turma_unica_da_sala(sala)
                 chamado.rede = rede
                 chamado.aberto_por = request.user if logado else None
                 chamado.save()
@@ -120,6 +121,10 @@ def painel_controle(request):
     return render(request, 'agendamentos/chamados/painel_controle.html', contexto)
 
 
+# Registrar atendimento: quantos equipamentos aparecem antes do "Mostrar mais" (até o Amplificador de Áudio)
+EQUIPAMENTOS_A_VISTA = 6
+
+
 @login_required
 def registrar_atendimento(request):
     """Atendimento presencial já feito (como a planilha antiga de suporte): o chamado nasce resolvido, com o horário
@@ -135,7 +140,7 @@ def registrar_atendimento(request):
         with transaction.atomic():
             # Prazos no próprio horário: atendido na hora, conta como no prazo no relatório
             chamado = Chamado.objects.create(
-                sala=dados['sala'], tipo=dados['tipo'], descricao=dados['descricao'], professor=dados['professor'],
+                sala=dados['sala'], turma=dados.get('turma'), tipo=dados['tipo'], descricao=dados['descricao'], professor=dados['professor'],
                 impede_aula=False, aberto_por=eu, situacao=Chamado.RESOLVIDO, responsavel=eu, solucao=dados['solucao'],
                 incidente=dados.get('incidente', ''), prazo_assumir=quando, prazo_resolver=quando,
                 assumido_em=quando, concluido_em=quando)
@@ -143,13 +148,17 @@ def registrar_atendimento(request):
             _mudar(chamado, eu, Chamado.ABERTO, f'Atendimento presencial registrado por {nome_exibicao(eu)}.')
             _mudar(chamado, eu, Chamado.RESOLVIDO, dados['solucao'])
             chamado.historico.update(quando=quando)  # o histórico também no horário do atendimento
-        messages.success(request, f'Atendimento registrado: chamado nº {chamado.pk} ({dados["sala"].nome}, resolvido).')
+        messages.success(request, f'Atendimento registrado: chamado nº {chamado.pk} ({dados["sala"].nome_com_segmento}, resolvido).')
         if request.POST.get('outro'):
             # O próximo já vem com a mesma data e hora (quem lança vários do mesmo período de uma vez)
             return redirect(f"{reverse('registrar_atendimento')}?quando={timezone.localtime(quando):%Y-%m-%dT%H:%M}")
         return redirect('detalhe_chamado', pk=chamado.pk)
+    # Os equipamentos a partir de "Interface de áudio" ficam atrás de "Mostrar mais", a não ser que um deles já esteja escolhido
+    extras = [valor for valor, _ in Chamado.TIPOS_ATUAIS[EQUIPAMENTOS_A_VISTA:]]
     return render(request, 'agendamentos/chamados/registrar_atendimento.html', {
         'form': form, 'sugestoes': sugestoes(), 'professores_sugeridos': professores_sugeridos(),
+        'equipamentos_a_vista': EQUIPAMENTOS_A_VISTA,
+        'mostrar_todos_equipamentos': str(form['tipo'].value() or '') in extras,
         **_resolvidos_hoje(request.user),
     })
 
@@ -163,7 +172,7 @@ def _resolvidos_hoje(usuario, limite=10):
         responsavel=usuario, situacao__in=(Chamado.RESOLVIDO, Chamado.FECHADO),
         concluido_em__gte=inicio, concluido_em__lt=inicio + timedelta(days=1))
     return {
-        'resolvidos_hoje': list(hoje.select_related('sala').order_by('-concluido_em')[:limite]),
+        'resolvidos_hoje': list(hoje.select_related('sala__segmento').order_by('-concluido_em')[:limite]),
         'total_resolvidos_hoje': hoje.count(),
     }
 
@@ -239,7 +248,7 @@ def api_chamados_novos(request):
     novos = []
     if desde.isdigit():
         novos = [{'numero': c.pk, 'aviso': c.resumo_curto, 'urgente': c.impede_aula}
-                 for c in em_aberto.filter(pk__gt=int(desde)).select_related('sala').order_by('pk')[:5]]
+                 for c in em_aberto.filter(pk__gt=int(desde)).select_related('sala__segmento').order_by('pk')[:5]]
     # Reservas para aprovação: contam no número do botão "Painel" e tocam o som, para quem responde
     pedidos = {'pedidos': 0, 'maior_pedido': 0, 'pedidos_novos': []}
     if pedidos_servico.pode_aprovar(request.user):
@@ -253,7 +262,7 @@ def api_chamados_novos(request):
                 if desde_pedido.isdigit() else [])],
         }
     atrasados = [{'numero': c.pk, 'aviso': c.resumo_curto}
-                 for c in Chamado.objects.filter(sla.filtro_atrasados()).select_related('sala').order_by('pk')[:10]]
+                 for c in Chamado.objects.filter(sla.filtro_atrasados()).select_related('sala__segmento').order_by('pk')[:10]]
     return JsonResponse({
         'em_aberto': em_aberto.count(),
         'maior': Chamado.objects.aggregate(maior=Max('pk'))['maior'] or 0,
@@ -333,7 +342,7 @@ def _contexto_da_lista(request, ver_todos):
     else:
         chamados = chamados.order_by('-aberto_em')
     pagina = Paginator(chamados, 50).get_page(request.GET.get('page'))
-    salas = sorted(SalaDeAula.objects.all(), key=lambda s: ordem_natural(s.nome)) if ver_todos else []
+    salas = sorted(SalaDeAula.objects.select_related('segmento'), key=_ordem_da_sala) if ver_todos else []
     # Só os segmentos que têm alguma sala (sem salas ligadas a segmento, o filtro não aparece)
     segmentos = list(Segmento.objects.filter(salas__isnull=False).distinct()) if ver_todos else []
     return {
@@ -375,6 +384,9 @@ def detalhe_chamado(request, pk):
         # Equipamento: a lista atual e, num chamado antigo, o tipo dele (Computador, Som...)
         'tipos': Chamado.TIPOS_ATUAIS + [(c, r) for c, r in Chamado.TIPOS_ANTIGOS if c == chamado.tipo],
         'historico': chamado.historico.select_related('autor'),
+        'nome_turma': chamado.turma.nome if chamado.turma_id else turmas_das_salas(
+            [(chamado.sala_id, timezone.localtime(chamado.aberto_em).year)]).get(
+            (chamado.sala_id, timezone.localtime(chamado.aberto_em).year), ''),
     })
 
 
@@ -474,14 +486,14 @@ def _atender(request, chamado, acao, texto):
 @superusuario_obrigatorio
 def excluir_chamado(request, pk):
     """Só o administrador: para chamados de brincadeira ou spam. Pode bloquear a rede junto."""
-    chamado = get_object_or_404(Chamado.objects.select_related('sala'), pk=pk)
+    chamado = get_object_or_404(Chamado.objects.select_related('sala__segmento'), pk=pk)
     if request.method == 'POST':
         motivo = ' '.join(request.POST.get('motivo', '').split())[:300]
         if not motivo:
             messages.error(request, 'Diga o motivo de excluir o chamado.')
             return redirect('detalhe_chamado', pk=chamado.pk)
         bloquear = request.POST.get('bloquear') == '1' and bool(chamado.rede)
-        numero, sala = chamado.pk, chamado.sala.nome
+        numero, sala = chamado.pk, chamado.sala.nome_com_segmento
         detalhe = f'Chamado nº {numero} ({sala}) excluído. Motivo: {motivo}'
         with transaction.atomic():
             if bloquear:
@@ -511,6 +523,12 @@ def _endereco_da_sala(request, sala):
     return f'{settings.SITE_URL}{caminho}' if settings.SITE_URL else request.build_absolute_uri(caminho)
 
 
+def _ordem_da_sala(sala):
+    """Pelo segmento (na ordem da escola; sem segmento no fim) e, dentro dele, em ordem natural (Sala 2 antes da 10)"""
+    segmento = sala.segmento
+    return (segmento is None, segmento.ordem if segmento else 0, segmento.nome if segmento else '', ordem_natural(sala.nome))
+
+
 @superusuario_obrigatorio
 def lista_salas(request, pk=None):
     editando = get_object_or_404(SalaDeAula, pk=pk) if pk else None
@@ -521,10 +539,12 @@ def lista_salas(request, pk=None):
                 form.save()
                 messages.success(request, f'{editando.nome}: salvo. O QR continua o mesmo.')
             else:
-                existentes = {nome.lower() for nome in SalaDeAula.objects.values_list('nome', flat=True)}
+                segmento = form.cleaned_data.get('segmento')
+                # O mesmo nome pode existir em outro segmento (cada prédio tem a sua numeração)
+                existentes = {nome.lower() for nome in SalaDeAula.objects.filter(
+                    segmento=segmento).values_list('nome', flat=True)}
                 nomes = form.cleaned_data['nomes']
                 novas = [nome for nome in nomes if nome.lower() not in existentes]
-                segmento = form.cleaned_data.get('segmento')
                 for nome in novas:
                     SalaDeAula.objects.create(nome=nome, segmento=segmento)
                 texto = f'{plural(len(novas), "sala criada", "salas criadas")}.'
@@ -537,8 +557,7 @@ def lista_salas(request, pk=None):
         abertos=Count('chamados', filter=Q(chamados__situacao__in=Chamado.EM_ABERTO)),
     )
     # Ativas primeiro, agrupadas pelo segmento (na ordem da escola; sem segmento no fim) e em ordem natural
-    salas = sorted(salas, key=lambda s: (not s.ativa, s.segmento is None, s.segmento.ordem if s.segmento else 0,
-                                         s.segmento.nome if s.segmento else '', ordem_natural(s.nome)))
+    salas = sorted(salas, key=lambda s: (not s.ativa,) + _ordem_da_sala(s))
     return render(request, 'agendamentos/chamados/salas.html', {
         'form': form, 'editando': editando, 'salas': salas,
         'redes': RedeBloqueada.objects.select_related('bloqueada_por'),
@@ -609,7 +628,7 @@ def qr_sala(request, pk):
 
 @superusuario_obrigatorio
 def placas_salas(request):
-    salas = sorted(SalaDeAula.objects.filter(ativa=True), key=lambda s: ordem_natural(s.nome))
+    salas = sorted(SalaDeAula.objects.filter(ativa=True).select_related('segmento'), key=_ordem_da_sala)
     placas = []
     for sala in salas:
         endereco = _endereco_da_sala(request, sala)

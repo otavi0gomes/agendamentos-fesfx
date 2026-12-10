@@ -165,6 +165,24 @@ class AnoLetivoTest(BaseTestCase):
         self.assertEqual(Turma.objects.filter(ano=self.turma_ef2.ano + 1).count(), total)
         self.assertTrue(Agendamento.objects.filter(pk=reserva.pk).exists())
 
+    def test_sala_da_turma(self):
+        """10/12/2026: cada turma pode ter a sala de aula dela (para o Registrar atendimento); vai junto na cópia"""
+        from ..models import SalaDeAula
+        sala = SalaDeAula.objects.create(nome='Sala 7')
+        SalaDeAula.objects.create(nome='Sala 9', ativa=False)
+        html = self.client.get(reverse('editar_turma', args=[self.turma_ef2.pk])).content.decode()
+        self.assertIn('name="sala"', html)
+        self.assertIn('>Sem sala</option>', html)
+        self.assertIn('>Sala 7</option>', html)
+        self.assertNotIn('>Sala 9</option>', html)  # desativada não aparece
+        self.client.post(reverse('editar_turma', args=[self.turma_ef2.pk]), {
+            'nome': self.turma_ef2.nome, 'segmento': self.ef2.pk, 'sala': sala.pk, 'ano': self.turma_ef2.ano, 'ativo': 'on'})
+        self.turma_ef2.refresh_from_db()
+        self.assertEqual(self.turma_ef2.sala, sala)
+        self.assertContains(self.client.get(reverse('lista_turmas')), '<td class="tt-sala">Sala 7</td>', html=False)
+        self.client.post(reverse('copiar_turmas'), {'ano': self.turma_ef2.ano})
+        self.assertEqual(Turma.objects.get(nome=self.turma_ef2.nome, ano=self.turma_ef2.ano + 1).sala, sala)
+
     def test_reserva_exige_turma_do_ano_da_data(self):
         from ..forms import AgendamentoForm
         outra = Turma.objects.create(nome='2B', ano=self.turma_ef2.ano + 1, segmento=self.ef2)

@@ -5,7 +5,7 @@ from django.db.models import Q
 from django.utils.html import conditional_escape
 from django.utils.safestring import mark_safe
 
-from .models import Chamado, SalaDeAula, Segmento
+from .models import Chamado, SalaDeAula, Segmento, Turma
 
 
 class ImpedeAulaField(forms.TypedChoiceField):
@@ -126,10 +126,22 @@ class SalaForm(forms.ModelForm):
         self.fields['segmento'].empty_label = 'Sem segmento'
 
     def clean_nome(self):
-        nome = _limpar_nome(self.cleaned_data['nome'])
-        if SalaDeAula.objects.filter(nome__iexact=nome).exclude(pk=self.instance.pk).exists():
-            raise forms.ValidationError('Já existe uma sala com esse nome.')
-        return nome
+        return _limpar_nome(self.cleaned_data['nome'])
+
+    def validate_unique(self):
+        """O nome só não pode se repetir no mesmo segmento (Sala 5 do EF I e Sala 5 do EF II existem)"""
+        nome, segmento = self.cleaned_data.get('nome'), self.cleaned_data.get('segmento')
+        if nome and SalaDeAula.objects.filter(nome__iexact=nome, segmento=segmento).exclude(pk=self.instance.pk).exists():
+            self.add_error('nome', 'Já existe uma sala com esse nome neste segmento.')
+
+
+def salas_em_ordem(consulta=None):
+    """Salas pelo segmento (na ordem da escola; sem segmento no fim) e, dentro dele, em ordem natural"""
+    from .models import ordem_natural
+    consulta = SalaDeAula.objects.all() if consulta is None else consulta
+    return sorted(consulta.select_related('segmento'), key=lambda s: (
+        s.segmento is None, s.segmento.ordem if s.segmento else 0, s.segmento.nome if s.segmento else '',
+        ordem_natural(s.nome)))
 
 
 class RegistrarAtendimentoForm(forms.Form):
@@ -139,7 +151,15 @@ class RegistrarAtendimentoForm(forms.Form):
     quando = forms.DateTimeField(
         label='Quando foi', input_formats=['%Y-%m-%dT%H:%M'],
         widget=forms.DateTimeInput(attrs={'type': 'datetime-local'}, format='%Y-%m-%dT%H:%M'))
-    sala = forms.ModelChoiceField(queryset=SalaDeAula.objects.none(), label='Sala', empty_label='Escolha a sala')
+    # Segmento: só filtra a lista de turmas na tela (não é gravado)
+    segmento = forms.ModelChoiceField(queryset=Segmento.objects.none(), label='Segmento', required=False,
+                                      empty_label='Todos')
+    # Turma (10/12/2026): o chamado vai para a sala da turma e guarda a turma
+    turma = forms.ModelChoiceField(queryset=Turma.objects.none(), label='Turma/Sala', required=False,
+                                   empty_label='Escolha a turma')
+    # Sala: à parte só para turma sem sala, vindo do QR da sala ou se não houver turmas no ano (conferida no clean)
+    sala = forms.ModelChoiceField(queryset=SalaDeAula.objects.none(), label='Sala', empty_label='Escolha a sala',
+                                  required=False)
     professor = forms.CharField(label='Professor', max_length=100, error_messages={'required': 'Informe o professor.'},
                                 widget=forms.TextInput(attrs={'placeholder': 'Quem pediu o atendimento',
                                                               'list': 'professores-sugeridos', 'autocomplete': 'off'}))
@@ -154,17 +174,74 @@ class RegistrarAtendimentoForm(forms.Form):
 
     def __init__(self, *args, administrador=False, **kwargs):
         from django.utils import timezone
-
-        from .models import ordem_natural
         super().__init__(*args, **kwargs)
-        salas = sorted(SalaDeAula.objects.filter(ativa=True).select_related('segmento'), key=lambda s: ordem_natural(s.nome))
+        salas = salas_em_ordem(SalaDeAula.objects.filter(ativa=True))
         self.fields['sala'].queryset = SalaDeAula.objects.filter(pk__in=[s.pk for s in salas])
         self.fields['sala'].choices = [('', 'Escolha a sala')] + [
-            (s.pk, f'{s.nome} · {s.segmento.nome}' if s.segmento else s.nome) for s in salas]
+            (s.pk, s.nome_com_segmento) for s in salas]
+        self._montar_turmas(salas)
         if not self.is_bound:
             self.initial.setdefault('quando', timezone.localtime().replace(second=0, microsecond=0))
         if not administrador:
             del self.fields['incidente']
+
+    def _montar_turmas(self, salas):
+        """Turmas ativas do ano letivo atual, por segmento e em ordem natural, com a sala de cada uma
+        (para a lista com a sala em cinza). Sem turmas no ano, ficam só os campos de sala, como antes."""
+        from .models import ano_atual, ordem_natural
+        salas_ativas = {s.pk for s in salas}
+        turmas = sorted(Turma.objects.filter(ativo=True, ano=ano_atual()).select_related('segmento', 'sala__segmento'),
+                        key=lambda t: (t.segmento.ordem, t.segmento.nome, ordem_natural(t.nome)))
+        if not turmas:
+            del self.fields['turma'], self.fields['segmento']
+            self.fields['sala'].required = True
+            self.turmas_da_lista, self.mostrar_sala = [], True
+            return
+
+        def sala_de(turma):
+            return turma.sala if turma.sala_id in salas_ativas else None
+
+        def nome_da_sala(turma):
+            """Só o nome ("Sala 5"); com o segmento quando a sala é de outro segmento que o da turma"""
+            sala = sala_de(turma)
+            if not sala:
+                return ''
+            return sala.nome if sala.segmento_id == turma.segmento_id else sala.nome_com_segmento
+
+        self.fields['turma'].queryset = Turma.objects.filter(pk__in=[t.pk for t in turmas])
+        self.fields['turma'].choices = [('', 'Escolha a turma')] + [
+            (t.pk, f'{t.nome} · {nome_da_sala(t) or "sem sala"}') for t in turmas]
+        segmentos = []
+        for t in turmas:
+            if t.segmento not in segmentos:
+                segmentos.append(t.segmento)
+        self.fields['segmento'].queryset = Segmento.objects.filter(pk__in=[s.pk for s in segmentos])
+        self.fields['segmento'].choices = [('', 'Todos')] + [(s.pk, s.nome) for s in segmentos]
+        self.turmas_da_lista = [
+            {'id': str(t.pk), 'nome': t.nome, 'segmento': str(t.segmento_id), 'grupo': t.segmento.nome,
+             'sala': nome_da_sala(t)} for t in turmas]
+        self.turmas_sem_sala = {t.pk for t in turmas if not sala_de(t)}
+        self._salas_ativas = salas_ativas
+        # Campo Sala aberto: veio do QR (sala no endereço), ou voltou com turma sem sala ou com erro na sala
+        escolhida = str(self['turma'].value() or '')
+        self.mostrar_sala = bool(
+            self.initial.get('sala') and not self.is_bound
+            or self.is_bound and (self.data.get('sala') or escolhida in {str(pk) for pk in self.turmas_sem_sala}))
+
+    def clean(self):
+        dados = super().clean()
+        turma, sala = dados.get('turma'), dados.get('sala')
+        if 'turma' not in self.fields:
+            return dados
+        if turma and turma.sala_id in self._salas_ativas:
+            dados['sala'] = turma.sala
+        elif not sala:
+            if turma:
+                self.add_error('sala', f'A turma {turma.nome} não tem sala cadastrada: escolha a sala.')
+                self.mostrar_sala = True
+            elif not self.errors.get('turma'):
+                self.add_error('turma', 'Escolha a turma.')
+        return dados
 
     def clean_quando(self):
         from datetime import timedelta
@@ -207,6 +284,8 @@ class FiltroRelatorioChamadosForm(forms.Form):
         if not administrador:
             del self.fields['incidente']
         self.fields['segmento'].label_from_instance = lambda segmento: segmento.nome_completo or segmento.nome
+        # Por segmento e em ordem natural (Sala 2 antes da Sala 10), com o segmento ao lado do nome
+        self.fields['sala'].choices = [('', 'Todas as salas')] + [(s.pk, s.nome_com_segmento) for s in salas_em_ordem()]
 
     def clean(self):
         dados = super().clean()

@@ -215,7 +215,7 @@
 @media (max-width: 640px) {
    .tabela-turmas.tabela-empilhada tbody tr:not(.linha-grupo) {
       display: grid; grid-template-columns: auto auto 1fr; align-items: center; column-gap: .6rem; row-gap: .25rem;
-      grid-template-areas: "nome seg sit" "fut tot tot" "acoes acoes acoes";
+      grid-template-areas: "nome seg sit" "sala fut tot" "acoes acoes acoes";
    }
    .tabela-turmas.tabela-empilhada td.tt-nome, .tabela-turmas.tabela-empilhada td.tt-seg,
    .tabela-turmas.tabela-empilhada td.tt-sit, .tabela-turmas.tabela-empilhada td.tt-fut,
@@ -225,6 +225,9 @@
    .tabela-turmas .tt-nome { grid-area: nome; font-size: 1.05rem; font-weight: 600; }
    .tabela-turmas .tt-seg { grid-area: seg; }
    .tabela-turmas .tt-sit { grid-area: sit; }
+   .tabela-turmas .tt-sala { grid-area: sala; font-size: .88rem; color: var(--texto-suave); }
+   .tabela-turmas.tabela-empilhada td.tt-sala { padding-left: .25rem; }
+   .tabela-turmas.tabela-empilhada td.tt-sala::before { content: none; }
    .tabela-turmas .tt-fut { grid-area: fut; font-size: .88rem; color: var(--texto-suave); }
    .tabela-turmas .tt-tot { grid-area: tot; font-size: .88rem; color: var(--texto-suave); }
    .tabela-turmas.tabela-empilhada td.tt-fut::before, .tabela-turmas.tabela-empilhada td.tt-tot::before {
@@ -411,6 +414,13 @@
 @media (max-width: 640px) { .trocar-tipo { display: flex; max-width: 100%; } .trocar-tipo select { min-width: 0; flex: 1 1 8rem; } }
 /* Registrar atendimento (Painel): dois campos por linha no computador */
 /* Registrar atendimento: o formulário e, ao lado (embaixo no celular), o que a pessoa já resolveu hoje */
+/* Seta de voltar ao lado do título (Registrar atendimento) */
+.titulo-com-voltar { display: flex; align-items: center; gap: .5rem; }
+.titulo-com-voltar h1 { margin: 0; }
+.voltar-seta { display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; flex: none; border-radius: 50%; color: var(--texto-suave); font-size: 1.35rem; line-height: 1; text-decoration: none; }
+.voltar-seta:hover, .voltar-seta:focus-visible { background: var(--borda); color: inherit; }
+/* "Mostrar mais" dos equipamentos do Registrar atendimento: um link discreto abaixo dos botões */
+.link-mostrar-mais { margin-top: .5rem; padding: .25rem 0; border: 0; background: none; color: var(--cor-primaria); font: inherit; font-size: .9rem; font-weight: 500; text-decoration: underline; cursor: pointer; }
 .registrar-pagina { display: grid; grid-template-columns: minmax(0, 760px) minmax(240px, 340px); gap: 1rem; align-items: start; }
 @media (max-width: 1000px) { .registrar-pagina { grid-template-columns: minmax(0, 1fr); } }
 .registrar-atendimento { min-width: 0; }
@@ -435,6 +445,8 @@
 .registrar-hoje-mais { margin: .6rem 0 0; font-size: .9rem; }
 .registrar-linha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem; }
 @media (max-width: 640px) { .registrar-linha { grid-template-columns: 1fr; row-gap: .35rem; } }
+/* Segmento e Sala: lado a lado também no celular (o segmento é estreito, a sala ocupa o resto) */
+.registrar-linha.registrar-linha-sempre-dupla { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: .75rem; }
 .opcoes-incidente { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .opcoes-incidente .opcao-chamado { justify-content: center; }
 /* Painel: botão de som e notificação ligado (verde claro, sem competir com o "+ Registrar atendimento") */
@@ -591,7 +603,11 @@
 
 /* Nova reserva: sugestões para a aula logo abaixo do campo (o mesmo desenho das sugestões do Registrar atendimento) */
 .campo-com-sugestoes { min-width: 0; }
-.sugestoes-aula { display: flex; flex-wrap: wrap; gap: .4rem; margin: .45rem 0 .75rem; }
+/* Campo Aula da reserva: o resto da sugestão em cinza por cima do campo (agendamento_form.js); Tab completa */
+.campo-completar { position: relative; display: block; }
+.completar-fantasma { position: absolute; inset: 0; display: flex; align-items: center; overflow: hidden;
+   white-space: pre; pointer-events: none; border: 0 solid transparent; color: var(--texto-suave); opacity: .75; }
+.completar-digitado { color: transparent; }
 
 /* Reserva aberta a partir de um horário: só o turno dele; este link mostra os outros */
 .chips-outros-turnos { margin-top: .35rem; font-size: .85rem; }

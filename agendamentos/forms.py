@@ -239,6 +239,13 @@ class AgendamentoForm(forms.ModelForm):
    def __init__(self, *args, usuario=None, **kwargs):
       super().__init__(*args, **kwargs)
       self.usuario = usuario
+      # Aula: as sugestões aparecem dentro do campo, em cinza, completando o que a pessoa digita; Tab aceita
+      # (agendamento_form.js). O placeholder já mostra quais são.
+      self.fields['aula'].widget.attrs.update({
+         'placeholder': 'Ex.: ' + ', '.join(self.SUGESTOES_AULA),
+         'data-completar': '|'.join(self.SUGESTOES_AULA),
+         'autocomplete': 'off',
+      })
 
       ambientes = Ambiente.objects.filter(ativo=True)
       horarios = horarios_em_uso()  # sem os da noite, se o turno estiver desligado

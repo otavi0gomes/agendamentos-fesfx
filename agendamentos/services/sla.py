@@ -180,7 +180,7 @@ def relatorio(inicio, fim, filtrar=None):
     fuso = timezone.get_current_timezone()
     de = timezone.make_aware(datetime.combine(inicio, datetime.min.time()), fuso)
     ate = timezone.make_aware(datetime.combine(fim + timedelta(days=1), datetime.min.time()), fuso)
-    consulta = Chamado.objects.filter(aberto_em__gte=de, aberto_em__lt=ate).select_related('sala__segmento', 'responsavel')
+    consulta = Chamado.objects.filter(aberto_em__gte=de, aberto_em__lt=ate).select_related('sala__segmento', 'responsavel', 'turma')
     chamados = list(filtrar(consulta) if filtrar else consulta)
     calendario = Calendario(de)
 
@@ -218,7 +218,7 @@ def relatorio(inicio, fim, filtrar=None):
         'pct_resolver': _porcentagem(no_prazo_resolver, len(resolvidos_com_prazo)),
         'media_assumir': _duracao(media(tempos_assumir)),
         'media_resolver': _duracao(media(tempos_resolver)),
-        'por_sala': agrupar(lambda c: c.sala.nome),
+        'por_sala': agrupar(lambda c: c.sala.nome_com_segmento),
         'por_tipo': agrupar(lambda c: c.get_tipo_display()),
         # Como a aba TOTAIS da planilha antiga: tipo de incidente por segmento e por atendente
         'incidente_por_segmento': _cruzar(chamados, lambda c: c.sala.segmento.nome if c.sala.segmento else 'Sem segmento'),

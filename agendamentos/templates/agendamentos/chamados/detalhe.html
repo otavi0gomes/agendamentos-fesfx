@@ -16,6 +16,7 @@
    <h2 id="titulo-chamado" class="sr-only">Dados do chamado</h2>
    <dl class="lista-dados">
       <dt>Sala</dt><dd>{{ chamado.sala.nome }}{% if chamado.sala.segmento %} <span class="etiqueta etiqueta-cor-{{ chamado.sala.segmento.cor }}" title="Segmento da sala">{{ chamado.sala.segmento.nome }}</span>{% endif %}</dd>
+      {% if nome_turma %}<dt>Turma</dt><dd>{{ nome_turma }}</dd>{% endif %}
       <dt>Tipo</dt>
       <dd>
          {% if user.is_superuser %}

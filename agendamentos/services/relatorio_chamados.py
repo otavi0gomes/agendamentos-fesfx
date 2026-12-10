@@ -5,12 +5,13 @@ from collections import Counter
 from datetime import timedelta
 
 from django.utils import timezone
+from django.utils.text import slugify
 
-from ..models import Chamado, ordem_natural
+from ..models import Chamado, ordem_natural, turmas_das_salas
 from ..usuarios import nome_exibicao
 from . import sla
 from .graficos import linha_do_tempo
-SALAS_NO_GRAFICO = 10
+SALAS_NO_GRAFICO = 10  # em cada segmento
 
 
 def periodo_padrao(hoje=None):
@@ -40,7 +41,10 @@ def montar(inicio, fim, segmento=None, sala=None, tipo='', incidente='', adminis
     dados['administrador'] = administrador
     dados['graficos'] = _graficos(chamados, inicio, fim, administrador)
     dados['problemas_comuns'] = problemas_comuns(chamados)
+    # Turma: a gravada no chamado ou, sem ela, as turmas da sala no ano do chamado ("71 / 72")
+    turmas = turmas_das_salas((c.sala_id, timezone.localtime(c.aberto_em).year) for c in chamados if not c.turma_id)
     for c in chamados:  # prontos para a lista da página, a planilha e o PDF
+        c.nome_turma = c.turma.nome if c.turma_id else turmas.get((c.sala_id, timezone.localtime(c.aberto_em).year), '')
         c.tempo_ate_concluir = _duracao_ate_concluir(c)
         c.nome_responsavel = nome_exibicao(c.responsavel) if c.responsavel else ''
     return dados
@@ -58,11 +62,10 @@ def _contar(chamados, chave, ordenar_por_nome=False):
 def _graficos(chamados, inicio, fim, administrador):
     # Linha do tempo: por dia até 45 dias; mais que isso, por mês
     tempo = linha_do_tempo((timezone.localtime(c.aberto_em).date() for c in chamados), inicio, fim)
-    salas = _contar(chamados, lambda c: c.sala.nome)
     graficos = {
         'tempo': tempo,
         'equipamento': _contar(chamados, lambda c: c.get_tipo_display()),
-        'sala': {'rotulos': salas['rotulos'][:SALAS_NO_GRAFICO], 'valores': salas['valores'][:SALAS_NO_GRAFICO]},
+        'salas_por_segmento': _salas_por_segmento(chamados),
         'segmento': _por_segmento(chamados),
         'situacao': _contar(chamados, lambda c: c.get_situacao_display()),
         'atendente': _contar([c for c in chamados if c.responsavel_id], lambda c: nome_exibicao(c.responsavel)),
@@ -87,6 +90,33 @@ def problemas_comuns(chamados, limite=10):
     itens = [(chave, n) for chave, n in contagem.items() if n >= 2]
     itens.sort(key=lambda item: (-item[1], item[0]))
     return [{'equipamento': chave[0], 'problema': exemplo[chave], 'total': n} for chave, n in itens[:limite]]
+
+
+def _salas_por_segmento(chamados):
+    """Um gráfico de salas para cada segmento (10/12/2026): cada prédio tem a sua numeração, então a "Sala 5" do
+    EF I e a do EF II são salas diferentes e não se misturam. Na ordem dos segmentos, sem segmento no fim; em cada
+    um, as salas com mais chamados (até SALAS_NO_GRAFICO), só com o nome."""
+    grupos = {}
+    for c in chamados:
+        grupos.setdefault(c.sala.segmento_id, []).append(c)
+    segmentos = {pk: lista[0].sala.segmento for pk, lista in grupos.items()}
+    chaves = sorted(grupos, key=lambda pk: (segmentos[pk] is None, segmentos[pk].ordem if segmentos[pk] else 0,
+                                            segmentos[pk].nome if segmentos[pk] else ''))
+    resultado = []
+    for n, pk in enumerate(chaves):
+        segmento = segmentos[pk]
+        salas = _contar(grupos[pk], lambda c: c.sala.nome)
+        resultado.append({
+            'id': f'grafico-sala-{n + 1}',
+            'segmento': segmento.nome if segmento else 'Sem segmento',
+            'arquivo': slugify(segmento.nome) if segmento else 'sem-segmento',  # nome do PNG do Download
+            'cor': segmento.cor if segmento else 'cinza',
+            'total': len(grupos[pk]),
+            'salas': len(salas['rotulos']),
+            'rotulos': salas['rotulos'][:SALAS_NO_GRAFICO],
+            'valores': salas['valores'][:SALAS_NO_GRAFICO],
+        })
+    return resultado
 
 
 def _por_segmento(chamados):

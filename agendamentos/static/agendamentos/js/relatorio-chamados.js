@@ -33,12 +33,12 @@
       var eixoValores = { beginAtZero: true, ticks: { precision: 0 }, grid: { color: borda } };
       var eixoNomes = { grid: { display: false } };
 
-      function barras(id, serie, horizontal) {
+      function barras(id, serie, horizontal, corDasBarras) {
          var canvas = document.getElementById(id);
          if (!canvas || !serie) return;
          graficos.push(new Chart(canvas, {
             type: 'bar',
-            data: { labels: serie.rotulos, datasets: [{ label: 'Chamados', data: serie.valores, backgroundColor: primaria, borderRadius: 6, maxBarThickness: 40 }] },
+            data: { labels: serie.rotulos, datasets: [{ label: 'Chamados', data: serie.valores, backgroundColor: corDasBarras || primaria, borderRadius: 6, maxBarThickness: 40 }] },
             options: {
                indexAxis: horizontal ? 'y' : 'x',
                maintainAspectRatio: false,
@@ -68,7 +68,10 @@
 
       barras('grafico-tempo', dados.tempo, false);
       barras('grafico-equipamento', dados.equipamento, true);
-      barras('grafico-sala', dados.sala, true);
+      // Salas: um gráfico por segmento, nas cores da etiqueta do segmento
+      (dados.salas_por_segmento || []).forEach(function (grupo) {
+         barras(grupo.id, grupo, true, CORES_SEGMENTO[grupo.cor] || primaria);
+      });
       barras('grafico-atendente', dados.atendente, true);
       rosca('grafico-segmento', dados.segmento, function (rotulo, i) { return CORES_SEGMENTO[dados.segmento.cores[i]] || primaria; });
       rosca('grafico-situacao', dados.situacao, function (rotulo) { return CORES_SITUACAO[rotulo] || primaria; });
