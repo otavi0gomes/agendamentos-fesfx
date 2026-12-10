@@ -17,6 +17,11 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.89.22-alfa] - 2026-12-10
+
+### Adicionado
+- **Agenda clássica: Ctrl+Z desfaz.** Pilha das ações da página (até 50): reserva criada na célula ou colada é excluída (`deletar_agendamento`, por AJAX); reserva mudada na célula volta aos dados de antes (`edicao_rapida`). Uma colagem de várias linhas é um passo só. Depois de desfazer, a grade é lida de novo sem recarregar a página. Dentro de um campo, o Ctrl+Z é o do navegador.
+
 ## [0.89.21-alfa] - 2026-12-10
 
 ### Corrigido

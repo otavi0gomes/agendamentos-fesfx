@@ -435,6 +435,37 @@ class PontaAPontaTests(StaticLiveServerTestCase):
         expect(sugestoes).to_have_text(['Ana'])
         self.assertEqual(self.erros, [])
 
+    def test_agenda_classica_ctrl_z_desfaz(self):
+        """10/12/2026: Ctrl+Z desfaz a mudança na célula e depois a reserva criada"""
+        reserva = Agendamento.objects.create(usuario=self.professor, professor='Ana', data=self.dia, ambiente=self.lab,
+                                             horario=self.manha_2, turma=self.turma, aula='Robótica')
+        pagina = self.abrir(self.professor)
+        self.ir(pagina, f'/disponibilidade/?visao=classica&ambiente={self.lab.pk}&data={self.dia.isoformat()}')
+        # Cria uma reserva às 07:00
+        pagina.locator(f'[data-celula-planilha][data-horario="{self.manha_1.pk}"] [data-campo=turma]').click()
+        pagina.keyboard.type('2B')
+        pagina.keyboard.press('Enter')
+        pagina.keyboard.type('Xadrez')
+        pagina.keyboard.press('Enter')
+        bloco_7 = pagina.locator('.classica-bloco', has=pagina.locator('.classica-hora', has_text='07:00'))
+        expect(bloco_7).to_contain_text('Xadrez')
+        # Muda a das 07:50
+        aula = pagina.locator(f'[data-edicao-rapida="/agendamento/{reserva.pk}/edicao-rapida/"] [data-campo=aula]')
+        aula.click()
+        pagina.keyboard.type('Leitura')
+        pagina.keyboard.press('Enter')
+        expect(aula).to_have_text('Leitura')
+        pagina.locator('h1').click()  # sai das células
+        pagina.keyboard.press('Control+z')
+        bloco_750 = pagina.locator('.classica-bloco', has=pagina.locator('.classica-hora span:first-child', has_text='07:50'))
+        expect(bloco_750).to_contain_text('Robótica')
+        reserva.refresh_from_db()
+        self.assertEqual(reserva.aula, 'Robótica')
+        pagina.keyboard.press('Control+z')
+        expect(bloco_7).to_contain_text('Livre')
+        self.assertFalse(Agendamento.objects.filter(horario=self.manha_1).exists())
+        self.assertEqual(self.erros, [])
+
     def test_botao_de_confirmar_a_vista_no_computador_e_no_celular(self):
         for tela in (COMPUTADOR, CELULAR):
             with self.subTest(tela=tela):

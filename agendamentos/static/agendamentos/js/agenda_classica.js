@@ -307,6 +307,7 @@
             return false;
          }
          var proxima = descer ? proximoCampo(p.aula, 1, professores.length ? 'prof' : 'turma') : null;
+         lembrar({ tipo: 'criada', id: j.id, hora: horaDoBloco(bloco) });
          gravada(bloco, j);
          if (window.Agenda && window.Agenda.avisar) window.Agenda.avisar(j.mensagem || 'Reserva criada.', 'success');
          if (proxima) proxima.focus();
@@ -523,10 +524,12 @@
       var n = Math.min(linhas.length, destinos.length);
       var feitos = 0;
       var cadeia = Promise.resolve();
+      if (n > 1) cadeia = cadeia.then(function () { abrirGrupo(); });
       linhas.slice(0, n).forEach(function (linha, i) {
          cadeia = cadeia.then(function () { return preencher(destinos[i], linha); }).then(function (ok) { if (ok) feitos++; });
       });
       cadeia.then(function () {
+         if (n > 1) fecharGrupo();
          if (!window.Agenda || !window.Agenda.avisar || linhas.length < 2) return;
          var resto = linhas.length > n ? ' ' + (linhas.length - n) + ' linha(s) ficaram de fora: não há mais horários livres na coluna.' : '';
          window.Agenda.avisar(feitos + ' de ' + n + ' reservas coladas.' + resto, feitos === n && !resto ? 'success' : 'warning');
@@ -689,6 +692,7 @@
       dados.append('turma', turma.id);
       dados.append('aula', aula);
       if (professor) dados.append('para', professor.id);
+      var antes = { turma: bloco.dataset.turmaId, aula: bloco._original.aula, prof: bloco.dataset.profId };
       bloco.classList.add('classica-salvando');
       return fetch(bloco.dataset.edicaoRapida, {
          method: 'POST', body: dados, credentials: 'same-origin',
@@ -702,6 +706,7 @@
             entrada(p.aula).focus();
             return false;
          }
+         lembrar({ tipo: 'alterada', url: bloco.dataset.edicaoRapida, antes: antes, hora: horaDoBloco(bloco) });
          fecharOcupado(bloco, { prof: j.professor, turma: j.turma, aula: j.aula });
          bloco.dataset.turmaId = j.turma_id;
          bloco.dataset.profId = j.prof_id;
@@ -750,5 +755,89 @@
          if (bloco.contains(document.activeElement) || !bloco.classList.contains('classica-editando')) return;
          salvarOcupado(bloco);
       }, 120);
+   });
+   // ----- Ctrl+Z: desfazer o que foi feito nesta página (10/12/2026; docs/REGRAS.md, Agenda clássica) -----
+   // Desfaz, do mais recente para o mais antigo: a reserva criada na célula (ou colada) é excluída; a reserva
+   // mudada na célula volta a Turma, a Aula e o Prof. de antes. Uma colagem de várias linhas se desfaz de uma vez.
+   // Dentro de um campo sendo digitado, o Ctrl+Z é o do navegador (desfaz a digitação).
+   var pilha = [];
+   var grupo = null;
+   var urlExcluir = raiz.dataset.urlExcluir || '';
+   function horaDoBloco(bloco) { return ((bloco.querySelector('.classica-hora span') || {}).textContent || '').trim(); }
+   function lembrar(acao) {
+      if (grupo) grupo.push(acao);
+      else pilha.push([acao]);
+      if (pilha.length > 50) pilha.shift();
+   }
+   function abrirGrupo() { grupo = []; }
+   function fecharGrupo() {
+      if (grupo && grupo.length) pilha.push(grupo);
+      grupo = null;
+   }
+   function enviar(endereco, dados) {
+      return fetch(endereco, {
+         method: 'POST', body: dados || new FormData(), credentials: 'same-origin',
+         headers: { 'X-CSRFToken': token ? token.value : '', 'X-Requested-With': 'XMLHttpRequest' },
+      }).then(function (r) { return r.json().catch(function () { return { ok: r.ok }; }); });
+   }
+   function desfazerUma(acao) {
+      if (acao.tipo === 'criada') {
+         return enviar(urlExcluir.replace('/0/', '/' + acao.id + '/')).then(function (j) {
+            return j.status === 'success' || j.ok === true;
+         });
+      }
+      var dados = new FormData();
+      dados.append('turma', acao.antes.turma);
+      dados.append('aula', acao.antes.aula);
+      if (professores.length && acao.antes.prof) dados.append('para', acao.antes.prof);
+      return enviar(acao.url, dados).then(function (j) { return !!j.ok; });
+   }
+   // Depois de desfazer, a grade é lida de novo (os horários voltam a Livre ou aos dados de antes)
+   function recarregarGrade() {
+      return fetch(location.href, { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (html) {
+         var nova = new DOMParser().parseFromString(html, 'text/html').querySelector('.agenda-classica');
+         if (!nova) { location.reload(); return; }
+         fecharSugestoes();
+         marcarCopiado(null);
+         copiado = null;
+         raiz.innerHTML = nova.innerHTML;
+         marcarSugestoes();
+      });
+   }
+   var desfazendo = false;
+   function desfazer() {
+      if (desfazendo) return;
+      var acoes = pilha.pop();
+      if (!acoes) {
+         if (window.Agenda && window.Agenda.avisar) window.Agenda.avisar('Nada para desfazer nesta página.', 'info');
+         return;
+      }
+      desfazendo = true;
+      var certas = 0;
+      var cadeia = Promise.resolve();
+      acoes.slice().reverse().forEach(function (acao) {
+         cadeia = cadeia.then(function () { return desfazerUma(acao); }).then(function (ok) { if (ok) certas++; });
+      });
+      cadeia.catch(function () {}).then(function () {
+         return recarregarGrade();
+      }).then(function () {
+         desfazendo = false;
+         if (!window.Agenda || !window.Agenda.avisar) return;
+         var acao = acoes[0];
+         var texto;
+         if (certas < acoes.length) texto = 'Não deu para desfazer tudo: ' + certas + ' de ' + acoes.length + '. Confira a grade.';
+         else if (acoes.length > 1) texto = 'Desfeito: ' + acoes.length + ' reservas coladas foram excluídas.';
+         else if (acao.tipo === 'criada') texto = 'Desfeito: a reserva das ' + acao.hora + ' foi excluída.';
+         else texto = 'Desfeito: a reserva das ' + acao.hora + ' voltou ao que era.';
+         window.Agenda.avisar(texto, certas < acoes.length ? 'warning' : 'success');
+      }).catch(function () { desfazendo = false; });
+   }
+   document.addEventListener('keydown', function (e) {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || (e.key !== 'z' && e.key !== 'Z')) return;
+      var alvo = document.activeElement;
+      if (alvo && (alvo.tagName === 'INPUT' || alvo.tagName === 'TEXTAREA' || alvo.tagName === 'SELECT' || alvo.isContentEditable)) return;
+      if (document.querySelector('.modal:not([hidden]) [open], dialog[open]')) return;
+      e.preventDefault();
+      desfazer();
    });
 })();

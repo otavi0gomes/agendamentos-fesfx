@@ -7,6 +7,14 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-12-10-ctrl-z',
+        'titulo': 'Ctrl+Z na Agenda clássica',
+        'data': '10/12/2026',
+        'itens': [
+            ('todos', 'Na Agenda clássica, o Ctrl+Z desfaz a última reserva que você criou, colou ou mudou na página.'),
+        ],
+    },
+    {
         'id': '2026-12-10-copiar-e-colar',
         'titulo': 'Copiar, colar e mudar na Agenda clássica',
         'data': '10/12/2026',
@@ -604,6 +612,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.89.22-alfa', '10/12/2026', 'Ctrl+Z na Agenda clássica: desfaz a reserva criada, colada ou mudada na página.'),
     ('0.89.21-alfa', '10/12/2026', 'Agenda clássica como planilha: copiar e colar reservas (também linhas do Excel) e mudar Turma e Aula na própria célula; reservando em nome de um professor, só as turmas dele (e, com a turma primeiro, só os professores dela); só nome e sobrenome na Agenda e na nova reserva; reserva durante a aula até faltarem 20 minutos.'),
     ('0.89.20-alfa', '10/12/2026', 'Registrar atendimento pela turma, com a sala em cinza; turma no chamado e no relatório; salas com o mesmo número em segmentos diferentes; gráficos de salas por segmento com Download; sugestões da aula dentro do campo, com Tab para completar.'),
     ('0.89.19-alfa', '09/12/2026', 'Novo nome: Agenda FESFX; página de Privacidade e uso dos dados; Resumo do mês nos Relatórios, com a diferença para o mês anterior e opção de imprimir; site de demonstração para apresentar o sistema.'),
