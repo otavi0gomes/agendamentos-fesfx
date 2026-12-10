@@ -25,6 +25,22 @@ def nome_exibicao(usuario):
     return usuario.get_full_name() or usuario.first_name or usuario.email or usuario.username
 
 
+def nome_curto(nome):
+    """Só o primeiro nome e o último sobrenome, para a Agenda e a nova reserva (10/12/2026):
+    'Alcebíades Fernando de Oliveira Trindade' -> 'Alcebíades Trindade'. Nome de uma ou duas palavras fica igual."""
+    partes = (nome or '').split()
+    return ' '.join(partes) if len(partes) <= 2 else f'{partes[0]} {partes[-1]}'
+
+
+def nomes_curtos(usuarios):
+    """{id: nome curto} de uma lista de pessoas; quem ficaria com o mesmo nome curto de outra mantém o nome inteiro"""
+    from collections import Counter
+    inteiros = {u.pk: nome_exibicao(u) for u in usuarios}
+    curtos = {pk: nome_curto(nome) for pk, nome in inteiros.items()}
+    repetidos = Counter(curtos.values())
+    return {pk: (curto if repetidos[curto] == 1 else inteiros[pk]) for pk, curto in curtos.items()}
+
+
 def primeiro_nome(usuario):
     """Só o primeiro nome, para a saudação ("Ana"); sem nome cadastrado, a parte do e-mail antes do @"""
     nome = (usuario.first_name or usuario.get_full_name() or '').split()

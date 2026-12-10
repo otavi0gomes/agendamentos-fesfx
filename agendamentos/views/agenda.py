@@ -17,6 +17,7 @@ from ..ocupacao import ocupados as reservados
 from ..models import Agendamento, Ambiente, DiaSemAula, Horario
 
 from ..permissoes import pode_ver_todos
+from ..usuarios import nome_curto
 from .comum import _criar, _parse_data
 
 
@@ -75,7 +76,12 @@ def disponibilidade(request):
     professores_classica = []
     if visao == 'classica' and 'para' in form.fields:
         from ..usuarios import nome_exibicao
-        professores_classica = [{'id': u.pk, 'nome': nome_exibicao(u)} for u in form.fields['para'].objetos()]
+        # turmas: as ligadas ao professor (a Turma sugere só elas quando ele é digitado no Prof.)
+        turmas_dos_professores = form.turmas_dos_professores()
+        nomes = form.fields['para'].nomes()  # só nome e sobrenome
+        professores_classica = [{'id': u.pk, 'nome': nomes.get(u.pk) or nome_exibicao(u),
+                                 'turmas': turmas_dos_professores.get(str(u.pk), [])}
+                                for u in form.fields['para'].objetos()]
     return render(request, 'agendamentos/disponibilidade.html', {
         **grade,
         'periodo': 'dia',
@@ -186,7 +192,7 @@ def api_horarios_ocupados(request):
         if usuario_id == request.user.pk:
             motivos[horario_id] = 'sua reserva'
         elif ve_todos and professor:
-            motivos[horario_id] = f'reservado por {professor}'
+            motivos[horario_id] = f'reservado por {nome_curto(professor)}'
         else:
             motivos[horario_id] = 'reservado'
     return JsonResponse({'ocupados': sorted(reservas),
@@ -243,10 +249,13 @@ def reserva_rapida(request):
         'ok': True,
         'id': reserva.pk,
         'minha': not em_nome,
-        'professor': reserva.professor or nome_exibicao(dono),
+        'professor': nome_curto(reserva.professor or nome_exibicao(dono)),
         'turma': str(reserva.turma),
         'aula': reserva.aula,
         'editar': reverse('editar_agendamento', args=[reserva.pk]),
+        'edicao': reverse('edicao_rapida', args=[reserva.pk]),  # a célula já fica editável (agenda_classica.js)
+        'prof_id': reserva.usuario_id,
+        'turma_id': reserva.turma_id,
         'pedido': reserva.aguardando_aprovacao,
         'mensagem': (MENSAGEM_PEDIDO if reserva.aguardando_aprovacao else
                      f'Reserva criada em nome de {nome_exibicao(dono)}.' if em_nome else 'Reserva criada.'),

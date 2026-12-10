@@ -146,6 +146,10 @@ a.classica-livre.celula-selecionada { background: var(--cor-primaria); color: #f
 }
 .classica-campo:focus-visible { outline: 2px solid var(--cor-primaria); outline-offset: -2px; }
 .classica-editando { border-color: var(--cor-primaria); box-shadow: 0 0 0 2px var(--cor-primaria-suave); }
+/* Copiar e colar como células: o bloco selecionado (Ctrl+C) e o copiado, com a borda tracejada como no Excel */
+.classica-bloco[data-copiar] { cursor: cell; }
+.classica-bloco[data-copiar]:focus { outline: 2px solid var(--cor-primaria); outline-offset: 1px; }
+.classica-bloco.classica-copiada { outline: 2px dashed var(--cor-primaria); outline-offset: 2px; }
 /* Editando: a célula não muda de tamanho. O campo ocupa só o texto da célula (o dd mantém o espaço de sempre),
    sem borda, fundo, altura ou seta próprios; o contorno azul fica no dd. */
 .classica-editando .classica-prof { color: var(--texto-suave); font-style: italic; }

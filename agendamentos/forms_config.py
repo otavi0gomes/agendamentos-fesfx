@@ -26,7 +26,7 @@ class ConfiguracaoForm(forms.ModelForm):
         self.initial['dias_fechados'] = list(self.instance.lista_dias_fechados())
         # Em branco volta ao padrão (1 hora)
         self.fields['horario_bloqueia_ao_iniciar'].help_text = (
-            'Desmarcado: o horário de hoje aceita reserva durante a aula, até faltarem 15 minutos para ela terminar.')
+            'Desmarcado: o horário de hoje aceita reserva durante a aula, até faltarem 20 minutos para ela terminar.')
         for campo, minimo, maximo in (('chamado_assumir_urgente', 5, 240), ('chamado_assumir_normal', 15, 1440),
                                       ('chamado_resolver_dias', 1, 30)):
             self.fields[campo].required = False

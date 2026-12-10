@@ -192,8 +192,23 @@ class HorarioChoiceField(CampoEmMemoria):
 
 
 class ProfessorChoiceField(CampoEmMemoria):
+   """Professor na nova reserva: só nome e sobrenome (os que ficariam iguais, com o nome inteiro)"""
+   _curtos = None
+
+   def _set_queryset(self, queryset):
+      self._curtos = None
+      super()._set_queryset(queryset)
+
+   queryset = property(forms.ModelChoiceField._get_queryset, _set_queryset)
+
+   def nomes(self):
+      if self._curtos is None:
+         from .usuarios import nomes_curtos
+         self._curtos = nomes_curtos(self.objetos())
+      return self._curtos
+
    def label_from_instance(self, usuario):
-      return nome_exibicao(usuario)
+      return self.nomes().get(usuario.pk) or nome_exibicao(usuario)
 
 
 class AgendamentoForm(forms.ModelForm):
@@ -412,6 +427,21 @@ class AgendamentoForm(forms.ModelForm):
          del grupo['chave']
       return grupos
 
+   def turmas_dos_professores(self):
+      """{id do professor: [ids das turmas ligadas a ele]}, para a lista de turmas seguir o professor escolhido
+      pelo administrador (Nova reserva e Agenda clássica). Quem não tem turma ligada fica de fora: vê todas."""
+      if 'para' not in self.fields:
+         return {}
+      from .models import PerfilUsuario
+      ligacoes = PerfilUsuario.turmas.through.objects.filter(
+         perfilusuario__usuario_id__in=[u.pk for u in self.fields['para'].objetos() if not u.is_superuser],
+         turma__ativo=True, turma__ano__gte=timezone.localdate().year,
+      ).values_list('perfilusuario__usuario_id', 'turma_id')
+      turmas = {}
+      for usuario_id, turma_id in ligacoes:
+         turmas.setdefault(str(usuario_id), []).append(turma_id)
+      return turmas
+
    def clean_observacao(self):
       # Espaços e linhas em branco a mais não contam
       return ' '.join((self.cleaned_data.get('observacao') or '').split())
@@ -484,6 +514,16 @@ class AgendamentoForm(forms.ModelForm):
       if turma and data and (not self.instance.pk or turma.pk != self.instance.turma_id or data != self.instance.data):
          if turma.ano != data.year:
             self.add_error('turma', f'A turma {turma.nome} é do ano letivo {turma.ano}. Escolha uma turma de {data.year}.')
+
+      # Reserva em nome de um professor ligado a turmas (o administrador escolhe em "Professor"): só as turmas dele,
+      # como quando ele mesmo reserva. Uma reserva antiga que não muda de turma nem de dono continua valendo.
+      dono = cleaned_data.get('para')
+      if turma and dono and not dono.is_superuser and 'turma' not in self.errors and (
+            not self.instance.pk or turma.pk != self.instance.turma_id or dono.pk != self.instance.usuario_id):
+         permitidas = turmas_permitidas(dono)
+         if permitidas and turma.pk not in permitidas:
+            self.add_error('turma', f'A turma {turma.nome} não está entre as turmas de {nome_exibicao(dono)}. '
+                                    'Escolha uma delas (as turmas de cada professor ficam em Usuários).')
 
       if not self.errors:
          self.verificar_simultaneo(cleaned_data)

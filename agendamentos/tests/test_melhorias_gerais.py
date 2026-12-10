@@ -448,14 +448,14 @@ class ExcluirNoCardDeEdicaoTests(BaseTestCase):
 
 
 class QuinzeMinutosAntesDoFimTests(BaseTestCase):
-    """Com a reserva aceita durante a aula, ela fecha quando faltam 15 minutos para terminar"""
+    """Com a reserva aceita durante a aula, ela fecha quando faltam 20 minutos para terminar (eram 15 até 10/12/2026)"""
 
     def test_limite_do_horario(self):
         from datetime import time
         from ..dias import horario_passou
         aula = self.tarde_1  # 13:00 às 13:50
-        self.assertFalse(horario_passou(aula, time(13, 34), bloquear_ao_iniciar=False))
-        self.assertTrue(horario_passou(aula, time(13, 35), bloquear_ao_iniciar=False))
+        self.assertFalse(horario_passou(aula, time(13, 29), bloquear_ao_iniciar=False))
+        self.assertTrue(horario_passou(aula, time(13, 30), bloquear_ao_iniciar=False))
         self.assertTrue(horario_passou(aula, time(13, 0), bloquear_ao_iniciar=True))
         self.assertFalse(horario_passou(aula, time(12, 59), bloquear_ao_iniciar=True))
 
@@ -471,7 +471,7 @@ class QuinzeMinutosAntesDoFimTests(BaseTestCase):
             resposta = self.client.post(reverse('home'), self.dados_formulario(
                 data=self.hoje.isoformat(), horario=self.manha_1.pk))
         self.assertFalse(Agendamento.objects.exists())
-        self.assertContains(resposta, 'faltam menos de 15 minutos')
+        self.assertContains(resposta, 'faltam menos de 20 minutos')
 
 
 class SegmentoPorExtensoTests(BaseTestCase):

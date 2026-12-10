@@ -376,6 +376,65 @@ class PontaAPontaTests(StaticLiveServerTestCase):
         self.assertLessEqual(caixa['y'] + caixa['height'], tela['height'])
         self.assertGreaterEqual(caixa['y'], 0)
 
+    def test_agenda_classica_copia_e_cola_como_celulas(self):
+        """10/12/2026: Ctrl+C num horário ocupado, Ctrl+V num livre cria a reserva com a Turma e a Aula"""
+        Agendamento.objects.create(usuario=self.professor, professor='Ana', data=self.dia, ambiente=self.lab,
+                                   horario=self.manha_2, turma=self.turma, aula='Robótica')
+        pagina = self.abrir(self.professor)
+        self.ir(pagina, f'/disponibilidade/?visao=classica&ambiente={self.lab.pk}&data={self.dia.isoformat()}')
+        origem = pagina.locator(f'[data-copiar][data-turma-id="{self.turma.pk}"]')
+        origem.locator('.classica-hora').click()
+        pagina.keyboard.press('Control+c')
+        expect(origem).to_have_class(re.compile('classica-copiada'))
+        pagina.locator(f'[data-celula-planilha][data-horario="{self.manha_1.pk}"] [data-campo=turma]').click()
+        pagina.keyboard.press('Control+v')
+        # Gravada, a célula deixa de ser "livre" (perde o data-celula-planilha): acha pelo horário
+        livre = pagina.locator('.classica-bloco', has=pagina.locator('.classica-hora', has_text='07:00'))
+        expect(livre).to_contain_text('Ocupado · você')
+        expect(livre).to_contain_text('Robótica')
+        colada = Agendamento.objects.get(horario=self.manha_1)
+        self.assertEqual((colada.turma, colada.aula, colada.usuario), (self.turma, 'Robótica', self.professor))
+        self.assertEqual(self.erros, [])
+
+    def test_agenda_classica_muda_a_reserva_na_celula(self):
+        """10/12/2026: clicar na Aula de uma reserva própria vira campo; Esc desfaz, Enter grava"""
+        reserva = Agendamento.objects.create(usuario=self.professor, professor='Ana', data=self.dia, ambiente=self.lab,
+                                             horario=self.manha_2, turma=self.turma, aula='Robótica')
+        pagina = self.abrir(self.professor)
+        self.ir(pagina, f'/disponibilidade/?visao=classica&ambiente={self.lab.pk}&data={self.dia.isoformat()}')
+        bloco = pagina.locator('[data-edicao-rapida]')
+        aula = bloco.locator('[data-campo=aula]')
+        aula.click()
+        campo = aula.locator('input')
+        expect(campo).to_have_value('Robótica')
+        pagina.keyboard.type('Xadrez')
+        pagina.keyboard.press('Escape')
+        expect(aula).to_have_text('Robótica')
+        aula.click()
+        pagina.keyboard.type('Xadrez')
+        pagina.keyboard.press('Enter')
+        expect(aula).to_have_text('Xadrez')
+        reserva.refresh_from_db()
+        self.assertEqual((reserva.aula, reserva.turma, reserva.usuario), ('Xadrez', self.turma, self.professor))
+        self.assertEqual(self.erros, [])
+
+    def test_agenda_classica_turma_primeiro_filtra_os_professores(self):
+        """10/12/2026: o administrador digita a Turma antes; o Prof. sugere só os professores ligados a ela"""
+        from ..models import PerfilUsuario
+        admin = User.objects.create_superuser('admin@example.com', 'admin@example.com', 'x', first_name='Otávio')
+        bruno = User.objects.create_user('bruno@example.com', 'bruno@example.com', first_name='Bruno')
+        bruno.groups.add(Group.objects.get(name=settings.GRUPO_PROFESSORES))
+        PerfilUsuario.objects.get_or_create(usuario=self.professor)[0].turmas.set([self.turma])
+        pagina = self.abrir(admin)
+        self.ir(pagina, f'/disponibilidade/?visao=classica&ambiente={self.lab.pk}&data={self.dia.isoformat()}')
+        bloco = pagina.locator(f'[data-celula-planilha][data-horario="{self.manha_1.pk}"]')
+        bloco.locator('[data-campo=turma]').click()
+        pagina.keyboard.type('2B')
+        bloco.locator('[data-campo=prof] input').click()
+        sugestoes = pagina.locator('#classica-sugestoes li')
+        expect(sugestoes).to_have_text(['Ana'])
+        self.assertEqual(self.erros, [])
+
     def test_botao_de_confirmar_a_vista_no_computador_e_no_celular(self):
         for tela in (COMPUTADOR, CELULAR):
             with self.subTest(tela=tela):

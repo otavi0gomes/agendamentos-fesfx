@@ -17,6 +17,19 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.89.21-alfa] - 2026-12-10
+
+### Corrigido
+- **Reserva em nome de um professor respeita as turmas dele.** O administrador, ao escolher o Professor na nova reserva ou digitar o Prof. na Agenda clássica, via todas as turmas; agora a lista mostra só as ligadas a esse professor (`AgendamentoForm.turmas_dos_professores`, JSON `prof-turmas-dados` e `turmas` em `professores_classica`), e o formulário recusa turma de fora. Sem turma ligada, todas, como antes. Na Agenda clássica vale também ao contrário: com a Turma digitada primeiro, o Prof. sugere só os professores ligados a ela.
+
+### Mudado
+- **Reserva durante a aula fecha 20 minutos antes do fim** (eram 15): `MINUTOS_ANTES_DO_FIM = 20` em `dias.py`; vale só com "bloquear o horário quando a aula começa" desligado. Textos das Configurações e testes acompanham.
+- **Só nome e sobrenome na Agenda e na nova reserva.** `nome_curto` e `nomes_curtos` (`usuarios.py`), filtro `{% load nomes %}{{ x|nome_curto }}`, rótulos do `ProfessorChoiceField`, sugestões da clássica, mini grade e dicas do mês. Nomes que ficariam iguais continuam inteiros nas listas.
+
+### Adicionado
+- **Agenda clássica: mudar a reserva na própria célula.** Num horário ocupado que a pessoa pode alterar, clicar em Turma ou Aula (o administrador também em Prof.) vira campo com o valor atual; Enter passa ao próximo e, na Aula, grava; sair grava se mudou; Esc desfaz. Nova rota `agendamento/<pk>/edicao-rapida/` (`edicao_rapida`), com as regras de "Alterar reserva" (a gravação da edição foi separada em `_gravar_edicao`, usada pelas duas). A reserva criada na célula já sai editável e copiável.
+- **Agenda clássica: copiar e colar, como células.** Clicar num horário ocupado seleciona o bloco; **Ctrl+C** copia Prof., Turma e Aula (borda tracejada, Esc tira; o texto vai também para a área de transferência, separado por tabulação). Num horário livre, **Ctrl+V** cria a reserva com a Turma e a Aula, com as mesmas regras da digitação na célula (o Prof. copiado só vale para o administrador). Aceita linhas coladas do Excel ou do Google Planilhas ("Turma ⇥ Aula" ou "Prof. ⇥ Turma ⇥ Aula"), uma por horário livre da coluna. O professor só copia as próprias reservas.
+
 ## [0.89.20-alfa] - 2026-12-10
 
 ### Alterado

@@ -95,11 +95,25 @@ class CelulasDaClassicaTests(BaseTestCase):
         html = resposta.content.decode()
         self.assertEqual(html.count('data-celula-planilha'), html.count('classica-bloco') - 1)
 
+    def test_copiar_so_as_reservas_que_a_pessoa_ve(self):
+        """10/12/2026: Ctrl+C num horário ocupado (agenda_classica.js): o bloco leva a turma e o professor; o professor
+        só copia as próprias, a coordenação e o administrador copiam todas"""
+        minha = self.criar_agendamento(data=self.daqui_5, ambiente=self.lab, horario=self.manha_1, turma=self.turma_ef2)
+        self.criar_agendamento(data=self.daqui_5, ambiente=self.lab, horario=self.manha_2, usuario=self.outro_professor,
+                               professor='Bruno')
+        html = self.classica(self.professor).content.decode()
+        self.assertEqual(html.count('data-copiar '), 1)
+        self.assertIn(f'tabindex="0" data-copiar data-turma-id="{self.turma_ef2.pk}" data-prof-id="{self.professor.pk}"', html)
+        self.assertNotIn(f'data-prof-id="{self.outro_professor.pk}"', html)
+        for usuario in (self.coordenador, self.admin):
+            self.assertEqual(self.classica(usuario).content.decode().count('data-copiar '), 2, usuario)
+        self.assertEqual(minha.turma, self.turma_ef2)
+
     def test_so_o_administrador_digita_o_professor_com_sugestoes(self):
         resposta = self.classica(self.admin)
         self.assertContains(resposta, 'id="professores-classica"')
         self.assertContains(resposta, 'data-campo="prof"')
-        self.assertIn({'id': self.professor.pk, 'nome': 'Ana'}, resposta.context['professores_classica'])
+        self.assertIn({'id': self.professor.pk, 'nome': 'Ana', 'turmas': []}, resposta.context['professores_classica'])
         resposta = self.classica(self.professor)
         self.assertNotContains(resposta, 'id="professores-classica"')
         self.assertNotContains(resposta, 'data-campo="prof"')
@@ -202,3 +216,85 @@ class EncerradoNaClassicaTests(BaseTestCase):
         self.criar_agendamento(data=self.daqui_5, ambiente=self.lab, horario=self.manha_1, uso=Agendamento.USOU)
         resposta = self.classica(self.coordenador, self.daqui_5)
         self.assertNotContains(resposta, 'classica-usou')
+
+
+class EdicaoRapidaTests(BaseTestCase):
+    """10/12/2026: na Agenda clássica, mudar Turma, Aula (e, o administrador, o professor) de uma reserva na
+    própria célula (edicao_rapida), com as regras de "Alterar reserva" """
+
+    def setUp(self):
+        super().setUp()
+        self.reserva = self.criar_agendamento(data=self.daqui_5, ambiente=self.lab, horario=self.manha_1, aula='Leitura')
+
+    def enviar(self, usuario=None, reserva=None, **campos):
+        if usuario is not None:
+            self.entrar(usuario)
+        dados = {'turma': self.turma_ef2.pk, 'aula': 'Robótica'}
+        dados.update(campos)
+        return self.client.post(reverse('edicao_rapida', args=[(reserva or self.reserva).pk]), dados,
+                                HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+
+    def test_dono_muda_turma_e_aula_e_fica_no_historico(self):
+        j = self.enviar(self.professor).json()
+        self.assertTrue(j['ok'])
+        self.reserva.refresh_from_db()
+        self.assertEqual((self.reserva.turma, self.reserva.aula, self.reserva.usuario),
+                         (self.turma_ef2, 'Robótica', self.professor))
+        self.assertEqual((j['turma'], j['aula'], j['turma_id']), (str(self.turma_ef2), 'Robótica', self.turma_ef2.pk))
+        self.assertTrue(j['minha'])
+        self.assertTrue(HistoricoReserva.objects.filter(agendamento=self.reserva, acao=HistoricoReserva.ALTERADA).exists())
+
+    def test_mantem_data_horario_ambiente_e_observacao(self):
+        Agendamento.objects.filter(pk=self.reserva.pk).update(observacao='Projetor')
+        self.enviar(self.professor)
+        self.reserva.refresh_from_db()
+        self.assertEqual((self.reserva.data, self.reserva.ambiente, self.reserva.horario, self.reserva.observacao),
+                         (self.daqui_5, self.lab, self.manha_1, 'Projetor'))
+
+    def test_professor_nao_muda_a_reserva_de_outro_nem_o_dono(self):
+        self.assertEqual(self.enviar(self.outro_professor).status_code, 403)
+        self.reserva.refresh_from_db()
+        self.assertEqual(self.reserva.aula, 'Leitura')
+        self.enviar(self.professor, para=self.outro_professor.pk)
+        self.reserva.refresh_from_db()
+        self.assertEqual(self.reserva.usuario, self.professor)
+
+    def test_administrador_passa_para_outro_professor(self):
+        j = self.enviar(self.admin, para=self.outro_professor.pk).json()
+        self.assertTrue(j['ok'])
+        self.reserva.refresh_from_db()
+        self.assertEqual(self.reserva.usuario, self.outro_professor)
+        self.assertEqual(j['prof_id'], self.outro_professor.pk)
+        self.assertIn('passada para', j['mensagem'])
+        self.assertTrue(HistoricoReserva.objects.filter(agendamento=self.reserva, acao=HistoricoReserva.TRANSFERIDA).exists())
+
+    def test_administrador_sem_professor_mantem_o_dono(self):
+        self.enviar(self.admin)
+        self.reserva.refresh_from_db()
+        self.assertEqual(self.reserva.usuario, self.professor)
+
+    def test_sem_aula_ou_ja_passou_nao_salva(self):
+        self.assertEqual(self.enviar(self.professor, aula='').status_code, 400)
+        antiga = self.criar_agendamento(data=self.hoje - timedelta(days=1), ambiente=self.lab, horario=self.manha_1)
+        self.assertEqual(self.enviar(self.professor, reserva=antiga).status_code, 409)
+        self.reserva.refresh_from_db()
+        self.assertEqual(self.reserva.aula, 'Leitura')
+
+    def test_get_e_reserva_inexistente(self):
+        self.entrar(self.professor)
+        self.assertEqual(self.client.get(reverse('edicao_rapida', args=[self.reserva.pk])).status_code, 405)
+        self.assertEqual(self.client.post(reverse('edicao_rapida', args=[99999]), {}).status_code, 404)
+
+    def test_celulas_editaveis_so_nas_reservas_que_a_pessoa_altera(self):
+        self.criar_agendamento(data=self.daqui_5, ambiente=self.lab, horario=self.manha_2, usuario=self.outro_professor)
+        self.entrar(self.professor)
+        url = reverse('disponibilidade') + f'?visao=classica&data={self.daqui_5.isoformat()}&ambiente={self.lab.pk}'
+        html = self.client.get(url).content.decode()
+        self.assertEqual(html.count('data-edicao-rapida='), 1)
+        self.assertIn(reverse('edicao_rapida', args=[self.reserva.pk]), html)
+        self.assertIn('aria-label="Mudar a aula', html)
+        self.assertNotIn('Mudar o professor', html)
+        self.entrar(self.admin)
+        html = self.client.get(url).content.decode()
+        self.assertEqual(html.count('data-edicao-rapida='), 2)
+        self.assertIn('Mudar o professor', html)

@@ -171,7 +171,7 @@ class EmAndamentoTests(BaseTestCase):
     def setUp(self):
         from ..models import Configuracao
         Configuracao.objects.create(pk=1, horario_bloqueia_ao_iniciar=False)
-        self.as_7_30 = timezone.make_aware(datetime(2026, 10, 19, 7, 30))  # segunda, aula das 07:00 em andamento
+        self.as_7_30 = timezone.make_aware(datetime(2026, 10, 19, 7, 25))  # segunda, aula das 07:00 em andamento (fecha às 07:30)
 
     def test_card_marca_o_horario_que_ja_comecou(self):
         manha = next(t for t in situacao_do_dia(self.lab, self.as_7_30)['turnos'] if t['codigo'] == Horario.MATUTINO)
@@ -187,7 +187,7 @@ class EmAndamentoTests(BaseTestCase):
 
     def test_agenda_mostra_em_andamento(self):
         from unittest import mock
-        hoje_7_30 = timezone.make_aware(datetime.combine(timezone.localdate(), self.manha_1.inicio)) + timezone.timedelta(minutes=30)
+        hoje_7_30 = timezone.make_aware(datetime.combine(timezone.localdate(), self.manha_1.inicio)) + timezone.timedelta(minutes=25)
         self.client.force_login(self.professor)
         with mock.patch('django.utils.timezone.now', return_value=hoje_7_30):
             resposta = self.client.get(reverse('disponibilidade'))

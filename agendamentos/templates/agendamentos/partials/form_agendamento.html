@@ -1,9 +1,10 @@
 {# Campos do agendamento. Usado no modal de criação, na janela de edição e na página de edição. #}
 {# prefixo: separa os dados quando há dois formulários na mesma página (ex.: "editar-") #}
-{% with id_horarios=prefixo|default:""|add:"horarios-dados" id_turmas=prefixo|default:""|add:"turmas-dados" id_relogio=prefixo|default:""|add:"relogio-dados" id_recentes=prefixo|default:""|add:"turmas-recentes" %}
+{% with id_horarios=prefixo|default:""|add:"horarios-dados" id_turmas=prefixo|default:""|add:"turmas-dados" id_relogio=prefixo|default:""|add:"relogio-dados" id_recentes=prefixo|default:""|add:"turmas-recentes" id_prof_turmas=prefixo|default:""|add:"prof-turmas-dados" %}
 {{ form.horarios_por_turno|json_script:id_horarios }}
 {{ form.turmas_por_segmento|json_script:id_turmas }}
 {{ form.turmas_recentes|json_script:id_recentes }}
+{% if form.para %}{{ form.turmas_dos_professores|json_script:id_prof_turmas }}{% endif %}
 {{ form.relogio|json_script:id_relogio }}
 {% endwith %}
 <div class="formulario formulario-2col">

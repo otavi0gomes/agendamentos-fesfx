@@ -7,6 +7,19 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-12-10-copiar-e-colar',
+        'titulo': 'Copiar, colar e mudar na Agenda clássica',
+        'data': '10/12/2026',
+        'itens': [
+            ('todos', 'Na Agenda clássica, clique na Turma ou na Aula de uma reserva sua para mudar ali mesmo: Enter grava e Esc desfaz.'),
+            ('todos', 'Na Agenda e na nova reserva, os professores aparecem só com o nome e o sobrenome.'),
+            ('todos', 'Durante a aula, o horário aceita reserva até faltarem 20 minutos para ele terminar (antes eram 15).'),
+            ('administrador', 'Ao reservar em nome de um professor (na nova reserva ou na Agenda clássica), a lista de turmas mostra só as turmas dele. Na Agenda clássica, digitando a turma primeiro, o Prof. sugere só os professores dessa turma.'),
+            ('todos', 'Na Agenda clássica, clique numa reserva sua e aperte Ctrl+C; depois clique num horário livre e aperte Ctrl+V: a reserva é criada com a mesma turma e aula.'),
+            ('todos', 'Também dá para colar linhas de uma planilha (Turma e Aula): cada linha vai para o próximo horário livre.'),
+        ],
+    },
+    {
         'id': '2026-12-10-registrar-por-turma',
         'titulo': 'Registrar atendimento pela turma',
         'data': '10/12/2026',
@@ -591,6 +604,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.89.21-alfa', '10/12/2026', 'Agenda clássica como planilha: copiar e colar reservas (também linhas do Excel) e mudar Turma e Aula na própria célula; reservando em nome de um professor, só as turmas dele (e, com a turma primeiro, só os professores dela); só nome e sobrenome na Agenda e na nova reserva; reserva durante a aula até faltarem 20 minutos.'),
     ('0.89.20-alfa', '10/12/2026', 'Registrar atendimento pela turma, com a sala em cinza; turma no chamado e no relatório; salas com o mesmo número em segmentos diferentes; gráficos de salas por segmento com Download; sugestões da aula dentro do campo, com Tab para completar.'),
     ('0.89.19-alfa', '09/12/2026', 'Novo nome: Agenda FESFX; página de Privacidade e uso dos dados; Resumo do mês nos Relatórios, com a diferença para o mês anterior e opção de imprimir; site de demonstração para apresentar o sistema.'),
     ('0.89.18-alfa', '09/12/2026', 'Criar conta e recuperar senha no visual da página de entrar; Relatórios com a seção Gráficos e Download de cada gráfico; carrossel do Início com as reservas; sugestões para a aula; depois das 18h30 a reserva sugere o dia seguinte; reserva aberta por um horário mostra só o turno dele.'),

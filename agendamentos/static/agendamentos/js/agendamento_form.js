@@ -347,6 +347,19 @@
          var normalizar = function (texto) {
             return String(texto).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
          };
+         // O administrador reservando em nome de um professor ligado a turmas: só as turmas dele (10/12/2026)
+         var campoProfessor = form.querySelector('[name=para]');
+         var dadosProfTurmas = document.getElementById(form.dataset.turmas ? form.dataset.turmas.replace('turmas-dados', 'prof-turmas-dados') : 'prof-turmas-dados');
+         var turmasDoProfessor = dadosProfTurmas ? JSON.parse(dadosProfTurmas.textContent) : {};
+         var professorDoServidor = campoProfessor ? campoProfessor.value : '';
+         var turmasPermitidas = function () {
+            var ids = campoProfessor && turmasDoProfessor[campoProfessor.value];
+            if (!ids) return null;
+            ids = ids.map(String);
+            // Na alteração, sem trocar o professor, a turma que a reserva já tem continua na lista
+            if (campoProfessor.value === professorDoServidor && turmaDoServidor) ids.push(turmaDoServidor);
+            return ids;
+         };
          // Só as turmas do ano letivo da data escolhida (a turma de 2026 não serve para uma data de 2027).
          // Sem turmas nesse ano, mostra todas: o servidor explica o erro se a pessoa escolher uma de outro ano.
          // Com termo, só as que têm o texto (sem acento e sem maiúsculas: "7" mostra 70 a 74).
@@ -354,7 +367,11 @@
             var ano = data && /^\d{4}-/.test(data.value) ? parseInt(data.value.slice(0, 4), 10) : null;
             var grupos = segmentos.filter(function (grupo) { return !ano || !grupo.ano || grupo.ano === ano; });
             if (!grupos.length) grupos = segmentos;
-            var passa = function (item) { return !termo || normalizar(item.rotulo).indexOf(termo) !== -1; };
+            var permitidas = turmasPermitidas();
+            var passa = function (item) {
+               if (permitidas && permitidas.indexOf(String(item.id)) === -1) return false;
+               return !termo || normalizar(item.rotulo).indexOf(termo) !== -1;
+            };
             var visiveis = {};
             grupos.forEach(function (grupo) { grupo.turmas.forEach(function (item) { if (passa(item)) visiveis[item.id] = item; }); });
             var blocos = [];
@@ -520,6 +537,7 @@
             });
          }
          if (data) data.addEventListener('change', refazerTurmas);
+         if (campoProfessor) campoProfessor.addEventListener('change', refazerTurmas);
          form.addEventListener('preencher-horarios', refazerTurmas);  // a Agenda preenche a data sem o evento "change"
          form.addEventListener('reset', function () { setTimeout(refazerTurmas, 0); });
          mostrarSegmento();

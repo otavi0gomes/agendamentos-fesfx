@@ -82,11 +82,11 @@ def data_sugerida_para_reservar(agora=None):
 
 
 # Com a reserva aceita durante a aula, ela fecha quando falta isto para a aula terminar
-MINUTOS_ANTES_DO_FIM = 15
+MINUTOS_ANTES_DO_FIM = 20  # era 15 até 10/12/2026
 
 
 def limite_para_reservar(horario, bloquear_ao_iniciar):
-    """Até que hora do dia o horário aceita reserva: o início da aula, ou 15 minutos antes do fim"""
+    """Até que hora do dia o horário aceita reserva: o início da aula, ou 20 minutos antes do fim"""
     if bloquear_ao_iniciar:
         return horario.inicio
     fim = datetime.combine(date.min, horario.fim) - timedelta(minutes=MINUTOS_ANTES_DO_FIM)
@@ -94,7 +94,7 @@ def limite_para_reservar(horario, bloquear_ao_iniciar):
 
 
 def horario_passou(horario, agora, bloquear_ao_iniciar=None):
-    """Hoje, o horário não aceita mais reserva? (quando a aula começa, ou faltando 15 minutos para terminar)
+    """Hoje, o horário não aceita mais reserva? (quando a aula começa, ou faltando 20 minutos para terminar)
 
     bloquear_ao_iniciar: passe a regra já lida para verificar vários horários sem ler a configuração de novo.
     """
@@ -106,7 +106,7 @@ def horario_passou(horario, agora, bloquear_ao_iniciar=None):
 def em_andamento(horario, agora):
     """A aula desse horário já começou e ainda não terminou (agora é a hora do dia de hoje).
 
-    Com "bloquear o horário quando a aula começa" desligado, ele ainda aceita reserva até faltarem 15 minutos.
+    Com "bloquear o horário quando a aula começa" desligado, ele ainda aceita reserva até faltarem 20 minutos.
     """
     return horario.inicio <= agora < horario.fim
 

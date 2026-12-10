@@ -1,5 +1,5 @@
 {% extends 'agendamentos/base_app.html' %}
-{% load static %}
+{% load static nomes %}
 
 {% block titulo %}Agenda{% endblock %}
 
@@ -138,13 +138,13 @@
                            title="Alterar esta reserva"
                            aria-label="Alterar reserva de {{ celula.agendamento.turma }}, {{ celula.ambiente.nome }}, {{ linha.horario }}">
                            <span class="celula-linha"><strong>{{ celula.agendamento.turma }}</strong> <span class="celula-aula">· {{ celula.agendamento.aula }}</span></span>
-                           <span class="celula-linha">{% if celula.agendamento.usuario_id == user.id %}Você{% else %}{{ celula.agendamento.professor }}{% endif %}{% if celula.agendamento.aguardando_aprovacao %} <span class="etiqueta etiqueta-pedido">aguardando aprovação</span>{% endif %}</span>
+                           <span class="celula-linha">{% if celula.agendamento.usuario_id == user.id %}Você{% else %}{{ celula.agendamento.professor|nome_curto }}{% endif %}{% if celula.agendamento.aguardando_aprovacao %} <span class="etiqueta etiqueta-pedido">aguardando aprovação</span>{% endif %}</span>
                            {% if celula.agendamento.observacao %}<span class="celula-aula celula-observacao" title="{{ celula.agendamento.observacao }}"><span class="sr-only">Observação: </span>{{ celula.agendamento.observacao }}</span>{% endif %}
                         </a>
                         {% elif pode_ver_todos or celula.agendamento.usuario_id == user.id or celula.agendamento.aguardando_aprovacao and pode_aprovar_pedidos %}
                         <div class="celula-ocupada{% if celula.agendamento.usuario_id == user.id %} celula-minha{% endif %}">
                            <span class="celula-linha"><strong>{{ celula.agendamento.turma }}</strong> <span class="celula-aula">· {{ celula.agendamento.aula }}</span></span>
-                           <span class="celula-linha">{% if celula.agendamento.usuario_id == user.id %}Você{% else %}{{ celula.agendamento.professor }}{% endif %}{% if celula.agendamento.aguardando_aprovacao %} <span class="etiqueta etiqueta-pedido">aguardando aprovação</span>{% endif %}</span>
+                           <span class="celula-linha">{% if celula.agendamento.usuario_id == user.id %}Você{% else %}{{ celula.agendamento.professor|nome_curto }}{% endif %}{% if celula.agendamento.aguardando_aprovacao %} <span class="etiqueta etiqueta-pedido">aguardando aprovação</span>{% endif %}</span>
                            {% if celula.agendamento.observacao %}<span class="celula-aula celula-observacao" title="{{ celula.agendamento.observacao }}"><span class="sr-only">Observação: </span>{{ celula.agendamento.observacao }}</span>{% endif %}
                         </div>
                         {% else %}

@@ -20,11 +20,11 @@ from ..forms import AgendamentoForm
 from ..models import Agendamento, Ambiente, HistoricoReserva, Horario
 from ..permissoes import pode_alterar, pode_excluir
 from ..services import avisos, historico
-from ..usuarios import nome_exibicao
+from ..usuarios import nome_curto, nome_exibicao
 from ..ocupacao import ocupados as reservados
 from ..utils import plural, requisicao_ajax
 
-from .comum import _voltar_seguro
+from .comum import MENSAGEM_PEDIDO, _voltar_seguro
 
 
 def _chave_desfazer(usuario):
@@ -128,49 +128,20 @@ def editar_agendamento(request, pk):
     if not url_has_allowed_host_and_scheme(voltar, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
         voltar = reverse('home')
 
-    antes = avisos.descrever(agendamento)
-    retrato_antes = historico.retrato(agendamento)
-    dono_antes = agendamento.usuario
-    lugar_antes = (agendamento.data, agendamento.ambiente_id, agendamento.horario_id)
+    antes = _antes_da_edicao(agendamento)
     form = AgendamentoForm(request.POST or None, instance=agendamento, usuario=request.user)
     if request.method == 'POST':
         if form.is_valid():
-            salvo = form.save(commit=False)
-            novo_dono = form.cleaned_data.get('para')
-            if novo_dono and novo_dono != dono_antes:
-                # O administrador passou a reserva para outro professor
-                salvo.usuario = novo_dono
-                salvo.professor = nome_exibicao(novo_dono)
-            virou_pedido = False
-            if lugar_antes != (salvo.data, salvo.ambiente_id, salvo.horario_id):
-                from ..prazo_reserva import precisa_aprovacao
-                virou_pedido = precisa_aprovacao(request.user, salvo.data, salvo.horario)
-                salvo.aguardando_aprovacao = virou_pedido
-            motivo = _salvar_edicao(salvo)
+            salvo, motivo, virou_pedido = _gravar_edicao(request, form, antes)
             if motivo:
                 # Outra pessoa reservou esse horário enquanto a pessoa editava
                 form.add_error(None, motivo)
                 if not parcial:
                     messages.error(request, motivo)
                 return _render_edicao(request, form, agendamento, resumo, voltar, parcial)
-            salvo = Agendamento.objects.com_relacionados().get(pk=salvo.pk)
             if virou_pedido:
-                from ..services.pedidos import avisar_novos
-
-                from .comum import MENSAGEM_PEDIDO
-                avisar_novos([salvo])
                 messages.info(request, MENSAGEM_PEDIDO)
-            mudancas = historico.diferencas(retrato_antes, historico.retrato(salvo))
-            transferida = novo_dono and novo_dono != dono_antes
-            if mudancas or transferida:
-                historico.registrar([salvo], HistoricoReserva.TRANSFERIDA if transferida else HistoricoReserva.ALTERADA,
-                                    request.user, mudancas)
-            if novo_dono and novo_dono != dono_antes:
-                avisos.avisar_transferencia(dono_antes, salvo, request.user)
-                avisos.avisar_criacao(novo_dono, [salvo], request.user)
             else:
-                avisos.avisar_alteracao(salvo.usuario, antes, salvo, request.user)
-            if not virou_pedido:
                 messages.success(request, 'Reserva atualizada.')
             if parcial:
                 return JsonResponse({'ok': True})
@@ -180,6 +151,52 @@ def editar_agendamento(request, pk):
             messages.error(request, 'Não foi possível salvar. Confira os campos destacados.')
 
     return _render_edicao(request, form, agendamento, resumo, voltar, parcial)
+
+
+@login_required
+@require_POST
+def edicao_rapida(request, pk):
+    """Agenda clássica, "como numa planilha": muda Turma e Aula (e, para o administrador, o professor)
+    de uma reserva digitando na própria célula. Mesmas regras de "Alterar reserva"; o resto fica como está.
+    Responde em JSON: os dados novos para a célula, ou o motivo para a célula mostrar."""
+    agendamento = Agendamento.objects.com_relacionados().filter(pk=pk).first()
+    if agendamento is None:
+        return JsonResponse({'ok': False, 'erro': 'Esta reserva não existe mais. Recarregue a página.'}, status=404)
+    if not pode_alterar(request.user, agendamento):
+        return JsonResponse({'ok': False, 'erro': 'Você não tem permissão para editar esta reserva.'}, status=403)
+    if agendamento.ja_passou:
+        return JsonResponse({'ok': False, 'erro': 'Reservas que já aconteceram não podem ser editadas.'}, status=409)
+    dados = {
+        'data': agendamento.data.isoformat(), 'ambiente': agendamento.ambiente_id, 'horario': agendamento.horario_id,
+        'observacao': agendamento.observacao,
+        'turma': request.POST.get('turma', ''), 'aula': request.POST.get('aula', ''),
+        # Em branco, o professor continua o mesmo ("para" só vale para o administrador)
+        'para': request.POST.get('para') or agendamento.usuario_id,
+    }
+    antes = _antes_da_edicao(agendamento)
+    form = AgendamentoForm(dados, instance=agendamento, usuario=request.user)
+    if not form.is_valid():
+        if getattr(form, 'pede_confirmar_simultaneo', False):
+            erro = 'Esta turma (ou o professor) já está em outro ambiente neste horário. Use "Ocupado" para alterar na janela.'
+        else:
+            erros = [str(e) for campo in form.errors.values() for e in campo]
+            erro = erros[0] if erros else 'Não deu para salvar.'
+        return JsonResponse({'ok': False, 'erro': erro}, status=400)
+    salvo, motivo, _virou_pedido = _gravar_edicao(request, form, antes)
+    if motivo:
+        return JsonResponse({'ok': False, 'erro': motivo}, status=409)
+    transferida = salvo.usuario_id != antes['dono'].pk
+    return JsonResponse({
+        'ok': True,
+        'id': salvo.pk,
+        'minha': salvo.usuario_id == request.user.pk,
+        'prof_id': salvo.usuario_id,
+        'professor': nome_curto(salvo.professor or nome_exibicao(salvo.usuario)),
+        'turma': str(salvo.turma),
+        'turma_id': salvo.turma_id,
+        'aula': salvo.aula,
+        'mensagem': f'Reserva passada para {nome_exibicao(salvo.usuario)}.' if transferida else 'Reserva atualizada.',
+    })
 
 
 def _render_edicao(request, form, agendamento, resumo, voltar, parcial):
@@ -195,6 +212,53 @@ def _render_edicao(request, form, agendamento, resumo, voltar, parcial):
         resposta['X-Janela-Editar'] = '1'
         return resposta
     return render(request, 'agendamentos/editar.html', contexto)
+
+
+def _antes_da_edicao(agendamento):
+    """O que a edição compara depois de salvar (aviso, histórico, dono e lugar), guardado antes da validação"""
+    return {
+        'descricao': avisos.descrever(agendamento),
+        'retrato': historico.retrato(agendamento),
+        'dono': agendamento.usuario,
+        'lugar': (agendamento.data, agendamento.ambiente_id, agendamento.horario_id),
+    }
+
+
+def _gravar_edicao(request, form, antes):
+    """Grava a edição já validada: troca de professor, pedido de aprovação, histórico e avisos.
+
+    Usada pela página/janela de edição e pela Agenda clássica (edicao_rapida).
+    Devolve (reserva salva, motivo de não ter salvo ou None, virou pedido)."""
+    salvo = form.save(commit=False)
+    novo_dono = form.cleaned_data.get('para')
+    dono_antes = antes['dono']
+    if novo_dono and novo_dono != dono_antes:
+        # O administrador passou a reserva para outro professor
+        salvo.usuario = novo_dono
+        salvo.professor = nome_exibicao(novo_dono)
+    virou_pedido = False
+    if antes['lugar'] != (salvo.data, salvo.ambiente_id, salvo.horario_id):
+        from ..prazo_reserva import precisa_aprovacao
+        virou_pedido = precisa_aprovacao(request.user, salvo.data, salvo.horario)
+        salvo.aguardando_aprovacao = virou_pedido
+    motivo = _salvar_edicao(salvo)
+    if motivo:
+        return salvo, motivo, False
+    salvo = Agendamento.objects.com_relacionados().get(pk=salvo.pk)
+    if virou_pedido:
+        from ..services.pedidos import avisar_novos
+        avisar_novos([salvo])
+    mudancas = historico.diferencas(antes['retrato'], historico.retrato(salvo))
+    transferida = bool(novo_dono and novo_dono != dono_antes)
+    if mudancas or transferida:
+        historico.registrar([salvo], HistoricoReserva.TRANSFERIDA if transferida else HistoricoReserva.ALTERADA,
+                            request.user, mudancas)
+    if transferida:
+        avisos.avisar_transferencia(dono_antes, salvo, request.user)
+        avisos.avisar_criacao(novo_dono, [salvo], request.user)
+    else:
+        avisos.avisar_alteracao(salvo.usuario, antes['descricao'], salvo, request.user)
+    return salvo, None, virou_pedido
 
 
 def _salvar_edicao(salvo):

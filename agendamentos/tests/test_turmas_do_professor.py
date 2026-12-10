@@ -90,3 +90,58 @@ class TurmasDoProfessorTests(BaseTestCase):
         self.client.post(reverse('copiar_turmas'), {'ano': self.turma_1a.ano})
         nova = Turma.objects.get(nome='1A', ano=self.turma_1a.ano + 1)
         self.assertEqual(list(nova.perfis.values_list('usuario_id', flat=True)), [self.professor.pk])
+
+
+class EmNomeDoProfessorTests(BaseTestCase):
+    """10/12/2026: o administrador reservando em nome de um professor ligado a turmas só usa as turmas dele"""
+
+    def setUp(self):
+        self.turma_1a = self.turma('1A')
+        perfil, _ = PerfilUsuario.objects.get_or_create(usuario=self.professor)
+        perfil.turmas.set([self.turma_ef2])
+
+    def test_formulario_leva_as_turmas_de_cada_professor(self):
+        form = AgendamentoForm(usuario=self.admin)
+        mapa = form.turmas_dos_professores()
+        self.assertEqual(mapa[str(self.professor.pk)], [self.turma_ef2.pk])
+        self.assertNotIn(str(self.outro_professor.pk), mapa)  # sem turma ligada: vê todas
+        self.assertEqual(AgendamentoForm(usuario=self.professor).turmas_dos_professores(), {})
+        self.entrar(self.admin)
+        self.assertContains(self.client.get(reverse('home')), 'id="prof-turmas-dados"')
+
+    def test_nao_grava_turma_de_fora_em_nome_do_professor(self):
+        self.entrar(self.admin)
+        resposta = self.client.post(reverse('home'), self.dados_formulario(turma=self.turma_1a.pk, para=self.professor.pk))
+        self.assertFalse(Agendamento.objects.exists())
+        self.assertContains(resposta, 'não está entre as turmas de')
+        self.client.post(reverse('home'), self.dados_formulario(turma=self.turma_ef2.pk, para=self.professor.pk))
+        self.assertEqual(Agendamento.objects.get().usuario, self.professor)
+
+    def test_professor_sem_turma_ligada_e_o_proprio_administrador_usam_todas(self):
+        self.entrar(self.admin)
+        self.client.post(reverse('home'), self.dados_formulario(turma=self.turma_1a.pk, para=self.outro_professor.pk))
+        self.client.post(reverse('home'), self.dados_formulario(turma=self.turma_1a.pk, para=self.admin.pk,
+                                                                horario=self.manha_1.pk))
+        self.assertEqual(Agendamento.objects.count(), 2)
+
+    def test_na_agenda_classica_tambem(self):
+        self.entrar(self.admin)
+        dados = {'data': self.daqui_5.isoformat(), 'ambiente': self.lab.pk, 'horario': self.manha_2.pk,
+                 'turma': self.turma_1a.pk, 'aula': 'Robótica', 'para': self.professor.pk}
+        resposta = self.client.post(reverse('reserva_rapida'), dados, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+        self.assertEqual(resposta.status_code, 400)
+        self.assertIn('não está entre as turmas de', resposta.json()['erro'])
+        classica = self.client.get(reverse('disponibilidade'), {'visao': 'classica', 'ambiente': self.lab.pk,
+                                                                'data': self.daqui_5.isoformat()})
+        professor = [p for p in classica.context['professores_classica'] if p['id'] == self.professor.pk][0]
+        self.assertEqual(professor['turmas'], [self.turma_ef2.pk])
+
+    def test_alteracao_sem_trocar_turma_nem_dono_continua_valendo(self):
+        reserva = self.criar_agendamento(turma=self.turma_1a, data=self.daqui_5)
+        self.entrar(self.admin)
+        resposta = self.client.post(reverse('edicao_rapida', args=[reserva.pk]),
+                                    {'turma': self.turma_1a.pk, 'aula': 'Outra'}, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+        self.assertTrue(resposta.json()['ok'])
+        resposta = self.client.post(reverse('edicao_rapida', args=[reserva.pk]),
+                                    {'turma': self.turma('1B').pk, 'aula': 'Outra'}, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+        self.assertEqual(resposta.status_code, 400)

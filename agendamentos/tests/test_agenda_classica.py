@@ -26,7 +26,7 @@ class AgendaClassicaTests(BaseTestCase):
         self.criar_agendamento(data=self.daqui_5, horario=self.manha_1, aula='Robótica', usuario=self.outro_professor, professor='Bruno')
         resposta = self.abrir(self.coordenador, visao='classica', ambiente=self.lab.pk, data=self.daqui_5.isoformat())
         self.assertContains(resposta, '<dd>Bruno</dd>')
-        self.assertContains(resposta, '<dd>Robótica</dd>')
+        self.assertRegex(resposta.content.decode(), r'<dd class="classica-campo" data-campo="aula"[^>]*>Robótica</dd>')
 
     def test_professor_ve_so_reservado_nas_dos_outros(self):
         self.criar_agendamento(data=self.daqui_5, horario=self.manha_1, aula='Robótica', usuario=self.outro_professor, professor='Bruno')

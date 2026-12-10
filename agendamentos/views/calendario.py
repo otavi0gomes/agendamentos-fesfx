@@ -12,6 +12,7 @@ from django.views.decorators.http import require_GET
 
 from ..dias import dias_fechados_js, dias_sem_aula
 from ..permissoes import pode_ver_todos
+from ..usuarios import nome_curto
 
 from .comum import _escopo
 
@@ -79,7 +80,7 @@ def _dias_do_mes(base, mes, usuario):
             'turno': agendamento.get_turno_display(),
             'ambiente': agendamento.ambiente.nome,
             'ambiente_id': agendamento.ambiente_id,
-            'professor': agendamento.professor,
+            'professor': nome_curto(agendamento.professor),
             # Esta lista já está no escopo da pessoa (Meus/Todos): ela vê os dados de todas
             'estado': estado_da_reserva(agendamento, usuario, ve_detalhes=True),
         })
@@ -127,7 +128,7 @@ def _ocupacao_do_mes(usuario, mes):
               .select_related('horario', 'ambiente', 'turma')):
         ve = ve_todos or a.usuario_id == usuario.pk
         hora = a.horario.inicio.strftime('%H:%M')
-        dica = (f'{hora} · {a.ambiente.nome} · {a.turma.nome} · {a.aula} · {a.professor}' if ve
+        dica = (f'{hora} · {a.ambiente.nome} · {a.turma.nome} · {a.aula} · {nome_curto(a.professor)}' if ve
                 else f'{hora} · {a.ambiente.nome} · Reservado')
         dias.setdefault(a.data.isoformat(), []).append(
             [a.ambiente_id, a.horario_id, estado_da_reserva(a, usuario, ve), dica, a.turma.nome if ve else ''])

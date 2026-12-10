@@ -9,6 +9,7 @@ from .views import relatorio_chamados
 from .views.relatorios import resumo_do_mes
 from .views import agenda as agenda_views
 from .views import historico as historico_views
+from .views import alterar as alterar_views
 from .views.auth import RecuperarSenhaView
 
 senha = 'agendamentos/auth/'
@@ -34,6 +35,7 @@ urlpatterns = [
     path('relatorios/chamados/pdf/', relatorio_chamados.relatorio_chamados_pdf, name='relatorio_chamados_pdf'),
     path('exportar-csv/', views.exportar_csv, name='exportar_csv'),
     path('agendamento/<int:pk>/editar/', views.editar_agendamento, name='editar_agendamento'),
+    path('agendamento/<int:pk>/edicao-rapida/', alterar_views.edicao_rapida, name='edicao_rapida'),
     path('agendamento/<int:pk>/deletar/', views.deletar_agendamento, name='deletar_agendamento'),
     path('agendamento/desfazer/', views.desfazer_exclusao, name='desfazer_exclusao'),
     path('reservas/lote/', views.acoes_em_lote, name='acoes_em_lote'),
