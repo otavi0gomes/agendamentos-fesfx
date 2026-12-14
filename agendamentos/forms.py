@@ -611,14 +611,14 @@ class FiltroPeriodoForm(forms.Form):
    data_inicio = forms.DateField(required=False, label='De', widget=forms.DateInput(attrs={'type': 'date'}))
    data_fim = forms.DateField(required=False, label='Até', widget=forms.DateInput(attrs={'type': 'date'}))
    ambiente = forms.ModelChoiceField(
-      queryset=Ambiente.objects.all(), required=False, label='Ambiente', empty_label='Todos os ambientes',
+      queryset=Ambiente.objects.all(), required=False, label='Ambiente', empty_label='Todos',
    )
    segmento = SegmentoExtensoField(
-      queryset=Segmento.objects.all(), required=False, label='Segmento', empty_label='Todos os segmentos',
+      queryset=Segmento.objects.all(), required=False, label='Segmento', empty_label='Todos',
    )
    turma = TurmaFiltroField(
       queryset=Turma.objects.select_related('segmento').order_by('-ano', 'segmento__ordem', 'nome'),
-      required=False, label='Turma', empty_label='Todas as turmas',
+      required=False, label='Turma', empty_label='Todas',
    )
 
    def clean(self):

@@ -450,7 +450,7 @@
 .opcoes-incidente { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .opcoes-incidente .opcao-chamado { justify-content: center; }
 /* Painel: botão de som e notificação ligado (verde claro, sem competir com o "+ Registrar atendimento") */
-.botao-avisos-ligados { color: var(--cor-sucesso); border-color: var(--cor-sucesso); background: var(--cor-sucesso-suave); }
+.botao-avisos-ligados { color: var(--texto-suave); border-color: transparent; background: transparent; font-weight: 500; }
 .botao-avisos-ligados:hover { filter: brightness(.97); }
 /* Painel: "+ Registrar atendimento" em destaque, no mesmo desenho do "Nova reserva" (+ num círculo, sombra);
    "Salas de aula e QR" com o ícone de QR code */

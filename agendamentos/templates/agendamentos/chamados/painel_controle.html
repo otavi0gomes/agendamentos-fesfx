@@ -27,9 +27,10 @@
 
 <section class="cartao" aria-labelledby="titulo-chamados-painel">
    <h2 id="titulo-chamados-painel">Chamados</h2>
-   <details class="filtros-celular" data-recolher-no-celular{% if sala_filtro or segmento_filtro or tipo_filtro or incidente_filtro or filtro != 'abertos' %} data-filtro-ativo{% endif %} open>
+   <details class="filtros-celular" data-recolher-no-celular{% if filtro_ativo %} data-filtro-ativo{% endif %} open>
    <summary>Filtrar por situação, sala, segmento e tipo{% if incidentes %} e incidente{% endif %}</summary>
-   <form method="get" class="filtros filtros-chamados" data-filtro-automatico aria-label="Filtrar chamados">
+   {# Filtra sozinho ao trocar uma opção (painel_controle.js); a lupa só aparece sem JavaScript #}
+   <form method="get" class="filtros filtros-chamados" data-filtro-painel aria-label="Filtrar chamados">
       <div class="campo">
          <label for="situacao">Mostrar</label>
          <select id="situacao" name="situacao">
@@ -68,7 +69,10 @@
          </select>
       </div>
       {% endif %}
-      <div class="acoes"><button type="submit" class="botao botao-primario">Filtrar</button></div>
+      <div class="acoes">
+         <button type="submit" class="botao botao-primario botao-icone-filtro" data-so-sem-js aria-label="Filtrar" title="Filtrar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
+         <a class="botao botao-icone-filtro" href="{% url 'painel_controle' %}" data-limpar-filtro aria-label="Limpar os filtros" title="Limpar os filtros"{% if not filtro_ativo %} hidden{% endif %}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+      </div>
    </form>
    </details>
    <div class="painel-ao-vivo" data-painel-ao-vivo data-url="{% url 'painel_controle' %}" aria-live="polite">

@@ -1,14 +1,39 @@
+{% load tempo nomes %}
 {# Parte do Painel de controle que se atualiza sozinha (painel_controle.js troca este bloco a cada 20 s) #}
 {% if parcial %}{% include 'agendamentos/chamados/aviso_pedidos.html' %}{% endif %}
-<div class="painel-resumo" data-abertos="{{ resumo.abertos }}" data-em-aberto="{{ resumo.abertos|add:resumo.atendimento|add:resumo.aguardando }}">
-   <a class="painel-numero painel-numero-aberto" href="?situacao=abertos"><strong>{{ resumo.abertos }}</strong><span>Aberto{{ resumo.abertos|pluralize }}, esperando alguém</span></a>
-   <a class="painel-numero" href="?situacao=abertos"><strong>{{ resumo.atendimento }}</strong><span>Em atendimento</span></a>
-   <a class="painel-numero" href="?situacao=abertos"><strong>{{ resumo.aguardando }}</strong><span>Aguardando</span></a>
-   <a class="painel-numero{% if resumo.atrasados %} painel-numero-urgente{% endif %}" href="?situacao=abertos" data-atrasados="{{ resumo.atrasados }}"><strong>{{ resumo.atrasados }}</strong><span>Atrasado{{ resumo.atrasados|pluralize }}</span></a>
-   <a class="painel-numero{% if resumo.impedem %} painel-numero-alerta{% endif %}" href="?situacao=abertos"><strong>{{ resumo.impedem }}</strong><span>Impede{{ resumo.impedem|pluralize:"m" }} a aula</span></a>
-   <a class="painel-numero" href="?situacao=resolvidos"><strong>{{ resumo.resolvidos_hoje }}</strong><span>Resolvido{{ resumo.resolvidos_hoje|pluralize }} hoje</span></a>
+{# Cada número filtra a lista (?estado=...): zero fica apagado; atrasados e "impedem a aula" acima de zero, em vermelho #}
+{% with r=resumo e=estado_filtro %}
+<div class="painel-resumo" data-abertos="{{ r.abertos }}" data-em-aberto="{{ r.abertos|add:r.atendimento|add:r.aguardando }}">
+   <a class="painel-numero painel-numero-aberto{% if not r.abertos %} painel-numero-zero{% endif %}{% if e == 'aberto' %} ativo{% endif %}" href="{% querystring situacao='abertos' estado='aberto' page=None %}" data-estado="aberto"{% if e == 'aberto' %} aria-current="true"{% endif %}><strong>{{ r.abertos }}</strong><span>Aberto{{ r.abertos|pluralize }}, esperando alguém</span></a>
+   <a class="painel-numero{% if not r.atendimento %} painel-numero-zero{% endif %}{% if e == 'atendimento' %} ativo{% endif %}" href="{% querystring situacao='abertos' estado='atendimento' page=None %}" data-estado="atendimento"{% if e == 'atendimento' %} aria-current="true"{% endif %}><strong>{{ r.atendimento }}</strong><span>Em atendimento</span></a>
+   <a class="painel-numero{% if not r.aguardando %} painel-numero-zero{% endif %}{% if e == 'aguardando' %} ativo{% endif %}" href="{% querystring situacao='abertos' estado='aguardando' page=None %}" data-estado="aguardando"{% if e == 'aguardando' %} aria-current="true"{% endif %}><strong>{{ r.aguardando }}</strong><span>Aguardando</span></a>
+   <a class="painel-numero{% if r.atrasados %} painel-numero-urgente{% else %} painel-numero-zero{% endif %}{% if e == 'atrasados' %} ativo{% endif %}" href="{% querystring situacao='abertos' estado='atrasados' page=None %}" data-estado="atrasados" data-atrasados="{{ r.atrasados }}"{% if e == 'atrasados' %} aria-current="true"{% endif %}><strong>{{ r.atrasados }}</strong><span>Atrasado{{ r.atrasados|pluralize }}</span></a>
+   <a class="painel-numero{% if r.impedem %} painel-numero-urgente{% else %} painel-numero-zero{% endif %}{% if e == 'impedem' %} ativo{% endif %}" href="{% querystring situacao='abertos' estado='impedem' page=None %}" data-estado="impedem"{% if e == 'impedem' %} aria-current="true"{% endif %}><strong>{{ r.impedem }}</strong><span>Impede{{ r.impedem|pluralize:"m" }} a aula</span></a>
+   <a class="painel-numero painel-numero-feito{% if not r.resolvidos_hoje %} painel-numero-zero{% endif %}{% if e == 'hoje' %} ativo{% endif %}" href="{% querystring situacao='resolvidos' estado='hoje' page=None %}" data-estado="hoje"{% if e == 'hoje' %} aria-current="true"{% endif %}><strong>{{ r.resolvidos_hoje }}</strong><span>Resolvido{{ r.resolvidos_hoje|pluralize }} hoje</span></a>
 </div>
+{% endwith %}
+{% if estado_filtro %}<p class="painel-filtro-estado texto-suave">Mostrando só um dos números acima. <a href="{% querystring estado=None situacao=None page=None %}" data-estado="">Ver todos em aberto</a></p>{% endif %}
 <div class="painel-tabela">
+   {% if not pagina.object_list and filtro == 'abertos' and not filtro_ativo %}
+   {# Fila vazia: tudo em dia, quando chegou o último chamado e o atalho para registrar um atendimento (11/12/2026) #}
+   <div class="painel-vazio">
+      <p class="painel-vazio-titulo"><span aria-hidden="true">✓</span> Tudo em dia: nenhum chamado em aberto.</p>
+      {% if ultimo_chamado %}<p class="texto-suave">Último chamado: <a href="{% url 'detalhe_chamado' ultimo_chamado.pk %}">nº {{ ultimo_chamado.pk }}</a>, {{ ultimo_chamado.sala.nome_com_segmento }}, {{ ultimo_chamado.aberto_em|ha_quanto }}.</p>{% endif %}
+      {% if pode_atender_chamados %}<a class="botao botao-pequeno" href="{% url 'registrar_atendimento' %}">+ Registrar atendimento</a>{% endif %}
+   </div>
+   {% else %}
    {% include 'agendamentos/chamados/tabela.html' %}
+   {% endif %}
 </div>
+{% if resolvidos_hoje_painel and filtro == 'abertos' and estado_filtro != 'hoje' %}
+<section class="painel-resolvidos" aria-labelledby="titulo-resolvidos-hoje">
+   <h3 id="titulo-resolvidos-hoje">Resolvidos hoje <span class="texto-suave">· {{ resumo.resolvidos_hoje }}</span></h3>
+   <ul class="painel-resolvidos-lista">
+      {% for c in resolvidos_hoje_painel %}
+      <li><span class="pr-hora">{{ c.concluido_em|time:"H:i" }}</span> <a href="{% url 'detalhe_chamado' c.pk %}">nº {{ c.pk }}</a> · {{ c.sala.nome_com_segmento }} · {{ c.get_tipo_display }}{% if c.responsavel %} <span class="texto-suave">· {{ c.responsavel.get_full_name|default:c.responsavel.email|nome_curto }}</span>{% endif %}</li>
+      {% endfor %}
+   </ul>
+   {% if resumo.resolvidos_hoje > resolvidos_hoje_painel|length %}<a href="{% querystring situacao='resolvidos' estado='hoje' page=None %}" data-estado="hoje">Ver todos os {{ resumo.resolvidos_hoje }}</a>{% endif %}
+</section>
+{% endif %}
 <p class="texto-suave painel-atualizado">Atualizado às {{ agora|time:"H:i:s" }}</p>

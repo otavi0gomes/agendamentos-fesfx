@@ -124,18 +124,18 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 
 0. **Agenda e Calendário são uma página só** (endereço `/disponibilidade/`), com o seletor **Dia · Semana · Mês** no topo:
    - **Dia** (padrão): a grade do dia, com Grade / Clássica, Modo TV e Imprimir. É nela que se reserva com um clique num horário livre.
-   - **Semana** e **Mês** (o antigo Calendário, `?periodo=semana` ou `?periodo=mes`): as reservas de cada dia, com Meus / Todos para a coordenação e os dias fechados com o motivo. Clicar num dia abre o **Dia** daquela data (a grade), em vez de abrir a reserva direto: ali se vê o que está livre e quem já reservou.
+   - **Semana** e **Mês** (o antigo Calendário, `?periodo=semana` ou `?periodo=mes`): as reservas de cada dia (todas, para a coordenação e o administrador; as próprias, para o professor) e os dias fechados com o motivo. Clicar num dia abre o **Dia** daquela data (a grade), em vez de abrir a reserva direto: ali se vê o que está livre e quem já reservou.
    - O endereço antigo `/calendario/` leva ao Mês da Agenda (os links e favoritos antigos continuam valendo).
    - Semana e Mês mostram quantas reservas há no período exibido; os totais de hoje e geral ficam no Início.
    - **Semana em mini grade** (padrão): cada dia é uma grade pequena, com os horários nas linhas (separados em Manhã, Tarde e, se ligada, Noite) e os ambientes nas colunas (abreviados: LAB, SAL, ANF; o nome inteiro aparece ao passar o mouse).
      - Cada quadradinho tem a cor do estado: livre, ocupado, **minha reserva**, **Não usou** (vermelho) e **Encerrado** (aula que terminou e foi usada), as mesmas cores da Agenda clássica.
-     - A mini grade mostra a **ocupação do dia**, de todos, mesmo em "Meus": é o que se precisa ver para achar horário. Os detalhes (turma, aula, professor), ao passar o mouse, seguem a regra de sempre: a coordenação e o administrador veem todos; o professor, os dele (os dos colegas aparecem como "Reservado"; "Não usou" só aparece para quem vê os dados).
+     - A mini grade mostra a **ocupação do dia**, de todos, também para o professor: é o que se precisa ver para achar horário. Os detalhes (turma, aula, professor), ao passar o mouse, seguem a regra de sempre: a coordenação e o administrador veem todos; o professor, os dele (os dos colegas aparecem como "Reservado"; "Não usou" só aparece para quem vê os dados).
      - O quadradinho ocupado mostra a **turma** dentro dele (para quem vê os dados daquela reserva; para os outros fica só a cor).
      - No topo de cada dia, a **lotação**: horários ocupados sobre o total (ambientes × horários) e uma barrinha.
      - Clicar em qualquer lugar do dia, inclusive num quadradinho, abre o **Dia** daquela data.
      - Dias que já passaram ficam apagados.
    - **Fim de semana encolhido:** os dias da semana em que a escola não abre (⚙, padrão domingo; sábado também, se marcado) viram uma faixa estreita com "Fechado". Feriado num dia útil continua do tamanho normal, com o motivo.
-   - **Lista** (troca Grade · Lista, acima da semana; a escolha fica guardada neste navegador): as reservas do dia em texto, uma por linha, com o ambiente abreviado e a cor dele, no escopo Meus / Todos. Aparecem as 8 primeiras e "+N mais", que abre o dia.
+   - **Lista** (troca Grade · Lista, acima da semana; a escolha fica guardada neste navegador): as reservas do dia em texto, uma por linha, com o ambiente abreviado e a cor dele (todas, para quem vê todas; as próprias, para o professor). Aparecem as 8 primeiras e "+N mais", que abre o dia.
    - No celular, a semana mostra dois dias por linha e esconde o fim de semana fechado.
 0.1. **Disposição do Dia** (mesmas cores e letras de antes):
    - O topo é uma barra só: à esquerda a data (‹ data › Hoje; a caixa da data mostra a sigla do dia da semana depois de um traço, "02/12/2026 – Qua") e o ambiente; à direita Dia · Semana · Mês, Grade · Clássica e o menu **⋯**, com Modo TV e Imprimir.
@@ -246,11 +246,12 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 
 ### Página Reservas (endereço `/reservas/`)
 
-1. Só as reservas: a busca, os filtros rápidos, "Mais filtros", a lista completa (com "Carregar mais"), a troca **Cards / Lista** e, para o administrador, as ações em lote. Tem também "+ Nova reserva", "Meus / Todos" e o menu de três pontos (exportar, repetir).
+1. Só as reservas: a busca, os filtros rápidos, "Mais filtros", a lista completa (com "Carregar mais"), a troca **Cards / Lista** e, para o administrador, as ações em lote. Tem também "+ Nova reserva" e o menu de três pontos (exportar, repetir).
+   - **Sem "Meus / Todos"** (11/12/2026): o seletor saiu do Início, de Reservas, da Agenda (Semana e Mês), do Histórico e dos Relatórios. A coordenação e o administrador veem sempre as reservas de todos; o professor, as dele. O endereço com `?todos=0` ainda mostra só as próprias (é o que usa o link "Ver todas" das aulas para confirmar o uso).
 2. A busca só aparece para quem já tem alguma reserva (futura ou passada) ou está buscando. Ao digitar, aparecem logo embaixo da caixa até 8 sugestões (turmas e ambientes, as que começam com o texto primeiro); setas e Enter escolhem, Esc fecha, e escolher já filtra a lista.
 3. O título da lista diz de quem são: "Minhas próximas reservas" ou "Próximas reservas da escola"; com filtro, "Resultados" (inclui as que já passaram).
 4. A troca **Cards / Lista** só aparece quando há reservas na lista; a escolha vale também para as próximas reservas do Início.
-5. **Lista vazia:** a mensagem acompanha o que está sendo visto: com filtro, "Nada corresponde aos filtros" e o botão **Limpar filtros**; vendo as da escola ("Todos"), "Nenhuma reserva futura na escola"; vendo as próprias, "Você não tem reservas futuras". Em vez de repetir o "+ Nova reserva" do topo, oferece **Ver horários livres na Agenda**.
+5. **Lista vazia:** a mensagem acompanha o que está sendo visto: com filtro, "Nada corresponde aos filtros" e o botão **Limpar filtros**; vendo as da escola (coordenação e administrador), "Nenhuma reserva futura na escola"; vendo as próprias, "Você não tem reservas futuras". Em vez de repetir o "+ Nova reserva" do topo, oferece **Ver horários livres na Agenda**.
 6. "Repetir" num card abre a nova reserva na própria página em que a pessoa está.
 
 ### Card Hoje e páginas Início e Reservas no celular
@@ -270,7 +271,9 @@ Uma reserva é **um ambiente, numa data, num horário**, para uma turma e uma au
 
 ### Página Histórico (filtro)
 
-0. O Histórico fica **dentro de Relatórios**: a página Relatórios tem as abas **Visão geral** e **Histórico** (o endereço `/historico/` continua o mesmo). O "Meus | Todos" escolhido passa de uma aba para a outra. A explicação de cada aba fica no **"?"** ao lado do título (passar o mouse ou tocar), não mais numa linha abaixo das abas.
+0. O Histórico fica **dentro de Relatórios**: a página Relatórios tem as abas **Visão geral** e **Histórico** (o endereço `/historico/` continua o mesmo). A explicação de cada aba fica no **"?"** ao lado do título (passar o mouse ou tocar), não mais numa linha abaixo das abas.
+0.1. **Trocar de mês** (Visão geral, 11/12/2026): na linha dos botões Exportar, à direita, logo acima do filtro, **‹ Dezembro de 2026 ›**. Clicar no nome do mês preenche De e Até com o mês inteiro; as setas vão para o mês anterior e o seguinte. O mês de referência é o do "De" escolhido (sem ele, o mês atual), e fica destacado quando o filtro é exatamente aquele mês. Ambiente, segmento e turma escolhidos continuam valendo.
+0.2. **Filtro em uma linha** (11/12/2026): De, Até, Ambiente, Segmento, Turma e os botões **lupa** (aplicar o filtro) e **✕** (limpar) ficam numa linha só em telas a partir de 1250 px (as datas, estreitas; Ambiente e Segmento, mais largos, para "Laboratório de Informática" e "Ensino Fundamental 2" caberem inteiros). Em tela mais estreita, o filtro quebra em duas linhas. As opções vazias dizem só "Todos" / "Todas" (o nome do campo já está em cima).
 
 1. Ficam sempre à vista: a busca (turma, aula, professor ou ambiente) e os **filtros rápidos**: "Últimos 7 dias", "Este mês", "Mês passado", "Sem resposta" e "Não usei". Clicar de novo num filtro rápido ligado o desliga.
 2. Os outros (De / Até, Ambiente, Turno, Segmento, Uso e, para quem vê todos, Professor) ficam recolhidos em **Mais filtros**, que mostra quantos estão ligados ("Mais filtros (2)") e abre sozinho quando algum está.
@@ -316,7 +319,9 @@ Decidido em 04/12/2026, junto com a retirada da lista de espera ("Avise-me se li
 
 ### QR code na porta
 
-1. Em **Configurações → Ambientes** (a lista dos ambientes; o botão **+ Novo ambiente**, no topo, e o **Editar** de cada linha abrem o formulário num card por cima da página), cada ambiente tem o botão **QR da porta**: uma página para imprimir com o nome do ambiente e um QR code.
+1. Em **Configurações → Ambientes** (a lista dos ambientes; o botão **+ Novo ambiente**, no topo, e o **Editar** de cada linha abrem o formulário num card por cima da página), cada ambiente tem o botão **Placa com QR**: uma página para imprimir com o nome do ambiente e um QR code.
+   - **Placa estilizada** (11/12/2026), no modelo das placas da escola: A4 em pé, uma por folha, sem margens. Tudo em **azul** (o azul do modelo), em todas as placas. Faixa no alto, azul lisa (sem degradê), com o rótulo "AMBIENTE" e o **nome do ambiente** em letra grande e maiúscula (ocupa o lugar da antiga pergunta e libera espaço para o QR); moldura fina azul em volta, com a **logo do FESFX embaixo**, no meio da linha, no mesmo azul; ícone do ambiente (computador para laboratório, palco para anfiteatro, lâmpada para sala; agenda para os outros) e o título "**AGENDE ONLINE**" entre dois traços (sem a capacidade); uma pílula azul-clara com um celular e "Consulte pelo **QR CODE**", com uma setinha apontando para o QR; o QR grande, em azul, com borda arredondada e cantos destacados; sem os passos numerados e sem rodapé.
+   - **Placas com QR** (botão acima da tabela) imprime as placas de todos os ambientes ativos de uma vez, uma por folha.
 2. Quem escaneia (endereço curto `/a/CODIGO/`) abre os **horários daquele ambiente**:
    - sem login, a página **Horários dos ambientes** (sem login), já no ambiente da porta: dá para ver o que está livre sem entrar, e "Reservar" pede o login;
    - com login, a **Agenda do dia** daquele ambiente, onde já dá para reservar;
@@ -434,6 +439,14 @@ Retirado em 04/12/2026: a lista de computadores de cada ambiente, a opção em C
    - cada chamado mostra o próximo prazo: "Assumir até 07:15", "Resolver até qui 03/12 17:30", em laranja quando falta menos de 30 minutos, em vermelho "Atrasado há 12 minutos", ou "Pausado";
    - o resumo do topo ganha os cards **Aguardando** e **Atrasados**;
    - em aberto, a lista vem pelo **prazo que vence primeiro** (os pausados no fim).
+   - **Melhorias de 11/12/2026:**
+     - **Filtro sozinho:** trocar Mostrar, Sala, Segmento, Tipo ou Incidente já filtra, sem botão (a lupa só aparece sem JavaScript). Com algum filtro diferente do padrão ("Em aberto", sem mais nada), aparece o **✕**, que volta ao padrão. O endereço guarda o filtro.
+     - **Números que filtram:** clicar em Abertos, Em atendimento, Aguardando, Atrasados, Impedem a aula ou Resolvidos hoje mostra só aqueles chamados (o número clicado fica marcado; "Ver todos em aberto" volta). Número zero fica apagado; Atrasados e Impedem a aula acima de zero ficam em vermelho; Resolvidos hoje, em verde.
+     - **Ordem por urgência:** em aberto, o que **impede a aula vem sempre primeiro**; depois, o prazo que vence primeiro (os atrasados ficam no alto). A linha ganha uma faixa à esquerda: vermelha (impede a aula ou atrasado) ou laranja (prazo perto). Embaixo do horário de abertura, há quanto tempo o chamado espera ("há 25 min").
+     - **Assumir e Resolver na linha** (equipe de Tecnologia Educacional e administrador; a coordenação não vê os botões): Assumir grava na hora; Resolver abre um campo "O que foi feito?" na própria linha (Enter grava, Esc ou ✕ desiste). A lista não se atualiza enquanto o campo está aberto. **Ctrl+Z** desfaz a última ação feita na página: o "Assumir" devolve o chamado para a fila (sem responsável; só quem assumiu pode devolver) e o "Resolver" reabre o chamado. Os avisos e o histórico são os de sempre.
+     - **Fila vazia:** "✓ Tudo em dia: nenhum chamado em aberto.", quando chegou o último chamado (com o link) e o atalho **+ Registrar atendimento**.
+     - **Resolvidos hoje:** embaixo da lista em aberto, os 10 últimos resolvidos hoje por toda a equipe (hora, número, sala, equipamento e quem resolveu); com mais, "Ver todos".
+     - Com os avisos ligados, o botão fica discreto ("🔔 Avisos ligados", sem cor de destaque).
 8. **Aviso de atraso:** com "Ativar som e notificação" ligado, quando um chamado passa a estar atrasado chega o bipe e a notificação "Chamado atrasado", em qualquer página e uma vez por chamado.
    - A equipe de Tecnologia Educacional (ou, com o grupo vazio, os administradores) também recebe um **e-mail** quando um chamado passa do prazo (vários juntos num e-mail só), **uma vez por prazo vencido**: se o prazo mudar (pausa, reabertura) e vencer de novo, avisa de novo. A verificação roda de hora em hora (tarefa agendada) e, com alguém da equipe com o sistema aberto, a cada 2 minutos.
    - **Push (com o sistema fechado):** com as chaves no `.env`, "Ativar som e notificação" também inscreve o aparelho; chamado novo e chamado atrasado chegam como notificação do celular ou do computador mesmo com o navegador fechado. Recebem a equipe, a coordenação e o administrador que ativaram no aparelho. A notificação traz só o número, a sala e o tipo, nunca o texto do professor.

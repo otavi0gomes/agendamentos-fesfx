@@ -67,7 +67,8 @@ class QrDaPortaTests(BaseTestCase):
         resposta = self.client.get(reverse('qr_ambiente', args=[self.lab.pk]))
         self.assertContains(resposta, '<svg viewBox=')
         self.assertContains(resposta, 'class="qr-porta"')
-        self.assertContains(resposta, 'http://testserver/a/LAB_INFO/')
+        # O endereço vai só no QR (a placa não tem mais o rodapé com ele, 11/12/2026)
+        self.assertEqual(resposta.context['placas'][0]['endereco'], 'http://testserver/a/LAB_INFO/')
         self.assertNotIn('style=', resposta.content.decode().split('<svg', 1)[1].split('</svg>')[0])
         self.assertContains(self.client.get(reverse('lista_ambientes')), reverse('qr_ambiente', args=[self.lab.pk]))
 
@@ -75,11 +76,40 @@ class QrDaPortaTests(BaseTestCase):
         self.entrar(self.admin)
         with self.settings(SITE_URL='https://escola.exemplo.com'):
             resposta = self.client.get(reverse('qr_ambiente', args=[self.lab.pk]))
-        self.assertContains(resposta, 'https://escola.exemplo.com/a/LAB_INFO/')
+        self.assertEqual(resposta.context['placas'][0]['endereco'], 'https://escola.exemplo.com/a/LAB_INFO/')
 
     def test_so_o_administrador_gera_a_placa(self):
         self.entrar(self.coordenador)
         self.assertEqual(self.client.get(reverse('qr_ambiente', args=[self.lab.pk])).status_code, 403)
+
+    def test_placa_estilizada_em_azul_com_icone_sem_passos(self):
+        """11/12/2026: placa A4 no modelo da escola, toda em azul (o QR também)"""
+        self.entrar(self.admin)
+        resposta = self.client.get(reverse('qr_ambiente', args=[self.lab.pk]))
+        self.assertContains(resposta, 'class="placa-ambiente" aria-label="Placa de')
+        self.assertNotContains(resposta, 'placa-tema-')
+        self.assertContains(resposta, '#3d5a9e')  # o QR no azul do modelo
+        self.assertContains(resposta, '<span>Consulte pelo</span><strong>QR CODE</strong>')
+        self.assertNotContains(resposta, 'class="pa-rodape"')
+        self.assertNotContains(resposta, 'class="pa-passos"')
+        self.assertNotContains(resposta, 'pa-capacidade')
+        self.assertContains(resposta, 'Agende online')
+        self.assertContains(resposta, '<p class="pa-rotulo">Ambiente</p>')
+        self.assertContains(resposta, f'<h2 class="pa-nome">{self.lab.nome}</h2>', html=False)
+        self.assertNotContains(resposta, 'Quer ver os horários')
+        self.assertNotContains(resposta, ' pessoas</p>')
+        self.assertContains(resposta, 'class="pa-logo" role="img"')
+        self.assertContains(resposta, '<rect x="3" y="4" width="18" height="12" rx="1.5"/>')  # ícone do computador
+
+    def test_placas_de_todos_os_ambientes_ativos(self):
+        Ambiente.objects.filter(pk=self.sala.pk).update(ativo=False)
+        self.entrar(self.admin)
+        resposta = self.client.get(reverse('placas_ambientes'))
+        self.assertEqual(resposta.content.decode().count('class="placa-ambiente"'), Ambiente.objects.filter(ativo=True).count())
+        self.assertNotContains(resposta, f'Placa de {self.sala.nome}"')
+        self.assertContains(self.client.get(reverse('lista_ambientes')), reverse('placas_ambientes'))
+        self.entrar(self.coordenador)
+        self.assertEqual(self.client.get(reverse('placas_ambientes')).status_code, 403)
 
     def test_endereco_curto_abre_a_agenda_do_ambiente(self):
         self.entrar(self.professor)

@@ -9,10 +9,17 @@
       {% if ver_todos %}{% include 'agendamentos/partials/titulo_relatorios.html' with texto='Uso dos ambientes por todos os professores.' %}{% else %}{% include 'agendamentos/partials/titulo_relatorios.html' with texto='Uso dos ambientes nas suas reservas.' %}{% endif %}
       {% include 'agendamentos/partials/abas_relatorios.html' with aba='geral' %}
    </div>
-   <div class="acoes">
-      {% include 'agendamentos/partials/alternar_todos.html' %}
+   <div class="acoes acoes-relatorio">
       <a class="botao" href="{% url 'exportar_csv' %}{% if query_pdf %}?{{ query_pdf }}{% endif %}" title="Planilha para o Google Sheets ou o Excel"><span class="texto-largo">Exportar planilha</span><span class="texto-curto">Planilha</span></a>
       <a class="botao" href="{% url 'exportar_pdf' %}{% if query_pdf %}?{{ query_pdf }}{% endif %}"><span class="texto-largo">Exportar PDF</span><span class="texto-curto">PDF</span></a>
+      {# Trocar de mês: cada link preenche De e Até com o mês inteiro, mantendo os outros filtros (11/12/2026) #}
+      {% with m=troca_de_mes %}
+      <nav class="troca-mes" aria-label="Trocar de mês">
+         <a class="botao botao-pequeno" href="{% querystring data_inicio=m.anterior.data_inicio data_fim=m.anterior.data_fim %}" aria-label="Mês anterior: {{ m.anterior.nome }}" title="{{ m.anterior.nome }}">‹</a>
+         <a class="botao botao-pequeno troca-mes-atual{% if m.ativo %} ativo{% endif %}" href="{% querystring data_inicio=m.atual.data_inicio data_fim=m.atual.data_fim %}"{% if m.ativo %} aria-current="true"{% endif %}>{{ m.atual.nome }}</a>
+         <a class="botao botao-pequeno" href="{% querystring data_inicio=m.proximo.data_inicio data_fim=m.proximo.data_fim %}" aria-label="Próximo mês: {{ m.proximo.nome }}" title="{{ m.proximo.nome }}">›</a>
+      </nav>
+      {% endwith %}
    </div>
 </div>
 
@@ -27,8 +34,9 @@
       {% include 'agendamentos/partials/campo.html' with campo=form.segmento %}
       {% include 'agendamentos/partials/campo.html' with campo=form.turma %}
       <div class="acoes">
-         <button type="submit" class="botao botao-primario">Aplicar</button>
-         <a class="botao" href="{% url 'relatorios' %}{% if pode_ver_todos %}?todos={{ ver_todos|yesno:'1,0' }}{% endif %}">Limpar</a>
+         {# Lupa = aplicar o filtro; ✕ = limpar (11/12/2026) #}
+         <button type="submit" class="botao botao-primario botao-icone-filtro" aria-label="Aplicar o filtro" title="Aplicar o filtro"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
+         <a class="botao botao-icone-filtro" href="{% url 'relatorios' %}{% if pode_ver_todos %}?todos={{ ver_todos|yesno:'1,0' }}{% endif %}" aria-label="Limpar os filtros" title="Limpar os filtros"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
       </div>
    </form>
    </details>

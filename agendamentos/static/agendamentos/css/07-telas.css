@@ -380,3 +380,108 @@ form.inline { display: inline; }
    .resumo-blocos { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
    .seletor-abas { display: none !important; }
 }
+
+/* Relatórios: trocar de mês no filtro (‹ Dezembro de 2026 ›), 11/12/2026 */
+/* Na linha dos botões Exportar, encostada à direita, logo acima do filtro */
+.cabecalho-pagina > .acoes-relatorio { flex: 1 1 100%; }
+.troca-mes { display: flex; align-items: center; gap: .4rem; margin-left: auto; flex-wrap: wrap; }
+.troca-mes .botao { min-width: 2.4rem; justify-content: center; }
+.troca-mes .troca-mes-atual { min-width: 11rem; }
+.troca-mes .troca-mes-atual.ativo { background: var(--cor-primaria-suave); color: var(--cor-primaria); border-color: var(--cor-primaria); }
+/* Filtro em uma linha só (11/12/2026): datas estreitas (só cabe dd/mm/aaaa e o ícone), ambiente, segmento e turma
+   com o resto da largura, e Aplicar/Limpar no fim da mesma linha. Em tela mais estreita, os nomes longos
+   ("Ensino Fundamental 2", "Laboratório de Informática") ficariam cortados: aí o filtro quebra em duas linhas */
+@media (min-width: 1250px) {
+   .filtros.filtros-relatorio { grid-template-columns: 9.6rem 9.6rem minmax(0, 1.45fr) minmax(0, 1.3fr) minmax(0, .5fr) auto; }
+}
+/* Botões do filtro só com ícone: lupa (aplicar) e ✕ (limpar), do tamanho dos campos */
+.botao-icone-filtro { width: 2.9rem; min-height: 2.9rem; padding: 0; justify-content: center; }
+.botao-icone-filtro svg { display: block; }
+
+/* ----- Painel de controle (11/12/2026) ----- */
+/* Indicadores: o clicado fica marcado; zero fica apagado; "Resolvidos hoje" em verde */
+.painel-numero { transition: border-color .15s, box-shadow .15s; }
+.painel-numero:hover { border-color: var(--cor-primaria); }
+.painel-numero.ativo { border-color: var(--cor-primaria); box-shadow: 0 0 0 2px var(--cor-primaria-suave); background: var(--superficie); }
+.painel-numero-zero { opacity: .55; }
+.painel-numero-zero.ativo, .painel-numero-zero:hover { opacity: 1; }
+.painel-numero-urgente { background: var(--cor-perigo-suave); }
+.painel-numero-feito:not(.painel-numero-zero) strong { color: var(--cor-sucesso); }
+.painel-filtro-estado { margin: .6rem 0 0; font-size: .88rem; }
+/* Fila vazia */
+.painel-vazio { margin-top: 1rem; padding: 1rem 1.1rem; border: 1px dashed var(--borda); border-radius: var(--raio); display: grid; gap: .35rem; justify-items: start; }
+.painel-vazio p { margin: 0; }
+.painel-vazio-titulo { font-weight: 600; color: var(--cor-sucesso); }
+/* Resolvidos hoje, embaixo da lista */
+.painel-resolvidos { margin-top: 1.1rem; }
+.painel-resolvidos h3 { font-size: .95rem; margin: 0 0 .4rem; }
+.painel-resolvidos-lista { list-style: none; margin: 0 0 .4rem; padding: 0; display: grid; gap: .25rem; font-size: .9rem; }
+.painel-resolvidos-lista .pr-hora { font-variant-numeric: tabular-nums; color: var(--texto-suave); }
+/* Urgência: faixa colorida à esquerda da linha e o tempo de espera */
+.tabela-chamados tr.cc-faixa-impede td:first-child { box-shadow: inset 4px 0 0 var(--cor-perigo); }
+.tabela-chamados tr.cc-faixa-atrasado td:first-child { box-shadow: inset 4px 0 0 var(--cor-perigo); }
+.tabela-chamados tr.cc-faixa-perto td:first-child { box-shadow: inset 4px 0 0 var(--cor-aviso); }
+.cc-espera { font-weight: 600; }
+/* Assumir e Resolver na linha */
+.cc-acoes { white-space: nowrap; text-align: right; }
+.cc-acoes .botao + .botao { margin-left: .3rem; }
+.cc-resolver { display: flex; gap: .3rem; align-items: center; justify-content: flex-end; }
+.cc-resolver input { min-width: 12rem; padding: .35rem .5rem; }
+.tabela-chamados .cc-numero { white-space: nowrap; }
+
+/* ----- Placa do ambiente (11/12/2026): o modelo das placas da escola com a marca e o ícone; A4 em pé ----- */
+.placa-ambiente {
+   --pa-cor: #3d5a9e; --pa-escura: #1d2f5c; --pa-suave: #dbe6f7;  /* o azul do modelo, em todas */
+   position: relative; width: min(640px, 100%); aspect-ratio: 210 / 297; margin: 0 auto 2rem; background: #fff; color: #15233a;
+   box-shadow: 0 6px 24px rgba(16, 38, 70, .14); container-type: inline-size; overflow: hidden;
+   display: grid; grid-template-rows: auto 1fr; padding: 0;  /* as distâncias da borda ficam nos filhos: assim faixa e moldura usam a mesma medida (cqw) */
+   -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+/* Moldura fina azul, descendo da faixa até embaixo (como no modelo) */
+.placa-ambiente::before { content: ""; position: absolute; inset: 9cqw 4.5cqw 4.6cqw; border: .8cqw solid var(--pa-cor); border-top: 0; border-radius: 0 0 3cqw 3cqw; pointer-events: none; }
+/* Faixa no azul liso do modelo: a pergunta em maiúsculas, grande, em duas linhas */
+.pa-faixa { position: relative; margin: 4.5cqw 4.5cqw 0; background: var(--pa-cor); color: #fff; border-radius: 3cqw 3cqw 0 0;
+   /* A pergunta no meio da parte da faixa que o ícone não cobre (o ícone entra 7cqw na faixa) */
+   padding: 4.5cqw 5cqw 10.5cqw; text-align: center; }
+/* Logo colorida embaixo, sobre a linha da moldura: o fundo branco "corta" a linha */
+.pa-logo { position: absolute; left: 50%; bottom: .5cqw; transform: translateX(-50%); height: 9cqw; aspect-ratio: 400 / 124; box-sizing: content-box; padding: 0 3cqw; background: #fff; }
+/* A logo pintada no azul da placa: o desenho da logo (fundo transparente) vira a máscara de um fundo azul */
+.pa-logo::before { content: ""; position: absolute; inset: 0 3cqw; background: var(--pa-cor);
+   -webkit-mask: url("../images/logo-fsfx-branco.png") center / contain no-repeat; mask: url("../images/logo-fsfx-branco.png") center / contain no-repeat; }
+.pa-rotulo { margin: 0 0 1.4cqw; font-size: 2.6cqw; font-weight: 700; letter-spacing: .35em; text-transform: uppercase; color: var(--pa-suave); }
+.pa-faixa .pa-nome { margin: 0; font-size: 7cqw; font-weight: 800; text-transform: uppercase; line-height: 1.12; color: #fff; text-wrap: balance; }
+.pa-corpo { position: relative; display: grid; justify-items: center; align-content: space-evenly; row-gap: 2.5cqw; margin: 0 4.5cqw 11cqw; padding: 0 2.5cqw 2cqw; }
+/* Ícone que "morde" a faixa e nome */
+.pa-titulo { text-align: center; margin-top: -7cqw; }
+.pa-icone { display: inline-grid; place-items: center; width: 13cqw; height: 13cqw; border-radius: 50%; background: #fff; color: var(--pa-cor); box-shadow: 0 0 0 1.1cqw var(--pa-suave); }
+.pa-icone svg { width: 7.4cqw; height: 7.4cqw; }
+/* "Agende online" como título de seção, com traços finos dos dois lados */
+.pa-olhe { display: flex; align-items: center; gap: 3cqw; margin: 2cqw 0 0; font-size: 7cqw; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; line-height: 1; color: var(--pa-cor); }
+.pa-olhe::before, .pa-olhe::after { content: ""; width: 7cqw; height: .7cqw; border-radius: 1cqw; background: var(--pa-suave); }
+/* Celular e "Consulte pelo QR CODE" numa pílula azul-clara, com uma setinha apontando para o QR */
+.pa-chamada { position: relative; display: flex; align-items: center; gap: 2.6cqw; color: var(--pa-cor); background: var(--pa-suave); border-radius: 99cqw; padding: 1.6cqw 5cqw 1.6cqw 3.4cqw; }
+.pa-chamada::after { content: ""; position: absolute; left: 50%; bottom: -2.2cqw; transform: translateX(-50%); border: 2.4cqw solid transparent; border-bottom: 0; border-top-color: var(--pa-suave); }
+.pa-mao { width: 6cqw; height: auto; flex: none; }
+.pa-mao-tela { fill: #fff; stroke: var(--pa-cor); }
+.pa-mao-pele { fill: #fff; stroke: var(--pa-cor); }
+.pa-mao-cheio { fill: var(--pa-cor); }
+.pa-consulte { margin: 0; display: flex; align-items: baseline; gap: 1.6cqw; line-height: 1; white-space: nowrap; }
+.pa-consulte span { font-size: 4.6cqw; }
+.pa-consulte strong { font-size: 6cqw; font-weight: 900; letter-spacing: -.01em; }
+/* QR na cor do ambiente, borda arredondada e cantos destacados */
+.pa-qr { position: relative; padding: 3cqw; border: .7cqw solid var(--pa-suave); border-radius: 4.5cqw; background: #fff; }
+.pa-qr .qr-porta { width: 47cqw; height: auto; display: block; }
+.pa-canto { position: absolute; width: 7cqw; height: 7cqw; border: 1cqw solid var(--pa-cor); }
+.pa-canto-1 { top: -.8cqw; left: -.8cqw; border-right: 0; border-bottom: 0; border-top-left-radius: 4.5cqw; }
+.pa-canto-2 { top: -.8cqw; right: -.8cqw; border-left: 0; border-bottom: 0; border-top-right-radius: 4.5cqw; }
+.pa-canto-3 { bottom: -.8cqw; left: -.8cqw; border-right: 0; border-top: 0; border-bottom-left-radius: 4.5cqw; }
+.pa-canto-4 { bottom: -.8cqw; right: -.8cqw; border-left: 0; border-top: 0; border-bottom-right-radius: 4.5cqw; }
+@media print {
+   @page { size: A4 portrait; margin: 0; }
+   .placa-ambiente { width: 210mm; height: 297mm; aspect-ratio: auto; margin: 0; box-shadow: none; break-after: page; }
+   .placa-ambiente:last-of-type { break-after: auto; }
+}
+@media print {
+   /* Só as placas na folha, sem as margens da página do sistema */
+   body:has(.placa-ambiente) #conteudo, body:has(.placa-ambiente) .pagina { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+}

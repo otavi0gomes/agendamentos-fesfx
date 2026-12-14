@@ -149,13 +149,20 @@ class HomeTest(BaseTestCase):
         self.entrar(self.professor)
         self.assertEqual(self.listar(busca='noturno'), [self.noturno])
 
-    def test_coordenacao_comeca_em_meus_e_pode_ver_todos(self):
+    def test_coordenacao_ve_todos_sem_o_seletor_meus_todos(self):
+        """11/12/2026: sem o seletor "Meus / Todos"; quem pode ver todos vê sempre todos"""
         self.entrar(self.coordenador)
         resposta = self.client.get(reverse('home'))
-        self.assertFalse(resposta.context['ver_todos'])
-        self.assertContains(resposta, 'class="seletor"')
-        self.assertEqual(self.listar(), [])
-        self.assertEqual(set(self.listar(todos='1')), {self.futuro, self.noturno, self.de_outro})
+        self.assertTrue(resposta.context['ver_todos'])
+        self.assertNotContains(resposta, 'aria-label="Agendamentos exibidos"')
+        self.assertEqual(set(self.listar()), {self.futuro, self.noturno, self.de_outro})
+        self.assertEqual(self.listar(todos='0'), [])
+        for nome in ('reservas', 'historico', 'relatorios', 'disponibilidade'):
+            self.assertNotContains(self.client.get(reverse(nome), follow=True), 'aria-label="Agendamentos exibidos"', msg_prefix=nome)
+
+    def test_professor_continua_vendo_so_as_suas(self):
+        self.entrar(self.professor)
+        self.assertFalse(self.client.get(reverse('home')).context['ver_todos'])
 
     def test_superusuario_comeca_em_todos(self):
         self.entrar(self.admin)

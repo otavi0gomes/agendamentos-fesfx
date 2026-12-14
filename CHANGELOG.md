@@ -17,6 +17,17 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.89.23-alfa] - 2026-12-14
+
+### Adicionado
+- **Placa estilizada dos ambientes**, no modelo das placas da escola (nome do ambiente na faixa, moldura, celular escaneando e "Consulte pelo QR CODE", QR colorido). A4 em pé, uma por folha: tudo no azul do modelo (`COR_DA_PLACA`), ícone (`_icone_do_ambiente`), nome do ambiente na faixa do alto, título "AGENDE ONLINE" (sem a capacidade), QR grande com cantos coloridos, sem passos nem rodapé. Nova página **Placas com QR** (`placas_ambientes`, `configuracoes/ambientes/placas/`) com todas as ativas; o botão de cada ambiente passa a se chamar "Placa com QR". O QR continua levando à porta (`/a/CODIGO/`).
+- **Painel de controle mais útil.** Filtro que se aplica sozinho (`data-filtro-painel` em `painel_controle.js`, com ✕ para limpar); indicadores que filtram (`?estado=` em `_contexto_da_lista`, `ESTADOS_DO_PAINEL`); fila vazia com "Tudo em dia", o último chamado e o atalho para registrar; lista "Resolvidos hoje" de toda a equipe; o que impede a aula primeiro (`sla.ordenar_pelo_prazo`), faixa de urgência e tempo de espera (filtro `ha_quanto`, `templatetags/tempo.py`); **Assumir** e **Resolver** na linha, pela ficha do chamado em JSON (`requisicao_ajax`), com **Ctrl+Z** (nova ação `devolver`, e `reabrir`); botão de avisos ligado discreto.
+- **Relatórios: filtro em uma linha** (a partir de 1250 px: datas estreitas, Ambiente e Segmento mais largos) e opções vazias "Todos"/"Todas"; Aplicar e Limpar viram ícones (lupa e ✕, com `aria-label`).
+- **Relatórios: trocar de mês.** "‹ Mês de Ano ›" na linha dos botões Exportar, à direita, acima do filtro da Visão geral (`_troca_de_mes` em `views/relatorios.py`, links com `{% querystring %}` que preenchem De e Até e mantêm os outros filtros; destaque quando o filtro é o mês inteiro).
+
+### Removido
+- **Seletor "Meus / Todos".** Saiu do Início, de Reservas, da Agenda (Semana e Mês), do Histórico e dos Relatórios (`partials/alternar_todos.html` apagado). `_escopo` passa a mostrar todas as reservas para quem pode ver todos (antes a coordenação abria em "Meus"); `?todos=0` continua mostrando só as próprias.
+
 ## [0.89.22-alfa] - 2026-12-10
 
 ### Adicionado

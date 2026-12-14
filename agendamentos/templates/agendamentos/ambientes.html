@@ -39,11 +39,14 @@
 <section class="cartao" aria-labelledby="titulo-ambientes">
    <div class="cartao-titulo">
       <h2 id="titulo-ambientes">Ambientes cadastrados</h2>
-      {% if editando %}
-      <a class="botao botao-primario" href="{% url 'lista_ambientes' %}?novo=1">+ Novo ambiente</a>
-      {% else %}
-      <button type="button" class="botao botao-primario" data-abrir-modal="modal-ambiente">+ Novo ambiente</button>
-      {% endif %}
+      <div class="acoes">
+         <a class="botao" href="{% url 'placas_ambientes' %}" title="As placas com QR de todos os ambientes ativos, uma por folha A4">Placas com QR</a>
+         {% if editando %}
+         <a class="botao botao-primario" href="{% url 'lista_ambientes' %}?novo=1">+ Novo ambiente</a>
+         {% else %}
+         <button type="button" class="botao botao-primario" data-abrir-modal="modal-ambiente">+ Novo ambiente</button>
+         {% endif %}
+      </div>
    </div>
    <div class="tabela-rolagem">
       <table class="tabela">
@@ -63,7 +66,7 @@
                <td>{% if ambiente.reservas_futuras %}<a href="{% url 'reservas' %}?ambiente_filtro={{ ambiente.codigo }}&amp;todos=1">{{ ambiente.reservas_futuras }}</a>{% else %}0{% endif %}</td>
                <td class="celula-acoes">
                   <a class="botao botao-pequeno" href="{% url 'editar_ambiente' ambiente.pk %}">Editar</a>
-                  {% if ambiente.ativo %}<a class="botao botao-pequeno" href="{% url 'qr_ambiente' ambiente.pk %}" title="Placa com QR code para colar na porta">QR da porta</a>{% endif %}
+                  {% if ambiente.ativo %}<a class="botao botao-pequeno" href="{% url 'qr_ambiente' ambiente.pk %}" title="Placa com QR code para colar na porta">Placa com QR</a>{% endif %}
                   <form method="post" action="{% url 'alternar_ambiente' ambiente.pk %}">
                      {% csrf_token %}
                      <button type="submit" class="botao botao-pequeno">{% if ambiente.ativo %}Desativar{% else %}Reativar{% endif %}</button>

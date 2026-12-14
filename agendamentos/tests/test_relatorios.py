@@ -238,3 +238,35 @@ class DadosDeApresentacaoTest(BaseTestCase):
         self.assertFalse(Agendamento.objects.filter(usuario__username__startswith='demo_').exists())
         self.assertFalse(Chamado.objects.filter(rede='demonstracao').exists())
         self.assertFalse(User.objects.filter(username__startswith='demo_').exists())
+
+
+class TrocaDeMesTests(BaseTestCase):
+    """11/12/2026: setas ‹ mês › no filtro dos Relatórios, que preenchem De e Até com o mês inteiro"""
+
+    def test_sem_filtro_mostra_o_mes_atual_e_os_vizinhos(self):
+        self.entrar(self.coordenador)
+        resposta = self.client.get(reverse('relatorios'))
+        mes = resposta.context['troca_de_mes']
+        primeiro = self.hoje.replace(day=1)
+        self.assertEqual(mes['atual']['data_inicio'], primeiro.isoformat())
+        self.assertFalse(mes['ativo'])
+        self.assertEqual(mes['anterior']['data_inicio'], (primeiro - timedelta(days=1)).replace(day=1).isoformat())
+        self.assertContains(resposta, 'aria-label="Trocar de mês"')
+
+    def test_mes_escolhido_fica_marcado_e_mantem_os_outros_filtros(self):
+        self.entrar(self.coordenador)
+        resposta = self.client.get(reverse('relatorios'), {'data_inicio': '2026-02-01', 'data_fim': '2026-02-28',
+                                                           'ambiente': self.lab.pk})
+        mes = resposta.context['troca_de_mes']
+        self.assertTrue(mes['ativo'])
+        self.assertEqual(mes['atual']['nome'], 'Fevereiro de 2026')
+        self.assertEqual((mes['anterior']['data_inicio'], mes['anterior']['data_fim']), ('2026-01-01', '2026-01-31'))
+        self.assertEqual((mes['proximo']['data_inicio'], mes['proximo']['data_fim']), ('2026-03-01', '2026-03-31'))
+        self.assertContains(resposta, f'data_fim=2026-03-31&amp;ambiente={self.lab.pk}')
+
+    def test_lupa_e_x_no_lugar_de_aplicar_e_limpar(self):
+        self.entrar(self.coordenador)
+        resposta = self.client.get(reverse('relatorios'))
+        self.assertContains(resposta, 'aria-label="Aplicar o filtro"')
+        self.assertContains(resposta, 'aria-label="Limpar os filtros"')
+        self.assertContains(resposta, '<option value="" selected>Todos</option>', count=2)

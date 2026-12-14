@@ -1,27 +1,62 @@
 {% extends 'agendamentos/base_app.html' %}
+{% load static %}
 
-{% block titulo %}QR da porta · {{ ambiente.nome }}{% endblock %}
+{% block titulo %}{% if uma %}Placa · {{ uma.nome }}{% else %}Placas dos ambientes{% endif %}{% endblock %}
 
 {% block conteudo %}
 <div class="cabecalho-pagina nao-imprimir">
    <div>
-      <h1>QR da porta</h1>
-      <p>Imprima e cole na porta do ambiente. Quem escanear abre a Agenda do dia: {{ ambiente.nome }}.</p>
+      <h1>{% if uma %}Placa da porta{% else %}Placas dos ambientes{% endif %}</h1>
+      <p>{% if uma %}Imprima em A4 e cole na porta: {{ uma.nome }}.{% else %}Uma placa por folha A4, para todos os ambientes ativos.{% endif %} Quem escanear vê os horários do dia e reserva; o professor, na hora da aula, confirma o uso. Imprima colorido, sem margens, se a impressora deixar.</p>
    </div>
    <div class="acoes">
       <a class="botao" href="{% url 'lista_ambientes' %}">Voltar</a>
+      {% if uma %}<a class="botao" href="{% url 'placas_ambientes' %}">Todas as placas</a>{% endif %}
       <button type="button" class="botao botao-primario" data-imprimir>Imprimir</button>
    </div>
 </div>
 
-<section class="cartao placa-porta" aria-label="Placa para imprimir">
-   <p class="placa-marca">Agenda FESFX</p>
-   <h2 class="placa-nome">{{ ambiente.nome }}</h2>
-   <div class="placa-qr">{{ svg }}</div>
-   <p class="placa-instrucao">Aponte a câmera do celular para ver os horários livres deste ambiente. Professor: na hora da sua aula, escaneie para confirmar o uso.</p>
-   <p class="placa-endereco">{{ endereco }}</p>
-</section>
-{% if 'localhost' in endereco or '127.0.0.1' in endereco %}
-<p class="mensagem mensagem-warning mt nao-imprimir">Este endereço é do computador local e não abre no celular. Imprima a placa a partir do site publicado (ou preencha o SITE_URL no .env).</p>
+{% for placa in placas %}
+{% if forloop.first and 'localhost' in placa.endereco or forloop.first and '127.0.0.1' in placa.endereco %}
+<p class="mensagem mensagem-warning nao-imprimir">Este endereço é do computador local e não abre no celular. Imprima a placa a partir do site publicado (ou preencha o SITE_URL no .env).</p>
 {% endif %}
+{# Placa do ambiente (11/12/2026): modelo das placas da escola; nome do ambiente na faixa e "Agende online" embaixo, tudo em azul #}
+<article class="placa-ambiente" aria-label="Placa de {{ placa.ambiente.nome }}">
+   <header class="pa-faixa">
+      <p class="pa-rotulo">Ambiente</p>
+      <h2 class="pa-nome">{{ placa.ambiente.nome }}</h2>
+   </header>
+   <div class="pa-corpo">
+      <div class="pa-titulo">
+         <span class="pa-icone" aria-hidden="true">
+            {% if placa.icone == 'computador' %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/><path d="m9 9 2 2-2 2M13 13h2"/></svg>
+            {% elif placa.icone == 'palco' %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v3a9 4 0 0 1-18 0z"/><path d="M5 21v-3M19 21v-3M9 21v-2M15 21v-2M12 21v-2"/><path d="M3 15c3 1.5 15 1.5 18 0"/></svg>
+            {% elif placa.icone == 'ideia' %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>
+            {% else %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>{% endif %}
+         </span>
+         <p class="pa-olhe">Agende online</p>
+      </div>
+      <div class="pa-chamada">
+         {# Celular escaneando um QR (sem mão: desenhada em código ela ficava deformada) #}
+         <svg class="pa-mao" viewBox="0 0 100 140" aria-hidden="true" focusable="false">
+            <rect class="pa-mao-tela" x="14" y="4" width="72" height="132" rx="13" stroke-width="5"/>
+            <rect x="22" y="18" width="56" height="96" rx="4" fill="#fff"/>
+            <rect class="pa-mao-cheio" x="40" y="9" width="20" height="4" rx="2"/>
+            <circle class="pa-mao-cheio" cx="50" cy="125" r="4.5"/>
+            <path d="M28 40V30h10M72 40V30H62M28 92v10h10M72 92v10H62" fill="none" stroke="#d9363e" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path class="pa-mao-cheio" d="M35 41h12v12H35zM53 41h12v12H53zM35 59h12v12H35zM38 44h6v6h-6zM56 44h6v6h-6zM38 62h6v6h-6z" fill-rule="evenodd"/>
+            <path class="pa-mao-cheio" d="M53 59h5v5h-5zM60 59h5v5h-5zM56 66h5v5h-5zM35 77h30v4H35zM35 85h18v4H35z"/>
+            <path d="M25 66h50" stroke="#d9363e" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1 4" opacity=".9"/>
+         </svg>
+         <p class="pa-consulte"><span>Consulte pelo</span><strong>QR CODE</strong></p>
+      </div>
+      <div class="pa-qr">
+         <span class="pa-canto pa-canto-1"></span><span class="pa-canto pa-canto-2"></span><span class="pa-canto pa-canto-3"></span><span class="pa-canto pa-canto-4"></span>
+         {{ placa.svg }}
+      </div>
+   </div>
+   {# A logo embaixo, no meio da linha da moldura (como no modelo) #}
+   <span class="pa-logo" role="img" aria-label="FESFX · Fundação Educacional São Francisco Xavier"></span>
+</article>
+{% endfor %}
 {% endblock %}

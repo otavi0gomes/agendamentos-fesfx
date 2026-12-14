@@ -145,7 +145,8 @@ def filtro_atrasados(agora=None):
 
 def ordenar_pelo_prazo(chamados):
     """Em aberto: o prazo que vence primeiro (assumir, enquanto ninguém assumiu; depois, resolver).
-    Os que estão em "Aguardando" vão para o fim; sem prazo, o que impede a aula e o mais antigo antes."""
+    Os que estão em "Aguardando" vão para o fim. O que impede a aula vem sempre antes (11/12/2026); depois, o prazo
+    que vence primeiro (os atrasados, com o prazo já vencido, ficam no alto) e o mais antigo."""
     from django.db.models import Case, F, IntegerField, Value, When
 
     from ..models import Chamado
@@ -153,7 +154,7 @@ def ordenar_pelo_prazo(chamados):
         vencimento=Case(When(assumido_em__isnull=True, prazo_assumir__isnull=False, then=F('prazo_assumir')),
                         default=F('prazo_resolver')),
         pausado=Case(When(situacao=Chamado.AGUARDANDO, then=Value(1)), default=Value(0), output_field=IntegerField()),
-    ).order_by('pausado', F('vencimento').asc(nulls_last=True), '-impede_aula', 'aberto_em')
+    ).order_by('pausado', '-impede_aula', F('vencimento').asc(nulls_last=True), 'aberto_em')
 
 
 # ----- Relatório (Relatórios → Chamados das salas) -----

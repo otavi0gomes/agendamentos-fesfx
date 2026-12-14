@@ -29,14 +29,10 @@ MENSAGEM_PEDIDO = 'Pedido enviado. ' + MENSAGEM_PEDIDO_MOTIVO
 def _escopo(request):
     """Agendamentos visíveis: os do próprio usuário ou, para a coordenação, os de todos.
 
-    ?todos=1 mostra todos e ?todos=0 só os próprios. Sem o parâmetro, o
-    superusuário começa vendo todos e a coordenação começa vendo os seus.
+    Sem o seletor "Meus / Todos" (retirado em 11/12/2026), quem pode ver todos vê sempre todos.
+    ?todos=0 ainda mostra só os próprios (ex.: o link "Ver todas" das aulas para confirmar o uso).
     """
-    escolha = request.GET.get('todos')
-    if escolha in ('0', '1'):
-        ver_todos = escolha == '1'
-    else:
-        ver_todos = request.user.is_superuser
+    ver_todos = request.GET.get('todos') != '0'
     ver_todos = ver_todos and pode_ver_todos(request.user)
     queryset = Agendamento.objects.com_relacionados()
     if not ver_todos:

@@ -18,6 +18,29 @@ from .comum import _escopo
 DIAS_SEMANA = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo']
 
 
+def _troca_de_mes(form):
+    """Setas ‹ mês › no filtro dos Relatórios (11/12/2026): cada uma preenche De e Até com o mês inteiro.
+
+    O mês de referência é o do "De" escolhido; sem ele, o mês atual. 'ativo' diz se o filtro é exatamente esse mês."""
+    from ..services.resumo_mes import NOMES_MESES
+    dados = form.cleaned_data if form.is_valid() else {}
+    inicio, fim = dados.get('data_inicio'), dados.get('data_fim')
+    base = (inicio or timezone.localdate()).replace(day=1)
+
+    def mes(primeiro):
+        ultimo = (primeiro + timedelta(days=32)).replace(day=1) - timedelta(days=1)
+        return {'data_inicio': primeiro.isoformat(), 'data_fim': ultimo.isoformat(),
+                'nome': f'{NOMES_MESES[primeiro.month - 1].capitalize()} de {primeiro.year}', 'primeiro': primeiro, 'ultimo': ultimo}
+
+    atual = mes(base)
+    return {
+        'atual': atual,
+        'anterior': mes((base - timedelta(days=1)).replace(day=1)),
+        'proximo': mes((base + timedelta(days=32)).replace(day=1)),
+        'ativo': inicio == atual['primeiro'] and fim == atual['ultimo'],
+    }
+
+
 def _descrever_filtro(form):
     if not form.is_valid():
         return 'Agendamentos futuros'
@@ -197,6 +220,7 @@ def relatorios(request):
 
     return render(request, 'agendamentos/relatorios.html', {
         'form': form,
+        'troca_de_mes': _troca_de_mes(form),
         'uso': uso,
         # Só para quem vê as reservas de todos: quem reserva e não usa
         'nao_usadas_por_professor': _nao_usadas_por_professor(agendamentos) if ver_todos else None,

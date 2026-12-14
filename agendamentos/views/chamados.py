@@ -12,6 +12,7 @@ from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Count, Q
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -26,7 +27,7 @@ from ..services import pedidos as pedidos_servico
 from ..services import seguranca
 from ..services import sla
 from ..usuarios import nome_exibicao
-from ..utils import exibir_erros_formulario, plural
+from ..utils import exibir_erros_formulario, plural, requisicao_ajax
 from .usuarios import superusuario_obrigatorio
 
 TAMANHO_TEXTO = 2000
@@ -85,6 +86,9 @@ FILTROS_SITUACAO = {
     'todos': ('Todos', None),
 }
 
+# Indicadores do topo do Painel (11/12/2026): clicar num número mostra só aqueles chamados (?estado=...)
+ESTADOS_DO_PAINEL = ('aberto', 'atendimento', 'aguardando', 'atrasados', 'impedem', 'hoje')
+
 
 def _pode_ver(usuario, chamado):
     return pode_ver_chamados(usuario) or bool(chamado.aberto_por_id and chamado.aberto_por_id == usuario.id)
@@ -111,6 +115,10 @@ def painel_controle(request):
     contexto = _contexto_da_lista(request, ver_todos=True)
     contexto['resumo'] = _resumo()
     contexto['agora'] = timezone.localtime()
+    # Embaixo da lista: os resolvidos hoje (de toda a equipe) e, com a fila vazia, quando chegou o último chamado
+    contexto['resolvidos_hoje_painel'] = list(_filtrar_pelo_estado(
+        Chamado.objects.select_related('sala__segmento', 'responsavel'), 'hoje').order_by('-concluido_em')[:10])
+    contexto['ultimo_chamado'] = Chamado.objects.select_related('sala__segmento').order_by('-aberto_em').first()
     # Reservas para aprovação (do professor depois do prazo): um card acima dos chamados; a página própria responde
     pedidos_servico.expirar_vencidos()
     contexto['pedidos'] = list(pedidos_servico.pendentes())
@@ -302,7 +310,6 @@ def _expirar_pedidos_de_vez_em_quando():
 
 def _resumo():
     """Os números do topo do painel"""
-    hoje = timezone.localdate()
     em_aberto = Chamado.objects.filter(situacao__in=Chamado.EM_ABERTO)
     return {
         'abertos': em_aberto.filter(situacao=Chamado.ABERTO).count(),
@@ -310,7 +317,7 @@ def _resumo():
         'aguardando': em_aberto.filter(situacao=Chamado.AGUARDANDO).count(),
         'atrasados': Chamado.objects.filter(sla.filtro_atrasados()).count(),
         'impedem': em_aberto.filter(impede_aula=True).count(),
-        'resolvidos_hoje': Chamado.objects.filter(situacao=Chamado.RESOLVIDO, concluido_em__date=hoje).count(),
+        'resolvidos_hoje': _filtrar_pelo_estado(Chamado.objects.all(), 'hoje').count(),
     }
 
 
@@ -337,6 +344,11 @@ def _contexto_da_lista(request, ver_todos):
     incidente_filtro = request.GET.get('incidente', '') if request.user.is_superuser else ''
     if incidente_filtro in dict(Chamado.INCIDENTES):
         chamados = chamados.filter(incidente=incidente_filtro)
+    estado_filtro = request.GET.get('estado', '') if ver_todos else ''
+    if estado_filtro in ESTADOS_DO_PAINEL:
+        chamados = _filtrar_pelo_estado(chamados, estado_filtro)
+    else:
+        estado_filtro = ''
     if filtro == 'abertos':
         chamados = sla.ordenar_pelo_prazo(chamados)
     else:
@@ -351,8 +363,34 @@ def _contexto_da_lista(request, ver_todos):
         'salas': salas, 'sala_filtro': sala_filtro, 'tipos': _tipos_do_filtro(), 'tipo_filtro': tipo_filtro,
         'segmentos': segmentos, 'segmento_filtro': segmento_filtro,
         'incidentes': Chamado.INCIDENTES if ver_todos and request.user.is_superuser else [],
-        'incidente_filtro': incidente_filtro,
+        'incidente_filtro': incidente_filtro, 'estado_filtro': estado_filtro,
+        # Algum filtro diferente do padrão ("Em aberto", sem sala, tipo...): aparece o ✕ para limpar
+        'filtro_ativo': bool(filtro != 'abertos' or sala_filtro or segmento_filtro or tipo_filtro or incidente_filtro
+                             or estado_filtro),
     }
+
+
+def _inicio_de_hoje():
+    """Meia-noite de hoje (intervalo de horário, e não __date, para não depender do fuso no MySQL)"""
+    from datetime import datetime, time
+    return timezone.make_aware(datetime.combine(timezone.localdate(), time.min))
+
+
+def _filtrar_pelo_estado(chamados, estado):
+    """O número do topo que foi clicado: só os chamados que ele conta (o mesmo critério de _resumo)"""
+    from datetime import timedelta
+    if estado == 'aberto':
+        return chamados.filter(situacao=Chamado.ABERTO)
+    if estado == 'atendimento':
+        return chamados.filter(situacao=Chamado.EM_ATENDIMENTO)
+    if estado == 'aguardando':
+        return chamados.filter(situacao=Chamado.AGUARDANDO)
+    if estado == 'atrasados':
+        return chamados.filter(sla.filtro_atrasados())
+    if estado == 'impedem':
+        return chamados.filter(situacao__in=Chamado.EM_ABERTO, impede_aula=True)
+    inicio = _inicio_de_hoje()
+    return chamados.filter(situacao=Chamado.RESOLVIDO, concluido_em__gte=inicio, concluido_em__lt=inicio + timedelta(days=1))
 
 
 def _tipos_do_filtro():
@@ -376,6 +414,11 @@ def detalhe_chamado(request, pk):
         if not atende:
             raise PermissionDenied('Só a equipe de Tecnologia Educacional atende os chamados.')
         erro = _atender(request, chamado, request.POST.get('acao', ''), request.POST.get('texto', '').strip())
+        if requisicao_ajax(request):
+            # Ações direto na lista do Painel (painel_controle.js): o aviso vai na resposta, não fica para a próxima página
+            avisos = [str(m) for m in messages.get_messages(request)]
+            return JsonResponse({'ok': not erro, 'erro': erro or '', 'mensagem': avisos[-1] if avisos else ''},
+                                status=400 if erro else 200)
         if erro:
             messages.error(request, erro)
         return redirect('detalhe_chamado', pk=chamado.pk)
@@ -406,6 +449,14 @@ def _atender(request, chamado, acao, texto):
             chamado.save(update_fields=campos)
             _mudar(chamado, eu, Chamado.EM_ATENDIMENTO, f'Assumido por {nome_exibicao(eu)}.')
             messages.success(request, f'Você assumiu o chamado nº {chamado.pk}.')
+        elif acao == 'devolver':
+            # Desfaz o "Assumir" (Ctrl+Z no Painel): volta para a fila, sem responsável
+            if chamado.situacao != Chamado.EM_ATENDIMENTO or chamado.responsavel_id != eu.id:
+                return 'Só quem assumiu devolve o chamado para a fila.'
+            chamado.situacao, chamado.responsavel, chamado.assumido_em = Chamado.ABERTO, None, None
+            chamado.save(update_fields=campos)
+            _mudar(chamado, eu, Chamado.ABERTO, f'Devolvido para a fila por {nome_exibicao(eu)}.')
+            messages.success(request, f'Chamado nº {chamado.pk} voltou para a fila.')
         elif acao == 'aguardar':
             if not chamado.em_aberto or chamado.situacao == Chamado.AGUARDANDO:
                 return 'Este chamado não pode ficar aguardando agora.'

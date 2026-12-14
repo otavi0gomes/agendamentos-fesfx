@@ -140,19 +140,46 @@ def _endereco_da_porta(request, ambiente):
     return f'{settings.SITE_URL}{caminho}' if settings.SITE_URL else request.build_absolute_uri(caminho)
 
 
-@superusuario_obrigatorio
-def qr_ambiente(request, pk):
-    """Placa para imprimir e colar na porta: nome do ambiente e um QR code que abre a Agenda dele"""
+# Placa do ambiente (11/12/2026): o modelo das placas da escola (faixa com a pergunta, moldura, "Consulte pelo
+# QR CODE", QR colorido) com a marca, o ícone e o nome; todas no azul do modelo
+COR_DA_PLACA = '#3d5a9e'
+
+
+def _icone_do_ambiente(ambiente):
+    """Qual desenho vai na placa: laboratório (computador), anfiteatro (palco), sala (lâmpada) ou agenda"""
+    texto = f'{ambiente.codigo} {ambiente.nome}'.lower()
+    if 'lab' in texto or 'inform' in texto:
+        return 'computador'
+    if 'anf' in texto or 'audit' in texto or 'teatro' in texto:
+        return 'palco'
+    if 'sala' in texto or 'invert' in texto:
+        return 'ideia'
+    return 'agenda'
+
+
+def _placa_do_ambiente(request, ambiente):
     import segno
-    ambiente = get_object_or_404(Ambiente, pk=pk)
     endereco = _endereco_da_porta(request, ambiente)
     qr = segno.make(endereco, error='m')
-    svg = qr.svg_inline(scale=10, border=2, svgclass='qr-porta', lineclass=None, omitsize=True, dark='#102646')
+    svg = qr.svg_inline(scale=10, border=0, svgclass='qr-porta', lineclass=None, omitsize=True, dark=COR_DA_PLACA)
     # O SVG é gerado aqui pelo segno, sem nenhum dado digitado: pode ir sem escape
-    svg = mark_safe(svg)  # nosec
-    return render(request, 'agendamentos/qr_ambiente.html', {
-        'ambiente': ambiente, 'endereco': endereco, 'svg': svg,
-    })
+    return {'ambiente': ambiente, 'endereco': endereco, 'svg': mark_safe(svg),  # nosec
+            'icone': _icone_do_ambiente(ambiente)}
+
+
+@superusuario_obrigatorio
+def qr_ambiente(request, pk):
+    """Placa para imprimir e colar na porta: nome do ambiente e um QR code que abre a porta dele
+    (horários do dia, reserva e o check de uso)"""
+    ambiente = get_object_or_404(Ambiente, pk=pk)
+    return render(request, 'agendamentos/qr_ambiente.html', {'placas': [_placa_do_ambiente(request, ambiente)], 'uma': ambiente})
+
+
+@superusuario_obrigatorio
+def placas_ambientes(request):
+    """As placas de todos os ambientes ativos, uma por folha A4"""
+    placas = [_placa_do_ambiente(request, a) for a in Ambiente.objects.filter(ativo=True)]
+    return render(request, 'agendamentos/qr_ambiente.html', {'placas': placas, 'uma': None})
 
 
 # A página da porta mostra a reserva que vai começar até 15 minutos antes (o check só abre quando a aula começa)

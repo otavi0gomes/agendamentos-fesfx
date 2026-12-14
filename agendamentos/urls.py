@@ -86,6 +86,7 @@ urlpatterns = [
     path('configuracoes/ambientes/<int:pk>/', configuracoes.lista_ambientes, name='editar_ambiente'),
     path('configuracoes/ambientes/<int:pk>/situacao/', configuracoes.alternar_ambiente, name='alternar_ambiente'),
     path('configuracoes/ambientes/<int:pk>/qr/', configuracoes.qr_ambiente, name='qr_ambiente'),
+    path('configuracoes/ambientes/placas/', configuracoes.placas_ambientes, name='placas_ambientes'),
     path('a/<slug:codigo>/', configuracoes.porta_ambiente, name='porta_ambiente'),
     path('backup/', usuarios.baixar_backup, name='baixar_backup'),
     # Chamados das salas de aula (QR em cada sala)

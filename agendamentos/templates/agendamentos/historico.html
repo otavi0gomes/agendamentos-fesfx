@@ -8,7 +8,6 @@
       {% if ver_todos %}{% include 'agendamentos/partials/titulo_relatorios.html' with texto='Histórico: reservas que já aconteceram, de todos os professores.' %}{% else %}{% include 'agendamentos/partials/titulo_relatorios.html' with texto='Histórico: as suas reservas que já aconteceram.' %}{% endif %}
       {% include 'agendamentos/partials/abas_relatorios.html' with aba='historico' %}
    </div>
-   <div class="acoes">{% include 'agendamentos/partials/alternar_todos.html' %}</div>
 </div>
 
 <form method="get" class="cartao busca-reservas" data-filtro-automatico aria-label="Filtrar o histórico">
