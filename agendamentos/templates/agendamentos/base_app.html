@@ -54,8 +54,8 @@
                <a href="{% url 'perfil' %}" class="menu-usuario-cabecalho{% if nome == 'perfil' %} ativo{% endif %}" title="Abrir meu perfil"{% if nome == 'perfil' %} aria-current="page"{% endif %}>
                   <span class="menu-usuario-avatar" aria-hidden="true">{% firstof user.first_name user.email user.username as nome_curto %}{{ nome_curto|first|upper }}</span>
                   <div>
-                     <span class="sr-only">Meu perfil: </span><strong>{% firstof user.get_full_name user.email user.username %}</strong>
-                     <span>{% if user.is_superuser %}Tecnologia Educacional{% elif user.is_staff %}Coordenação{% elif pode_agendar %}Professor{% elif pode_atender_chamados %}Tecnologia Educacional{% else %}Aguardando liberação{% endif %} · {% if user.is_superuser %}{{ user.username }}{% else %}{{ user.email }}{% endif %}</span>
+                     <span class="sr-only">Meu perfil: </span><strong>{% firstof user.get_full_name user.email user.username as nome_mostrado %}{{ nome_mostrado }}</strong>
+                     <span>{% if user.is_superuser %}Tecnologia Educacional{% elif user.is_staff %}Coordenação{% elif pode_agendar %}Professor{% elif pode_atender_chamados %}Tecnologia Educacional{% else %}Aguardando liberação{% endif %}{% if user.is_superuser %}{% if user.username != nome_mostrado %} · {{ user.username }}{% endif %}{% elif user.email != nome_mostrado %} · {{ user.email }}{% endif %}</span>
                   </div>
                </a>
                {# Professor: Relatórios (com o Histórico) fica aqui, logo abaixo do nome (a coordenação e o administrador têm no topo) #}

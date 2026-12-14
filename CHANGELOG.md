@@ -17,6 +17,22 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.89.24-alfa] - 2026-12-14
+
+### Adicionado
+
+- **Setas ‹ › na data da nova reserva:** vão para o dia de aula anterior ou o seguinte, pulando os dias em que a escola fecha, dentro do limite de datas.
+- **Hoje / Amanhã / +1 semana** subiram para a linha do rótulo "Data", à direita: a janela da nova reserva fica uma linha mais curta.
+- **Horários da nova reserva numa linha por turno:** os botões dividem a largura por igual, e os 6 horários de cada turno cabem numa linha, também no celular.
+
+### Alterado
+
+- **Nova reserva sem o campo "Professor"** para professor e coordenação: a reserva é sempre de quem marca. Ele só aparece, para leitura, quando a coordenação edita a reserva de outra pessoa.
+
+### Corrigido
+
+- **Menu do usuário:** um e-mail longo (de quem não tem nome cadastrado) quebra dentro da caixa em vez de passar da borda, e não aparece mais repetido na linha de baixo.
+
 ## [0.89.23-alfa] - 2026-12-14
 
 ### Adicionado

@@ -151,7 +151,17 @@
 .combo-lista .combo-opcao-sala { display: flex; justify-content: space-between; gap: .75rem; }
 .combo-detalhe { color: var(--texto-suave); font-weight: 400; font-size: .88em; white-space: nowrap; }
 .combo-vazio { padding: .5rem .8rem; color: var(--texto-suave); }
+/* Data com as setas ‹ › dos dois lados */
+.data-com-setas { display: flex; align-items: stretch; gap: .35rem; }
+.data-com-setas input { flex: 1; min-width: 0; }
+.data-com-setas [data-dia-seta] { flex: none; width: 2.6rem; padding: 0; font-size: 1.35rem; line-height: 1; }
+.data-com-setas [data-dia-seta][hidden] { display: none; }
 .atalhos-data { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .4rem; }
+/* Nova reserva: "Data · dia" à esquerda e Hoje / Amanhã / +1 semana à direita, na mesma linha */
+.data-cabecalho { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem .6rem; margin-bottom: .35rem; }
+.data-cabecalho > label { margin: 0; }
+.data-cabecalho .atalhos-data { margin-top: 0; gap: .25rem; }
+.data-cabecalho .atalhos-data .botao { padding: .2rem .55rem; font-size: .8rem; }
 .atalhos-data [aria-pressed="true"] { border-color: var(--cor-primaria); color: var(--cor-primaria); background: var(--cor-primaria-suave); }
 /* Dica "?" ao lado do rótulo: abre ao passar o mouse ou ao tocar (foco) */
 .rotulo-com-dica { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
@@ -177,7 +187,7 @@
    .modal-caixa.pequena { min-height: 0; margin: auto 1rem; border-radius: var(--raio); width: calc(100% - 2rem); }
    .modal-caixa > form { min-height: 100dvh; display: flex; flex-direction: column; }
    .modal-caixa > form > .modal-corpo { flex: 1; }
-   .chip-horario { min-height: 2.75rem; min-width: 4rem; font-size: .95rem; }
+   .chip-horario { min-height: 2.75rem; font-size: .95rem; }
    /* Resumo numa linha só dele; Cancelar e Confirmar juntos embaixo */
    .resumo-reserva { flex-basis: 100%; }
 }

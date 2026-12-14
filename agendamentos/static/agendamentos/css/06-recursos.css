@@ -278,6 +278,8 @@ kbd {
 }
 .chips-horarios { display: grid; gap: .5rem; margin-top: .2rem; }
 .chips-turno { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+/* Os horários do turno dividem a linha por igual: os 6 de um turno cabem numa linha só, também no celular */
+.chips-turno .chip-horario { flex: 1 1 0; min-width: 0; max-width: 5.5rem; padding-left: .2rem; padding-right: .2rem; }
 .chips-turno-nome { flex-basis: 100%; font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--texto-suave); }
 .chip-horario {
    min-width: 3.6rem; padding: .4rem .55rem; border-radius: var(--raio-pequeno); cursor: pointer;

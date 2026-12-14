@@ -603,6 +603,36 @@
             data.dispatchEvent(new Event('change', { bubbles: true }));
          });
       }
+      // Setas ‹ ›: o dia de aula anterior ou o seguinte (pulam os dias em que a escola fecha), dentro do limite de datas
+      var setas = form.querySelectorAll('[data-dia-seta]');
+      function diaVizinho(passo) {
+         var d = paraData(data.value) || paraData(relogio ? relogio.hoje : '') || new Date();
+         for (var i = 0; i < 14; i++) {
+            d.setDate(d.getDate() + passo);
+            if (fechados.indexOf(d.getDay()) === -1) break;
+         }
+         return paraTexto(d);
+      }
+      function atualizarSetas() {
+         setas.forEach(function (seta) {
+            var texto = diaVizinho(+seta.dataset.diaSeta);
+            seta.disabled = !!((data.min && texto < data.min) || (data.max && texto > data.max));
+         });
+      }
+      if (data && setas.length) {
+         setas.forEach(function (seta) {
+            seta.hidden = false;
+            seta.addEventListener('click', function () {
+               if (seta.disabled) return;
+               data.value = diaVizinho(+seta.dataset.diaSeta);
+               data.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+         });
+         data.addEventListener('change', atualizarSetas);
+         form.addEventListener('preencher-horarios', atualizarSetas);
+         form.addEventListener('reset', function () { setTimeout(atualizarSetas, 0); });
+         atualizarSetas();
+      }
       if (data) {
          data.addEventListener('change', function () { mostrarDiaSemana(); atualizarAtalhos(); atualizarResumo(); });
          form.addEventListener('preencher-horarios', function () { mostrarDiaSemana(); atualizarAtalhos(); });

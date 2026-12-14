@@ -44,6 +44,15 @@ class MenuUsuarioTest(BaseTestCase):
         # ... e não ficam mais no fim da aba Regras
         self.assertNotContains(self.client.get(reverse('configuracoes')), f'href="{reverse("baixar_backup")}"')
 
+    def test_sem_nome_o_email_nao_se_repete_no_menu(self):
+        """14/12/2026: sem nome cadastrado, o e-mail aparece uma vez só (e quebra dentro da caixa)"""
+        from django.contrib.auth.models import User
+        sem_nome = User.objects.create_user('admin.longo@exemplo.invalid', 'admin.longo@exemplo.invalid', 'x', is_superuser=True, is_staff=True)
+        _, do_usuario = self.partes(sem_nome)
+        cabecalho = do_usuario.split('class="menu-usuario-cabecalho')[1].split('</a>')[0]
+        self.assertEqual(cabecalho.count('admin.longo@exemplo.invalid'), 1)
+        self.assertIn('<span>Tecnologia Educacional</span>', cabecalho)
+
     def test_nome_no_menu_leva_ao_perfil_sem_item_meu_perfil(self):
         _, do_usuario = self.partes(self.professor)
         # O cabeçalho com a inicial e o nome é o link para Meu perfil
@@ -482,6 +491,25 @@ class ModalNovaReservaTest(BaseTestCase):
         self.assertEqual(resposta.context['form']['data'].value(), inicio)
         self.assertContains(resposta, f'value="{inicio.isoformat()}"')
 
+
+    def test_setas_de_dia_ao_lado_da_data(self):
+        """14/12/2026: ‹ › dos dois lados da data (o JavaScript mostra; sem ele fica só o campo)"""
+        self.entrar(self.professor)
+        resposta = self.client.get(reverse('home'))
+        self.assertContains(resposta, 'data-dia-seta="-1" aria-label="Dia anterior"')
+        self.assertContains(resposta, 'data-dia-seta="1" aria-label="Próximo dia"')
+
+    def test_professor_nao_ve_o_campo_professor_na_nova_reserva(self):
+        """14/12/2026: a reserva nova é sempre de quem marca; o campo "Professor" só aparece editando a de outra pessoa"""
+        self.entrar(self.professor)
+        self.assertNotContains(self.client.get(reverse('home')), 'aria-label="Professor"')
+        propria = self.criar_agendamento()
+        self.assertNotContains(self.client.get(reverse('editar_agendamento', args=[propria.pk])), 'aria-label="Professor"')
+        self.entrar(self.coordenador)
+        self.assertNotContains(self.client.get(reverse('home')), 'aria-label="Professor"')
+        resposta = self.client.get(reverse('editar_agendamento', args=[propria.pk]))
+        self.assertEqual(resposta.status_code, 200)
+        self.assertContains(resposta, 'aria-label="Professor"')
 
 class ResumoDaAgendaTest(BaseTestCase):
     def test_totais_do_resumo_em_uma_consulta(self):

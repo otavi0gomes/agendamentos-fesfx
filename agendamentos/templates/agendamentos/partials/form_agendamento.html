@@ -54,14 +54,22 @@
    {% include 'agendamentos/partials/campo.html' with campo=form.para largo=True %}
    {% endif %}
    <div class="campo{% if form.data.errors %} com-erro{% endif %}">
-      <label for="{{ form.data.id_for_label }}">{{ form.data.label }}
-         <span class="dia-semana-escolhido" data-dia-semana aria-live="polite"></span></label>
-      {{ form.data }}
-      {# Atalhos de data (agendamento_form.js mostra) #}
-      <div class="atalhos-data" data-atalhos-data hidden>
-         <button type="button" class="botao botao-pequeno" data-atalho-data="hoje">Hoje</button>
-         <button type="button" class="botao botao-pequeno" data-atalho-data="amanha">Amanhã</button>
-         <button type="button" class="botao botao-pequeno" data-atalho-data="semana" title="O mesmo dia da semana que vem">+1 semana</button>
+      {# Rótulo e atalhos na mesma linha: os atalhos ficam à direita (e descem se não couber) #}
+      <div class="data-cabecalho">
+         <label for="{{ form.data.id_for_label }}">{{ form.data.label }}
+            <span class="dia-semana-escolhido" data-dia-semana aria-live="polite"></span></label>
+         {# Atalhos de data (agendamento_form.js mostra) #}
+         <div class="atalhos-data" data-atalhos-data hidden>
+            <button type="button" class="botao botao-pequeno" data-atalho-data="hoje">Hoje</button>
+            <button type="button" class="botao botao-pequeno" data-atalho-data="amanha">Amanhã</button>
+            <button type="button" class="botao botao-pequeno" data-atalho-data="semana" title="O mesmo dia da semana que vem">+1 semana</button>
+         </div>
+      </div>
+      {# Setas ‹ › para o dia anterior e o seguinte (agendamento_form.js mostra; sem JavaScript fica só o campo) #}
+      <div class="data-com-setas">
+         <button type="button" class="botao botao-icone" data-dia-seta="-1" aria-label="Dia anterior" title="Dia anterior" hidden>‹</button>
+         {{ form.data }}
+         <button type="button" class="botao botao-icone" data-dia-seta="1" aria-label="Próximo dia" title="Próximo dia" hidden>›</button>
       </div>
       {% for erro in form.data.errors %}<span class="campo-erro">{{ erro }}</span>{% endfor %}
    </div>
@@ -116,7 +124,8 @@
    </div>
    {% include 'agendamentos/partials/campo.html' with campo=form.observacao largo=True %}
 
-   {% if not form.para %}
+   {# Sem o campo "Professor" na nova reserva (é sempre quem marca); só na edição da reserva de outra pessoa #}
+   {% if not form.para and form.instance.pk and form.instance.usuario_id != user.pk %}
    <div class="campo campo-largo">
       <span class="campo-rotulo">Professor</span>
       <input type="text" value="{% firstof professor user.get_full_name user.first_name user.email %}" readonly aria-label="Professor">
