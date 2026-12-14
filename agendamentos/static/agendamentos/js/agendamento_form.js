@@ -330,6 +330,105 @@
          campo.focus();
       });
 
+      // ----- Ambiente (14/12/2026): no celular, botões grandes com ícone (um clique); no computador, a lista
+      // com o ícone pequeno do ambiente escolhido dentro do campo. O <select> é sempre o que vai no envio -----
+      var ICONES_AMBIENTE = {
+         computador: '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/><path d="m9 9 2 2-2 2M13 13h2"/>',
+         palco: '<path d="M3 4h18v3a9 4 0 0 1-18 0z"/><path d="M5 21v-3M19 21v-3M9 21v-2M15 21v-2M12 21v-2"/><path d="M3 15c3 1.5 15 1.5 18 0"/>',
+         ideia: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
+         agenda: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'
+      };
+      // O mesmo desenho das placas com QR (configuracoes._icone_do_ambiente)
+      function svgDoAmbiente(nome) {
+         return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+            ICONES_AMBIENTE[iconeDoAmbiente(nome)] + '</svg>';
+      }
+      function iconeDoAmbiente(nome) {
+         var texto = nome.toLowerCase();
+         if (texto.indexOf('lab') !== -1 || texto.indexOf('inform') !== -1) return 'computador';
+         if (texto.indexOf('anf') !== -1 || texto.indexOf('audit') !== -1 || texto.indexOf('teatro') !== -1) return 'palco';
+         if (texto.indexOf('sala') !== -1 || texto.indexOf('invert') !== -1) return 'ideia';
+         return 'agenda';
+      }
+      var opcoesAmbiente = ambiente ? Array.prototype.filter.call(ambiente.options, function (o) { return o.value; }) : [];
+      var botoesAmbiente = null;
+      // Com muitos ambientes, a lista continua sendo melhor
+      if (ambiente && ambiente.tagName === 'SELECT' && opcoesAmbiente.length >= 2 && opcoesAmbiente.length <= 5) {
+         botoesAmbiente = document.createElement('div');
+         botoesAmbiente.className = 'chips-ambiente';
+         botoesAmbiente.setAttribute('role', 'group');
+         botoesAmbiente.setAttribute('aria-label', 'Ambiente');
+         opcoesAmbiente.forEach(function (opcao) {
+            var botao = document.createElement('button');
+            botao.type = 'button';
+            botao.className = 'chip-ambiente';
+            botao.dataset.valor = opcao.value;
+            botao.innerHTML = svgDoAmbiente(opcao.textContent);
+            var nome = document.createElement('span');
+            nome.textContent = opcao.textContent.trim();
+            botao.appendChild(nome);
+            botoesAmbiente.appendChild(botao);
+         });
+         // Computador: a lista continua, dentro de uma caixa com o ícone do escolhido à esquerda
+         var caixaLista = document.createElement('div');
+         caixaLista.className = 'select-com-icone';
+         var iconeEscolhido = document.createElement('span');
+         iconeEscolhido.className = 'select-icone';
+         ambiente.insertAdjacentElement('beforebegin', caixaLista);
+         caixaLista.appendChild(iconeEscolhido);
+         caixaLista.appendChild(ambiente);
+         caixaLista.insertAdjacentElement('afterend', botoesAmbiente);
+         var rotuloAmbiente = form.querySelector('label[for="' + ambiente.id + '"]');
+         if (rotuloAmbiente) rotuloAmbiente.addEventListener('click', function (evento) {
+            if (!botoesAmbiente.offsetParent) return;  // computador: o rótulo leva à lista, como sempre
+            evento.preventDefault();
+            var marcado = botoesAmbiente.querySelector('[aria-pressed="true"]') || botoesAmbiente.querySelector('button');
+            if (marcado) marcado.focus();
+         });
+         var marcarAmbiente = function () {
+            var escolhida = ambiente.selectedOptions[0];
+            iconeEscolhido.innerHTML = escolhida && escolhida.value ? svgDoAmbiente(escolhida.textContent) : '';
+            botoesAmbiente.querySelectorAll('.chip-ambiente').forEach(function (b) {
+               b.setAttribute('aria-pressed', b.dataset.valor === ambiente.value ? 'true' : 'false');
+            });
+         };
+         botoesAmbiente.addEventListener('click', function (evento) {
+            var botao = evento.target.closest('.chip-ambiente');
+            if (!botao || botao.dataset.valor === ambiente.value) return;
+            ambiente.value = botao.dataset.valor;
+            ambiente.dispatchEvent(new Event('change', { bubbles: true }));
+         });
+         ambiente.addEventListener('change', marcarAmbiente);
+         // Sem ambiente escolhido no envio: o navegador não consegue mostrar o aviso num campo escondido
+         ambiente.addEventListener('invalid', function () {
+            var campo = ambiente.closest('.campo');
+            if (campo) campo.classList.add('com-erro');
+            var primeiro = botoesAmbiente.querySelector('button');
+            if (primeiro && botoesAmbiente.offsetParent) primeiro.focus();
+         });
+         // A Agenda e o "Limpar" trocam o valor sem o evento "change"
+         form.addEventListener('preencher-horarios', function () { setTimeout(marcarAmbiente, 0); });
+         form.addEventListener('reset', function () { setTimeout(marcarAmbiente, 0); });
+         marcarAmbiente();
+      }
+
+      // ----- Observação recolhida (14/12/2026): abre sozinha quando já tem texto -----
+      var blocoObservacao = form.querySelector('[data-observacao-recolhida]');
+      if (blocoObservacao) {
+         var campoObservacao = blocoObservacao.querySelector('textarea, input');
+         var abrirSeTiverTexto = function () {
+            if (campoObservacao && campoObservacao.value.trim()) blocoObservacao.open = true;
+         };
+         blocoObservacao.addEventListener('toggle', function () {
+            if (blocoObservacao.open && campoObservacao && !campoObservacao.value) campoObservacao.focus();
+         });
+         form.addEventListener('preencher-horarios', function () { setTimeout(abrirSeTiverTexto, 0); });
+         form.addEventListener('reset', function () {
+            setTimeout(function () { blocoObservacao.open = !!(campoObservacao && campoObservacao.value.trim()); }, 0);
+         });
+         abrirSeTiverTexto();
+      }
+
       // ----- Turma: um campo só de busca (combobox); o <select> escondido é o que vai no envio -----
       var turma = form.querySelector('[name=turma]');
       var dadosTurmas = document.getElementById(form.dataset.turmas || 'turmas-dados');

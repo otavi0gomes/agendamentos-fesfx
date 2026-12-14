@@ -17,6 +17,23 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.89.25-alfa] - 2026-12-14
+
+### Alterado
+
+- **Nova reserva mais compacta:**
+  - **Ambiente:** no celular, botões grandes com ícone (os mesmos desenhos das placas), um clique em vez da lista; no computador, a lista com o ícone pequeno do escolhido dentro do campo. Com mais de 5 ambientes, só a lista.
+  - **Turma e Aula lado a lado** em tela estreita.
+  - **Observação recolhida** em "+ Adicionar observação" (abre sozinha quando já tem texto).
+  - Em tela estreita, a janela tem a **altura do conteúdo** e sobe de baixo, sem o espaço vazio antes do rodapé.
+  - **"Confirmar reserva" com um ícone de certo** (✓) antes do texto.
+
+- **Início da equipe sem o cartão "Tudo em dia":** o "Precisa de atenção" só entra no carrossel quando há chamado em aberto ou reserva para aprovação.
+
+### Corrigido
+
+- A legenda "Livre" dos horários mostra o contorno verde dos botões livres (com 1 px parecia cinza).
+
 ## [0.89.24-alfa] - 2026-12-14
 
 ### Adicionado

@@ -23,8 +23,9 @@
 </div>
 
 {% if equipe %}
-{# Tecnologia Educacional e administrador: um carrossel (carrossel.js) com "Precisa de atenção", as aulas de agora e os números das reservas #}
-<section class="carrossel-inicio" data-carrossel aria-roledescription="carrossel" aria-label="Precisa de atenção, aulas de agora e reservas">
+{# Tecnologia Educacional e administrador: um carrossel (carrossel.js) com "Precisa de atenção" (só com pendências), as aulas de agora e os números das reservas #}
+{% if carrossel %}
+<section class="carrossel-inicio" data-carrossel aria-roledescription="carrossel" aria-label="Destaques do Início">
    <div class="carrossel-trilho" data-carrossel-trilho>
       {% for chave, rotulo in carrossel %}
       <div class="carrossel-slide" role="group" aria-roledescription="slide"{% if carrossel|length > 1 %} aria-label="{{ forloop.counter }} de {{ carrossel|length }}"{% endif %}>
@@ -39,6 +40,7 @@
    </div>
    {% endif %}
 </section>
+{% endif %}
 {# No celular o "Registrar atendimento" fica logo abaixo; no computador, no topo da página, ao lado do "Nova reserva" #}
 <div class="atalhos-equipe-celular so-celular"><a class="botao botao-primario" href="{% url 'registrar_atendimento' %}">+ Registrar atendimento</a></div>
 {% elif aulas_agora %}

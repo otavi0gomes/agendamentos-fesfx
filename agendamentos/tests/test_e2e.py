@@ -66,6 +66,7 @@ class PontaAPontaTests(StaticLiveServerTestCase):
         from django.core.cache import cache
         cache.clear()  # "Desfazer" e bloqueio de login de um teste não passam para o seguinte
         self.lab = Ambiente.objects.get(codigo='LAB_INFO')
+        self.sala = Ambiente.objects.get(codigo='SALA_INVER')
         self.manha_1 = Horario.objects.get(inicio=time(7, 0))
         self.manha_2 = Horario.objects.get(inicio=time(7, 50))
         self.hoje = timezone.localdate()
@@ -331,6 +332,34 @@ class PontaAPontaTests(StaticLiveServerTestCase):
 
     # ----- Observação da reserva -----
 
+    def test_ambiente_em_botoes_no_celular_acompanha_a_agenda_e_troca_no_clique(self):
+        """14/12/2026: no celular o ambiente vira botões com ícone; o que a Agenda escolhe vem marcado e o clique troca"""
+        pagina = self.abrir(self.professor, CELULAR)
+        self.ir(pagina, f'/disponibilidade/?data={self.dia.isoformat()}&ambiente={self.lab.pk}')
+        pagina.click(f'a[data-reservar][data-ambiente="{self.lab.pk}"][data-horario="{self.manha_2.pk}"]')
+        janela = pagina.locator('#modal-novo.aberto')
+        expect(janela.locator('select[name=ambiente]')).to_be_hidden()
+        expect(janela.locator('.chip-ambiente[aria-pressed="true"]')).to_have_text(self.lab.nome)
+        janela.locator('.chip-ambiente', has_text=self.sala.nome).click()
+        expect(janela.locator('.chip-ambiente[aria-pressed="true"]')).to_have_text(self.sala.nome)
+        self.assertEqual(janela.locator('select[name=ambiente]').input_value(), str(self.sala.pk))
+        expect(janela.locator('[data-resumo-reserva]')).to_contain_text(self.sala.nome)
+
+    def test_ambiente_no_computador_e_a_lista_com_o_icone_do_escolhido(self):
+        """14/12/2026: no computador fica a lista, com o ícone pequeno do ambiente escolhido dentro do campo"""
+        pagina = self.abrir(self.professor)
+        self.ir(pagina, f'/disponibilidade/?data={self.dia.isoformat()}')
+        pagina.click(f'a[data-reservar][data-ambiente="{self.lab.pk}"][data-horario="{self.manha_2.pk}"]')
+        janela = pagina.locator('#modal-novo.aberto')
+        expect(janela.locator('.chips-ambiente')).to_be_hidden()
+        lista = janela.locator('select[name=ambiente]')
+        expect(lista).to_be_visible()
+        icone = janela.locator('.select-icone svg rect')  # o computador do laboratório
+        expect(icone).to_have_count(1)
+        lista.select_option(str(self.sala.pk))
+        expect(icone).to_have_count(0)  # trocou para a lâmpada da sala
+        expect(janela.locator('.chip-ambiente[aria-pressed="true"]')).to_have_text(self.sala.nome)
+
     def test_reserva_com_observacao_e_arrastar_na_agenda_mantem(self):
         pagina = self.abrir(self.professor)
         self.ir(pagina, f'/disponibilidade/?data={self.dia.isoformat()}')
@@ -338,6 +367,7 @@ class PontaAPontaTests(StaticLiveServerTestCase):
         janela = pagina.locator('#modal-novo.aberto')
         self.escolher_turma(janela, '2B')
         janela.locator('input[name=aula]').fill('Robótica')
+        janela.get_by_text('+ Adicionar observação').click()  # a observação vem recolhida (14/12/2026)
         janela.locator('textarea[name=observacao]').fill('Preciso do projetor')
         janela.get_by_role('button', name='Confirmar reserva').click()
         expect(pagina.locator('.mensagem', has_text='Reserva criada')).to_be_visible()

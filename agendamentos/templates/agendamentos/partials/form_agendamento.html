@@ -122,7 +122,11 @@
       {% include 'agendamentos/partials/campo.html' with campo=form.aula %}
    </div>
    </div>
-   {% include 'agendamentos/partials/campo.html' with campo=form.observacao largo=True %}
+   {# Observação recolhida: é opcional e pouco usada; abre sozinha quando já tem texto (ou erro) #}
+   <details class="observacao-recolhida campo-largo" data-observacao-recolhida{% if form.observacao.value or form.observacao.errors %} open{% endif %}>
+      <summary>+ Adicionar observação</summary>
+      {% include 'agendamentos/partials/campo.html' with campo=form.observacao largo=True %}
+   </details>
 
    {# Sem o campo "Professor" na nova reserva (é sempre quem marca); só na edição da reserva de outra pessoa #}
    {% if not form.para and form.instance.pk and form.instance.usuario_id != user.pk %}

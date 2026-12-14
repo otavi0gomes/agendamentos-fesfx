@@ -7,6 +7,15 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-12-14-ambiente-em-botoes',
+        'titulo': 'Nova reserva mais curta',
+        'data': '14/12/2026',
+        'itens': [
+            ('todos', 'No celular, o ambiente agora se escolhe com um clique, em botões com desenho; no computador, a lista mostra o desenho do ambiente escolhido.'),
+            ('todos', 'Turma e Aula ficam lado a lado no celular, e a observação fica em "+ Adicionar observação" (abre quando você precisar).'),
+        ],
+    },
+    {
         'id': '2026-12-14-setas-na-data',
         'titulo': 'Setas para trocar o dia na nova reserva',
         'data': '14/12/2026',
@@ -634,6 +643,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.89.25-alfa', '14/12/2026', 'Nova reserva ainda mais curta: ambiente em botões com desenho no celular (no computador, a lista com o desenho do escolhido), Turma e Aula lado a lado, observação recolhida, janela do tamanho do conteúdo e ✓ no Confirmar; Início da equipe sem o cartão "Tudo em dia".'),
     ('0.89.24-alfa', '14/12/2026', 'Nova reserva mais curta: setas ‹ › para trocar o dia, Hoje / Amanhã / +1 semana ao lado da Data, os horários de cada turno numa linha e sem o campo "Professor" para quem reserva para si; e-mail longo no menu do usuário cabe na caixa.'),
     ('0.89.23-alfa', '14/12/2026', 'Painel de controle mais útil (filtro automático, indicadores que filtram, resolvidos hoje, Assumir e Resolver na própria lista com Ctrl+Z); troca de mês e filtro em uma linha nos Relatórios; placas com QR dos ambientes no modelo da escola ("Agende online"); sem o seletor "Meus / Todos".'),
     ('0.89.22-alfa', '10/12/2026', 'Ctrl+Z na Agenda clássica: desfaz a reserva criada, colada ou mudada na página.'),

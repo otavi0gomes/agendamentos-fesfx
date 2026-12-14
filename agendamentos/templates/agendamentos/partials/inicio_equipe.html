@@ -1,9 +1,7 @@
 {# Início da Tecnologia Educacional e do administrador: "Precisa de atenção", só os números (cada um leva ao Painel); fica no carrossel com as aulas de agora #}
 <section class="cartao atencao-equipe" aria-labelledby="titulo-atencao">
-   <h2 id="titulo-atencao" class="atencao-titulo">{% if equipe.tudo_em_dia %}Tudo em dia{% else %}Precisa de atenção{% endif %}</h2>
-   {% if equipe.tudo_em_dia %}
-   <p class="texto-suave atencao-tudo-em-dia">Nenhum chamado em aberto{% if equipe.pedidos is not None %} e nenhuma reserva para aprovação{% endif %}.</p>
-   {% else %}
+   {# Só entra no carrossel com algo pendente (sem o "Tudo em dia", 14/12/2026) #}
+   <h2 id="titulo-atencao" class="atencao-titulo">Precisa de atenção</h2>
    <div class="painel-resumo">
       <a class="painel-numero{% if equipe.sem_responsavel %} painel-numero-aberto{% endif %}" href="{% url 'painel_controle' %}">
          <strong>{{ equipe.em_aberto }}</strong>
@@ -21,5 +19,4 @@
       </a>
       {% endif %}
    </div>
-   {% endif %}
 </section>

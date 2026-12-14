@@ -1059,6 +1059,7 @@ class InicioDaEquipeTest(ChamadosBase):
     def test_carrossel_com_as_aulas_de_agora(self):
         from datetime import time
         self.criar_agendamento(data=self.hoje, horario=self.manha_1, aula='Robótica')
+        self.chamado()  # com um chamado em aberto, o "Precisa de atenção" entra no carrossel
         html = self.inicio(self.admin, time(7, 20))
         self.assertIn('data-carrossel ', html)
         # Três cartões: "Precisa de atenção", a aula de agora e os números das reservas
@@ -1075,17 +1076,23 @@ class InicioDaEquipeTest(ChamadosBase):
 
     def test_sem_aula_agora_so_o_cartao_sem_controles(self):
         from datetime import time
+        self.chamado()
         html = self.inicio(self.tecnico, time(12, 0))
         self.assertIn('data-carrossel ', html)
         self.assertNotIn('data-carrossel-ir=', html)
         self.assertNotIn(' de 1"', html)
         self.assertNotIn('class="cartao aula-agora', html)
 
-    def test_tudo_em_dia_sem_chamados(self):
+    def test_sem_pendencias_nao_mostra_o_cartao(self):
+        """14/12/2026: sem chamado em aberto nem reserva para aprovação, o cartão "Precisa de atenção" não aparece"""
         html = self.inicio(self.admin)
-        self.assertIn('Tudo em dia', html)
-        self.assertIn('Nenhum chamado em aberto e nenhuma reserva para aprovação.', html)
+        self.assertNotIn('Tudo em dia', html)
+        self.assertNotIn('titulo-atencao', html)
         self.assertNotIn('painel-resumo', html)
+        self.assertIn('Registrar atendimento', html)  # o atalho continua
+        # Com um chamado em aberto, o cartão volta
+        self.chamado()
+        self.assertIn('titulo-atencao', self.inicio(self.admin))
 
     def test_professor_e_coordenacao_sem_carrossel(self):
         from datetime import time

@@ -282,8 +282,9 @@ def home_agendamento(request):
         'equipe': inicio_equipe.montar(request.user) if pode_atender_chamados(request.user) else None,
     }
     if contexto['equipe']:
-        # O carrossel do topo: o que precisa de atenção, as aulas de agora (se houver) e os números das reservas
-        contexto['carrossel'] = [('atencao', 'Precisa de atenção')]
+        # O carrossel do topo: o que precisa de atenção (só se houver chamado em aberto ou reserva para aprovação,
+        # 14/12/2026: sem o cartão "Tudo em dia"), as aulas de agora (se houver) e os números das reservas
+        contexto['carrossel'] = [] if contexto['equipe']['tudo_em_dia'] else [('atencao', 'Precisa de atenção')]
         if aulas_agora:
             contexto['carrossel'].append(('aulas', 'Aulas acontecendo agora'))
         if contexto['mostrar_numeros']:

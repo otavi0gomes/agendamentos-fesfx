@@ -295,7 +295,7 @@ kbd {
 .motivo-horario { margin: .35rem 0 0; font-size: .82rem; color: var(--texto); }
 .legenda-horarios { display: inline-flex; flex-wrap: wrap; gap: .6rem; margin-left: auto; font-size: .72rem; color: var(--texto-suave); }
 .legenda-horarios > span::before { content: ""; display: inline-block; width: .7rem; height: .7rem; margin-right: .25rem;
-   vertical-align: -.1rem; border-radius: 3px; border: 1px solid var(--cor-sucesso); background: var(--superficie); }
+   vertical-align: -.1rem; border-radius: 3px; border: 1.5px solid var(--cor-sucesso); background: var(--superficie); }  /* 1.5px: com 1px o verde parecia cinza */
 .legenda-horarios > .legenda-escolhido::before { border-color: var(--cor-primaria); background: var(--cor-primaria); }
 /* Borda com a cor do texto suave: no tema escuro, a cor da borda some no fundo */
 .legenda-horarios > .legenda-ocupado::before { border: 1px dashed var(--texto-suave);

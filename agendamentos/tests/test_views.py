@@ -511,6 +511,14 @@ class ModalNovaReservaTest(BaseTestCase):
         self.assertEqual(resposta.status_code, 200)
         self.assertContains(resposta, 'aria-label="Professor"')
 
+    def test_observacao_recolhida_na_nova_e_aberta_quando_ja_tem_texto(self):
+        """14/12/2026: a observação vem recolhida em "+ Adicionar observação"; com texto, já aberta"""
+        self.entrar(self.professor)
+        self.assertContains(self.client.get(reverse('home')), '<details class="observacao-recolhida campo-largo" data-observacao-recolhida>')
+        com_texto = self.criar_agendamento(observacao='Preciso do projetor')
+        self.assertContains(self.client.get(reverse('editar_agendamento', args=[com_texto.pk])),
+                            '<details class="observacao-recolhida campo-largo" data-observacao-recolhida open>')
+
 class ResumoDaAgendaTest(BaseTestCase):
     def test_totais_do_resumo_em_uma_consulta(self):
         from django.db import connection
