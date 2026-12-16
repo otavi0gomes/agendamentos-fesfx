@@ -74,6 +74,12 @@
    body:has(.barra-inferior) .acessibilidade-flutuante { bottom: calc(4.6rem + env(safe-area-inset-bottom)); right: .75rem; }
    .botao-acessibilidade { width: 2.75rem; height: 2.75rem; }
 }
+/* Celular: o botão fica no topo, ao lado do sino e do usuário (base.js o leva para lá), e a Aparência abre embaixo dele */
+html body .acessibilidade-flutuante.acessibilidade-no-topo { position: relative; right: auto; bottom: auto; z-index: 60; display: block; }  /* html body: vence a regra do celular que o punha acima da barra de baixo */
+.acessibilidade-no-topo .botao-acessibilidade { width: 2.5rem; height: 2.5rem; background: transparent; color: var(--texto); box-shadow: none; }
+.acessibilidade-no-topo .botao-acessibilidade svg { width: 21px; height: 21px; }
+.acessibilidade-no-topo .botao-acessibilidade:hover { background: var(--superficie-2); transform: none; filter: none; }
+.acessibilidade-no-topo .painel-acessibilidade { position: fixed; top: calc(var(--altura-topo, 3.5rem) + .4rem); right: .75rem; }
 @media print { .acessibilidade-flutuante { display: none !important; } }
 .acessibilidade-titulo { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--texto-suave); }
 .acessibilidade-linha { display: flex; align-items: center; justify-content: space-between; gap: .75rem; font-size: .88rem; }
@@ -519,7 +525,7 @@ kbd {
 .card-hoje [data-alternar-turnos] { font: inherit; cursor: pointer; }
 .card-hoje-acabou { margin: .25rem 0 .5rem; }
 /* Horário livre cuja aula já começou: borda tracejada e cor de atenção, para não parecer um horário comum */
-.card-hoje-livre.card-hoje-andamento { border-style: dashed; border-color: #b7791f; color: #8a5a00; background: #fff8e6; }
-.card-hoje-livre.card-hoje-andamento small { color: inherit; }
-:root[data-tema="escuro"] .card-hoje-livre.card-hoje-andamento { border-color: #d9a441; color: #f0c674; background: #3a2c10; }
+/* Livre cuja aula já começou: o mesmo verde do "Livre", com a pulsação leve da Agenda (livre-agora, em 07-telas.css), em vez do amarelo */
+.card-hoje-livre.card-hoje-andamento { animation: livre-agora 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .card-hoje-livre.card-hoje-andamento { animation: none; border-color: var(--cor-sucesso); } }
 .lista-topo .cabecalho-contexto { font-weight: inherit; }

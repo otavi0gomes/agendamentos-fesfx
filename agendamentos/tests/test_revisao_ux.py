@@ -84,6 +84,10 @@ class CelularTest(BaseTestCase):
         self.assertIn('.calendario-semana:not(.semana-lista) td.passou .mini-dia { display: none; }', css_completo())
         self.assertIn("acessibilidade.classList.toggle('recolhido', recolher);", (js / 'base.js').read_text(encoding='utf-8'))
         self.assertIn('.acessibilidade-flutuante.recolhido { transform: translateY(160%);', css_completo())
+        # 16/12/2026: no celular, o botão vai para o topo (no canto, cobria botões e o link do rodapé)
+        base_js = (js / 'base.js').read_text(encoding='utf-8')
+        self.assertIn("acessibilidade.classList.toggle('acessibilidade-no-topo', noTopo);", base_js)
+        self.assertIn('html body .acessibilidade-flutuante.acessibilidade-no-topo { position: relative;', css_completo())
 
     def test_nova_reserva_esconde_os_horarios_que_ja_passaram(self):
         from pathlib import Path

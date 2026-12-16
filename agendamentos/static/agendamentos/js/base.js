@@ -30,10 +30,30 @@
       document.addEventListener('keydown', function (evento) {
          if (evento.key === 'Escape' && !painelAcess.hidden) { abrirAcess(false); botaoAcess.focus(); }
       });
-      // Celular: o botão sai da frente enquanto a pessoa rola para baixo (cobria botões dos cartões)
-      // e volta ao rolar para cima, ao chegar no fim da página ou com o foco do teclado nele
+      // Celular (16/12/2026): o botão vai para o topo, ao lado do sino e do usuário. Flutuando no canto, ele
+      // ficava por cima de botões ("Salvar configurações", um "Livre" da Agenda) e do link do rodapé
+      var lugarOriginal = acessibilidade.parentNode;
+      var proximoOriginal = acessibilidade.nextSibling;
+      var topoUsuario = document.querySelector('.topo .usuario, header .usuario');
+      var menuUsuario = topoUsuario && topoUsuario.querySelector('[data-menu-usuario]');
+      var celular = window.matchMedia ? window.matchMedia('(max-width: 640px)') : null;
+      var posicionarAcess = function () {
+         var noTopo = !!(celular && celular.matches && topoUsuario);
+         if (noTopo && acessibilidade.parentNode !== topoUsuario) {
+            topoUsuario.insertBefore(acessibilidade, menuUsuario || null);
+         } else if (!noTopo && acessibilidade.parentNode !== lugarOriginal) {
+            lugarOriginal.insertBefore(acessibilidade, proximoOriginal);
+         }
+         acessibilidade.classList.toggle('acessibilidade-no-topo', noTopo);
+         acessibilidade.classList.remove('recolhido');
+      };
+      posicionarAcess();
+      if (celular && celular.addEventListener) celular.addEventListener('change', posicionarAcess);
+      // Computador: o botão sai da frente enquanto a pessoa rola para baixo e volta ao rolar para cima,
+      // ao chegar no fim da página ou com o foco do teclado nele
       var ultimaRolagem = window.scrollY;
       window.addEventListener('scroll', function () {
+         if (acessibilidade.classList.contains('acessibilidade-no-topo')) return;
          var y = window.scrollY;
          var noFim = window.innerHeight + y >= document.documentElement.scrollHeight - 4;
          if (Math.abs(y - ultimaRolagem) < 8 && !noFim) return;

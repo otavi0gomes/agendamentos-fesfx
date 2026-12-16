@@ -7,7 +7,6 @@
 /* Computador: o horário que é o "Próximo livre" do topo ganha um contorno (no celular, a palavra "próximo") */
 @media (min-width: 641px) {
    .card-hoje-livre.card-hoje-o-proximo { box-shadow: 0 0 0 2px var(--cor-sucesso); border-color: var(--cor-sucesso); }
-   .card-hoje-livre.card-hoje-andamento.card-hoje-o-proximo { box-shadow: 0 0 0 2px #b7791f; }
 }
 .card-hoje-titulo-turno { display: none; font-weight: 500; color: var(--texto-suave); }
 @media (max-width: 640px) {
@@ -297,6 +296,13 @@ form.inline { display: inline; }
 
 /* Agenda em grade: horário que passou sem reserva ("Ocioso") */
 .celula-ociosa span { color: var(--texto-suave); font-size: .8rem; font-style: italic; }
+/* Grade do Dia: aula que terminou com "Não usou" (vermelho, sem apagar) ou "Encerrado" (cinza), como nas outras vistas */
+.celula-status { display: inline-block; margin-bottom: .2rem; padding: .05rem .45rem; border-radius: 999px; font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+.celula-ocupada.celula-nao-usou { border-color: var(--cor-perigo); border-left-color: var(--cor-perigo); background: var(--cor-perigo-suave); }
+.celula-nao-usou .celula-status { background: var(--cor-perigo); color: #fff; }
+.linha-encerrada td:has(.celula-nao-usou) { opacity: 1; }
+.celula-usou .celula-status { background: var(--superficie-2); color: var(--texto-suave); border: 1px solid var(--borda); }
+.celula-ocupada.celula-usou.celula-minha { border-left-color: var(--borda); }
 
 /* Título com "?" ao lado (Relatórios): a explicação abre embaixo, para não sair da tela no topo */
 .titulo-com-dica { display: flex; align-items: center; gap: .5rem; }

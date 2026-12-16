@@ -74,6 +74,4 @@ Ideias já levantadas que esperam a beta:
 - Relatar problema pelo QR da porta dos **ambientes** ("o projetor não liga"). Nas salas de aula, feito na 0.87.0-alfa.
 - Mapa de calor da ocupação (dias e horários mais cheios).
 - Tablet na porta com a aula de agora e a próxima.
-- Mesmas cores de "Não usou" e "Encerrado" na Grade do Dia.
-- "Já começou" do card Hoje (Início) ainda em amarelo; na Agenda virou verde com pulsação.
 - Separar o CSS principal por página.

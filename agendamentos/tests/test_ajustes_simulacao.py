@@ -135,3 +135,35 @@ class AcessibilidadeTests(BaseTestCase):
         # Na Agenda em grade, o horário que passou sem reserva aparece como "Ocioso" (visível, também ao leitor de tela)
         self.assertIn('<div class="celula-livre celula-ociosa" title="O horário passou sem reserva"><span>Ocioso</span></div>', html)
         self.assertNotIn('<span class="sr-only">Encerrado</span>', html)
+
+
+class GradeDoDiaUsoTests(BaseTestCase):
+    """16/12/2026: na Grade do Dia, aula que terminou aparece como "Não usou" (vermelho) ou "Encerrado" (cinza)"""
+
+    def grade(self, usuario):
+        from datetime import datetime
+        from unittest import mock
+        from django.utils import timezone
+        tarde = timezone.make_aware(datetime.combine(timezone.localdate(), self.tarde_1.inicio))
+        self.entrar(usuario)
+        with mock.patch('django.utils.timezone.now', return_value=tarde):
+            return self.client.get(reverse('disponibilidade'), {'data': timezone.localdate().isoformat()}).content.decode()
+
+    def test_nao_usou_e_encerrado_como_nas_outras_vistas(self):
+        from ..models import Agendamento
+        self.criar_agendamento(data=self.hoje, horario=self.manha_1, uso=Agendamento.NAO_USOU)
+        self.criar_agendamento(data=self.hoje, horario=self.manha_2, uso=Agendamento.USOU)
+        self.criar_agendamento(data=self.hoje, horario=self.manha_3)  # sem resposta: continua como antes
+        html = self.grade(self.coordenador)
+        self.assertEqual(html.count('celula-nao-usou'), 1)
+        self.assertIn('<span class="celula-status">Não usou</span>', html)
+        self.assertEqual(html.count('celula-usou'), 1)
+        self.assertIn('<span class="celula-status">Encerrado</span>', html)
+
+    def test_professor_nao_ve_o_uso_da_reserva_alheia(self):
+        from ..models import Agendamento
+        self.criar_agendamento(usuario=self.outro_professor, professor='Bruno', data=self.hoje,
+                               horario=self.manha_1, uso=Agendamento.NAO_USOU)
+        html = self.grade(self.professor)
+        self.assertNotIn('celula-nao-usou', html)
+        self.assertIn('Reservado', html)

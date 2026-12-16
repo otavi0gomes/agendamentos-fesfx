@@ -519,6 +519,30 @@ class ModalNovaReservaTest(BaseTestCase):
         self.assertContains(self.client.get(reverse('editar_agendamento', args=[com_texto.pk])),
                             '<details class="observacao-recolhida campo-largo" data-observacao-recolhida open>')
 
+    def test_data_do_endereco_fora_do_limite_abre_no_dia_permitido(self):
+        """16/12/2026: ?data= além do limite (ou no passado) não abre a janela calada numa data que vai dar erro"""
+        from datetime import timedelta
+        from ..dias import data_sugerida_para_reservar
+        self.entrar(self.professor)
+        longe = self.hoje + timedelta(days=200)
+        resposta = self.client.get(reverse('home'), {'novo': '1', 'data': longe.isoformat()})
+        form = resposta.context['form']
+        from ..dias import esta_fechado
+        aberta = form['data'].value()
+        self.assertLessEqual(aberta, form.limite_data)
+        self.assertGreater(aberta, form.limite_data - timedelta(days=7))
+        self.assertFalse(esta_fechado(aberta))  # nunca num domingo ou feriado
+        self.assertContains(resposta, 'o último dia de aula permitido')
+        passado = self.hoje - timedelta(days=3)
+        resposta = self.client.get(reverse('home'), {'novo': '1', 'data': passado.isoformat()})
+        self.assertEqual(resposta.context['form']['data'].value(), data_sugerida_para_reservar())
+        self.assertContains(resposta, 'já passou')
+        # Dentro do limite, a data do endereço continua valendo, sem aviso
+        perto = self.hoje + timedelta(days=5)
+        resposta = self.client.get(reverse('home'), {'novo': '1', 'data': perto.isoformat()})
+        self.assertEqual(resposta.context['form']['data'].value(), perto)
+        self.assertNotContains(resposta, 'o último dia de aula permitido')
+
 class ResumoDaAgendaTest(BaseTestCase):
     def test_totais_do_resumo_em_uma_consulta(self):
         from django.db import connection

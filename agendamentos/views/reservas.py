@@ -15,7 +15,7 @@ from django.shortcuts import render
 from django.urls import reverse
 from django.utils import timezone
 
-from ..dias import data_sugerida_para_reservar, motivo_fechado
+from ..dias import data_sugerida_para_reservar, esta_fechado, motivo_fechado
 from ..forms import AgendamentoForm
 from ..models import Agendamento, Ambiente, Horario, Segmento
 from ..permissoes import pode_agendar, pode_alterar, pode_atender_chamados, pode_ver_todos
@@ -173,7 +173,8 @@ def _formulario_nova(request, destino):
             messages.info(request, 'Reserva repetida para a próxima semana. Confira a data e confirme.')
     elif request.GET.get('novo') == '1':
         # Atalho vindo da grade de disponibilidade, já com data/ambiente/horário escolhidos
-        inicial = {'data': _parse_data(request.GET.get('data')) or data_sugerida_para_reservar()}
+        pedida = _parse_data(request.GET.get('data'))
+        inicial = {'data': pedida or data_sugerida_para_reservar()}
         horario = Horario.objects.filter(pk=_id_da_url(request.GET.get('horario'))).first()
         if horario:
             inicial['horario'] = horario
@@ -181,6 +182,20 @@ def _formulario_nova(request, destino):
         if ambiente:
             inicial['ambiente'] = ambiente
         form = AgendamentoForm(initial=inicial, usuario=request.user)
+        # Data do endereço fora do que dá para reservar (16/12/2026): a janela não abre nela calada (o erro só
+        # aparecia ao confirmar); traz a data mais próxima permitida e avisa
+        if pedida and pedida < timezone.localdate():
+            form.initial['data'] = data_sugerida_para_reservar()
+            messages.info(request, f'O dia {pedida:%d/%m/%Y} já passou: a nova reserva abriu na data de hoje.')
+        elif pedida and form.limite_data and pedida > form.limite_data:
+            ultimo = form.limite_data
+            for _ in range(14):  # o último dia permitido com aula (o limite pode cair num domingo ou feriado)
+                if not esta_fechado(ultimo):
+                    break
+                ultimo -= timedelta(days=1)
+            form.initial['data'] = ultimo
+            messages.info(request, f'Dá para reservar até {form.max_dias} dias à frente: a nova reserva abriu em '
+                                   f'{ultimo:%d/%m/%Y}, o último dia de aula permitido.')
         # Veio de um horário escolhido (card Hoje, Agenda): os horários mostram só aquele turno (09/12/2026)
         form.so_turno = horario.turno if horario else ''
         abrir_modal = pode_agendar(request.user)

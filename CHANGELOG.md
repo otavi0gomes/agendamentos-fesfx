@@ -17,6 +17,21 @@ mas as mensagens antigas dos commits ainda citam os números de antes:
 | 2.0.1 | 0.0.3-alfa |
 | 2.X.Y (ex.: 2.53.0) | 0.X.Y-alfa (ex.: 0.53.0-alfa) |
 
+## [0.89.26-alfa] - 2026-12-16
+
+### Alterado
+
+- **"Já começou" no card Hoje do Início** com o mesmo verde do "Livre" e a pulsação leve da Agenda (era amarelo tracejado).
+- **Grade do Dia:** aula que terminou ganha o selo **"Não usou"** (bloco em vermelho) ou **"Encerrado"** (cinza), como na Agenda clássica, na Semana e no Mês.
+- **Celular: o botão de acessibilidade fica no topo**, entre o sino e o usuário (`base.js` o leva para lá; `acessibilidade-no-topo`). No canto de baixo, ele cobria "Salvar configurações", horários "Livre" da Agenda e o link do rodapé.
+- **Turma na nova reserva:** a dica do campo virou "Ex.: 7" (cortava no celular com Turma e Aula lado a lado).
+
+### Corrigido
+
+- **"Baixar backup" (Configurações) agora leva as salas de aula, os chamados, o histórico deles e as redes bloqueadas.** Antes ficavam de fora, e restaurar pelo arquivo perderia os chamados (o backup diário do banco já tinha tudo).
+- **Nova reserva aberta por link com data fora do limite** (`?novo=1&data=`): vem com a data mais próxima permitida e um aviso, em vez de abrir na data que só dava erro ao confirmar.
+- `docs/AUTENTICACAO.md`: a Coordenação vê o Painel de controle (só para acompanhar).
+
 ## [0.89.25-alfa] - 2026-12-14
 
 ### Alterado

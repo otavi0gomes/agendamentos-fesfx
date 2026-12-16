@@ -167,6 +167,35 @@ class BackupTest(BaseTestCase):
         modelos = {item['model'] for item in dados}
         self.assertTrue({'auth.user', 'agendamentos.agendamento', 'agendamentos.ambiente'} <= modelos)
 
+    def test_backup_leva_as_salas_e_os_chamados(self):
+        """16/12/2026: o arquivo baixado deixava de fora as salas de aula e os chamados"""
+        from ..models import Chamado, HistoricoChamado, SalaDeAula
+        sala = SalaDeAula.objects.create(nome='Sala QA', codigo='qa123456')
+        chamado = Chamado.objects.create(sala=sala, tipo='projetor', descricao='Não liga', professor='Paula')
+        HistoricoChamado.objects.create(chamado=chamado, texto='Aberto')
+        self.entrar(self.admin)
+        dados = json.loads(self.client.post(reverse('baixar_backup'), {'senha': SENHA}).content)
+        modelos = [item['model'] for item in dados]
+        for modelo in ('agendamentos.saladeaula', 'agendamentos.chamado', 'agendamentos.historicochamado'):
+            self.assertIn(modelo, modelos)
+        # Na ordem em que o loaddata precisa gravar
+        self.assertLess(modelos.index('agendamentos.saladeaula'), modelos.index('agendamentos.chamado'))
+        self.assertLess(modelos.index('agendamentos.chamado'), modelos.index('agendamentos.historicochamado'))
+        # E restaura: apagados a sala e o chamado, o loaddata do arquivo traz os dois de volta
+        import os
+        import tempfile
+        from django.core.management import call_command
+        with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False, encoding='utf-8') as arquivo:
+            json.dump(dados, arquivo)
+        try:
+            Chamado.objects.all().delete()
+            SalaDeAula.objects.all().delete()
+            call_command('loaddata', arquivo.name, verbosity=0)
+        finally:
+            os.remove(arquivo.name)
+        self.assertTrue(Chamado.objects.filter(pk=chamado.pk, sala__codigo='qa123456').exists())
+        self.assertEqual(HistoricoChamado.objects.filter(chamado_id=chamado.pk).count(), 1)
+
 
 class HistoricoPreservadoTest(BaseTestCase):
     def test_excluir_conta_mantem_reservas(self):

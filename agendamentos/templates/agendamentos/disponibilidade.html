@@ -141,7 +141,9 @@
                            {% if celula.agendamento.observacao %}<span class="celula-aula celula-observacao" title="{{ celula.agendamento.observacao }}"><span class="sr-only">Observação: </span>{{ celula.agendamento.observacao }}</span>{% endif %}
                         </a>
                         {% elif pode_ver_todos or celula.agendamento.usuario_id == user.id or celula.agendamento.aguardando_aprovacao and pode_aprovar_pedidos %}
-                        <div class="celula-ocupada{% if celula.agendamento.usuario_id == user.id %} celula-minha{% endif %}">
+                        {# Aula que terminou: "Não usou" em vermelho e "Encerrado" em cinza, como na Agenda clássica, na Semana e no Mês #}
+                        <div class="celula-ocupada{% if celula.agendamento.usuario_id == user.id %} celula-minha{% endif %}{% if linha.encerrado and celula.agendamento.uso == 'NAO_USOU' %} celula-nao-usou{% elif linha.encerrado and celula.agendamento.uso == 'USOU' %} celula-usou{% endif %}">
+                           {% if linha.encerrado and celula.agendamento.uso == 'NAO_USOU' %}<span class="celula-status">Não usou</span>{% elif linha.encerrado and celula.agendamento.uso == 'USOU' %}<span class="celula-status">Encerrado</span>{% endif %}
                            <span class="celula-linha"><strong>{{ celula.agendamento.turma }}</strong> <span class="celula-aula">· {{ celula.agendamento.aula }}</span></span>
                            <span class="celula-linha">{% if celula.agendamento.usuario_id == user.id %}Você{% else %}{{ celula.agendamento.professor|nome_curto }}{% endif %}{% if celula.agendamento.aguardando_aprovacao %} <span class="etiqueta etiqueta-pedido">aguardando aprovação</span>{% endif %}</span>
                            {% if celula.agendamento.observacao %}<span class="celula-aula celula-observacao" title="{{ celula.agendamento.observacao }}"><span class="sr-only">Observação: </span>{{ celula.agendamento.observacao }}</span>{% endif %}

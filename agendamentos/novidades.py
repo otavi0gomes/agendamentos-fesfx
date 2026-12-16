@@ -7,6 +7,15 @@ ao publicar algo que os professores vão notar, acrescente um bloco no topo de N
 
 NOVIDADES = [
     {
+        'id': '2026-12-16-acessibilidade-no-topo',
+        'titulo': 'Aparência no topo, no celular',
+        'data': '16/12/2026',
+        'itens': [
+            ('todos', 'No celular, o botão de Aparência (modo escuro, letra maior) agora fica no topo, ao lado do sino: ele não cobre mais botões da página.'),
+            ('todos', 'Na Agenda do dia, as aulas que já terminaram mostram "Não usou" ou "Encerrado", como na semana e no mês.'),
+        ],
+    },
+    {
         'id': '2026-12-14-ambiente-em-botoes',
         'titulo': 'Nova reserva mais curta',
         'data': '14/12/2026',
@@ -643,6 +652,7 @@ def mais_recente():
 # Todas as versões, uma linha cada, da mais nova para a mais antiga (o detalhe técnico fica no CHANGELOG.md).
 # A cada entrega, acrescente a versão no topo.
 VERSOES = [
+    ('0.89.26-alfa', '16/12/2026', 'Correções do teste geral: no celular, o botão de Aparência fica no topo (não cobre mais botões); "Não usou" e "Encerrado" na Agenda do dia; "já começou" em verde no Início; nova reserva aberta por link com data fora do limite vem no último dia permitido, com aviso; backup baixado agora com as salas e os chamados.'),
     ('0.89.25-alfa', '14/12/2026', 'Nova reserva ainda mais curta: ambiente em botões com desenho no celular (no computador, a lista com o desenho do escolhido), Turma e Aula lado a lado, observação recolhida, janela do tamanho do conteúdo e ✓ no Confirmar; Início da equipe sem o cartão "Tudo em dia".'),
     ('0.89.24-alfa', '14/12/2026', 'Nova reserva mais curta: setas ‹ › para trocar o dia, Hoje / Amanhã / +1 semana ao lado da Data, os horários de cada turno numa linha e sem o campo "Professor" para quem reserva para si; e-mail longo no menu do usuário cabe na caixa.'),
     ('0.89.23-alfa', '14/12/2026', 'Painel de controle mais útil (filtro automático, indicadores que filtram, resolvidos hoje, Assumir e Resolver na própria lista com Ctrl+Z); troca de mês e filtro em uma linha nos Relatórios; placas com QR dos ambientes no modelo da escola ("Agende online"); sem o seletor "Meus / Todos".'),
