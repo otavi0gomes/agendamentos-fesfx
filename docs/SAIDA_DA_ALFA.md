@@ -77,3 +77,12 @@ Ideias já levantadas que esperam a beta:
 - Mesmas cores de "Não usou" e "Encerrado" na Grade do Dia.
 - "Já começou" do card Hoje (Início) ainda em amarelo; na Agenda virou verde com pulsação.
 - Separar o CSS principal por página.
+- **Sistema configurável, como o WordPress** (ideia de 16/12/2026), em partes, da mais útil para a mais trabalhosa:
+  1. **Identidade da escola** (o "tema"): aba "Aparência" em Configurações para o nome do sistema e da escola, a logo, a cor principal, o remetente dos e-mails e os textos da tela de entrada e da Privacidade (hoje "Agenda FESFX" e a logo estão fixos em pelo menos 12 telas).
+  2. **Módulos que se ligam e desligam** (os "plugins"): Chamados e Painel de controle, aprovação de reservas, check-in de uso, agenda pública e notificações, numa tela só; menu e Início escondem o que estiver desligado.
+  3. **Ícone e cor de cada ambiente** escolhidos no cadastro (hoje o desenho é adivinhado pelo nome), usados na reserva, na Agenda e nas placas com QR.
+  4. **Textos editáveis** ("Agende online" da placa, dicas da nova reserva, avisos por e-mail), com "voltar ao padrão".
+  5. **Campos extras na reserva** criados pelo administrador ("Precisa de projetor?", "Quantos alunos?"), também nos relatórios.
+  6. **Início montável:** escolher os cartões e a ordem, por papel.
+  7. **Várias escolas no mesmo sistema:** só se for oferecer para outras escolas (reforma grande: cada tabela passa a ser de uma escola).
+  - Fora de cogitação: plugins com código enviado ao servidor (risco de segurança, conflita com a política de scripts e com o PythonAnywhere); os interruptores do item 2 dão o mesmo efeito.
